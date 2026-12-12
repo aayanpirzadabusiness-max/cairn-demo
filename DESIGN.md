@@ -101,3 +101,16 @@ White card grids. Purple or blue gradients. Emoji or stock icons. A centred hero
 4. 375 px and 1440 px screenshots, night and daylight.
 5. `design-critique`, then `accessibility-review` (axe-core in `npm test`), then fix and re-shoot.
 6. `npm test` passes (click-through, data consistency, WCAG scan) before every commit.
+
+## 12. Built since the first review (Dec 2026)
+
+- **Firth chosen.** Granite and its switch removed.
+- **3D relief:** embedded Terrain Tiles on AWS (Terrarium, zoom 6 to 8, sea flattened, 4 m steps) through a `cairndem://` MapLibre protocol, so it works offline and inside previews. Pitch home uses a shaded-relief image rendered from the same data.
+- **District columns:** fill-extrusion hexagons per postcode district, stacked green (muted), amber, red; fade out by zoom 8.7 as vehicles fade in.
+- **Vehicle focus card, portal vehicle cards, digital twin** (top-down tread zones), **tyre passport** timeline.
+- **Countdown chart:** P10 to P90 band, P50 dot, 0 to 120 days. Red only when due now, amber when the earliest date is within 30 days, accent otherwise.
+- **Forecast engine** (`FC`) and **route planner** (`PLAN`) in the app script; OSRM district matrix and run geometry embedded (`tools/build-routes.mjs`).
+- **Compliance report** with SHA-256 hash chain, QR (qrcode-generator, MIT) and a tamper demonstration.
+- **Presenter mode:** eight steps, arrow keys, full screen.
+- **Shared figures** (`ASSUME`): every cost uses editable, labelled assumptions kept on the device.
+- **Size:** about 2 MB, mostly the elevation (1 MB) and relief image (0.15 MB). For GitHub Pages, move them to separate cached files.
