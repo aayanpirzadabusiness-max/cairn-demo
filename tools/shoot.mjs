@@ -26,7 +26,7 @@ for (const theme of (process.env.THEMES || 'dark').split(',')) {
       const [hash, action] = r.split('|');
       await page.goto('about:blank');
       await page.goto(url + '/' + hash, { waitUntil: 'load' });
-      await page.waitForTimeout(hash.includes('map') ? 2500 : 400);
+      await page.waitForTimeout(hash.includes('map') ? 4500 : 400);
       if (action) { await page.evaluate(action); await page.waitForTimeout(400); }
       const slug = (hash.replace(/[#/?=&]+/g, '-').replace(/^-|-$/g, '') || 'home') + (action ? '-' + action.replace(/\W+/g, '').slice(0, 20) : '');
       const file = path.join(out, `${slug}-${process.env.DIR || 'firth'}-${s.name}-${theme}.png`);
