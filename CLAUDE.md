@@ -1,0 +1,109 @@
+# CAIRN demo: AI fleet tyre system for Highland Tyre Services (HTS)
+
+Read this first. Background research is in `docs/HTS fleet tyre AI plan v4.pdf`. Where the PDF and this file disagree, this file wins (it includes HTS's own answers).
+
+## What HTS told us (12 Dec 2026)
+- **Main goal:** HTS opened in October 2026 and needs to win more fleet contracts. The demo is first and foremost a **sales tool HTS can pitch to fleet clients**, and second an operations tool.
+- **Existing software:** they use **Bookar** (bookar.uk), UK garage management software, to book jobs and issue reports. Bookar covers online booking, job cards, digital vehicle health checks with photos, invoicing, CRM, WhatsApp and a phone web app. It does not advertise fleet management or a client portal.
+- **What technicians record now:** tyre condition, tread depth, pressure and torque values.
+- **Clients:** 73 fleet clients already.
+- **Asset mix:** HGVs, vans, tractors and telehandlers.
+- **History:** the business is new, so there is little or no old inspection history. Do not claim a long trading history. Do not build bulk import of old paper sheets.
+
+## What this means for the build
+1. **CAIRN sits beside Bookar, never replaces it.** No booking, invoicing or stock screens. Show job references "from Bookar" and a "Create job in Bookar" action. Note in the UI that live sync uses Bookar's export or API (to be confirmed with Bookar).
+2. **Sales features come first.** The demo must make a fleet manager want to sign with HTS within five minutes.
+3. **Prospect fleet check (headline feature).** HTS types in a prospect's registrations and gets an instant "fleet tyre risk preview" built from public DVSA MOT History data: next annual test dates, past tyre advisories and failures, and yearly mileage from odometer readings. It turns into a branded PDF HTS can send as a free audit to win the meeting. Demo uses built-in sample responses; live use needs a free DVSA MOT History API key.
+4. **No history at launch.** Forecasts start from DVSA mileage plus cohort averages, then sharpen with each inspection. Show "based on n readings" and the confidence band honestly.
+5. **Mixed assets.** Road vehicles (HGV, van) forecast by miles. Tractors and telehandlers forecast by engine hours, often work off-road on farms and building sites, and usually have no annual test. Support both.
+6. **Match what they record.** Inspection screen captures condition, tread, pressure and torque (as now), and adds tread at 3 points, DOT date code (tyre age) and the automatic re-torque follow-up.
+
+## Demo sections
+These names match the summary PDF already sent to HTS (`docs/HTS fleet tyre system summary.pdf`). Use exactly these names in the UI and keep each one doing what that PDF says.
+
+**A. To win contracts**
+1. **Pitch home:** HTS-branded first screen for a sales meeting. One page on what HTS offers a fleet, links to every other section, and a short guided tour.
+2. **Free fleet tyre check:** registrations in, risk preview from DVSA MOT History out (test due dates, past tyre advisories and failures, yearly mileage), plus a branded PDF report.
+3. **Client portal:** what a signed client logs into: their vehicles, condition of every tyre, what is due soon and rough cost, and the monthly compliance report (tread, pressure, tyre age, torque checks, defects) with records kept securely. New clients set up in minutes from their registrations.
+4. **Savings calculator:** client enters fleet size and yearly mileage, gets downtime and fuel saved. Every assumption editable and shown.
+
+**B. To run the work**
+5. **Live postcode map:** all client vehicles and due jobs on a live Highland map by postcode, coloured by priority, with suggested runs and the miles and fuel each run saves.
+6. **Fleet inspection:** fitter's phone/tablet screen for the fleet extras: axle diagram (HGV, van, tractor, telehandler layouts), tread at 3 points, tyre age (DOT code), re-torque reminder after every fitting. Large glove-friendly buttons. Works with no signal.
+7. **Callout triage:** out-of-hours call in (vehicle, location, problem), recommendation "go now" or "first thing in the morning" with the reason. Fixed safety rules always override.
+
+**C. To track the business**
+8. **Business dashboard:** planned against emergency jobs, miles per job, extra work raised, income from fleet clients, and a list of extra work spotted (alignment, eco tyres, retreads, farm tyre pressure advice).
+
+## Build order
+0. Shared made-up data generator (everything else reads from it).
+1. Live postcode map (section 5) first: it is the showpiece and proves the data and the route planner.
+2. Then sections 1, 2, 3, 4, 6, 7, 8.
+3. Offline support and final quality check last.
+
+## Rules the system must enforce
+- Tread: HGV/PSV 1mm across three-quarters of tread width, all the way round; cars/vans 1.6mm across central three-quarters.
+- Tyres over 10 years old banned on front steered axles of HGVs, buses, coaches and single wheels of minibuses.
+- Pressure and tread recorded at every safety inspection; repeat under-inflation opens an investigation.
+- Re-torque check after every wheel fitting (after 30 min standing or 40-80 km / 25-50 miles), recorded.
+- Records kept at least 15 months; tamper-evident (hash-chained) audit log.
+- Word compliance as "aligned with DVSA guidance", never "DVSA approved".
+
+## Forecasting and risk
+- Wear rate per tyre blends its own readings with a cohort average (same axle, asset type, tyre model): r = (n * r_tyre + k * r_cohort) / (n + k).
+- Road assets in mm per 1,000 miles; tractors and telehandlers in mm per 100 engine hours.
+- Wear by axle: drive fastest, steer moderate, trailer slowest.
+- Irregular wear: toe-out wears inner shoulder; toe-in gives outer-shoulder feathering. These trigger alignment alerts.
+- Risk = chance of failure (tread margin, age, damage, pressure) x consequence (axle position, load, remoteness / drive time from Invergordon). 0-100, with reasons in plain English.
+
+## Technology
+- One self-contained `index.html` (inline CSS and JS), plus only `sw.js` and `manifest.json` for offline. Build them in a `site/` folder.
+- This repo is PRIVATE (it holds the plan PDFs). Free GitHub Pages needs a public repo, so at deploy time publish only the `site/` files to a separate public repo `cairn-demo-site` (ask me to create it first). Made-up data only, always.
+- Map: MapLibre GL JS with OpenFreeMap tiles (style https://tiles.openfreemap.org/styles/liberty). Markers as map layers, not DOM markers. Show OSM attribution.
+- Routes: pre-compute real road routes and a drive-time matrix once (OSRM on an OpenStreetMap Scotland extract via Docker, or a few polite calls to the public demo server) and embed the results. Never call routing live from the page.
+- **Works offline (promised to HTS, must be real):** a small `sw.js` service worker and `manifest.json` next to `index.html` so the whole demo opens with no signal after the first visit. Fleet inspections save on the device and show a clear "saved, will sync when back in signal" queue that empties when online. Test this with the network switched off.
+- Map offline fallback: simple Highland outline with postcode areas if tiles fail.
+- Plain JavaScript, no build step. No API keys in the page.
+
+## Not in scope
+- No "snap the clipboard" or paper-sheet reading: HTS already records inspections digitally in Bookar.
+- Readings should come from Bookar where possible (export or API, to be confirmed). The CAIRN inspection screen is for fleet-specific extras (axle diagram, 3-point tread, tyre age, re-torque follow-up), not a duplicate of Bookar's health check.
+
+## Made-up data
+- Seeded generator so every number agrees across all screens.
+- 73 fictional fleet clients at realistic scale (roughly 400-600 assets): hauliers, fuel distributors, a council-type van fleet, farms and agricultural contractors, plant and construction firms with telehandlers.
+- Real Highland postcodes, towns and roads (IV, KW, PH areas).
+- Inspection history matches a business open since October 2026 (only a few months), plus DVSA-style mileage history for road vehicles.
+
+## Quality bar
+- Main content visible under 1.5 s on phone 4G; taps respond under 100 ms; zero layout shift; 60 fps map on a mid-range phone; file under 1.5 MB excluding map library and tiles.
+- Map-first operations layout; panels collapse. One red/amber/green scale everywhere. Filters by client, zone, priority, asset type.
+- Pitch screens look polished on a laptop or tablet in a meeting.
+- No placeholder text, stock icons or generic gradients. One typeface pair, one colour system, one spacing scale.
+- Every number tappable to show how it was worked out.
+- British units and spelling: mm, psi and bar, miles, engine hours, GBP, 24-hour times.
+- Designed loading, empty and error states. Works at 375 px wide and on large screens, light and dark.
+- Accessible: keyboard use, visible focus, WCAG 2.2 AA contrast.
+- Before calling it done: Lighthouse check, phone and desktop screenshots, full click-through of the pitch.
+
+## Working style
+- You are running as a cloud session that I follow from my phone. I cannot see a browser preview, so after each section take phone (375 px) and desktop screenshots with Playwright and show them to me.
+- Build one screen at a time and show it before moving on.
+- Commit to git after each working section. Deploy to GitHub Pages at the end, from my personal GitHub account (not a work account).
+- Effort switching is covered in the section below. Follow it exactly.
+
+## Effort level: when to tell me to switch
+You cannot change your own effort level. I change it by hand. So at each point below, STOP before writing any code, and send me only this message, then wait for me to reply "done":
+
+> ⚠️ SWITCH TO EXTRA-HIGH now, before I start <part>. Reply "done" when switched.
+
+When that part is finished and checked, send:
+
+> ✅ <part> done. SWITCH BACK TO HIGH. Reply "done" when switched.
+
+Switch to EXTRA-HIGH for:
+1. **Forecasting maths**: the wear-rate model (blending each tyre's own rate with its cohort rate), miles or engine hours to the legal limit, the risk score and its plain-English reasons.
+2. **Route planner**: postcode-zone batching, the "pull in if detour is under about 10 minutes" rule, the pre-computed drive-time matrix and route ordering on the live map.
+3. **Final quality check**: before deploying to GitHub Pages, a full review of every screen against the quality bar (performance, accessibility, offline behaviour, made-up data only, UK rules shown correctly).
+
+Everything else (layout, sections, made-up data, portal, PDFs, dashboard, offline) stays on HIGH. If a HIGH task turns out to need one of the three above, stop and ask me to switch first.
