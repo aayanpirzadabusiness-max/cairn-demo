@@ -49,6 +49,7 @@ This must be far beyond a dashboard demo (including our earlier SENTINEL demo). 
 9. **Field mode (Fleet inspection).** Works fully offline, one-handed, gloves on, big targets, high contrast for daylight; visible sync queue.
 
 Commercial-grade standard:
+- **Equal quality for both sides.** The HTS side (Live postcode map, Fleet inspection, Callout triage, Business dashboard) must be exactly as polished and complete as the client-facing side (Pitch home, Free fleet tyre check, Client portal, Savings calculator). HTS will show their own tools in pitches too. No section is a lighter version.
 - One design system: tokens for colour, type, spacing, radius, shadow, motion. Purposeful motion only (under 200 ms, respects reduced motion).
 - Command palette (Ctrl/Cmd+K) to jump to any client, vehicle or section; keyboard shortcuts on desktop.
 - Every state designed: loading skeletons, empty, error, offline, success.
