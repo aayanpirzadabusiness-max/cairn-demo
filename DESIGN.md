@@ -1,0 +1,103 @@
+# CAIRN design system
+
+The source of truth for how CAIRN looks, moves and speaks. Every screen is checked against this file before it is shown. Tokens live in the `DESIGN TOKENS` block at the top of `site/index.html`.
+
+Inputs: Aayan's references (`docs/references/`, A for calm restraint, B for clarity), the skills `ui-ux-pro-max` (style, palette, type and UX rules), `dataviz` (gauges, hero numbers, map colour), `design-system` (tokens), `ux-copy` (words), `web-animation-3d-library` (motion), then `design-critique` and `accessibility-review` on every screen.
+
+## 1. Idea
+
+**The Highlands at night, seen from the operations room.** The 3D Highland map is the stage. Panels float over it, translucent but high-contrast. Each panel leads with one hero number and the reason behind it. Colour is rare, so when red appears it means something.
+
+What a fleet manager should feel in five seconds: *"These people know where every one of my tyres is, and what needs doing first."*
+
+## 2. Two directions (pick one)
+
+Both share layout, spacing, motion, the risk scale and the vehicle drawings. They differ in mood, accent and type.
+
+| | **Firth** (recommended) | **Granite** |
+|---|---|---|
+| Mood | Deep firth water at night, calm and premium (ref A's restraint plus ref B's blue clarity) | Warm near-black stone. Industrial and road-sign plain |
+| Background | `#081419` | `#0D0E0E` |
+| Panels | `rgba(13,30,37,.86)` with 18 px blur | `rgba(24,25,26,.92)` with 8 px blur, almost solid |
+| Accent | Glacier `#46C8E2`, used once per view (selection, primary action, route glow) | None. Warm white `#F2EFE9` for selection; only risk colours carry hue |
+| Display type | Archivo Light 300, expanded 112 %, sentence case: big, light, elegant headings | Archivo SemiBold 680, condensed 74 %, upper case: road-sign headings |
+| Interface type | IBM Plex Sans | IBM Plex Mono (labels upper case, tracked) |
+| Figures | Archivo Light, tabular | Plex Mono, tabular |
+| Map | Teal land on black water, cyan-glow roads | Graphite land, warm-white roads |
+
+Only one direction ships. The other's tokens and font get deleted once Aayan picks. One typeface pair stays: Archivo plus Plex Sans, or Archivo plus Plex Mono.
+
+## 3. Colour
+
+- **Brand block** (`--brand-*`): swap HTS's real colours here in one change. Brand never carries risk meaning.
+- **Risk scale** (one red, amber and green, everywhere: map dots, status words, vehicle drawings, gauges):
+  - red `#FF6E61`: act now (breaks a fixed safety rule)
+  - amber `#F6B23C`: plan it (near the replacement point, repeat under-inflation, uneven wear, re-torque open, inspection overdue)
+  - green `#45D18C`: all clear
+  - Always paired with a word and a shape (red diamond, amber square, green circle). Never colour alone.
+- **Daylight theme** (`data-theme="light"`) for field use and bright rooms. Risk steps darken to `#C2312A`, `#985B00` and `#1F7A47` for contrast on white.
+- Contrast is measured, not guessed. On the Firth panel: text 14.7:1, secondary 8.8:1, tertiary 6.4:1, accent 8.4:1, red 6.0:1, amber 9.0:1, green 8.5:1. Granite is similar or higher. axe-core runs WCAG 2.2 AA on every test run.
+
+## 4. Type
+
+Scale is 1.25: 12, 13, 14, 15, 17, 20, 24, 30, 40, 52 and 72 px. Body is 15 px. Nothing smaller than 12 px.
+
+- `h1`: 52 px page title with a small timestamp under it (`.stamp`, 13 px).
+- `.hero-num`: 72 px, one per panel. Underlined because it is tappable.
+- `.label`: 12 px metadata.
+- Figures always use `font-variant-numeric: tabular-nums`.
+
+## 5. Space, shape, depth
+
+- Spacing runs on a 4 px base: 4, 8, 12, 16, 20, 24, 32, 40, 48 and 64.
+- Radius: 6 px for small things (plates, focus), 10 px for controls and rows, 16 px for panels. Nothing else.
+- Elevation `--e-1` for panels and `--e-2` for dialogs. Hairlines are `--hair` and `--hair-strong`. No other shadows.
+
+## 6. Components
+
+- **Panel**: translucent surface over the map or page.
+- **Focus panel**: the single most important number on the screen, with the vehicle drawing and the reason.
+- **Needs-action list**: 8 rule-based items (count, title, what to do, "Show vehicles"). A zero is muted, not green, so only real issues draw the eye.
+- **Hero number plus thin gauge**: 4 px track with five ticks under it (ref A).
+- **Status word**: risk colour, shape and plain words.
+- **Vehicle outline drawings**: side views drawn for CAIRN of a tractor unit, rigid, tanker, 8x4 tipper, tri-axle trailer, van, pick-up, tractor and telehandler. The affected axle lights in its risk colour with a soft glow. No stock icons anywhere.
+- **Number plate**: yellow UK-style rear plate for sample registrations; outlined chip for trailer IDs and fleet numbers.
+- **Stat chips along the map's bottom edge** (ref B): big figure with a label. Route chips (next job, miles on the run, fuel saved) arrive with the route planner.
+- **Rail**: slim numbered tiles 1 to 8 (A, B, C groups match the summary PDF). They open over the content on hover or focus to show the full section names. Unbuilt sections are dimmed, never labelled "Next".
+- **Command palette**: Ctrl/Cmd+K, plus `/` to open and number keys 1 to 8 to jump between sections.
+- **"How this was worked out" sheet**: every figure is a button that opens its working.
+
+## 7. Motion
+
+- Durations are 120 ms (hover, press) and 180 ms (panels, rail). Ease-out on enter, ease-in on exit.
+- Presenter mode choreography: panels assemble in sequence, 40 ms stagger, opacity and transform only.
+- Map camera: tilted 48° on desktop and 28° on phone. `flyTo` over 1.6 s when a vehicle is picked.
+- `prefers-reduced-motion`: no tilt, no flights, no stagger. Everything renders in its final state.
+
+## 8. Map
+
+- **Offline basemap, always present:** OpenStreetMap land polygons clipped to the Highlands, plus 21 real main roads (A9, A82, A835, A836 and more). The roads were routed once with OSRM and embedded in the page. Town labels are drawn to canvas, so no font server is needed.
+- **Online extras** when reachable: free Terrarium elevation tiles for hillshade and 3D terrain, then OpenFreeMap detail. They fail quietly back to the offline basemap.
+- Vehicles are a map layer (not DOM markers). Red sits on top, then amber, then green.
+- OSM and OSRM attribution are always shown.
+
+## 9. Words (ux-copy)
+
+- British English, plain words, sentence case (Granite upper-cases display text in CSS only).
+- Lead with what needs doing: "Needs action now", "Show vehicles", "Plan the change".
+- Empty states say what is empty and what to try: "No clients match. Clear the filter or try a town such as Wick or Portree."
+- Compliance is worded "aligned with DVSA guidance", never "DVSA approved".
+- Honesty: "Sample data", "Made-up", "Live sync to be confirmed with Bookar". Assumptions are labelled and editable. No invented statistics.
+
+## 10. Banned
+
+White card grids. Purple or blue gradients. Emoji or stock icons. A centred hero with three feature cards. Everything the same size. Tiny grey text. "Next" labels. Inter-only type. Random radii or shadows. Filler copy. Numbers with no meaning.
+
+## 11. Per-screen checklist
+
+1. One focal point, and the top of the screen says what needs action.
+2. Every number is tappable and shows its working.
+3. Risk colours only for risk, always with a word.
+4. 375 px and 1440 px screenshots, night and daylight.
+5. `design-critique`, then `accessibility-review` (axe-core in `npm test`), then fix and re-shoot.
+6. `npm test` passes (click-through, data consistency, WCAG scan) before every commit.

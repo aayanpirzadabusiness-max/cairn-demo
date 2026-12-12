@@ -1,59 +1,92 @@
-// Browser click-through: every built section loads without console errors at phone and desktop size.
+// Browser click-through: every built section loads without console errors at phone and desktop size,
+// in both design directions, and passes an automated WCAG 2.2 AA scan (axe-core).
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { startServer } from './server.mjs';
+import { chromium, prepareContext, isRealError } from './browser.mjs';
 
-const { chromium } = createRequire(import.meta.url)('playwright');
-
+const AXE = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
 const SIZES = [
   { name: 'phone', viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true },
   { name: 'desktop', viewport: { width: 1440, height: 900 } }
 ];
 
-test('shell, register, palette and client sheet work with no console errors', async () => {
+async function withPage(fn, opts = {}) {
   const { srv, url } = await startServer();
   const browser = await chromium.launch();
   try {
     for (const s of SIZES) {
-      const ctx = await browser.newContext(s);
-      const page = await ctx.newPage();
-      const errors = [];
-      page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
-      page.on('pageerror', (e) => errors.push(e.message));
-      await page.goto(url + '/#/register');
-      await page.waitForSelector('#regTable tbody tr');
-      // KPI figures agree with the data model
-      const totals = await page.evaluate(() => CAIRN.data.totals);
-      const clientsKpi = await page.textContent('[data-why="k-clients"]');
-      assert.equal(clientsKpi.trim(), String(totals.clients));
-      const rows = await page.$$eval('#regTable tbody tr', (r) => r.length);
-      assert.equal(rows, 73);
-      // No horizontal scroll at this width
-      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-      assert.ok(overflow <= 0, `${s.name} horizontal overflow ${overflow}px`);
-      // Tappable number explains itself
-      await page.click('[data-why="k-assets"]');
-      await page.waitForSelector('#whyDialog[open]');
-      assert.match(await page.textContent('#whyBody'), /engine hours/);
-      await page.keyboard.press('Escape');
-      // Filter
-      await page.fill('#regq', 'Tongue');
-      assert.ok((await page.$$eval('#regTable tbody tr', (r) => r.length)) >= 1);
-      await page.fill('#regq', '');
-      // Command palette finds a vehicle by registration and opens its client
-      const reg = await page.evaluate(() => CAIRN.data.assets.find((a) => a.reg).reg);
-      await page.keyboard.press('Control+k');
-      await page.waitForSelector('#palette[open]');
-      await page.fill('#paletteInput', reg.replace(' ', '').toLowerCase());
-      await page.keyboard.press('Enter');
-      await page.waitForSelector('#clientDialog[open] .asset-card.hl');
-      await page.keyboard.press('Escape');
-      assert.deepEqual(errors, [], `${s.name} console errors`);
-      await ctx.close();
+      for (const dir of opts.dirs || ['firth']) {
+        const ctx = await browser.newContext(s);
+        await prepareContext(ctx);
+        await ctx.addInitScript((d) => { try { localStorage.setItem('cairn-direction', d); } catch (e) {} }, dir);
+        const page = await ctx.newPage();
+        const errors = [];
+        page.on('console', (m) => { if (m.type() === 'error' && isRealError(m.text())) errors.push(m.text()); });
+        page.on('pageerror', (e) => errors.push(e.message));
+        await fn(page, url, `${s.name}/${dir}`);
+        assert.deepEqual(errors, [], `${s.name}/${dir} console errors`);
+        await ctx.close();
+      }
     }
-  } finally {
-    await browser.close();
-    srv.close();
-  }
+  } finally { await browser.close(); srv.close(); }
+}
+
+async function axeScan(page, label) {
+  await page.addScriptTag({ content: AXE });
+  const res = await page.evaluate(async () => {
+    const r = await window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] }, resultTypes: ['violations'] });
+    return r.violations.map((v) => `${v.id} (${v.impact}): ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`);
+  });
+  assert.deepEqual(res, [], `${label} axe violations`);
+}
+
+test('fleet register: actions, filters, palette, client sheet; no errors; WCAG AA scan', async () => {
+  await withPage(async (page, url, label) => {
+    await page.goto(url + '/#/register');
+    await page.waitForSelector('#clientRows .crow');
+    const facts = await page.evaluate(() => ({ red: CAIRN.facts.redAssets.length, clients: CAIRN.data.clients.length }));
+    assert.equal((await page.textContent('[data-why="need-now"]')).trim(), String(facts.red));
+    assert.equal(await page.$$eval('#clientRows .crow', (r) => r.length), facts.clients);
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    assert.ok(overflow <= 0, `${label} horizontal overflow ${overflow}px`);
+    // Every number explains itself
+    await page.click('[data-why="on-schedule"]');
+    await page.waitForSelector('#whyDialog[open]');
+    assert.match(await page.textContent('#whyBody'), /operator licence/);
+    await page.keyboard.press('Escape');
+    // Show vehicles for an issue filters the list
+    await page.click('[data-issue="steer10"]');
+    await page.waitForTimeout(800); // smooth scroll to the list
+    const n = await page.$$eval('#clientRows .crow', (r) => r.length);
+    assert.ok(n >= 1 && n < facts.clients);
+    await page.click('#clearIssue');
+    // Palette finds a vehicle by registration and opens its client
+    const reg = await page.evaluate(() => CAIRN.data.assets.find((a) => a.reg).reg);
+    await page.keyboard.press('Control+k');
+    await page.waitForSelector('#palette[open]');
+    await page.fill('#paletteInput', reg.replace(' ', '').toLowerCase());
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('#clientDialog[open] .asset-card.hl');
+    await page.keyboard.press('Escape');
+    await axeScan(page, label);
+  }, { dirs: ['firth', 'granite'] });
+});
+
+test('live postcode map: stage renders, colours match the facts, panels are accessible', async () => {
+  await withPage(async (page, url, label) => {
+    await page.goto(url + '/#/map');
+    await page.waitForFunction(() => window.CAIRN_MAP && window.CAIRN_MAP.loaded() && !document.getElementById('mapLoading'), null, { timeout: 15000 });
+    const counts = await page.evaluate(() => {
+      const f = window.CAIRN_MAP.getSource('assets')._data.features;
+      return { red: f.filter((x) => x.properties.level === 'red').length, total: f.length, factsRed: CAIRN.facts.redAssets.length, assets: CAIRN.data.assets.length };
+    });
+    assert.equal(counts.total, counts.assets);
+    assert.equal(counts.red, counts.factsRed);
+    // The same figure appears on the map chip and on the register hero
+    assert.equal((await page.textContent('.chips [data-why="m-red"]')).trim(), String(counts.factsRed));
+    await axeScan(page, label);
+  });
 });
