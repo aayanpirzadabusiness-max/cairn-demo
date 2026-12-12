@@ -765,6 +765,158 @@ dialog::backdrop { background: rgba(2,8,10,.62); }
   .ck-cta .btn { flex: 1 1 100%; }
 }
 
+/* ---------- Savings calculator ---------- */
+.sv-grid { display: grid; grid-template-columns: minmax(300px, 380px) minmax(0,1fr); gap: var(--s-4); align-items: start; }
+.sv-in { padding: var(--s-5) var(--s-6); display: grid; gap: var(--s-3); }
+.sv-h { font-weight: 600; color: var(--text); margin-top: var(--s-3); }
+.stp { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 4px 12px; }
+.stp label { font-size: var(--fs-14); color: var(--text); }
+.stp small { grid-column: 1 / -1; font-size: 12px; color: var(--text-3); margin-top: -2px; }
+.stp-c { display: flex; align-items: center; gap: 4px; }
+.stp-c .input { width: 76px; height: 44px; text-align: center; font-size: 16px; font-variant-numeric: tabular-nums; }
+.stp-b { width: 44px; height: 44px; border-radius: var(--r-2); border: 1px solid var(--hair-strong); background: transparent; color: var(--text); font-size: 20px; cursor: pointer; }
+.stp-b:hover { border-color: var(--accent); background: var(--accent-soft); }
+.sv-assume { margin-top: var(--s-3); padding-top: var(--s-3); border-top: 1px solid var(--hair); display: grid; gap: var(--s-2); font-size: var(--fs-13); color: var(--text-2); }
+.sv-assume .btn { justify-self: start; }
+.sv-out { display: grid; gap: var(--s-4); }
+.sv-hero { padding: var(--s-6); display: grid; gap: var(--s-3); background: radial-gradient(70% 100% at 0% 0%, rgba(69,209,140,.12), transparent 65%), var(--panel); }
+.sv-big { font-family: var(--font-num); font-weight: var(--num-weight); font-stretch: var(--num-stretch); font-size: clamp(56px, 7vw, 96px); line-height: .95; color: var(--risk-green); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.sv-say { font-size: var(--fs-17); color: var(--text-2); max-width: 52ch; line-height: 1.5; }
+.sv-bars { display: grid; gap: var(--s-3); margin-top: var(--s-3); }
+.svb { display: grid; grid-template-columns: 240px minmax(0,1fr) 110px; gap: var(--s-4); align-items: center; }
+.svb-l { font-size: var(--fs-14); color: var(--text); }
+.svb-t { height: 14px; border-radius: 7px; background: var(--hair); overflow: hidden; }
+.svb-t i { display: block; height: 100%; border-radius: 7px; transition: width 240ms var(--ease-out); }
+.svb-t .r { background: var(--risk-amber); } .svb-t .g { background: var(--risk-green); box-shadow: 0 0 12px var(--risk-green); }
+.svb-v { text-align: right; font-family: var(--font-num); font-size: var(--fs-20); color: var(--text); font-variant-numeric: tabular-nums; }
+.sv-table table { width: 100%; border-collapse: collapse; font-size: var(--fs-14); }
+.sv-table th { text-align: left; font-size: 12px; color: var(--text-2); font-weight: 600; padding: 10px var(--s-5); border-bottom: 1px solid var(--hair); }
+.sv-table td { padding: 12px var(--s-5); border-bottom: 1px solid var(--hair); font-variant-numeric: tabular-nums; color: var(--text); }
+.sv-table td small { color: var(--text-3); }
+.sv-table td b { color: var(--risk-green); font-weight: 600; }
+/* ---------- Fleet inspection ---------- */
+.in-head { align-items: center; }
+.in-net { display: flex; gap: var(--s-3); align-items: center; }
+.pill.net[data-state="offline"] { color: var(--risk-amber); border-color: var(--risk-amber); }
+.in-grid { display: grid; grid-template-columns: 300px minmax(0,1fr); gap: var(--s-4); align-items: start; margin-bottom: var(--s-4); }
+.in-list { overflow: hidden; }
+.in-run { height: 38px; font-size: var(--fs-13); max-width: 170px; }
+.in-vlist { max-height: 640px; overflow: auto; }
+.in-v { all: unset; box-sizing: border-box; display: grid; grid-template-columns: 70px minmax(0,1fr) auto; gap: 12px; align-items: center; width: 100%; padding: 10px 16px; border-top: 1px solid var(--hair); cursor: pointer; }
+.in-v > span { display: grid; gap: 3px; min-width: 0; }
+.in-v small { font-size: 12px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.in-v[aria-current="true"] { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }
+.in-v:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.in-done { font-style: normal; font-size: 12px; font-weight: 600; color: var(--risk-green); }
+.fm-veh { padding: var(--s-5) var(--s-6); display: grid; gap: var(--s-4); }
+.fm-vtop { display: flex; justify-content: space-between; gap: var(--s-4); align-items: center; flex-wrap: wrap; }
+.fm-client { font-size: var(--fs-17); font-weight: 600; color: var(--text); margin-top: var(--s-2); }
+.fm-body { display: grid; grid-template-columns: minmax(220px, 280px) minmax(0,1fr); gap: var(--s-6); align-items: start; }
+.fm-tip { font-size: 12px; color: var(--text-3); text-align: center; margin-top: 4px; }
+.fm-edit { display: grid; gap: var(--s-4); }
+.fm-pos { font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: var(--display-weight); font-size: var(--fs-30); color: var(--text); display: grid; gap: 2px; }
+.fm-pos small { font-family: var(--font-ui); font-size: var(--fs-13); color: var(--text-2); font-weight: 400; }
+.fm-tread { display: grid; gap: var(--s-2); }
+.fm-step { display: grid; grid-template-columns: 80px 60px minmax(0,1fr) 60px; gap: 10px; align-items: center; }
+.fm-psi { grid-template-columns: 80px 60px minmax(0,1fr) 60px auto; }
+.fm-l { font-size: var(--fs-15); font-weight: 600; color: var(--text); }
+.fm-b { width: 60px; height: 60px; border-radius: 14px; border: 1px solid var(--hair-strong); background: rgba(255,255,255,.04); color: var(--text); font-size: 28px; cursor: pointer; touch-action: manipulation; }
+.fm-b:active { background: var(--accent); color: var(--on-accent); }
+.fm-v { text-align: center; font-family: var(--font-num); font-weight: var(--num-weight); font-size: var(--fs-40); color: var(--text); font-variant-numeric: tabular-nums; }
+.fm-v small { font-size: var(--fs-14); color: var(--text-2); margin-left: 4px; }
+.fm-target { font-size: var(--fs-13); color: var(--text-2); white-space: nowrap; }
+.fm-cond { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip.big { min-height: 48px; padding: 10px 16px; font-size: var(--fs-14); }
+.fm-row { display: flex; flex-wrap: wrap; gap: var(--s-4); align-items: end; }
+.fm-dot { display: grid; gap: 4px; font-size: var(--fs-13); color: var(--text-2); }
+.fm-dot .input { width: 110px; height: 48px; font: 600 20px var(--font-display); letter-spacing: .1em; text-align: center; }
+.fm-fit { display: flex; gap: 10px; align-items: center; font-size: var(--fs-15); color: var(--text); min-height: 48px; }
+.fm-fit input { width: 26px; height: 26px; accent-color: var(--accent); }
+.fm-rules { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.fm-rules li { padding: 10px 14px; border-radius: var(--r-2); font-size: var(--fs-14); font-weight: 600; border: 1px solid var(--hair); }
+.fm-rules li[data-lv="red"] { color: var(--risk-red); background: var(--risk-red-soft); border-color: transparent; }
+.fm-rules li[data-lv="amber"] { color: var(--risk-amber); background: var(--risk-amber-soft); border-color: transparent; }
+.fm-rules li[data-lv="ok"] { color: var(--risk-green); }
+.fm-rules li[data-lv="info"] { color: var(--accent); }
+.fm-actions { display: flex; gap: var(--s-2); flex-wrap: wrap; }
+.fm-actions .btn { flex: 1 1 200px; }
+.fm-voice-note { font-size: 12px; color: var(--text-3); }
+.in-queue { padding: var(--s-5) var(--s-6); display: grid; gap: var(--s-3); }
+.iq-head { display: grid; gap: 2px; }
+.iq-head b { color: var(--text); font-size: var(--fs-15); }
+.iq-head span { font-size: var(--fs-13); color: var(--text-2); }
+.iq-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; }
+.iq-list li { display: grid; grid-template-columns: auto minmax(0,1fr) auto; gap: 10px; align-items: center; padding: 10px 12px; border: 1px solid var(--hair); border-radius: var(--r-2); font-size: var(--fs-13); color: var(--text-2); }
+.iq-list i { font-style: normal; font-weight: 600; color: var(--risk-green); }
+.iq-list li[data-s="wait"] i { color: var(--risk-amber); }
+/* ---------- Callout triage ---------- */
+.tr-grid { display: grid; grid-template-columns: minmax(300px, 420px) minmax(0,1fr); gap: var(--s-4); align-items: start; margin-bottom: var(--s-4); }
+.tr-in { padding: var(--s-5) var(--s-6); display: grid; gap: var(--s-2); }
+.tr-in .label { margin-top: var(--s-3); }
+.tr-in .input { height: 46px; font-size: 16px; }
+.tr-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.seg.big button { min-height: 44px; font-size: var(--fs-14); padding: 8px 14px; }
+.tr-card { padding: var(--s-6); display: grid; gap: var(--s-3); }
+.tr-card[data-v="now"] { background: radial-gradient(80% 100% at 0% 0%, var(--risk-red-soft), transparent 60%), var(--panel); border-color: color-mix(in oklab, var(--risk-red) 45%, var(--hair)); }
+.tr-card[data-v="morning"] { background: radial-gradient(80% 100% at 0% 0%, var(--risk-amber-soft), transparent 60%), var(--panel); }
+.tr-k { font-size: var(--fs-14); font-weight: 600; color: var(--text-2); }
+.tr-v { font-size: clamp(40px, 5vw, 64px); line-height: 1; }
+.tr-card[data-v="now"] .tr-v { color: var(--risk-red); } .tr-card[data-v="morning"] .tr-v { color: var(--risk-amber); }
+.tr-sub { font-size: var(--fs-15); color: var(--text-2); }
+.tr-art .vehicle-art { width: 100%; max-width: 380px; height: auto; }
+.tr-hard, .tr-why { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.tr-hard li { padding: 10px 14px; border-radius: var(--r-2); background: var(--risk-red-soft); color: var(--text); font-size: var(--fs-14); font-weight: 600; }
+.tr-why li { padding-left: 18px; position: relative; font-size: var(--fs-14); color: var(--text); }
+.tr-why li::before { content: ""; position: absolute; left: 2px; top: 8px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+.tr-risk { font-size: var(--fs-13); color: var(--text-2); }
+.tr-rows { display: grid; }
+.tr-row { display: grid; grid-template-columns: 110px auto minmax(0,1.4fr) minmax(0,1.2fr) minmax(0,1fr); gap: var(--s-4); align-items: center; padding: 10px var(--s-5); border-top: 1px solid var(--hair); font-size: var(--fs-13); color: var(--text-2); }
+.tr-row:first-child { border-top: 0; }
+.tr-row span:nth-child(3), .tr-row span:nth-child(4) { color: var(--text); }
+.tr-by { color: var(--text-3); }
+/* ---------- Business dashboard ---------- */
+.db-kpis { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: var(--s-4); margin-bottom: var(--s-4); }
+.db-k { padding: var(--s-5) var(--s-6); display: grid; gap: var(--s-2); align-content: start; }
+.db-n { font-family: var(--font-num); font-weight: var(--num-weight); font-stretch: var(--num-stretch); font-size: var(--fs-52); line-height: 1; color: var(--text); font-variant-numeric: tabular-nums; }
+.db-s { font-size: var(--fs-13); color: var(--text-2); line-height: 1.45; }
+.db-grid { display: grid; grid-template-columns: minmax(0,1.4fr) minmax(0,1fr); gap: var(--s-4); margin-bottom: var(--s-4); }
+.db-leg { display: flex; gap: 14px; align-items: center; font-size: var(--fs-13); color: var(--text-2); }
+.db-leg i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: -8px; }
+.db-leg .p { background: var(--accent); } .db-leg .e { background: var(--risk-amber); }
+.dbc { display: flex; align-items: stretch; gap: 8px; height: 240px; padding: var(--s-5); }
+.dbc-col { flex: 1; display: grid; grid-template-rows: minmax(0,1fr) auto auto; gap: 4px; min-width: 0; }
+.dbc-bar { display: flex; flex-direction: column-reverse; justify-content: flex-start; gap: 2px; }
+.dbc-bar i { display: block; border-radius: 3px; min-height: 0; }
+.dbc-bar .p { background: var(--accent); box-shadow: 0 0 10px rgba(70,200,226,.35); } .dbc-bar .e { background: var(--risk-amber); } .dbc-bar .c { background: color-mix(in oklab, var(--accent) 60%, transparent); border-top: 2px solid var(--accent); }
+.dbc-bar { flex-direction: column; justify-content: flex-end; }
+.dbc-n { text-align: center; font-family: var(--font-num); font-size: var(--fs-14); color: var(--text); }
+.dbc-x { text-align: center; font-size: 11px; color: var(--text-3); white-space: nowrap; overflow: hidden; }
+.db-up { margin-bottom: var(--s-4); }
+.up-grp { padding: var(--s-4) var(--s-5); border-top: 1px solid var(--hair); display: grid; gap: var(--s-2); }
+.up-grp:first-of-type { border-top: 0; }
+.up-head { display: flex; justify-content: space-between; gap: var(--s-3); flex-wrap: wrap; }
+.up-head b { color: var(--text); font-size: var(--fs-15); }
+.up-head span { font-size: var(--fs-13); color: var(--accent); }
+.up-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.up-list li { display: grid; grid-template-columns: auto minmax(0,1fr) minmax(0,1.4fr); gap: var(--s-3); align-items: center; font-size: var(--fs-13); color: var(--text); }
+.up-d { color: var(--text-2); }
+.up-more { color: var(--text-3) !important; display: block !important; }
+@media (max-width: 1100px) { .db-kpis { grid-template-columns: repeat(2, minmax(0,1fr)); } .db-grid, .sv-grid, .tr-grid { grid-template-columns: minmax(0,1fr); } .in-grid { grid-template-columns: minmax(0,1fr); } .in-vlist { display: flex; overflow-x: auto; max-height: none; } .in-v { flex: 0 0 240px; border-top: 0; border-right: 1px solid var(--hair); } }
+@media (max-width: 760px) {
+  .fm-body { grid-template-columns: minmax(0,1fr); }
+  .fm-twin { max-width: 320px; margin: 0 auto; width: 100%; }
+  .fm-step { grid-template-columns: 64px 56px minmax(0,1fr) 56px; gap: 6px; }
+  .fm-psi { grid-template-columns: 64px 56px minmax(0,1fr) 56px; }
+  .fm-psi .fm-target { grid-column: 1 / -1; }
+  .fm-b { width: 56px; height: 56px; }
+  .fm-veh, .in-queue, .tr-in, .tr-card, .sv-in, .sv-hero { padding: var(--s-4); }
+  .svb { grid-template-columns: minmax(0,1fr) auto; } .svb-t { grid-column: 1 / -1; grid-row: 2; }
+  .tr-row { grid-template-columns: minmax(0,1fr) auto; gap: 4px 12px; } .tr-row span:nth-child(n+3) { grid-column: 1 / -1; }
+  .up-list li { grid-template-columns: auto minmax(0,1fr); } .up-d { grid-column: 1 / -1; }
+  .db-kpis { grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: var(--s-2); } .db-n { font-size: var(--fs-30); } .db-k { padding: var(--s-4); }
+  .dbc { gap: 4px; padding: var(--s-4) var(--s-3); height: 200px; } .dbc-x { font-size: 9px; }
+}
+
 /* ==========================================================================
    MAP STAGE
    ========================================================================== */
@@ -2023,11 +2175,11 @@ var SECTIONS = [
   { no: 1, id: 'pitch', group: 'a', name: 'Pitch home', built: false },
   { no: 2, id: 'check', group: 'a', name: 'Free fleet tyre check', built: true },
   { no: 3, id: 'portal', group: 'a', name: 'Client portal', built: true },
-  { no: 4, id: 'savings', group: 'a', name: 'Savings calculator', built: false },
+  { no: 4, id: 'savings', group: 'a', name: 'Savings calculator', built: true },
   { no: 5, id: 'map', group: 'b', name: 'Live postcode map', built: true },
-  { no: 6, id: 'inspect', group: 'b', name: 'Fleet inspection', built: false },
-  { no: 7, id: 'triage', group: 'b', name: 'Callout triage', built: false },
-  { no: 8, id: 'dashboard', group: 'c', name: 'Business dashboard', built: false },
+  { no: 6, id: 'inspect', group: 'b', name: 'Fleet inspection', built: true },
+  { no: 7, id: 'triage', group: 'b', name: 'Callout triage', built: true },
+  { no: 8, id: 'dashboard', group: 'c', name: 'Business dashboard', built: true },
   { no: 'R', id: 'register', group: 'd', name: 'Fleet register', built: true }
 ];
 function renderNav() {
@@ -3195,6 +3347,268 @@ VIEWS.check = function (el) {
       try { navigator.clipboard.writeText(txt).then(function () { $('#auCopy', dlg).textContent = 'Copied'; }, function () { $('#auCopy', dlg).textContent = 'Copy not allowed here'; }); } catch (e) { $('#auCopy', dlg).textContent = 'Copy not allowed here'; }
     });
   }
+};
+
+
+/* ======================================================================
+   VIEW: Savings calculator
+   Every figure comes from inputs on the page or the shared "your figures".
+   ====================================================================== */
+var SAV = (function () { try { var s = JSON.parse(store('cairn-sav') || 'null'); if (s && s.mix) return s; } catch (e) {} return { mix: { HGV: 10, TRL: 8, LCV: 4, AGRI: 0, PLANT: 0 }, rate: 0.3, prevent: 60 }; })();
+var SAV_LABEL = { HGV: 'HGVs', TRL: 'Trailers', LCV: 'Vans and pick-ups', AGRI: 'Tractors', PLANT: 'Telehandlers' };
+var SAV_LOWER = { HGV: 'HGVs', TRL: 'trailers', LCV: 'vans and pick-ups', AGRI: 'tractors', PLANT: 'telehandlers' };
+var SAV_TYRE = { HGV: 'steer', TRL: 'trailer', LCV: 'front', AGRI: 'agrear', PLANT: 'tele' };
+VIEWS.savings = function (el) {
+  function calc() {
+    var rows = [], tot = { veh: 0, reactive: 0, planned: 0, avoided: 0, days: 0 };
+    Object.keys(SAV.mix).forEach(function (k) {
+      var nV = SAV.mix[k]; if (!nV) return;
+      var co = D.cohorts[SAV_TYRE[k]], tyre = co.price + co.fitting;
+      var fails = nV * SAV.rate, avoided = fails * SAV.prevent / 100;
+      var failCost = tyre + ASSUME.callout + ASSUME.dayOffRoad[k];
+      var reactive = fails * failCost, planned = avoided * tyre + (fails - avoided) * failCost;
+      rows.push({ k: k, nV: nV, tyre: tyre, fails: fails, avoided: avoided, failCost: failCost, reactive: reactive, planned: planned });
+      tot.veh += nV; tot.reactive += reactive; tot.planned += planned; tot.avoided += avoided; tot.days += avoided;
+    });
+    tot.saved = tot.reactive - tot.planned;
+    return { rows: rows, tot: tot };
+  }
+  function render() {
+    var C = calc(), T = C.tot, mx = Math.max(T.reactive, 1);
+    why('sv-saved', 'Saved a year with planned tyre care', '<p>For each vehicle type: tyre failures on the road a year (vehicles × your failure rate), the share planned inspections would catch (your figure), and the cost of each failure on the road (tyre and fitting, callout, a day off the road) against the same tyre changed on a planned visit.</p><table>' + C.rows.map(function (r) { return '<tr><td>' + SAV_LABEL[r.k] + ': ' + r.nV + ' × ' + SAV.rate + ' failures, ' + SAV.prevent + '% caught</td><td>' + fmtGBP(r.reactive - r.planned) + '</td></tr>'; }).join('') + '<tr><td>Total</td><td>' + fmtGBP(T.saved) + '</td></tr></table>');
+    $('#svOut').innerHTML =
+      '<div class="sv-hero panel"><p class="label">Saved a year with planned HTS tyre care</p><p class="sv-big">' + whyBtn('sv-saved', fmtGBP(T.saved)) + '</p>' +
+        '<p class="sv-say">' + n(T.avoided) + ' roadside tyre ' + plural(Math.round(T.avoided), 'failure', 'failures') + ' and about ' + n(T.days) + ' ' + plural(Math.round(T.days), 'day', 'days') + ' off the road avoided across ' + T.veh + ' vehicles. That is ' + fmtGBP(T.veh ? T.saved / T.veh : 0) + ' per vehicle a year.</p>' +
+        '<div class="sv-bars"><div class="svb"><span class="svb-l">Tyre failures dealt with on the road</span><span class="svb-t"><i class="r" style="width:' + (T.reactive / mx * 100) + '%"></i></span><span class="svb-v">' + fmtGBP(T.reactive) + '</span></div>' +
+          '<div class="svb"><span class="svb-l">With planned HTS inspections</span><span class="svb-t"><i class="g" style="width:' + (T.planned / mx * 100) + '%"></i></span><span class="svb-v">' + fmtGBP(T.planned) + '</span></div></div></div>' +
+      '<div class="panel sv-table"><div class="list-head"><h2>Where it comes from</h2><span class="stamp">A year, by vehicle type</span></div>' +
+        '<table class="stack"><thead><tr><th>Vehicles</th><th>Failures on the road</th><th>Caught by planned visits</th><th>Cost of one failure</th><th>Saved</th></tr></thead><tbody>' +
+        C.rows.map(function (r) { return '<tr><td>' + r.nV + ' ' + SAV_LOWER[r.k] + '</td><td>' + r.fails.toFixed(1) + '</td><td>' + r.avoided.toFixed(1) + '</td><td>' + fmtGBP(r.failCost) + '<small> vs ' + fmtGBP(r.tyre) + ' planned</small></td><td><b>' + fmtGBP(r.reactive - r.planned) + '</b></td></tr>'; }).join('') +
+        '</tbody></table></div>';
+    store('cairn-sav', JSON.stringify(SAV));
+  }
+  function stepper(id, label, val, min, max, step, unit) {
+    return '<div class="stp"><label for="' + id + '">' + label + '</label><div class="stp-c"><button class="stp-b" data-for="' + id + '" data-d="-' + step + '" aria-label="Less ' + label + '">−</button><input class="input" id="' + id + '" type="number" inputmode="decimal" min="' + min + '" max="' + max + '" step="' + step + '" value="' + val + '"><button class="stp-b" data-for="' + id + '" data-d="' + step + '" aria-label="More ' + label + '">+</button></div>' + (unit ? '<small>' + unit + '</small>' : '') + '</div>';
+  }
+  el.innerHTML =
+    '<header class="page-head"><div><h1>Savings calculator</h1><p class="ck-sub">Put a pounds figure on planned tyre care for any fleet. Every number below comes from the inputs on this page, so a transport manager can use their own.</p></div><p class="sample-note">Starting figures are assumptions, not measurements.</p></header>' +
+    '<div class="sv-grid"><section class="panel sv-in" aria-label="Your fleet and figures">' +
+      '<p class="sv-h">Your fleet</p>' + Object.keys(SAV.mix).map(function (k) { return stepper('sv-' + k, SAV_LABEL[k], SAV.mix[k], 0, 500, 1); }).join('') +
+      '<p class="sv-h">Your figures</p>' +
+      stepper('sv-rate', 'Tyre failures on the road', SAV.rate, 0, 5, 0.05, 'per vehicle a year without planned checks') +
+      stepper('sv-prev', 'Caught by planned inspections', SAV.prevent, 0, 100, 5, 'per cent') +
+      '<div class="sv-assume"><p>Also uses: a day off the road (' + fmtGBP(ASSUME.dayOffRoad.HGV) + ' for an HGV), callout ' + fmtGBP(ASSUME.callout) + ', and tyre prices.</p><button class="btn small" id="svAssume">Change these figures</button></div>' +
+    '</section><section id="svOut" class="sv-out" aria-live="polite"></section></div>';
+  function read() {
+    Object.keys(SAV.mix).forEach(function (k) { SAV.mix[k] = Math.max(0, Math.round(+$('#sv-' + k).value || 0)); });
+    SAV.rate = Math.max(0, +$('#sv-rate').value || 0); SAV.prevent = Math.max(0, Math.min(100, +$('#sv-prev').value || 0));
+    render();
+  }
+  el.addEventListener('input', function (e) { if (e.target.matches('.sv-in input')) read(); });
+  el.addEventListener('click', function (e) {
+    var b = e.target.closest('.stp-b'); if (!b) return;
+    var inp = $('#' + b.getAttribute('data-for')), d = parseFloat(b.getAttribute('data-d')), v = Math.round(((+inp.value || 0) + d) * 100) / 100;
+    inp.value = Math.max(+inp.min, Math.min(+inp.max, v)); read();
+  });
+  $('#svAssume').addEventListener('click', function () { assumptionsSheet(function () { route(); }); });
+  render();
+};
+
+/* ======================================================================
+   VIEW: Fleet inspection (field mode)
+   ====================================================================== */
+var INSP = { run: 0, asset: null, tyre: null, edits: {}, offline: false };
+function inspQueue() { try { return JSON.parse(store('cairn-queue') || '[]'); } catch (e) { return []; } }
+function setQueue(q) { store('cairn-queue', JSON.stringify(q)); }
+VIEWS.inspect = function (el) {
+  var runs = PLAN.get().runs, rn = runs[INSP.run] || runs[0], list = rn.vehicles;
+  if (!INSP.asset || list.indexOf(D.assetById[INSP.asset]) < 0) INSP.asset = list[0].id;
+  var hasVoice = !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+  el.innerHTML =
+    '<header class="page-head in-head"><div><h1>Fleet inspection</h1><p class="stamp"><span>' + esc(rn.zoneName) + ' run</span><span>' + list.length + ' vehicles</span><span>Field mode: big targets, works with no signal</span></p></div>' +
+      '<div class="in-net"><span class="pill net" id="inNet" data-state="' + (INSP.offline ? 'offline' : 'online') + '"><span>' + (INSP.offline ? 'No signal' : 'Online') + '</span></span><button class="btn small" id="inSig" aria-pressed="' + INSP.offline + '">' + (INSP.offline ? 'Signal back' : 'Try with no signal') + '</button></div></header>' +
+    '<div class="in-grid">' +
+      '<aside class="panel in-list" aria-label="Vehicles on the run"><div class="panel-head"><span class="label">On this run</span><select class="input in-run" id="inRun" aria-label="Choose run">' + runs.map(function (r, i) { return '<option value="' + i + '"' + (i === INSP.run ? ' selected' : '') + '>' + esc(r.zoneName) + '</option>'; }).join('') + '</select></div><div class="in-vlist" id="inVlist"></div></aside>' +
+      '<section class="in-main" id="inMain"></section>' +
+    '</div>' +
+    '<section class="panel in-queue" aria-live="polite" id="inQueue"></section>';
+  function vlist() {
+    var q = inspQueue();
+    $('#inVlist').innerHTML = list.map(function (a) {
+      var done = q.some(function (x) { return x.asset === a.id; }), c = D.clientById[a.clientId];
+      return '<button class="in-v" data-a="' + a.id + '" aria-current="' + (a.id === INSP.asset) + '">' + vehicleArt(a.type, litFor(a.id), 70) + '<span><span class="reg' + (a.reg ? '' : ' id') + '">' + esc(a.ident) + '</span><small>' + esc(c.name) + '</small></span><i class="in-done">' + (done ? (INSP.offline ? 'Saved' : 'Done') : '') + '</i></button>';
+    }).join('');
+  }
+  function edits(t) { return INSP.edits[t.id] || (INSP.edits[t.id] = (function () { var r = lastReading(t); return { tread: r ? r.tread.slice() : [t.newMm, t.newMm, t.newMm].map(function (x) { return x - 1; }), psi: r ? r.psi : t.targetPsi, cond: 'Good', dot: t.dot, fitted: false, touched: false }; })()); }
+  function rules(t, e, a) {
+    var out = [], min = Math.min.apply(null, e.tread), wk = +e.dot.slice(0, 2), yr = 2000 + +e.dot.slice(2), age = (TODAY - (U.day(yr + '-01-01') + (wk - 1) * 7)) / 365.25;
+    if (t.legalMm !== null && min < t.legalMm) out.push(['red', 'Below the ' + t.legalMm + ' mm legal limit: vehicle off the road until changed']);
+    else if (min <= t.policyMm) out.push(['amber', 'At or below the ' + t.policyMm + ' mm replacement point: change it today or book it']);
+    if (Math.max.apply(null, e.tread) - min >= 1.2) out.push(['amber', 'Uneven wear across the tread: alignment check added']);
+    if (e.psi < t.targetPsi * 0.9) out.push(['amber', 'Under-inflated: ' + e.psi + ' against ' + t.targetPsi + ' psi. Check valve, rim and for a puncture']);
+    if (a.cls === 'HGV' && t.role === 'steer' && age >= 10) out.push(['red', 'Steer tyre over 10 years old (' + age.toFixed(1) + '): banned on this axle']);
+    if (/bulge|Cut/.test(e.cond)) out.push(['red', e.cond + ': off the road until checked']);
+    if (e.fitted) out.push(['info', 'Re-torque reminder set: check at ' + (D.torque[a.cls] || 600) + ' Nm after 30 min standing or 25 to 50 miles']);
+    return { list: out, age: age };
+  }
+  function main() {
+    var a = D.assetById[INSP.asset], c = D.clientById[a.clientId], tyres = a.tyreIds.map(function (id) { return D.tyreById[id]; });
+    if (!INSP.tyre || a.tyreIds.indexOf(INSP.tyre) < 0) INSP.tyre = tyres[0].id;
+    var t = D.tyreById[INSP.tyre], e = edits(t), R = rules(t, e, a), doneN = tyres.filter(function (x) { return INSP.edits[x.id] && INSP.edits[x.id].touched; }).length;
+    var tread = function (i, lab) { return '<div class="fm-step"><span class="fm-l">' + lab + '</span><button class="fm-b" data-tr="' + i + '" data-d="-0.1" aria-label="' + lab + ' tread down">−</button><output class="fm-v" id="fmT' + i + '">' + e.tread[i].toFixed(1) + '<small>mm</small></output><button class="fm-b" data-tr="' + i + '" data-d="0.1" aria-label="' + lab + ' tread up">+</button></div>'; };
+    $('#inMain').innerHTML =
+      '<div class="panel fm-veh"><div class="fm-vtop"><div>' + plate(a) + '<p class="fm-client">' + esc(c.name) + ' · ' + esc(c.town) + '</p><p class="stamp">' + esc(a.typeLabel) + ' · ' + doneN + ' of ' + tyres.length + ' tyres checked</p></div>' + vehicleArt(a.type, null, 200) + '</div>' +
+        '<div class="fm-body"><div class="fm-twin">' + axleDiagram(a, t.id) + '<p class="fm-tip">Tap a tyre</p></div>' +
+        '<div class="fm-edit"><p class="fm-pos">' + esc(t.posLabel) + '<small>' + esc(t.size) + ' · ' + esc(t.model) + '</small></p>' +
+          '<div class="fm-tread">' + tread(0, 'Inner') + tread(1, 'Centre') + tread(2, 'Outer') + '</div>' +
+          '<div class="fm-step fm-psi"><span class="fm-l">Pressure</span><button class="fm-b" data-psi="-1" aria-label="Pressure down">−</button><output class="fm-v" id="fmP">' + e.psi + '<small>psi</small></output><button class="fm-b" data-psi="1" aria-label="Pressure up">+</button><span class="fm-target">Target ' + t.targetPsi + '</span></div>' +
+          '<div class="fm-cond" role="group" aria-label="Condition">' + ['Good', 'Uneven wear', 'Cut', 'Sidewall bulge', 'Puncture repaired'].map(function (x) { return '<button class="chip big" data-cond="' + x + '" aria-pressed="' + (e.cond === x) + '">' + x + '</button>'; }).join('') + '</div>' +
+          '<div class="fm-row"><label class="fm-dot" for="fmDot">DOT date code<input class="input" id="fmDot" inputmode="numeric" maxlength="4" value="' + esc(e.dot) + '"><small>' + R.age.toFixed(1) + ' years old</small></label>' +
+            '<label class="fm-fit"><input type="checkbox" id="fmFit"' + (e.fitted ? ' checked' : '') + '> New tyre fitted today</label></div>' +
+          '<ul class="fm-rules">' + (R.list.length ? R.list.map(function (x) { return '<li data-lv="' + x[0] + '">' + esc(x[1]) + '</li>'; }).join('') : '<li data-lv="ok">Within limits</li>') + '</ul>' +
+          '<div class="fm-actions"><button class="btn big primary" id="fmNext">Save tyre, next</button><button class="btn big" id="fmFinish">Finish vehicle</button></div>' +
+          (hasVoice ? '<button class="btn small" id="fmVoice">Speak readings</button>' : '<p class="fm-voice-note">Voice entry ("inner 8.2, centre 8.4, outer 8.1") works in Chrome on Android. It is not available in this preview.</p>') +
+        '</div></div></div>';
+    bind();
+  }
+  function queue() {
+    var q = inspQueue();
+    $('#inQueue').innerHTML = '<div class="iq-head"><b>' + (q.length ? (INSP.offline ? q.length + ' ' + plural(q.length, 'inspection') + ' saved on this phone' : q.length + ' ' + plural(q.length, 'inspection') + ' synced') : 'Nothing saved yet') + '</b><span>' + (INSP.offline ? 'They sync to HTS by themselves when signal comes back. Nothing is lost.' : 'Readings go straight to the client portal and the monthly report.') + '</span></div>' +
+      (q.length ? '<ol class="iq-list">' + q.slice().reverse().map(function (x) { return '<li data-s="' + (INSP.offline || x.pending ? 'wait' : 'ok') + '"><span class="reg' + (/^[A-Z]{2}\d{2}/.test(x.ident) ? '' : ' id') + '">' + esc(x.ident) + '</span><span>' + x.tyres + ' tyres · ' + esc(x.time) + '</span><i>' + (INSP.offline || x.pending ? 'Waiting for signal' : 'Synced') + '</i></li>'; }).join('') + '</ol>' : '');
+  }
+  function bind() {
+    var a = D.assetById[INSP.asset], t = D.tyreById[INSP.tyre], e = edits(t);
+    $all('.ad-tyre', el).forEach(function (g) { var go = function () { INSP.tyre = g.getAttribute('data-tyre'); main(); }; g.addEventListener('click', go); g.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); go(); } }); });
+    $all('[data-tr]', el).forEach(function (b) { b.addEventListener('click', function () { var i = +b.getAttribute('data-tr'); e.tread[i] = Math.max(0, Math.round((e.tread[i] + +b.getAttribute('data-d')) * 10) / 10); e.touched = true; main(); }); });
+    $all('[data-psi]', el).forEach(function (b) { b.addEventListener('click', function () { e.psi = Math.max(0, e.psi + +b.getAttribute('data-psi')); e.touched = true; main(); }); });
+    $all('[data-cond]', el).forEach(function (b) { b.addEventListener('click', function () { e.cond = b.getAttribute('data-cond'); e.touched = true; main(); }); });
+    $('#fmDot').addEventListener('change', function (ev) { if (/^\d{4}$/.test(ev.target.value)) { e.dot = ev.target.value; e.touched = true; main(); } });
+    $('#fmFit').addEventListener('change', function (ev) { e.fitted = ev.target.checked; e.touched = true; main(); });
+    $('#fmNext').addEventListener('click', function () { e.touched = true; var i = a.tyreIds.indexOf(t.id); INSP.tyre = a.tyreIds[(i + 1) % a.tyreIds.length]; main(); });
+    $('#fmFinish').addEventListener('click', function () {
+      var q = inspQueue().filter(function (x) { return x.asset !== a.id; }), now = new Date();
+      q.push({ asset: a.id, ident: a.ident, tyres: a.tyreIds.length, time: ('0' + now.getHours()).slice(-2) + ':' + ('0' + now.getMinutes()).slice(-2), pending: INSP.offline });
+      setQueue(q); var i = list.indexOf(a); INSP.asset = list[(i + 1) % list.length].id; INSP.tyre = null; vlist(); main(); queue();
+    });
+  }
+  $('#inVlist').addEventListener('click', function (ev) { var b = ev.target.closest('.in-v'); if (!b) return; INSP.asset = b.getAttribute('data-a'); INSP.tyre = null; vlist(); main(); });
+  $('#inRun').addEventListener('change', function (ev) { INSP.run = +ev.target.value; INSP.asset = null; route(); });
+  $('#inSig').addEventListener('click', function () {
+    INSP.offline = !INSP.offline;
+    if (!INSP.offline) { var q = inspQueue(); q.forEach(function (x) { x.pending = false; }); setQueue(q); }
+    route();
+  });
+  vlist(); main(); queue();
+};
+
+/* ======================================================================
+   VIEW: Callout triage
+   Fixed safety rules decide first; then distance, risk and tomorrow's runs.
+   ====================================================================== */
+var TRI = { asset: null, problem: 'Puncture, tyre deflating', where: 'safe', loaded: 'yes', time: '22:40' };
+var PROBLEMS = ['Puncture, tyre deflating', 'Tyre blown', 'Sidewall bulge or damage', 'Low pressure warning', 'Vibration or noise', 'Wheel nut concern'];
+VIEWS.triage = function (el) {
+  var far = D.assets.filter(function (a) { return a.cls === 'HGV'; }).sort(function (x, y) { var dx = DRIVE.districts[districtOf(x)], dy = DRIVE.districts[districtOf(y)]; return (dy ? dy.min : 0) - (dx ? dx.min : 0); });
+  if (!TRI.asset) TRI.asset = far[3].id;
+  var opts = D.assets.slice().sort(function (x, y) { return (D.clientById[x.clientId].name + x.ident).localeCompare(D.clientById[y.clientId].name + y.ident); });
+  el.innerHTML =
+    '<header class="page-head"><div><h1>Callout triage</h1><p class="ck-sub">For calls out of hours. Enter the vehicle, where it is and the problem. CAIRN recommends going now or first thing in the morning, with the reason. Fixed safety rules always win.</p></div></header>' +
+    '<div class="tr-grid"><section class="panel tr-in" aria-label="The call">' +
+      '<label class="label" for="trAsset">Vehicle</label><select class="input" id="trAsset">' + opts.map(function (a) { return '<option value="' + a.id + '"' + (a.id === TRI.asset ? ' selected' : '') + '>' + esc(a.ident) + ' · ' + esc(D.clientById[a.clientId].name) + '</option>'; }).join('') + '</select>' +
+      '<p class="label">Problem</p><div class="tr-chips" role="group" aria-label="Problem">' + PROBLEMS.map(function (p) { return '<button class="chip big" data-pb="' + esc(p) + '" aria-pressed="' + (p === TRI.problem) + '">' + esc(p) + '</button>'; }).join('') + '</div>' +
+      '<p class="label">Where is it stopped?</p><div class="seg big" role="group" aria-label="Where"><button data-where="safe" aria-pressed="' + (TRI.where === 'safe') + '">Safe: yard, layby or verge</button><button data-where="unsafe" aria-pressed="' + (TRI.where === 'unsafe') + '">Live lane or unsafe</button></div>' +
+      '<p class="label">Loaded?</p><div class="seg big" role="group" aria-label="Loaded"><button data-ld="yes" aria-pressed="' + (TRI.loaded === 'yes') + '">Loaded</button><button data-ld="no" aria-pressed="' + (TRI.loaded === 'no') + '">Empty</button></div>' +
+      '<label class="label" for="trTime">Time of call</label><input class="input" id="trTime" type="time" value="' + TRI.time + '">' +
+    '</section><section class="tr-out" id="trOut" aria-live="polite"></section></div>' +
+    '<section class="panel tr-recent"><div class="list-head"><h2>Recent callouts</h2><span class="stamp">' + D.callouts.length + ' since ' + dLong(D.meta.opened) + '</span></div><div class="tr-rows">' +
+      D.callouts.slice().reverse().slice(0, 8).map(function (co) { var a = D.assetById[co.assetId], c = D.clientById[co.clientId]; return '<div class="tr-row"><span class="tnum">' + dShort(co.date) + ' ' + co.time + '</span><span class="reg' + (a.reg ? '' : ' id') + '">' + esc(a.ident) + '</span><span>' + esc(c.name) + ', ' + esc(c.town) + '</span><span>' + esc(co.problem) + '</span><span class="tr-by">' + esc(fitterName(co.fitter)) + (co.outOfHours ? ' · out of hours' : '') + '</span></div>'; }).join('') + '</div></section>';
+  function decide() {
+    var a = D.assetById[TRI.asset], c = D.clientById[a.clientId], dk = c.districtKey, dr = DRIVE.districts[dk], fa = FC.asset(a.id);
+    var hh = +TRI.time.slice(0, 2), night = hh >= 20 || hh < 6;
+    var hard = [], why2 = [], verdict;
+    if (TRI.where === 'unsafe') hard.push('Stopped in a live lane or unsafe place: go now. Tell the driver to get everyone out behind the barrier and call 999 if it is a danger to traffic.');
+    if (TRI.problem === 'Wheel nut concern') hard.push('Wheel nut concern: the vehicle must not move until the wheel is checked and re-torqued.');
+    if (TRI.problem === 'Tyre blown' && a.cls === 'HGV') hard.push('Blown tyre on an HGV: it cannot be driven on. A twin may hide damage to its partner.');
+    if (TRI.problem === 'Sidewall bulge or damage') hard.push('Sidewall bulge: risk of sudden failure. Do not drive until checked.');
+    var runIdx = -1; PLAN.get().runs.forEach(function (r, i) { if (r.seq.indexOf(dk) >= 0) runIdx = i; });
+    if (hard.length) verdict = 'now';
+    else {
+      if (TRI.problem === 'Low pressure warning' || TRI.problem === 'Vibration or noise') why2.push('Problem can usually wait if the vehicle is parked safely and not moved');
+      if (TRI.problem === 'Puncture, tyre deflating') why2.push(TRI.loaded === 'yes' ? 'Loaded and deflating: the load may be time-critical' : 'Empty and parked safely: the tyre can be changed in daylight');
+      if (dr) why2.push(driveTxt(dk) + ' each way from Invergordon' + (night && dr.min > 75 ? ': a long night drive on Highland roads' : ''));
+      if (runIdx >= 0) why2.push('Already on tomorrow\'s ' + PLAN.get().runs[runIdx].zoneName + ' run: no extra trip needed');
+      var urgent = (TRI.problem === 'Puncture, tyre deflating' && TRI.loaded === 'yes') || TRI.problem === 'Tyre blown';
+      verdict = urgent && !(night && dr && dr.min > 120) ? 'now' : 'morning';
+      if (urgent && verdict === 'morning') why2.push('Urgent, but over 2 hours away at night: first van out at 06:00, driver to stay with the vehicle somewhere safe');
+    }
+    var cost = ASSUME.callout + (dr ? dr.mi * 2 / ASSUME.mpg * 4.546 * ASSUME.fuel : 0);
+    $('#trOut').innerHTML = '<div class="panel tr-card" data-v="' + verdict + '"><p class="tr-k">' + (hard.length ? 'Safety rule applies' : 'Recommendation') + '</p><h2 class="tr-v">' + (verdict === 'now' ? 'Go now' : 'First thing in the morning') + '</h2>' +
+      '<p class="tr-sub">' + esc(a.ident) + ' · ' + esc(c.name) + ', ' + esc(c.town) + (dr ? ' · ' + driveTxt(dk) + ', ' + dr.mi + ' miles from the workshop' : '') + '</p>' +
+      '<div class="tr-art">' + vehicleArt(a.type, litFor(a.id), 320) + '</div>' +
+      (hard.length ? '<ul class="tr-hard">' + hard.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '') +
+      (why2.length ? '<ul class="tr-why">' + why2.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '') +
+      '<dl class="vc-facts tr-facts"><div><dt>Send</dt><dd>' + (verdict === 'now' ? 'Mobile unit 1, on call' : 'First van, 06:00') + '</dd></div><div><dt>Arrives about</dt><dd>' + (dr ? (verdict === 'now' ? addMin(TRI.time, dr.min + 15) : addMin('06:00', dr.min + 15)) : '–') + '</dd></div><div><dt>Trip cost (your figures)</dt><dd>' + fmtGBP(cost) + '</dd></div></dl>' +
+      '<p class="tr-risk">Vehicle risk score ' + fa.score + ' of 100' + (fa.why[0] ? ': ' + esc(fa.why[0]) : '') + '</p>' +
+      '<div class="vc-actions"><button class="btn primary" id="trBook">Create job in Bookar</button></div><p class="vc-note" id="trNote" hidden></p></div>';
+    $('#trBook').addEventListener('click', function () { $('#trNote').hidden = false; $('#trNote').textContent = 'Callout job drafted for Bookar: ' + a.ident + ', ' + TRI.problem.toLowerCase() + ', ' + (verdict === 'now' ? 'go now' : 'first thing') + '. Live sync to be confirmed with Bookar.'; this.disabled = true; this.textContent = 'Job drafted'; });
+  }
+  function addMin(hm, m) { var t = +hm.slice(0, 2) * 60 + +hm.slice(3) + Math.round(m); t = ((t % 1440) + 1440) % 1440; return ('0' + Math.floor(t / 60)).slice(-2) + ':' + ('0' + t % 60).slice(-2); }
+  el.addEventListener('click', function (e) {
+    var b;
+    if ((b = e.target.closest('[data-pb]'))) { TRI.problem = b.getAttribute('data-pb'); $all('[data-pb]', el).forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); decide(); }
+    if ((b = e.target.closest('[data-where]'))) { TRI.where = b.getAttribute('data-where'); $all('[data-where]', el).forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); decide(); }
+    if ((b = e.target.closest('[data-ld]'))) { TRI.loaded = b.getAttribute('data-ld'); $all('[data-ld]', el).forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); decide(); }
+  });
+  $('#trAsset').addEventListener('change', function (e) { TRI.asset = e.target.value; decide(); });
+  $('#trTime').addEventListener('change', function (e) { TRI.time = e.target.value || '22:40'; decide(); });
+  decide();
+};
+
+/* ======================================================================
+   VIEW: Business dashboard
+   ====================================================================== */
+VIEWS.dashboard = function (el) {
+  var weeks = Math.ceil((TODAY - D.meta.openedDay + 1) / 7), W = [];
+  for (var i = 0; i < weeks; i++) W.push({ planned: 0, emergency: 0, clients: 0, start: D.meta.openedDay + i * 7 });
+  D.jobs.forEach(function (j) { var k = Math.floor((j.day - D.meta.openedDay) / 7); if (W[k] && j.kind === 'planned') W[k].planned++; });
+  D.callouts.forEach(function (co) { var k = Math.floor((co.day - D.meta.openedDay) / 7); if (W[k]) W[k].emergency++; });
+  D.clients.forEach(function (c) { var k = Math.floor((U.day(c.joined) - D.meta.openedDay) / 7); if (W[k]) W[k].clients++; });
+  var planned = D.jobs.filter(function (j) { return j.kind === 'planned'; }), emerg = D.callouts;
+  var share = Math.round(planned.length / (planned.length + emerg.length) * 100);
+  var miP = planned.reduce(function (s, j) { return s + 2 * mMi('BASE', D.clientById[j.clientId].districtKey); }, 0), miE = emerg.reduce(function (s, co) { return s + 2 * mMi('BASE', D.clientById[co.clientId].districtKey); }, 0);
+  var perP = planned.reduce(function (s, j) { return s + j.assets; }, 0);
+  var income = D.fittings.reduce(function (s, f) { var co = D.cohorts[D.tyreById[f.tyreId].role]; return s + co.price + co.fitting; }, 0);
+  var upsell = [];
+  D.assets.forEach(function (a) { (FACTS.byAsset[a.id] || []).forEach(function (x) { if (x.key === 'shoulder') upsell.push({ kind: 'Alignment check', a: a, d: x.detail, v: 95 }); }); });
+  var g = FC.get();
+  D.assets.forEach(function (a) { a.tyreIds.forEach(function (id) { var f = g.byTyre[id]; if (!f.none && f.p50 <= 60 && /drive|trailer/.test(f.t.role)) upsell.push({ kind: 'Retread instead of new', a: a, d: f.t.posLabel + ', due in ' + daysTxt(f.p50), v: Math.round(D.cohorts[f.t.role].price * 0.3) }); }); });
+  D.clients.filter(function (c) { return c.segment === 'agri'; }).forEach(function (c) { upsell.push({ kind: 'Farm tyre pressure advice', a: D.assetById[c.assetIds[0]], d: c.name + ': road and field pressures for ' + c.assetIds.length + ' machines', v: 0 }); });
+  var byKind = {}; upsell.forEach(function (u) { (byKind[u.kind] = byKind[u.kind] || []).push(u); });
+  var mx = Math.max.apply(null, W.map(function (w) { return w.planned + w.emergency; }).concat([1]));
+  var cum = 0;
+  why('db-share', 'Planned share of jobs', '<p>Planned visits against emergency callouts since HTS opened. Planned work is cheaper to run and is what the forecasts aim to grow.</p><table><tr><td>Planned visits</td><td>' + planned.length + '</td></tr><tr><td>Emergency callouts</td><td>' + emerg.length + '</td></tr></table>');
+  why('db-miles', 'Miles per job', '<p>Return road distance from the HTS workshop to each client\'s postcode district, routed with OSRM. Planned visits cover several vehicles in one trip.</p><table><tr><td>Per planned visit</td><td>' + n(miP / planned.length) + ' miles, ' + (perP / planned.length).toFixed(1) + ' vehicles</td></tr><tr><td>Per vehicle on planned visits</td><td>' + n(miP / perP) + ' miles</td></tr><tr><td>Per callout</td><td>' + n(miE / emerg.length) + ' miles, 1 vehicle</td></tr></table>');
+  why('db-income', 'Tyre sales and fitting', '<p>Tyres fitted by HTS for fleet clients since ' + dLong(D.meta.opened) + ', at the list price and fitting charge in CAIRN for each tyre type. An estimate: real figures come from Bookar invoices.</p><table><tr><td>Tyres fitted</td><td>' + D.fittings.length + '</td></tr><tr><td>Estimated value</td><td>' + fmtGBP(income) + '</td></tr></table>');
+  el.innerHTML =
+    '<header class="page-head"><div><h1>Business dashboard</h1><p class="stamp"><span>Since HTS opened on ' + dLong(D.meta.opened) + '</span><span>' + weeks + ' weeks</span><span>Sample data</span></p></div></header>' +
+    '<section class="db-kpis">' +
+      '<div class="panel db-k"><p class="label">Planned share of jobs</p><p class="db-n">' + whyBtn('db-share', share + '%') + '</p><p class="db-s">' + planned.length + ' planned visits, ' + emerg.length + ' callouts</p></div>' +
+      '<div class="panel db-k"><p class="label">Miles per vehicle served</p><p class="db-n">' + whyBtn('db-miles', n(miP / perP)) + '</p><p class="db-s">On planned visits, ' + (perP / planned.length).toFixed(1) + ' vehicles a trip. A callout runs ' + n(miE / emerg.length) + ' miles for one vehicle.</p></div>' +
+      '<div class="panel db-k"><p class="label">Tyre sales and fitting</p><p class="db-n">' + whyBtn('db-income', fmtGBP(income)) + '</p><p class="db-s">' + D.fittings.length + ' tyres fitted, estimated at list prices</p></div>' +
+      '<div class="panel db-k"><p class="label">Fleet clients</p><p class="db-n">' + D.clients.length + '</p><p class="db-s">' + D.assets.length + ' vehicles and machines looked after</p></div>' +
+    '</section>' +
+    '<section class="db-grid"><div class="panel db-chart"><div class="list-head"><h2>Jobs by week</h2><span class="db-leg"><i class="p"></i>Planned <i class="e"></i>Callouts</span></div>' +
+      '<div class="dbc" role="img" aria-label="Planned visits and callouts by week since opening">' + W.map(function (w, i) {
+        return '<div class="dbc-col"><span class="dbc-bar"><i class="e" style="height:' + (w.emergency / mx * 100) + '%"></i><i class="p" style="height:' + (w.planned / mx * 100) + '%"></i></span><span class="dbc-n">' + (w.planned + w.emergency) + '</span><span class="dbc-x">' + (i === W.length - 1 ? 'This week' : dShort(U.iso(w.start))) + '</span></div>';
+      }).join('') + '</div></div>' +
+      '<div class="panel db-chart"><div class="list-head"><h2>Fleet clients signed</h2><span class="stamp">Running total</span></div>' +
+      '<div class="dbc" role="img" aria-label="Running total of fleet clients by week">' + W.map(function (w) { cum += w.clients; return '<div class="dbc-col"><span class="dbc-bar"><i class="c" style="height:' + (cum / D.clients.length * 100) + '%"></i></span><span class="dbc-n">' + cum + '</span><span class="dbc-x">' + dShort(U.iso(w.start)) + '</span></div>'; }).join('') + '</div></div></section>' +
+    '<section class="panel db-up"><div class="list-head"><h2>Extra work spotted</h2><span class="stamp">From readings and forecasts. Values are estimates.</span></div>' +
+      Object.keys(byKind).map(function (k) {
+        var L = byKind[k], val = L.reduce(function (s, u) { return s + u.v; }, 0);
+        return '<div class="up-grp"><div class="up-head"><b>' + esc(k) + '</b><span>' + L.length + (val ? ' · about ' + fmtGBP(val) + (k.indexOf('Retread') === 0 ? ' saved for clients' : ' of work') : ' · builds trust with farm clients') + '</span></div>' +
+          '<ul class="up-list">' + L.slice(0, 5).map(function (u) { return '<li><span class="reg' + (u.a.reg ? '' : ' id') + '">' + esc(u.a.ident) + '</span><span>' + esc(D.clientById[u.a.clientId].name) + '</span><span class="up-d">' + esc(u.d) + '</span></li>'; }).join('') + (L.length > 5 ? '<li class="up-more">and ' + (L.length - 5) + ' more</li>' : '') + '</ul></div>';
+      }).join('') + '</section>';
 };
 
 /* ---------- Boot ---------- */
