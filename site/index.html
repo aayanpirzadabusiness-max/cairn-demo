@@ -269,10 +269,11 @@ main.stage { padding: 0; }
 .ticks i { width: 1px; height: 5px; background: var(--hair-strong); }
 
 /* Tappable figures: every number shows its working */
-.why { all: unset; cursor: pointer; border-radius: 4px; background-image: linear-gradient(currentColor, currentColor); background-size: 100% 1px; background-repeat: no-repeat; background-position: 0 100%; background-clip: padding-box; padding-bottom: 1px; }
-.why:hover { color: var(--accent-strong); }
+.why { all: unset; cursor: pointer; border-radius: 6px; padding: 0 3px; margin: 0 -3px; transition: background var(--t-1), color var(--t-1); }
+.why:hover { background: var(--accent-soft); }
+.why:active { background: var(--accent-soft); transform: translateY(1px); }
 .why:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
-.hero-num .why { background-size: 100% 2px; background-image: linear-gradient(var(--hair-strong), var(--hair-strong)); }
+
 
 /* Status word: risk colour + word (never colour alone) */
 .status { display: inline-flex; align-items: center; gap: 7px; font-size: var(--fs-13); font-weight: 600; white-space: nowrap; }
@@ -416,32 +417,110 @@ dialog::backdrop { background: rgba(2,8,10,.62); }
    ========================================================================== */
 .map-stage { position: fixed; inset: var(--top-h) 0 0 var(--rail-w); background: var(--brand-ink); overflow: hidden; }
 #map { position: absolute; inset: 0; }
-.map-veil { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(120% 90% at 30% 10%, transparent 40%, rgba(3,9,11,.55) 100%); }
-.map-ui { position: absolute; inset: 0; pointer-events: none; padding: var(--s-6); display: grid; grid-template-columns: 380px 1fr 320px; grid-template-rows: auto 1fr auto; gap: var(--s-4); }
+.map-veil { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(3,9,11,.72) 0, rgba(3,9,11,0) 26%), radial-gradient(130% 100% at 50% 40%, transparent 55%, rgba(2,7,9,.6) 100%); }
+:root[data-theme="light"] .map-veil { background: linear-gradient(180deg, rgba(238,243,244,.8) 0, rgba(238,243,244,0) 24%); }
+.map-ui { position: absolute; inset: 0; pointer-events: none; padding: var(--s-6); display: grid; grid-template-columns: 340px minmax(0,1fr) 340px; grid-template-rows: auto minmax(0,1fr) auto; gap: var(--s-4) var(--s-5); }
 .map-ui > * { pointer-events: auto; }
-.map-title { grid-column: 1 / 3; pointer-events: none; text-shadow: 0 2px 18px rgba(0,0,0,.6); }
-.map-title h1 { font-size: var(--fs-52); }
-.map-left { grid-column: 1; grid-row: 2; align-self: start; display: grid; gap: var(--s-3); max-height: 100%; overflow: auto; }
-.map-right { grid-column: 3; grid-row: 1 / 3; align-self: start; display: grid; gap: var(--s-3); }
-.chips { grid-column: 1 / -1; grid-row: 3; display: flex; gap: var(--s-3); justify-content: center; flex-wrap: wrap; }
-.chip-stat { min-width: 200px; padding: var(--s-3) var(--s-5); display: grid; gap: 2px; }
+.map-title { grid-column: 1 / 3; pointer-events: none; }
+.map-title h1 { font-size: var(--fs-52); letter-spacing: -.01em; }
+.map-title .stamp { margin-top: 6px; color: var(--text-2); }
+.map-left { grid-column: 1; grid-row: 2 / 4; align-self: start; max-height: 100%; display: flex; flex-direction: column; overflow: hidden; }
+.ml-list { overflow: auto; overscroll-behavior: contain; }
+.link { color: var(--accent); text-decoration: none; font-weight: 600; }
+.link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.map-item { all: unset; box-sizing: border-box; display: grid; grid-template-columns: 88px minmax(0,1fr); gap: 14px; align-items: center; width: 100%; padding: 12px 18px; border-top: 1px solid var(--hair); cursor: pointer; transition: background var(--t-1); position: relative; }
+.map-item:hover { background: var(--accent-soft); }
+.map-item[aria-pressed="true"] { background: var(--accent-soft); }
+.map-item[aria-pressed="true"]::before { content: ""; position: absolute; left: 0; top: 10px; bottom: 10px; width: 3px; border-radius: 0 3px 3px 0; background: var(--accent); }
+.map-item:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.mi-text { display: grid; gap: 4px; min-width: 0; text-align: left; }
+.mi-top { display: flex; gap: 8px; align-items: center; min-width: 0; }
+.mi-town { font-size: var(--fs-13); color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mi-client { font-size: var(--fs-14); color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.map-right { grid-column: 3; grid-row: 1 / 4; align-self: start; display: grid; gap: var(--s-3); max-height: 100%; overflow: auto; }
+.legend-card { padding: var(--s-5); display: grid; gap: var(--s-2); }
+.lc-title { font-size: var(--fs-15); font-weight: 600; color: var(--text); }
+.lc-text { font-size: var(--fs-14); color: var(--text-2); line-height: 1.5; }
+.lc-key { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: var(--s-2); }
+/* Vehicle focus card (ref A: line drawing, one hero number, thin gauge) */
+.vcard { padding: var(--s-5); display: grid; gap: var(--s-3); animation: vc-in 220ms var(--ease-out, cubic-bezier(.2,.7,.2,1)) both; }
+@keyframes vc-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.vc-head { display: flex; justify-content: space-between; align-items: center; gap: var(--s-3); }
+.vc-id { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.vc-type { font-size: var(--fs-13); color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vc-client { font-size: var(--fs-17); color: var(--text); font-weight: 600; display: grid; gap: 2px; }
+.vc-client span { font-size: var(--fs-13); color: var(--text-2); font-weight: 400; }
+.vc-art { padding: var(--s-4) var(--s-2) var(--s-2); margin: 0 calc(var(--s-5) * -1); background: radial-gradient(60% 80% at 50% 100%, var(--accent-soft), transparent 70%); border-block: 1px solid var(--hair); }
+.vc-art .vehicle-art { width: 100%; height: auto; max-width: 320px; margin: 0 auto; }
+.vcard[data-level="red"] .vc-art { background: radial-gradient(60% 80% at 50% 100%, var(--risk-red-soft), transparent 70%); }
+.vcard[data-level="amber"] .vc-art { background: radial-gradient(60% 80% at 50% 100%, var(--risk-amber-soft), transparent 70%); }
+.vc-status { display: grid; gap: 4px; }
+.vc-status .status { white-space: normal; line-height: 1.35; font-size: var(--fs-15); }
+.vc-where { font-size: var(--fs-13); color: var(--text-2); }
+.vc-hero { display: flex; align-items: baseline; gap: 12px; margin-top: var(--s-2); }
+.vc-num { display: inline-flex; align-items: baseline; white-space: nowrap; font-family: var(--font-num); font-weight: var(--num-weight); font-stretch: var(--num-stretch); font-size: var(--fs-72); line-height: .95; font-variant-numeric: tabular-nums; color: var(--text); letter-spacing: -.02em; }
+.vc-num small { font-size: var(--fs-20); margin-left: 4px; color: var(--text-2); letter-spacing: 0; }
+.vc-lab { font-size: var(--fs-14); color: var(--text-2); max-width: 14ch; line-height: 1.3; }
+.vcard[data-level="red"] .vc-num { color: var(--risk-red); }
+.vcard[data-level="amber"] .vc-num { color: var(--risk-amber); }
+.tgauge { display: grid; gap: 6px; padding-bottom: 14px; }
+.tg-track { position: relative; height: 4px; border-radius: 2px; background: var(--hair-strong); }
+.tg-track i { position: absolute; inset: 0 auto 0 0; border-radius: 2px; background: var(--text); }
+.vcard[data-level="red"] .tg-track i { background: var(--risk-red); box-shadow: 0 0 10px var(--risk-red); }
+.vcard[data-level="amber"] .tg-track i { background: var(--risk-amber); box-shadow: 0 0 10px var(--risk-amber); }
+.tg-track b { position: absolute; top: -4px; width: 1px; height: 12px; background: var(--text-2); }
+.tg-track .tg-legal { background: var(--risk-red); }
+.tg-scale { position: relative; height: 14px; font-size: 12px; color: var(--text-3, var(--text-2)); }
+.tg-scale span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.vc-facts { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: var(--s-3); margin: 0; padding-top: var(--s-3); border-top: 1px solid var(--hair); }
+.vc-facts dt { font-size: 12px; color: var(--text-2); }
+.vc-facts dd { margin: 2px 0 0; font-size: var(--fs-15); font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
+.vc-actions { display: flex; gap: var(--s-2); flex-wrap: wrap; margin-top: var(--s-2); }
+.vc-actions .btn { flex: 1 1 auto; justify-content: center; }
+.vc-note { font-size: var(--fs-13); color: var(--text-2); line-height: 1.45; }
+/* Bottom chips (ref B) */
+.chips { grid-column: 2; grid-row: 3; align-self: end; display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: var(--s-3); max-width: 720px; width: 100%; justify-self: center; }
+.chip-wide { grid-column: 1 / -1; }
+.chip-stat { min-width: 0; padding: var(--s-3) var(--s-5); display: grid; gap: 4px; align-content: start; }
 .chip-stat .v { font-family: var(--font-num); font-weight: var(--num-weight); font-stretch: var(--num-stretch); font-size: var(--fs-30); line-height: 1.05; font-variant-numeric: tabular-nums; }
-.legend-row { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.chip-wide { min-width: 0; }
+.statusbar { display: flex; gap: 3px; height: 6px; margin-top: 6px; }
+.statusbar i { border-radius: 3px; min-width: 6px; }
+.statusbar .r { background: var(--risk-red); box-shadow: 0 0 10px var(--risk-red); }
+.statusbar .a { background: var(--risk-amber); }
+.statusbar .g { background: var(--risk-green); opacity: .8; }
+.sb-nums { display: flex; gap: var(--s-4); font-size: var(--fs-14); color: var(--text-2); margin-top: 4px; }
+.sb-nums .why { font-family: var(--font-num); font-size: var(--fs-20); font-weight: var(--num-weight); margin-right: 2px; }
+.sb-nums .r .why { color: var(--risk-red); } .sb-nums .a .why { color: var(--risk-amber); } .sb-nums .g .why { color: var(--risk-green); }
 .map-loading { position: absolute; inset: 0; display: grid; place-items: center; color: var(--text-2); font-size: var(--fs-14); }
 .maplibregl-ctrl-attrib { font-size: 11px !important; background: rgba(6,14,17,.7) !important; color: #A9C1C7 !important; }
 .maplibregl-ctrl-attrib a { color: #CFE3E8 !important; }
+@media (max-width: 1280px) { .map-ui { grid-template-columns: 300px minmax(0,1fr) 320px; } }
+.vc-art { padding-block: var(--s-3) var(--s-1) !important; }
 @media (max-width: 960px) {
   .map-stage { left: 0; }
-  .map-ui { grid-template-columns: 1fr; grid-template-rows: auto 1fr auto; padding: var(--s-4) var(--s-4) 34px; }
+  .map-ui { grid-template-columns: minmax(0,1fr); grid-template-rows: auto minmax(0,1fr) auto auto; padding: var(--s-4) 0 26px; gap: var(--s-3); }
+  .map-ui > * { margin-inline: var(--s-4); }
   .map-title { grid-column: 1; }
   .map-title h1 { font-size: var(--fs-30); }
-  .map-left { display: none; }
-  .map-right { grid-column: 1; grid-row: 3; }
-  .map-right .panel:not(.keep-sm) { display: none; }
-  .map-right { display: none; }
-  .chips { grid-row: 3; display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-2); }
-  .chip-stat { min-width: 0; padding: var(--s-3) var(--s-4); }
-  .chip-stat .v { font-size: var(--fs-24); }
+  .map-title .stamp { font-size: var(--fs-13); }
+  .map-ui { padding-bottom: 40px; }
+  .map-left { grid-column: 1; grid-row: 3; background: none; border: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; margin-inline: 0; overflow: visible; }
+  .map-left .panel-head { display: none; }
+  .ml-list { display: flex; gap: var(--s-2); overflow-x: auto; scroll-snap-type: x mandatory; padding: 0 var(--s-4); scrollbar-width: none; }
+  .ml-list::-webkit-scrollbar { display: none; }
+  .map-item { flex: 0 0 84%; scroll-snap-align: center; grid-template-columns: 76px minmax(0,1fr); padding: 12px 14px; border: 1px solid var(--hair); border-radius: var(--r-3); background: var(--panel); backdrop-filter: blur(var(--panel-blur)); -webkit-backdrop-filter: blur(var(--panel-blur)); }
+  .map-item .vehicle-art { width: 76px; height: auto; }
+  .map-right { grid-column: 1; grid-row: 3 / 5; align-self: end; max-height: 64vh; }
+  .map-right:not(.has-card) { display: none; }
+  .map-ui:has(.map-right.has-card) .map-left, .map-ui:has(.map-right.has-card) .chips { display: none; }
+  .vcard { padding: var(--s-4); gap: var(--s-2); }
+  .vc-art { margin: 0 calc(var(--s-4) * -1); padding-top: var(--s-2); }
+  .vc-art .vehicle-art { max-width: 240px; }
+  .vc-num { font-size: var(--fs-52); }
+  .chips { grid-column: 1; grid-row: 4; display: block; max-width: none; }
+  .chips .chip-stat:not(.chip-wide) { display: none; }
+  .chip-wide { min-width: 0; padding: var(--s-3) var(--s-4); }
 }
 </style>
 </head>
@@ -469,9 +548,6 @@ dialog::backdrop { background: rgba(2,8,10,.62); }
       <span class="product-tag" aria-hidden="true">CAIRN</span>
     </a>
     <div class="spacer"></div>
-    <div class="dir-switch" role="group" aria-label="Design direction (for review)" title="Design direction, for review only">
-      <button data-dir="firth" aria-pressed="true">Firth</button><button data-dir="granite" aria-pressed="false">Granite</button>
-    </div>
     <span class="pill wide" title="Every client, vehicle and reading in this demo is made up">Sample data</span>
     <span class="pill net" id="netState" data-state="online" role="status"><span>Online</span></span>
     <button class="search-btn" id="searchBtn" aria-label="Search clients, vehicles and sections (Ctrl K)">
@@ -1404,7 +1480,7 @@ document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $(
     store('cairn-theme', light ? 'dark' : 'light');
     if (window.CAIRN_MAP_RESTYLE) window.CAIRN_MAP_RESTYLE();
   });
-  var dir = store('cairn-direction'); if (dir === 'granite' || dir === 'firth') setDir(dir);
+  
   $all('.dir-switch button').forEach(function (b) { b.addEventListener('click', function () { setDir(b.getAttribute('data-dir')); store('cairn-direction', b.getAttribute('data-dir')); }); });
   function setDir(d) {
     document.documentElement.setAttribute('data-direction', d);
@@ -1678,28 +1754,85 @@ function mapGeo() {
   assets.features.sort(function (x, y) { return x.properties.o - y.properties.o; });
   return { land: land, roads: roads, towns: towns, assets: assets };
 }
+/* Real drive times from the HTS workshop (IV18) to each postcode district.
+   Routed once with OSRM (car profile) and embedded; never called live. HGVs are slower. */
+var DRIVE = {"source":"OSRM public demo server, 2026-12-12, car profile from HTS workshop IV18","districts":{"IV1":{"min":34,"mi":24},"IV2":{"min":35,"mi":26},"IV3":{"min":39,"mi":26},"IV4":{"min":29,"mi":22},"IV5":{"min":39,"mi":29},"IV6":{"min":28,"mi":21},"IV7":{"min":25,"mi":17},"IV8":{"min":26,"mi":20},"IV9":{"min":32,"mi":24},"IV10":{"min":34,"mi":26},"IV11":{"min":34,"mi":26},"IV12":{"min":49,"mi":39},"IV13":{"min":54,"mi":39},"IV14":{"min":28,"mi":18},"IV15":{"min":20,"mi":14},"IV16":{"min":12,"mi":8},"IV17":{"min":8,"mi":4},"IV18":{"min":2,"mi":1},"IV19":{"min":17,"mi":12},"IV20":{"min":19,"mi":12},"IV21":{"min":99,"mi":73},"IV22":{"min":60,"mi":44},"IV23":{"min":40,"mi":28},"IV24":{"min":27,"mi":21},"IV25":{"min":28,"mi":21},"IV26":{"min":81,"mi":59},"IV27L":{"min":43,"mi":32},"IV27T":{"min":95,"mi":70},"IV28":{"min":39,"mi":29},"IV30":{"min":83,"mi":61},"IV36":{"min":67,"mi":50},"IV40":{"min":109,"mi":82},"IV51":{"min":158,"mi":116},"IV54":{"min":88,"mi":65},"IV63":{"min":52,"mi":36},"KW1":{"min":109,"mi":81},"KW8":{"min":64,"mi":46},"KW9":{"min":50,"mi":35},"KW10":{"min":37,"mi":28},"KW11":{"min":92,"mi":63},"KW12":{"min":111,"mi":82},"KW14":{"min":116,"mi":88},"PH20":{"min":90,"mi":68},"PH21":{"min":84,"mi":65},"PH22":{"min":71,"mi":53},"PH23":{"min":61,"mi":47},"PH26":{"min":77,"mi":57},"PH32":{"min":77,"mi":54},"PH33":{"min":124,"mi":86},"PH34":{"min":110,"mi":77},"PH41":{"min":176,"mi":125}}};
+function driveTxt(key) { var d = DRIVE.districts[key]; if (!d) return null; var h = Math.floor(d.min / 60), m = d.min % 60; return (h ? h + ' h ' : '') + m + ' min'; }
+function districtOf(a) { var c = D.clientById[a.clientId]; return c && c.districtKey ? c.districtKey : null; }
+
+function hexagon(lon, lat, rKm) {
+  var pts = [], k = Math.cos(lat * Math.PI / 180);
+  for (var i = 0; i <= 6; i++) { var t = (i % 6) * Math.PI / 3 + Math.PI / 6; pts.push([lon + (rKm / (111.32 * k)) * Math.cos(t), lat + (rKm / 110.57) * Math.sin(t)]); }
+  return [pts];
+}
+function cairnGeo() {
+  var by = {};
+  D.assets.forEach(function (a) {
+    var key = districtOf(a); if (!key) return;
+    var b = by[key] || (by[key] = { red: 0, amber: 0, green: 0 }); b[levelOf(a.id)]++;
+  });
+  var feats = [], H = 620; /* metres of column per vehicle */
+  D.districts.forEach(function (d) {
+    var b = by[d.key]; if (!b) return;
+    var total = b.red + b.amber + b.green, r = 1.7 + Math.min(1.9, total / 16);
+    var poly = hexagon(d.lon, d.lat, r), base = 0, gap = 260;
+    [['green', b.green], ['amber', b.amber], ['red', b.red]].forEach(function (s) {
+      if (!s[1]) return;
+      var h = s[1] * H;
+      feats.push({ type: 'Feature', properties: { key: d.key, level: s[0], base: base, top: base + h - (s[0] === 'red' ? 0 : gap) }, geometry: { type: 'Polygon', coordinates: poly } });
+      base += h;
+    });
+  });
+  return { type: 'FeatureCollection', features: feats };
+}
+function graticule() {
+  var f = [], lon, lat;
+  for (lon = -8; lon <= -1.5; lon += 0.5) f.push({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: [[lon, 55.8], [lon, 59.5]] } });
+  for (lat = 56; lat <= 59.5; lat += 0.25) f.push({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: [[-8.4, lat], [-1.4, lat]] } });
+  return { type: 'FeatureCollection', features: f };
+}
+var TRUNK = { A9: 1, A82: 1, A96: 1, A835: 1, A87: 1, A99: 1, A86: 1 };
 function buildStyle(geo) {
-  var P = mapPalette();
+  var P = mapPalette(), light = document.documentElement.getAttribute('data-theme') === 'light';
+  var C = { red: '#FF6E61', amber: '#F6B23C', green: '#45D18C', greenCol: '#1D5A52' };
+  if (light) C = { red: '#D63B30', amber: '#C98500', green: '#2E9A5E', greenCol: '#A9D3C1' };
+  geo.roads.features.forEach(function (f) { f.properties.trunk = TRUNK[f.properties.ref] ? 1 : 0; });
   return {
     version: 8,
+    sky: light ? { 'sky-color': '#DDE7EA', 'horizon-color': '#EEF3F4', 'fog-color': '#EEF3F4', 'sky-horizon-blend': 0.6, 'horizon-fog-blend': 0.6, 'fog-ground-blend': 0.7 }
+               : { 'sky-color': '#02070A', 'horizon-color': '#0E3A47', 'fog-color': '#06141A', 'sky-horizon-blend': 0.55, 'horizon-fog-blend': 0.7, 'fog-ground-blend': 0.6, 'atmosphere-blend': 0.6 },
+    light: { anchor: 'map', position: [1.4, 210, 40], color: light ? '#ffffff' : '#CFEFF7', intensity: light ? 0.25 : 0.38 },
     sources: {
+      grat: { type: 'geojson', data: graticule() },
       land: { type: 'geojson', data: geo.land, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' },
-      roads: { type: 'geojson', data: geo.roads, attribution: 'Roads routed with OSRM' },
+      roads: { type: 'geojson', data: geo.roads, attribution: 'Roads and drive times routed with OSRM' },
       towns: { type: 'geojson', data: geo.towns },
+      cairns: { type: 'geojson', data: geo.cairns },
       assets: { type: 'geojson', data: geo.assets },
+      sel: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
       base: { type: 'geojson', data: { type: 'FeatureCollection', features: [{ type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: [D.base.lon, D.base.lat] } }] } }
     },
     layers: [
       { id: 'sea', type: 'background', paint: { 'background-color': P.sea } },
+      { id: 'grat', type: 'line', source: 'grat', paint: { 'line-color': light ? 'rgba(30,60,70,.10)' : 'rgba(110,200,225,.07)', 'line-width': 1 } },
+      { id: 'coast-glow', type: 'line', source: 'land', paint: { 'line-color': light ? 'rgba(40,110,130,.18)' : 'rgba(70,200,226,.16)', 'line-width': ['interpolate', ['linear'], ['zoom'], 5, 6, 10, 18], 'line-blur': ['interpolate', ['linear'], ['zoom'], 5, 6, 10, 16] } },
       { id: 'land', type: 'fill', source: 'land', paint: { 'fill-color': P.land } },
-      { id: 'coast', type: 'line', source: 'land', paint: { 'line-color': P.landLine, 'line-width': ['interpolate', ['linear'], ['zoom'], 6, 0.6, 10, 1.4] } },
-      { id: 'road-glow', type: 'line', source: 'roads', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': P.roadGlow, 'line-width': ['interpolate', ['linear'], ['zoom'], 6, 4, 10, 10], 'line-blur': 4 } },
-      { id: 'road', type: 'line', source: 'roads', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': P.road, 'line-width': ['interpolate', ['linear'], ['zoom'], 6, 0.8, 10, 2] } },
-      { id: 'asset-halo', type: 'circle', source: 'assets', filter: ['!=', ['get', 'level'], 'green'], paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 6, 7, 11, 14], 'circle-color': ['match', ['get', 'level'], 'red', '#FF6E61', '#F6B23C'], 'circle-opacity': 0.18, 'circle-blur': 0.6 } },
+      { id: 'coast', type: 'line', source: 'land', paint: { 'line-color': light ? '#8FA9B0' : '#2C6676', 'line-width': ['interpolate', ['linear'], ['zoom'], 6, 0.7, 10, 1.6] } },
+      { id: 'road-glow', type: 'line', source: 'roads', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': P.roadGlow, 'line-width': ['interpolate', ['linear'], ['zoom'], 6, ['case', ['==', ['get', 'trunk'], 1], 7, 4], 10, ['case', ['==', ['get', 'trunk'], 1], 16, 9]], 'line-blur': ['interpolate', ['linear'], ['zoom'], 6, 4, 10, 9] } },
+      { id: 'road', type: 'line', source: 'roads', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': ['case', ['==', ['get', 'trunk'], 1], light ? '#4E6A72' : '#6CC7DC', P.road], 'line-width': ['interpolate', ['linear'], ['zoom'], 6, ['case', ['==', ['get', 'trunk'], 1], 1.3, 0.7], 10, ['case', ['==', ['get', 'trunk'], 1], 2.6, 1.6]] } },
+      { id: 'cairn-foot', type: 'circle', source: 'cairns', filter: ['==', ['get', 'level'], 'red'], paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 6, 10, 9, 26], 'circle-color': C.red, 'circle-opacity': ['interpolate', ['linear'], ['zoom'], 8.4, 0.22, 9.2, 0], 'circle-blur': 1 } },
+      { id: 'cairns', type: 'fill-extrusion', source: 'cairns', paint: {
+        'fill-extrusion-color': ['match', ['get', 'level'], 'red', C.red, 'amber', C.amber, C.greenCol],
+        'fill-extrusion-base': ['get', 'base'], 'fill-extrusion-height': ['get', 'top'],
+        'fill-extrusion-opacity': ['interpolate', ['linear'], ['zoom'], 8.6, 0.92, 9.4, 0],
+        'fill-extrusion-vertical-gradient': true } },
+      { id: 'asset-halo', type: 'circle', source: 'assets', filter: ['!=', ['get', 'level'], 'green'], paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 8, 8, 12, 18], 'circle-color': ['match', ['get', 'level'], 'red', C.red, C.amber], 'circle-opacity': ['interpolate', ['linear'], ['zoom'], 8.4, 0, 9.2, 0.18], 'circle-blur': 0.9 } },
       { id: 'asset', type: 'circle', source: 'assets', paint: {
-        'circle-radius': ['interpolate', ['linear'], ['zoom'], 6, ['match', ['get', 'level'], 'green', 2.2, 3.4], 11, ['match', ['get', 'level'], 'green', 5, 7]],
-        'circle-color': ['match', ['get', 'level'], 'red', '#FF6E61', 'amber', '#F6B23C', '#45D18C'],
-        'circle-stroke-color': P.halo, 'circle-stroke-width': 1 } },
+        'circle-radius': ['interpolate', ['linear'], ['zoom'], 8, ['match', ['get', 'level'], 'green', 2.4, 3.6], 12, ['match', ['get', 'level'], 'green', 5, 8]],
+        'circle-color': ['match', ['get', 'level'], 'red', C.red, 'amber', C.amber, C.green],
+        'circle-opacity': ['interpolate', ['linear'], ['zoom'], 8.4, 0, 9.2, 1], 'circle-stroke-opacity': ['interpolate', ['linear'], ['zoom'], 8.4, 0, 9.2, 1],
+        'circle-stroke-color': P.halo, 'circle-stroke-width': 1.2 } },
+      { id: 'sel-ring', type: 'circle', source: 'sel', paint: { 'circle-radius': 16, 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-color': P.accent, 'circle-stroke-width': 2 } },
       { id: 'towns', type: 'symbol', source: 'towns', layout: { 'icon-image': ['get', 'img'], 'icon-anchor': 'left', 'icon-offset': [5, 0], 'symbol-sort-key': ['get', 'rank'], 'icon-allow-overlap': false }, filter: ['<=', ['get', 'rank'], 2] },
       { id: 'base', type: 'symbol', source: 'base', layout: { 'icon-image': 'hts-base', 'icon-allow-overlap': true } },
       { id: 'base-label', type: 'symbol', source: 'base', layout: { 'icon-image': 'base-label', 'icon-anchor': 'left', 'icon-offset': [14, 0], 'icon-allow-overlap': true } }
@@ -1712,79 +1845,179 @@ function addImages(map, geo) {
     addImg(map, f.properties.img, textImage(f.properties.name, { size: f.properties.rank === 1 ? 13 : 12, weight: f.properties.rank === 1 ? 600 : 500, color: P.label, halo: P.halo }));
   });
   addImg(map, 'hts-base', baseImage(P.accent));
-  addImg(map, 'base-label', textImage('HTS · Invergordon', { size: 13, weight: 650, color: P.accent, halo: P.halo }));
+  addImg(map, 'base-label', textImage('HTS workshop', { size: 13, weight: 650, color: P.accent, halo: P.halo }));
+}
+
+/* Worst tyre on a vehicle, with its lowest tread reading */
+function worstTyre(a) {
+  var w = worstOf(a.id), t = w && w.tyre;
+  if (!t) { t = a.tyreIds.map(function (id) { return D.tyreById[id]; }).filter(lastReading).sort(function (x, y) { return Math.min.apply(null, lastReading(x).tread) - Math.min.apply(null, lastReading(y).tread); })[0]; }
+  if (!t) return null;
+  var r = lastReading(t);
+  return { t: t, mm: r ? Math.min.apply(null, r.tread) : null, date: r ? r.date : null };
+}
+function gauge(val, max, marks, aria, fillFrom) {
+  var pct = function (v) { return Math.max(0, Math.min(100, v / max * 100)); };
+  var fill = fillFrom === 'right' ? 'left:' + pct(val) + '%;right:0' : 'left:0;width:' + pct(val) + '%';
+  return '<div class="tgauge" role="img" aria-label="' + esc(aria) + '"><div class="tg-track"><i style="' + fill + '"></i>' +
+    marks.map(function (m) { return '<b class="' + (m.cls || '') + '" style="left:' + pct(m.v) + '%"></b>'; }).join('') + '</div>' +
+    '<div class="tg-scale">' + marks.map(function (m) { var p = pct(m.v); return '<span style="left:' + p + '%;transform:' + (p < 10 ? 'none' : p > 90 ? 'translateX(-100%)' : 'translateX(-50%)') + '">' + esc(m.label) + '</span>'; }).join('') + '</div></div>';
+}
+/* The hero number fits the problem: tyre age for an age rule, pressure for under-inflation, otherwise tread */
+function heroFor(a, w, wt) {
+  var t = (w && w.tyre) || (wt && wt.t);
+  if (!t) return null;
+  var r = lastReading(t), key = w ? w.key : '';
+  if (key === 'steer10' || key === 'steer9') {
+    var age = tyreAgeYears(t);
+    why('vc-hero', 'Age of the steer tyre', '<p>Worked out from the DOT date code on the sidewall: week ' + t.dotWeek + ' of ' + t.dotYear + '. Tyres over 10 years old are banned on the front steered axles of HGVs, buses and coaches.</p><table><tr><td>DOT code</td><td>' + esc(t.dot) + '</td></tr><tr><td>Age today</td><td>' + age.toFixed(1) + ' years</td></tr><tr><td>Limit on a steer axle</td><td>10 years</td></tr></table>');
+    return { num: age.toFixed(1), unit: 'years', lab: 'old, on a steer axle', g: gauge(age, 12, [{ v: 10, label: 'Limit 10', cls: 'tg-legal' }, { v: 12, label: '12' }], 'Tyre age ' + age.toFixed(1) + ' years; limit 10 years on a steer axle') };
+  }
+  if (key === 'pressure' && r) {
+    why('vc-hero', 'Pressure at the latest reading', '<p>Recorded on ' + dLong(r.date) + '. Low at two visits in a row, which opens an investigation: valve, puncture or rim.</p><table><tr><td>Reading</td><td>' + r.psi + ' psi</td></tr><tr><td>Target</td><td>' + t.targetPsi + ' psi</td></tr></table>');
+    return { num: String(r.psi), unit: 'psi', lab: 'against ' + t.targetPsi + ' psi target', g: gauge(r.psi, t.targetPsi * 1.15, [{ v: t.targetPsi * 0.9, label: '−10%', cls: 'tg-legal' }, { v: t.targetPsi, label: 'Target ' + t.targetPsi }], 'Pressure ' + r.psi + ' psi against target ' + t.targetPsi) };
+  }
+  if (r) {
+    var mm = Math.min.apply(null, r.tread);
+    why('vc-hero', 'Tread on the worst tyre', '<p>Lowest of the three tread readings (inner, centre, outer) on ' + esc(t.posLabel.toLowerCase()) + ', taken ' + dLong(r.date) + '.</p><table><tr><td>Readings</td><td>' + r.tread.map(function (x) { return x.toFixed(1); }).join(' / ') + ' mm</td></tr><tr><td>Legal limit</td><td>' + t.legalMm + ' mm</td></tr><tr><td>Replacement point</td><td>' + t.policyMm + ' mm</td></tr><tr><td>New</td><td>' + t.newMm + ' mm</td></tr></table>');
+    return { num: mm.toFixed(1), unit: 'mm', lab: 'tread left on the worst tyre', g: gauge(mm, t.newMm, [{ v: t.legalMm, label: 'Legal ' + t.legalMm, cls: 'tg-legal' }, { v: t.policyMm, label: 'Replace ' + t.policyMm }, { v: t.newMm, label: 'New ' + t.newMm }], 'Tread ' + mm.toFixed(1) + ' mm') };
+  }
+  return null;
+}
+function vehicleCard(a) {
+  var c = D.clientById[a.clientId], w = worstOf(a.id), wt = worstTyre(a), dk = districtOf(a), dr = DRIVE.districts[dk];
+  var lvl = w ? w.level : 'green';
+  var issue = w ? ISSUE[w.key].short : 'All clear at the latest reading';
+  var tt = (w && w.tyre) || (wt && wt.t); var where = tt ? tt.posLabel + ' · ' + tt.size + (w && w.detail ? ' · ' + w.detail : '') : '';
+  var hero = heroFor(a, w, wt);
+  why('vc-drive', 'Drive time from the HTS workshop', dr ? '<p>Road route from the HTS workshop in Invergordon to the centre of postcode district ' + esc(dk) + ', routed once with OSRM at car speeds. A loaded HGV or service van takes longer.</p><table><tr><td>Drive time</td><td>' + driveTxt(dk) + '</td></tr><tr><td>Road distance</td><td>' + dr.mi + ' miles</td></tr></table>' : '<p>Not routed.</p>');
+  var bk = 'BK-' + (24500 + (parseInt(a.id.replace(/\D/g, ''), 10) % 400));
+  return '<div class="vcard panel" data-level="' + lvl + '">' +
+    '<div class="vc-head"><div class="vc-id">' + plate(a) + '<span class="vc-type">' + esc(a.typeLabel) + '</span></div>' +
+      '<button class="iconbtn" data-vc-close aria-label="Close vehicle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>' +
+    '<p class="vc-client">' + esc(c.name) + '<span>' + esc(c.town) + '</span></p>' +
+    '<div class="vc-art">' + vehicleArt(a.type, litFor(a.id), 300) + '</div>' +
+    '<div class="vc-status">' + statusWord(lvl, issue) + '<span class="vc-where">' + esc(where) + '</span></div>' +
+    (hero ? '<div class="vc-hero"><span class="vc-num">' + whyBtn('vc-hero', hero.num) + '<small>' + hero.unit + '</small></span><span class="vc-lab">' + esc(hero.lab) + '</span></div>' + hero.g : '<p class="vc-lab">Awaiting first HTS inspection</p>') +
+    '<dl class="vc-facts">' +
+      '<div><dt>From Invergordon</dt><dd>' + (dr ? whyBtn('vc-drive', driveTxt(dk)) : '–') + '</dd></div>' +
+      '<div><dt>' + (a.basis === 'hours' ? 'Engine hours a year' : 'Miles a year') + '</dt><dd>' + n(a.annualUse) + '</dd></div>' +
+      '<div><dt>Last reading</dt><dd>' + (wt && wt.date ? dShort(wt.date) : 'None yet') + '</dd></div>' +
+    '</dl>' +
+    '<div class="vc-actions"><button class="btn primary" data-bookar="' + bk + '">Create job in Bookar</button><a class="btn" href="#/register?c=' + a.clientId + '&a=' + a.id + '">Open in register</a></div>' +
+    '<p class="vc-note" hidden></p>' +
+  '</div>';
 }
 
 VIEWS.map = function (el) {
   registerActionWhys();
   var red = FACTS.redAssets.length, amber = FACTS.amberAssets.length, green = D.assets.length - red - amber;
   var overdue = Object.keys(FACTS.assetsFlagged.overdue).length, retq = FACTS.counts.retorque;
-  why('m-red', 'Red on the map', '<p>Vehicles with a tyre that breaks a fixed safety rule at the latest reading.</p><table><tr><td>Vehicles</td><td>' + n(red) + '</td></tr></table>');
-  why('m-amber', 'Amber on the map', '<p>Vehicles with something to plan: near the replacement point, repeat under-inflation, uneven shoulder wear, an open re-torque check, a steer tyre nearing 10 years, or an overdue inspection.</p><table><tr><td>Vehicles</td><td>' + n(amber) + '</td></tr></table>');
-  why('m-green', 'Green on the map', '<p>Vehicles with nothing flagged at their latest reading.</p><table><tr><td>Vehicles</td><td>' + n(green) + '</td></tr></table>');
+  why('m-red', 'Act now', '<p>Vehicles with a tyre that breaks a fixed safety rule at the latest reading. Each one stays off the road until it is fixed.</p><table><tr><td>Vehicles</td><td>' + n(red) + '</td></tr></table>');
+  why('m-amber', 'Plan it', '<p>Vehicles with something to plan: near the replacement point, repeat under-inflation, uneven shoulder wear, an open re-torque check, a steer tyre nearing 10 years, or an overdue inspection.</p><table><tr><td>Vehicles</td><td>' + n(amber) + '</td></tr></table>');
+  why('m-green', 'All clear', '<p>Vehicles with nothing flagged at their latest reading.</p><table><tr><td>Vehicles</td><td>' + n(green) + '</td></tr></table>');
   why('m-overdue', 'Inspections overdue', '<p>Vehicles past the safety inspection interval on their operator licence, or new clients past 3 weeks without a first inspection.</p><table><tr><td>Vehicles</td><td>' + n(overdue) + '</td></tr></table>');
   why('m-retq', 'Re-torque checks open', '<p>Wheels fitted by HTS whose re-torque check (after 30 min standing or 25 to 50 miles) has not yet been recorded.</p><table><tr><td>Wheels</td><td>' + n(retq) + '</td></tr></table>');
-  why('m-total', 'Vehicles on the map', '<p>Every client vehicle and machine, placed at its working base by real Highland postcode district.</p><table><tr><td>Vehicles</td><td>' + n(D.assets.length) + '</td></tr><tr><td>Clients</td><td>' + n(D.clients.length) + '</td></tr></table>');
+  var far = D.assets.filter(function (a) { return levelOf(a.id) !== 'green'; }).map(function (a) { return { a: a, d: DRIVE.districts[districtOf(a)] }; }).filter(function (x) { return x.d; }).sort(function (x, y) { return y.d.min - x.d.min; })[0];
+  if (far) why('m-far', 'Furthest job waiting', '<p>The flagged vehicle furthest by road from the HTS workshop. Remote jobs are the ones to fold into a planned run, because a callout there costs most.</p><table><tr><td>Vehicle</td><td>' + esc(far.a.ident) + '</td></tr><tr><td>Where</td><td>' + esc(D.clientById[far.a.clientId].town) + '</td></tr><tr><td>Drive time</td><td>' + driveTxt(districtOf(far.a)) + '</td></tr><tr><td>Distance</td><td>' + far.d.mi + ' miles</td></tr></table>');
 
   var topAll = FACTS.redAssets.concat(FACTS.amberAssets.filter(function (a) { var w = worstOf(a.id); return w.key !== 'overdue'; }));
-  var top = topAll.slice(0, 5);
+  var top = topAll.slice(0, 6), tot = D.assets.length;
+  var seg = function (v, cls) { return '<i class="' + cls + '" style="flex:' + v + '"></i>'; };
   el.innerHTML =
-    '<div class="map-stage" id="mapStage"><div id="map" role="region" aria-label="Map of client vehicles across the Highlands"></div><div class="map-veil"></div>' +
+    '<div class="map-stage" id="mapStage"><div id="map" role="region" aria-label="3D map of client vehicles across the Highlands"></div><div class="map-veil"></div>' +
     '<div class="map-loading" id="mapLoading">Drawing the Highland map…</div>' +
     '<div class="map-ui">' +
-      '<div class="map-title"><h1>Live postcode map</h1><p class="stamp" style="margin-top:8px">' + dDay(D.meta.today) + ', 07:30 · Colours from the latest tyre readings · Sample data</p></div>' +
-      '<div class="map-left">' +
-        '<div class="panel"><div class="panel-head"><span class="label">Needs action first</span><span class="stamp">Top ' + top.length + ' of ' + n(topAll.length) + '</span></div>' +
-          top.map(function (a) {
-            var w = worstOf(a.id), c = D.clientById[a.clientId];
-            return '<button class="map-item" data-asset="' + a.id + '">' + vehicleArt(a.type, litFor(a.id), 96) + '<span style="display:grid;gap:3px;text-align:left;min-width:0">' +
-              '<span style="display:flex;gap:8px;align-items:center">' + plate(a) + '<span class="ac-sub" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(c.town) + '</span></span>' +
-              '<span class="ac-sub" style="color:var(--text)">' + esc(c.name) + '</span>' + statusWord(w.level, ISSUE[w.key].short) + '</span></button>';
-          }).join('') +
-        '</div>' +
-      '</div>' +
-      '<div class="map-right">' +
-        '<div class="panel panel-pad keep-sm" style="display:grid;gap:12px"><span class="label">Vehicles by status</span>' +
-          '<div class="legend-row">' + statusWord('red', 'Act now') + '<span class="tnum">' + whyBtn('m-red', n(red)) + '</span></div>' +
-          '<div class="legend-row">' + statusWord('amber', 'Plan') + '<span class="tnum">' + whyBtn('m-amber', n(amber)) + '</span></div>' +
-          '<div class="legend-row">' + statusWord('green', 'All clear') + '<span class="tnum">' + whyBtn('m-green', n(green)) + '</span></div>' +
-        '</div>' +
+      '<div class="map-title"><h1>Live postcode map</h1><p class="stamp">' + dDay(D.meta.today) + ', 07:30 · Latest tyre readings · Sample data</p></div>' +
+      '<aside class="map-left panel" aria-label="Vehicles needing action">' +
+        '<div class="panel-head"><span class="label">Needs action first</span><a class="stamp link" href="#/register">All ' + n(topAll.length) + '</a></div>' +
+        '<div class="ml-list">' + top.map(function (a) {
+          var w = worstOf(a.id), c = D.clientById[a.clientId], dk = districtOf(a);
+          return '<button class="map-item" data-asset="' + a.id + '">' + vehicleArt(a.type, litFor(a.id), 88) +
+            '<span class="mi-text"><span class="mi-top">' + plate(a) + '<span class="mi-town">' + esc(c.town) + (DRIVE.districts[dk] ? ' · ' + driveTxt(dk) : '') + '</span></span>' +
+            '<span class="mi-client">' + esc(c.name) + '</span>' + statusWord(w.level, ISSUE[w.key].short) + '</span></button>';
+        }).join('') + '</div>' +
+      '</aside>' +
+      '<div class="map-right" id="mapRight">' +
+        '<div class="panel legend-card"><p class="lc-title">Each column is a postcode district</p><p class="lc-text">Height shows how many client vehicles work there. Bands show their status. Zoom in to see each vehicle.</p>' +
+          '<div class="lc-key">' + statusWord('red', 'Act now') + statusWord('amber', 'Plan it') + statusWord('green', 'All clear') + '</div></div>' +
       '</div>' +
       '<div class="chips">' +
-        '<div class="panel chip-stat"><span class="label">Vehicles on the map</span><span class="v">' + whyBtn('m-total', n(D.assets.length)) + '</span></div>' +
-        '<div class="panel chip-stat"><span class="label">Act now</span><span class="v" style="color:var(--risk-red)">' + whyBtn('m-red', n(red)) + '</span></div>' +
+        '<div class="panel chip-stat chip-wide"><span class="label">Fleet status, ' + n(tot) + ' vehicles</span>' +
+          '<div class="statusbar" aria-hidden="true">' + seg(red, 'r') + seg(amber, 'a') + seg(green, 'g') + '</div>' +
+          '<div class="sb-nums"><span class="r">' + whyBtn('m-red', n(red)) + ' act now</span><span class="a">' + whyBtn('m-amber', n(amber)) + ' plan</span><span class="g">' + whyBtn('m-green', n(green)) + ' clear</span></div></div>' +
         '<div class="panel chip-stat"><span class="label">Inspections overdue</span><span class="v">' + whyBtn('m-overdue', n(overdue)) + '</span></div>' +
         '<div class="panel chip-stat"><span class="label">Re-torque checks open</span><span class="v">' + whyBtn('m-retq', n(retq)) + '</span></div>' +
+        (far ? '<div class="panel chip-stat"><span class="label">Furthest job waiting</span><span class="v">' + whyBtn('m-far', driveTxt(districtOf(far.a))) + '</span></div>' : '') +
       '</div>' +
     '</div></div>';
 
-  var map = null, alive = true;
-  LEAVE = function () { alive = false; window.CAIRN_MAP_RESTYLE = null; if (map) { map.remove(); map = null; } };
-  var geo = mapGeo();
+  var map = null, alive = true, raf = 0;
+  LEAVE = function () { alive = false; cancelAnimationFrame(raf); window.CAIRN_MAP_RESTYLE = null; if (map) { map.remove(); map = null; } };
+  var geo = mapGeo(); geo.cairns = cairnGeo();
+  var right = $('#mapRight'), legendHTML = right.innerHTML;
+  function pulse() {
+    cancelAnimationFrame(raf); if (REDUCED) return;
+    var t0 = performance.now();
+    (function step(t) {
+      if (!map || !alive || !right.classList.contains('has-card')) return;
+      var p = ((t - t0) % 1800) / 1800;
+      if (map.getLayer('sel-ring')) { map.setPaintProperty('sel-ring', 'circle-radius', 14 + p * 12); map.setPaintProperty('sel-ring', 'circle-stroke-opacity', 1 - p); }
+      raf = requestAnimationFrame(step);
+    })(t0);
+  }
+  function select(id, fly) {
+    var a = D.assetById[id]; if (!a) return;
+    right.innerHTML = vehicleCard(a); right.classList.add('has-card');
+    $all('.map-item', el).forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-asset') === id ? 'true' : 'false'); });
+    if (map && map.getSource('sel')) map.getSource('sel').setData({ type: 'FeatureCollection', features: [{ type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: [a.lon, a.lat] } }] });
+    pulse();
+    if (map && fly !== false) map.flyTo({ center: [a.lon, a.lat], zoom: 10.6, pitch: REDUCED ? 0 : 58, bearing: REDUCED ? 0 : -24, duration: REDUCED ? 0 : 2200, essential: true, padding: window.innerWidth > 960 ? { left: 380, right: 380 } : { bottom: 260 } });
+  }
+  function deselect() {
+    right.innerHTML = legendHTML; right.classList.remove('has-card');
+    $all('.map-item', el).forEach(function (b) { b.setAttribute('aria-pressed', 'false'); });
+    if (map && map.getSource('sel')) map.getSource('sel').setData({ type: 'FeatureCollection', features: [] });
+  }
+  right.addEventListener('click', function (e) {
+    if (e.target.closest('[data-vc-close]')) { deselect(); if (map) map.flyTo({ center: home.center, zoom: home.zoom, pitch: home.pitch, bearing: home.bearing, duration: REDUCED ? 0 : 1800 }); return; }
+    var b = e.target.closest('[data-bookar]');
+    if (b) { var note = $('.vc-note', right); note.hidden = false; note.textContent = 'Job ' + b.getAttribute('data-bookar') + ' drafted for Bookar with this vehicle, tyre and reading attached. Live sync to be confirmed with Bookar.'; b.textContent = 'Job drafted'; b.disabled = true; }
+  });
+  var small = window.innerWidth < 700;
+  var home = { center: small ? [-4.7, 57.62] : [-4.6, 57.62], zoom: small ? 6.25 : 6.9, pitch: REDUCED ? 0 : (small ? 40 : 55), bearing: REDUCED ? 0 : -18 };
   loadMapLibre().then(function (ml) {
     if (!alive) return;
-    var small = window.innerWidth < 700;
     map = new ml.Map({
       container: 'map', style: buildStyle(geo), attributionControl: { compact: small },
-      center: small ? [-4.6, 57.62] : [-4.75, 57.78], zoom: small ? 5.75 : 6.85, pitch: REDUCED ? 0 : (small ? 28 : 48), bearing: REDUCED ? 0 : -14,
-      maxBounds: [[-8.2, 56.0], [-1.6, 59.3]], fadeDuration: 0
+      center: home.center, zoom: home.zoom, pitch: home.pitch, bearing: home.bearing, maxPitch: 70,
+      maxBounds: [[-9.5, 55.4], [-0.5, 60.2]], fadeDuration: 0
     });
     window.CAIRN_MAP = map;
     map.on('styleimagemissing', function () {});
     map.on('load', function () {
       addImages(map, geo);
-      $('#mapLoading').remove();
+      var l = $('#mapLoading'); if (l) l.remove();
+      var at = $('.maplibregl-ctrl-attrib', el); if (at && small) at.classList.remove('maplibregl-compact-show');
       tryTerrain(map);
     });
-    map.on('click', 'asset', function (e) { var id = e.features[0].properties.id; var a = D.assetById[id]; location.hash = '#/register?c=' + a.clientId + '&a=' + id; });
-    map.on('mouseenter', 'asset', function () { map.getCanvas().style.cursor = 'pointer'; });
-    map.on('mouseleave', 'asset', function () { map.getCanvas().style.cursor = ''; });
+    map.on('click', 'asset', function (e) { select(e.features[0].properties.id); });
+    map.on('click', 'cairns', function (e) {
+      var key = e.features[0].properties.key, d = D.districts.filter(function (x) { return x.key === key; })[0];
+      map.flyTo({ center: [d.lon, d.lat], zoom: 10, pitch: REDUCED ? 0 : 55, duration: REDUCED ? 0 : 1800 });
+    });
+    ['asset', 'cairns'].forEach(function (l) {
+      map.on('mouseenter', l, function () { map.getCanvas().style.cursor = 'pointer'; });
+      map.on('mouseleave', l, function () { map.getCanvas().style.cursor = ''; });
+    });
     window.CAIRN_MAP_RESTYLE = function () { if (!map) return; map.setStyle(buildStyle(geo)); map.once('styledata', function () { addImages(map, geo); }); };
   }).catch(function () {
     var l = $('#mapLoading'); if (l) l.textContent = 'The map library needs one visit with signal. Vehicle lists still work offline.';
   });
-  $all('.map-item', el).forEach(function (b) { b.addEventListener('click', function () { var a = D.assetById[b.getAttribute('data-asset')]; if (map) map.flyTo({ center: [a.lon, a.lat], zoom: 10.5, pitch: REDUCED ? 0 : 55, duration: REDUCED ? 0 : 1600 }); }); });
+  $all('.map-item', el).forEach(function (b) { b.addEventListener('click', function () { select(b.getAttribute('data-asset')); }); });
+  window.CAIRN_SELECT = select;
 };
+
 /* Online extra: 3D terrain from free public elevation tiles, only when they can be reached */
 function tryTerrain(map) {
   var url = 'https://elevation-tiles-prod.s3.amazonaws.com/terrarium/{z}/{x}/{y}.png';
