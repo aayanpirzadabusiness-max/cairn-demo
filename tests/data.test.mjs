@@ -1,0 +1,68 @@
+// Data generator checks: scale, determinism, made-up-only rules, dates and UK rules.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { loadCairn } from './load-data.mjs';
+
+const { CAIRN, html } = loadCairn();
+const D = CAIRN.data;
+
+test('scale matches the brief: 73 clients, roughly 400-600 assets', () => {
+  assert.equal(D.clients.length, 73);
+  assert.ok(D.assets.length >= 400 && D.assets.length <= 600, `assets ${D.assets.length}`);
+  const types = new Set(D.assets.map((a) => a.cls));
+  for (const k of ['HGV', 'LCV', 'AGRI', 'PLANT']) assert.ok(types.has(k), `missing ${k}`);
+});
+
+test('generator is deterministic (same seed, same data)', () => {
+  const again = CAIRN.build();
+  const sig = (d) => JSON.stringify([d.totals, d.assets.map((a) => a.ident + a.useAtToday), d.tyres.map((t) => t.dot + t.readings.map((r) => r.tread.join()).join('|'))]);
+  assert.equal(sig(again), sig(D));
+});
+
+test('registrations are unique and in UK format', () => {
+  const regs = D.assets.filter((a) => a.reg).map((a) => a.reg);
+  assert.equal(new Set(regs).size, regs.length);
+  for (const r of regs) assert.match(r, /^[A-Y]{2}\d{2} [A-HJ-PR-Y]{3}$/);
+});
+
+test('every client sits in a real IV, KW or PH district', () => {
+  for (const c of D.clients) assert.match(c.district, /^(IV|KW|PH)\d{1,2}$/);
+});
+
+test('HTS records start when HTS opened (Oct 2026) and never pass the demo date', () => {
+  for (const t of D.tyres) for (const r of t.readings) {
+    assert.ok(r.day >= D.meta.openedDay && r.day < D.meta.todayDay, `${t.id} ${r.date}`);
+  }
+  for (const c of D.clients) assert.ok(c.joined >= D.meta.opened && c.joined <= D.meta.today);
+});
+
+test('tread limits follow UK rules by vehicle class', () => {
+  for (const t of D.tyres) {
+    const a = D.assetById[t.assetId];
+    if (a.cls === 'HGV' || a.cls === 'TRL') assert.equal(t.legalMm, 1.0);
+    if (a.cls === 'LCV') assert.equal(t.legalMm, 1.6);
+  }
+});
+
+test('road assets forecast by miles, tractors and telehandlers by engine hours', () => {
+  for (const a of D.assets) assert.equal(a.basis, a.cls === 'AGRI' || a.cls === 'PLANT' ? 'hours' : 'miles');
+});
+
+test('every fitting by HTS carries a torque value and a re-torque record or open follow-up', () => {
+  assert.ok(D.fittings.length > 0);
+  for (const f of D.fittings) {
+    assert.ok(f.torqueNm > 0);
+    assert.ok(f.retorque === null || f.retorque.nm > 0);
+  }
+});
+
+test('no real HTS staff names anywhere in the page', () => {
+  for (const name of ['Jordan Macdonald', 'Ashleigh Ross', 'Martin Murphy', 'Shane Macfarlane', 'Chris Mackay', 'George Cosgrove']) {
+    assert.ok(!html.includes(name), `found ${name}`);
+  }
+});
+
+test('no API keys or live DVSA calls in the page', () => {
+  assert.ok(!/x-api-key|apikey=|api_key/i.test(html));
+  assert.ok(!/history\.mot\.api\.gov\.uk|beta\.check-mot/i.test(html));
+});

@@ -1,0 +1,10 @@
+{
+  "name": "cairn-demo",
+  "private": true,
+  "description": "CAIRN fleet tyre demo for Highland Tyre Services. Made-up data only. The deployable site is site/.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "shoot": "node tools/shoot.mjs"
+  }
+}
