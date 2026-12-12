@@ -35,6 +35,29 @@ These names match the summary PDF already sent to HTS (`docs/HTS fleet tyre syst
 **C. To track the business**
 8. **Business dashboard:** planned against emergency jobs, miles per job, extra work raised, income from fleet clients, and a list of extra work spotted (alignment, eco tyres, retreads, farm tyre pressure advice).
 
+## The bar: revolutionary, commercial grade (read before every section)
+This must be far beyond a dashboard demo (including our earlier SENTINEL demo). Nothing generic. Every section must earn its place with something a fleet manager has not seen from a tyre supplier. Build these signature features into the sections named:
+
+1. **"Your fleet in 60 seconds" (Free fleet tyre check → Client portal).** Prospect types registrations; within a minute CAIRN shows a risk preview AND a ready-made portal preview of *their own* fleet, so HTS can say "this is what you'd log into tomorrow". One tap turns it into the branded audit PDF. This moment is the pitch's climax.
+2. **Tyre countdown on every tyre (Client portal, Live postcode map).** Each tyre shows remaining life as a countdown (miles or engine hours, and an estimated date) with an honest confidence band that narrows with each reading ("based on n readings").
+3. **Predict to dispatch in one tap (Live postcode map).** Forecast → priority → suggested run → "Create job in Bookar" in one flow. Show miles and fuel saved against visiting each job separately.
+4. **Highland-aware risk (everywhere).** Risk weighs how far out a vehicle is (drive time from Invergordon), so a worn tyre on a farm two hours away outranks one in town. National platforms do not do this; make it visible and explained.
+5. **Verifiable compliance report (Client portal).** Monthly report PDF carries a QR code and record fingerprint (hash chain). Scanning it opens a "verify this report" view that proves the records have not been altered. Wording: "aligned with DVSA guidance".
+6. **Cost of doing nothing (Client portal, Savings calculator).** A clear "£ at risk this month" per client from overdue or near-limit tyres, with every assumption shown and editable.
+7. **Tyre passport (Client portal).** Each tyre's life from fitting to inspection, regroove, retread or disposal, with retread and fuel savings shown as editable assumptions, not claims.
+8. **Presenter mode (Pitch home).** A five-minute guided story for a sales meeting that steps through the sections using one sample prospect, with a clean full-screen view for a laptop or TV.
+9. **Field mode (Fleet inspection).** Works fully offline, one-handed, gloves on, big targets, high contrast for daylight; visible sync queue.
+
+Commercial-grade standard:
+- One design system: tokens for colour, type, spacing, radius, shadow, motion. Purposeful motion only (under 200 ms, respects reduced motion).
+- Command palette (Ctrl/Cmd+K) to jump to any client, vehicle or section; keyboard shortcuts on desktop.
+- Every state designed: loading skeletons, empty, error, offline, success.
+- Print-quality PDFs (audit, compliance report) that look like they came from an established company.
+- Automated checks committed in the repo: Playwright tests that click through every section, and a data-consistency test that asserts the same figures appear identically on every screen. Run them before each commit.
+- Lighthouse 95+ for performance, accessibility and best practice on the deployed site.
+- Before showing each section, critique your own screenshots against this bar and fix anything that looks templated, cramped, inconsistent or vague. Only then show me.
+- Honesty is part of the quality: no invented statistics in the UI. Any assumption (cost per day off road, fuel price, retread saving) is labelled and editable.
+
 ## Build order
 0. Shared made-up data generator (everything else reads from it).
 1. Live postcode map (section 5) first: it is the showpiece and proves the data and the route planner.
