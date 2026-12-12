@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>CAIRN · Highland Tyre Services</title>
+<meta name="claude:search" content="CAIRN, a fleet tyre management demo for a Highland tyre business. A dark 3D map of the Scottish Highlands shows client vehicles as glowing columns by postcode, with tyre risk, drive times and a fleet register. Like a fleet operations dashboard or control room map, with made-up sample data.">
 <meta name="description" content="CAIRN: fleet tyre forecasts, compliance and planned runs for Highland Tyre Services fleet clients. Demo with made-up data.">
 <meta name="theme-color" content="#081419">
 <style>
@@ -329,14 +330,18 @@ main.stage { padding: 0; }
 .list-empty { padding: var(--s-12) var(--s-5); text-align: center; color: var(--text-2); }
 
 /* Vehicle outline drawings */
-.vehicle-art { display: block; color: var(--text-2); }
-.vehicle-art .body { fill: none; stroke: currentColor; stroke-width: 1.25; stroke-linejoin: round; stroke-linecap: round; }
-.vehicle-art .detail { fill: none; stroke: currentColor; stroke-width: .8; opacity: .55; }
-.vehicle-art .wheel { fill: var(--bg); stroke: currentColor; stroke-width: 1.25; }
-.vehicle-art .hub { fill: currentColor; opacity: .5; }
-.vehicle-art .lit { stroke-width: 1.6; }
-.vehicle-art .lit-red { stroke: var(--risk-red); fill: var(--risk-red-soft); filter: drop-shadow(0 0 4px var(--risk-red)); }
-.vehicle-art .lit-amber { stroke: var(--risk-amber); fill: var(--risk-amber-soft); filter: drop-shadow(0 0 4px var(--risk-amber)); }
+.vehicle-art { display: block; color: var(--text-2); overflow: visible; }
+.vehicle-art .body { fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linejoin: round; stroke-linecap: round; }
+.vehicle-art .detail { fill: none; stroke: currentColor; stroke-width: .9; opacity: .5; stroke-linejoin: round; stroke-linecap: round; }
+.vehicle-art .wheel { fill: var(--bg); stroke: currentColor; stroke-width: 1.4; }
+.vehicle-art .rim { fill: none; stroke: currentColor; stroke-width: .8; opacity: .55; }
+.vehicle-art .hub { fill: currentColor; opacity: .6; }
+.vehicle-art .lit .wheel { stroke-width: 1.8; }
+.vehicle-art .lit-red .wheel { stroke: var(--risk-red); fill: var(--risk-red-soft); filter: drop-shadow(0 0 5px var(--risk-red)); }
+.vehicle-art .lit-red .rim, .vehicle-art .lit-red .hub { stroke: var(--risk-red); fill: var(--risk-red); opacity: .9; }
+.vehicle-art .lit-red .rim { fill: none; }
+.vehicle-art .lit-amber .wheel { stroke: var(--risk-amber); fill: var(--risk-amber-soft); filter: drop-shadow(0 0 5px var(--risk-amber)); }
+.vehicle-art .lit-amber .rim { stroke: var(--risk-amber); opacity: .9; } .vehicle-art .lit-amber .hub { fill: var(--risk-amber); opacity: .9; }
 .vehicle-art .ground { stroke: var(--hair-strong); stroke-width: 1; }
 
 /* Dialogs */
@@ -412,6 +417,65 @@ dialog::backdrop { background: rgba(2,8,10,.62); }
   .page-head .stamp span + span::before { content: none; }
 }
 
+/* Register: hero, plan list */
+.reg-hero { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(280px, 1fr); gap: var(--s-4); margin-bottom: var(--s-4); }
+.rh-main { padding: var(--s-6); display: grid; gap: var(--s-4); position: relative; overflow: hidden; background: radial-gradient(70% 90% at 0% 0%, var(--risk-red-soft), transparent 60%), var(--panel); }
+.rh-kicker .status { font-size: var(--fs-14); }
+.rh-title { font-family: var(--font-display); font-weight: var(--display-weight, 300); font-stretch: var(--display-stretch, 112%); font-size: clamp(26px, 3vw, 40px); line-height: 1.1; color: var(--text); max-width: 26ch; letter-spacing: -.01em; }
+.rh-num { font-family: var(--font-num); font-weight: var(--num-weight); color: var(--risk-red); font-size: 1.5em; vertical-align: -.08em; }
+.rh-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--s-3); }
+.rh-card { all: unset; box-sizing: border-box; cursor: pointer; display: grid; gap: var(--s-3); padding: var(--s-4); border: 1px solid var(--hair); border-radius: var(--r-3); background: rgba(3,10,13,.35); transition: border-color var(--t-1), background var(--t-1); }
+:root[data-theme="light"] .rh-card { background: rgba(255,255,255,.6); }
+.rh-card:hover { border-color: var(--risk-red); }
+.rh-card:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.rh-art { display: block; padding: var(--s-2) 0; background: radial-gradient(60% 70% at 30% 100%, var(--risk-red-soft), transparent 70%); }
+.rh-art .vehicle-art { width: 100%; height: auto; max-width: 300px; }
+.rh-meta { display: grid; gap: 4px; }
+.rh-client { font-weight: 600; color: var(--text); font-size: var(--fs-15); }
+.rh-sub { font-size: var(--fs-13); color: var(--text-2); }
+.rh-why { font-size: var(--fs-14); color: var(--risk-red); font-weight: 600; line-height: 1.35; }
+.rh-side { padding: var(--s-6); display: grid; gap: var(--s-4); align-content: start; }
+.statusbar.big { height: 10px; gap: 4px; }
+.statusbar.big i { border-radius: 5px; }
+.rh-split { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: var(--s-3); }
+.rh-split > div { display: grid; gap: 2px; }
+.rs-n { font-family: var(--font-num); font-weight: var(--num-weight); font-stretch: var(--num-stretch); font-size: var(--fs-40); line-height: 1; font-variant-numeric: tabular-nums; }
+.rs-n.r { color: var(--risk-red); } .rs-n.a { color: var(--risk-amber); } .rs-n.g { color: var(--risk-green); }
+.rs-l { font-size: var(--fs-13); color: var(--text-2); }
+.rh-facts { margin: 0; display: grid; gap: var(--s-3); padding-top: var(--s-4); border-top: 1px solid var(--hair); }
+.rh-facts dt { font-size: 12px; color: var(--text-2); }
+.rh-facts dd { margin: 2px 0 0; font-size: var(--fs-14); color: var(--text-2); }
+.rh-facts dd b { font-family: var(--font-num); font-weight: var(--num-weight); font-size: var(--fs-20); color: var(--text); margin-right: 4px; font-variant-numeric: tabular-nums; }
+.rh-sched { display: grid; gap: var(--s-2); padding-top: var(--s-4); border-top: 1px solid var(--hair); }
+.rh-sched-top { display: flex; justify-content: space-between; align-items: baseline; }
+.rs-pct { font-family: var(--font-num); font-size: var(--fs-30); font-weight: var(--num-weight); font-variant-numeric: tabular-nums; }
+.plan-list { margin-bottom: var(--s-6); }
+.pl-rows { display: grid; }
+.pl-row { display: grid; grid-template-columns: 72px minmax(0, 1.4fr) minmax(0, 1fr) auto; gap: var(--s-5); align-items: center; padding: var(--s-4) var(--s-5); border-top: 1px solid var(--hair); }
+.pl-row:first-child { border-top: 0; }
+.pl-n { font-family: var(--font-num); font-weight: var(--num-weight); font-stretch: var(--num-stretch); font-size: var(--fs-40); line-height: 1; font-variant-numeric: tabular-nums; text-align: right; }
+.pl-n.red { color: var(--risk-red); } .pl-n.amber { color: var(--risk-amber); }
+.pl-t { display: grid; gap: 2px; }
+.pl-t b { font-weight: 600; color: var(--text); font-size: var(--fs-15); }
+.pl-t span { font-size: var(--fs-13); color: var(--text-2); line-height: 1.4; }
+.pl-bar { height: 8px; border-radius: 4px; background: var(--hair); overflow: hidden; }
+.pl-bar i { display: block; height: 100%; border-radius: 4px; }
+.pl-bar .red { background: var(--risk-red); box-shadow: 0 0 10px var(--risk-red); } .pl-bar .amber { background: var(--risk-amber); }
+.btn.small { min-height: 36px; padding: 0 var(--s-4); font-size: var(--fs-13); white-space: nowrap; }
+.pl-zero { padding: var(--s-3) var(--s-5) var(--s-4); border-top: 1px solid var(--hair); font-size: var(--fs-13); color: var(--text-2); display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.crow .vc { display: grid; gap: 6px; }
+.statusbar.mini { display: flex; gap: 2px; height: 4px; width: 84px; margin: 0; }
+.statusbar.mini i { min-width: 0; border-radius: 2px; }
+@media (max-width: 1100px) { .reg-hero { grid-template-columns: minmax(0,1fr); } }
+@media (max-width: 640px) {
+  .rh-main, .rh-side { padding: var(--s-5); }
+  .rh-cards { grid-template-columns: minmax(0,1fr); }
+  .pl-row { grid-template-columns: 52px minmax(0,1fr); gap: var(--s-2) var(--s-4); }
+  .pl-n { font-size: var(--fs-30); grid-row: span 2; align-self: start; }
+  .pl-bar { grid-column: 2; }
+  .pl-row .btn { grid-column: 2; justify-self: start; }
+}
+
 /* ==========================================================================
    MAP STAGE
    ========================================================================== */
@@ -450,7 +514,7 @@ dialog::backdrop { background: rgba(2,8,10,.62); }
 .vc-type { font-size: var(--fs-13); color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .vc-client { font-size: var(--fs-17); color: var(--text); font-weight: 600; display: grid; gap: 2px; }
 .vc-client span { font-size: var(--fs-13); color: var(--text-2); font-weight: 400; }
-.vc-art { padding: var(--s-4) var(--s-2) var(--s-2); margin: 0 calc(var(--s-5) * -1); background: radial-gradient(60% 80% at 50% 100%, var(--accent-soft), transparent 70%); border-block: 1px solid var(--hair); }
+.vc-art { padding: var(--s-4) var(--s-5) var(--s-2); margin: 0 calc(var(--s-5) * -1); background: radial-gradient(60% 80% at 50% 100%, var(--accent-soft), transparent 70%); border-block: 1px solid var(--hair); }
 .vc-art .vehicle-art { width: 100%; height: auto; max-width: 320px; margin: 0 auto; }
 .vcard[data-level="red"] .vc-art { background: radial-gradient(60% 80% at 50% 100%, var(--risk-red-soft), transparent 70%); }
 .vcard[data-level="amber"] .vc-art { background: radial-gradient(60% 80% at 50% 100%, var(--risk-amber-soft), transparent 70%); }
@@ -463,15 +527,16 @@ dialog::backdrop { background: rgba(2,8,10,.62); }
 .vc-lab { font-size: var(--fs-14); color: var(--text-2); max-width: 14ch; line-height: 1.3; }
 .vcard[data-level="red"] .vc-num { color: var(--risk-red); }
 .vcard[data-level="amber"] .vc-num { color: var(--risk-amber); }
-.tgauge { display: grid; gap: 6px; padding-bottom: 14px; }
+.tgauge { display: grid; gap: 8px; }
 .tg-track { position: relative; height: 4px; border-radius: 2px; background: var(--hair-strong); }
 .tg-track i { position: absolute; inset: 0 auto 0 0; border-radius: 2px; background: var(--text); }
 .vcard[data-level="red"] .tg-track i { background: var(--risk-red); box-shadow: 0 0 10px var(--risk-red); }
 .vcard[data-level="amber"] .tg-track i { background: var(--risk-amber); box-shadow: 0 0 10px var(--risk-amber); }
 .tg-track b { position: absolute; top: -4px; width: 1px; height: 12px; background: var(--text-2); }
 .tg-track .tg-legal { background: var(--risk-red); }
-.tg-scale { position: relative; height: 14px; font-size: 12px; color: var(--text-3, var(--text-2)); }
-.tg-scale span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.tg-scale { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--text-3, var(--text-2)); }
+.tg-scale .tg-legal { color: var(--risk-red); }
+.tg-scale span::before { content: ""; display: inline-block; width: 1px; height: 9px; background: currentColor; margin-right: 6px; vertical-align: -1px; }
 .vc-facts { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: var(--s-3); margin: 0; padding-top: var(--s-3); border-top: 1px solid var(--hair); }
 .vc-facts dt { font-size: 12px; color: var(--text-2); }
 .vc-facts dd { margin: 2px 0 0; font-size: var(--fs-15); font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
@@ -1367,27 +1432,30 @@ CAIRN.facts = FACTS;
 /* ======================================================================
    Vehicle outline drawings (side view, facing left). The affected axle lights up.
    ====================================================================== */
+var CAB = 'M6 43 V17 Q6 9 14 9 H34 Q38 9 38 13 V43';
+var CABD = 'M8 13 H21 V25 H6.5 M24 13 H34 V23 H24 Z M23 27 V41 M6 30 H10 M6 33.5 H10 M3.5 13 V21 M3.5 13 H6';
 var ART = {
-  unit:    { w: 120, axles: [20, 72, 88], r: 7.5, body: 'M6 31 V13 Q6 7 12 7 H30 L34 13 V31 M34 24 H104 M34 31 H104 M96 21 H108 V24', detail: 'M10 10 H28 V18 H10 Z M38 21 H52' },
-  rigid:   { w: 120, axles: [20, 92], r: 7.5, body: 'M6 31 V13 Q6 7 12 7 H28 L32 13 V31 M34 5 H114 V31 H34 Z', detail: 'M10 10 H26 V18 H10 Z M34 25 H114' },
-  tanker:  { w: 120, axles: [20, 80, 96], r: 7.5, body: 'M6 31 V13 Q6 7 12 7 H28 L32 13 V31 M36 31 V16 Q36 8 46 8 H104 Q114 8 114 18 V31', detail: 'M10 10 H26 V18 H10 Z M36 20 H114 M60 8 V4 H70 V8' },
-  tipper:  { w: 120, axles: [16, 32, 86, 102], r: 7, body: 'M5 31 V13 Q5 7 11 7 H27 L31 13 V31 M36 31 V12 L42 6 H114 V31', detail: 'M9 10 H25 V18 H9 Z M36 24 H114' },
-  trailer: { w: 120, axles: [80, 94, 108], r: 6.5, body: 'M4 7 H116 V28 H4 Z M10 28 V33 M20 28 H24', detail: 'M4 22 H116 M28 7 V28 M52 7 V28' },
-  van:     { w: 120, axles: [24, 94], r: 8, body: 'M6 31 V21 L14 10 Q16 7 22 7 H112 V31 Z', detail: 'M16 19 L22 11 H34 V19 Z M40 7 V31 M76 7 V31' },
-  pickup:  { w: 120, axles: [26, 94], r: 8.5, body: 'M6 31 V22 L18 20 L28 9 H58 L62 19 H114 V31 Z', detail: 'M30 12 H44 V19 H24 Z M48 12 H56 L58 19 H48 Z M64 19 V31' },
-  tractor: { w: 120, axles: [30, 84], r: [10, 16], body: 'M20 23 V16 H62 V6 H96 L100 14 V24 M62 16 H72', detail: 'M66 9 H92 V15 H66 Z M24 16 V8 M100 24 H108' },
-  tele:    { w: 120, axles: [26, 88], r: [11, 11], body: 'M10 22 V14 H48 V5 H66 V14 H104 V22 Z M40 14 L112 2', detail: 'M52 8 H62 V14 H52 Z M108 2 L114 8' }
+  unit:    { axles: [24, 114, 132], r: 8.5, body: CAB + ' M38 36 H152 M108 33 H138 V36 M98 32 Q118 29 146 32', detail: CABD + ' M52 37 H76 V42 H52 Z M80 37 H90 V42' },
+  rigid:   { axles: [24, 124], r: 8.5, body: CAB + ' M42 6 H154 V40 H42 Z M42 40 V43', detail: CABD + ' M42 34 H154 M64 6 V34 M86 6 V34 M108 6 V34 M130 6 V34 M146 40 V45 H154' },
+  tanker:  { axles: [24, 118, 136], r: 8.5, body: CAB + ' M44 40 V20 Q44 11 55 11 H143 Q154 11 154 22 V40 Z', detail: CABD + ' M44 25 H154 M64 11 V7 H76 V11 M98 11 V7 H110 V11 M58 40 V44 M150 40 V44' },
+  tipper:  { axles: [20, 38, 120, 138], r: 8, body: 'M4 43 V17 Q4 9 12 9 H30 Q34 9 34 13 V43 M48 40 V14 L56 6 H154 V40 Z', detail: 'M6 13 H18 V25 H4.5 M21 13 H30 V23 H21 Z M20 27 V41 M4 30 H8 M2 13 V21 M48 32 H154 M70 6 V32 M96 6 V32 M122 6 V32 M34 38 H48' },
+  trailer: { axles: [112, 128, 144], r: 8, body: 'M4 6 H156 V38 H4 Z', detail: 'M4 32 H156 M30 6 V32 M56 6 V32 M82 6 V32 M108 6 V32 M134 6 V32 M38 38 V48 M34 48 H42 M12 38 V41 M150 38 V44 H156' },
+  van:     { axles: [32, 128], r: 9, body: 'M6 43 V30 L16 15 Q19 9 27 9 H150 Q155 9 155 14 V43 Z', detail: 'M17 26 L25 14 H40 V26 Z M44 9 V43 M90 9 V43 M6 34 H12 M150 18 V34 M44 30 H90' },
+  pickup:  { axles: [32, 124], r: 10, body: 'M5 43 V33 L22 29 L36 12 H80 L86 27 H155 V43 Z', detail: 'M39 15 H56 V27 H27 Z M60 15 H78 L82 27 H60 Z M86 27 V43 M5 37 H11 M155 31 H149' },
+  tractor: { axles: [32, 116], r: [13, 21], gyOff: 0, body: 'M10 37 V25 Q10 23 12 23 H84 V37 M84 23 V5 H124 L128 20 V36 M70 23 V9', detail: 'M88 8 H120 L123 19 H88 Z M104 8 V19 M10 30 H16 M128 26 H136 M60 23 V37 M20 23 V37' },
+  tele:    { axles: [38, 122], r: [12.5, 12.5], body: 'M14 41 V30 H146 V41 M30 30 V10 H50 L54 30 M140 30 L136 20 L18 4', detail: 'M33 13 H48 L51 26 H33 Z M14 4 V18 H3 M18 4 L14 4 M132 21 L22 6 M70 30 V41 M100 30 V41' }
 };
 function vehicleArt(type, lit, width) {
-  var a = ART[type] || ART.van, h = 40, gy = 39;
+  var a = ART[type] || ART.van, W = 160, h = 52, gy = 51;
   var radii = a.axles.map(function (_, i) { return Array.isArray(a.r) ? a.r[i] : a.r; });
   var wheels = a.axles.map(function (x, i) {
     var r = radii[i], cy = gy - r;
-    var cls = 'wheel' + (lit && lit.axle === i + 1 ? ' lit lit-' + lit.level : '');
-    return '<circle class="' + cls + '" cx="' + x + '" cy="' + cy + '" r="' + r + '"/><circle class="hub" cx="' + x + '" cy="' + cy + '" r="' + Math.max(1.4, r * 0.22) + '"/>';
+    var on = lit && lit.axle === i + 1;
+    return '<g class="wheel-g' + (on ? ' lit lit-' + lit.level : '') + '"><circle class="wheel" cx="' + x + '" cy="' + cy + '" r="' + r + '"/><circle class="rim" cx="' + x + '" cy="' + cy + '" r="' + (r * 0.56).toFixed(1) + '"/><circle class="hub" cx="' + x + '" cy="' + cy + '" r="' + Math.max(1.4, r * 0.17).toFixed(1) + '"/></g>';
   }).join('');
   var label = lit ? 'Axle ' + lit.axle + ' highlighted' : 'Vehicle outline';
-  return '<svg class="vehicle-art" width="' + (width || 120) + '" viewBox="0 0 ' + a.w + ' ' + h + '" role="img" aria-label="' + label + '"><line class="ground" x1="0" y1="' + (gy + 0.5) + '" x2="' + a.w + '" y2="' + (gy + 0.5) + '"/><path class="body" d="' + a.body + '"/><path class="detail" d="' + a.detail + '"/>' + wheels + '</svg>';
+  var hgt = Math.round((width || 120) * h / W);
+  return '<svg class="vehicle-art" width="' + (width || 120) + '" height="' + hgt + '" viewBox="0 0 ' + W + ' ' + h + '" role="img" aria-label="' + label + '"><line class="ground" x1="0" y1="' + (gy + 0.5) + '" x2="' + W + '" y2="' + (gy + 0.5) + '"/><path class="body" d="' + a.body + '"/><path class="detail" d="' + a.detail + '"/>' + wheels + '</svg>';
 }
 function litFor(assetId) {
   var w = worstOf(assetId);
@@ -1583,23 +1651,57 @@ VIEWS.register = function (el, q) {
       '<p class="stamp"><span>' + dDay(D.meta.today) + ', 07:30</span><span>' + n(D.clients.length) + ' clients, ' + n(D.assets.length) + ' vehicles</span><span>Readings since ' + dLong(D.meta.opened) + '</span></p>' +
     '</div><p class="sample-note">Made-up sample data. Job references from Bookar; live sync to be confirmed with Bookar.</p></header>' +
 
-    '<section class="action-grid" aria-label="What needs action">' +
-      '<div class="panel focus-panel">' +
-        '<span class="label">Needs action now</span>' +
-        '<div><span class="hero-num">' + whyBtn('need-now', n(red.length)) + '</span></div>' +
-        '<p class="what">' + plural(red.length, 'vehicle has', 'vehicles have') + ' a tyre that breaks a fixed safety rule. Each one is off the road until it is fixed.</p>' +
-        (worst ? '<div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">' + vehicleArt(worst.type, litFor(worst.id), 150) +
-          '<div style="display:grid;gap:4px">' + plate(worst) + '<span class="ac-sub">' + esc(worstC.name) + ', ' + esc(worstC.town) + '</span>' + statusWord(worstF.level, ISSUE[worstF.key].short + (worstF.detail ? ': ' + worstF.detail : '')) + '</div></div>' : '') +
-        '<div style="margin-top:8px;display:grid;gap:8px"><div style="display:flex;justify-content:space-between;align-items:baseline"><span class="label">Inspections on schedule</span><span class="tnum" style="font-family:var(--font-num);font-size:var(--fs-24);font-weight:var(--num-weight)">' + whyBtn('on-schedule', pct + '%') + '</span></div>' +
-          '<div class="gauge" role="img" aria-label="' + pct + '% of vehicles on schedule"><i style="width:' + pct + '%"></i></div><div class="ticks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div>' +
+    '<section class="reg-hero" aria-label="What needs action">' +
+      '<div class="rh-main panel">' +
+        '<p class="rh-kicker">' + statusWord('red', 'Needs action now') + '</p>' +
+        '<h2 class="rh-title"><span class="rh-num">' + whyBtn('need-now', n(red.length)) + '</span> ' + plural(red.length, 'vehicle', 'vehicles') + ' cannot go out until a tyre is changed</h2>' +
+        '<div class="rh-cards">' + red.slice(0, 3).map(function (a) {
+          var f = worstOf(a.id), c = D.clientById[a.clientId], dk = districtOf(a);
+          return '<button class="rh-card" data-asset="' + a.id + '" data-c="' + a.clientId + '">' +
+            '<span class="rh-art">' + vehicleArt(a.type, litFor(a.id), 260) + '</span>' +
+            '<span class="rh-meta">' + plate(a) + '<span class="rh-client">' + esc(c.name) + '</span><span class="rh-sub">' + esc(c.town) + (DRIVE.districts[dk] ? ' · ' + driveTxt(dk) + ' from Invergordon' : '') + '</span>' +
+            '<span class="rh-why">' + esc(ISSUE[f.key].short) + (f.tyre ? ', ' + esc(f.tyre.posLabel.toLowerCase()) : '') + (f.detail ? ' · ' + esc(f.detail) : '') + '</span></span></button>';
+        }).join('') + '</div>' +
       '</div>' +
-      '<div class="panel action-list" role="list">' +
-        ['steer10', 'legal', 'bulge', 'policy', 'pressure', 'shoulder', 'retorque', 'overdue'].map(function (k) {
-          var v = Object.keys(FACTS.assetsFlagged[k]).length, col = v ? 'var(--risk-' + ISSUE[k].level + ')' : 'var(--text-3)';
-          return '<div class="action-item' + (v ? '' : ' is-zero') + '" role="listitem"><span class="n" style="color:' + col + '">' + whyBtn('iss-' + k, n(v)) + '</span>' +
-            '<span class="t">' + esc(ISSUE[k].short) + '</span><span class="d">' + (v ? esc(ISSUE[k].d) : 'None found at the latest readings.') + (v ? ' <button class="btn-link" data-issue="' + k + '">Show ' + plural(v, 'vehicle') + '</button>' : '') + '</span></div>';
-        }).join('') +
+      '<div class="rh-side panel">' +
+        '<p class="label">Fleet status, ' + n(D.assets.length) + ' vehicles</p>' +
+        '<div class="statusbar big" aria-hidden="true"><i class="r" style="flex:' + red.length + '"></i><i class="a" style="flex:' + FACTS.amberAssets.length + '"></i><i class="g" style="flex:' + (D.assets.length - red.length - FACTS.amberAssets.length) + '"></i></div>' +
+        '<div class="rh-split">' +
+          '<div><span class="rs-n r">' + n(red.length) + '</span><span class="rs-l">act now</span></div>' +
+          '<div><span class="rs-n a">' + n(FACTS.amberAssets.length) + '</span><span class="rs-l">to plan</span></div>' +
+          '<div><span class="rs-n g">' + n(D.assets.length - red.length - FACTS.amberAssets.length) + '</span><span class="rs-l">all clear</span></div>' +
+        '</div>' +
+        '<div class="rh-sched"><div class="rh-sched-top"><span class="label">Inspections on schedule</span><span class="rs-pct">' + whyBtn('on-schedule', pct + '%') + '</span></div>' +
+          gauge(pct, 100, [{ v: 0, label: '0' }, { v: 100, label: '100%' }], pct + '% of vehicles on schedule') + '</div>' +
+        (function () {
+          var far = D.assets.filter(function (a) { return levelOf(a.id) !== 'green'; }).map(function (a) { return { a: a, d: DRIVE.districts[districtOf(a)] }; }).filter(function (x) { return x.d; }).sort(function (x, y) { return y.d.min - x.d.min; })[0];
+          var retq = FACTS.counts.retorque;
+          return '<dl class="rh-facts">' +
+            (far ? '<div><dt>Furthest flagged vehicle</dt><dd><b>' + driveTxt(districtOf(far.a)) + '</b> to ' + esc(D.clientById[far.a.clientId].town) + ', ' + far.d.mi + ' miles</dd></div>' : '') +
+            '<div><dt>Re-torque checks open</dt><dd><b>' + n(retq) + '</b> ' + plural(retq, 'wheel') + ' fitted, check not yet recorded</dd></div>' +
+            '<div><dt>Readings so far</dt><dd><b>' + n(D.tyres.reduce(function (s, x) { return s + x.readings.length; }, 0)) + '</b> since HTS opened on ' + dShort(D.meta.opened) + '</dd></div>' +
+          '</dl>';
+        })() +
       '</div>' +
+    '</section>' +
+
+    '<section class="panel plan-list" aria-labelledby="plh">' +
+      '<div class="list-head"><h2 id="plh">What to plan</h2><span class="stamp">Ranked by how many vehicles each affects</span></div>' +
+      (function () {
+        var keys = ['steer10', 'legal', 'bulge', 'policy', 'pressure', 'shoulder', 'retorque', 'overdue'];
+        var rowsA = keys.map(function (k) { return { k: k, v: Object.keys(FACTS.assetsFlagged[k]).length }; });
+        var live = rowsA.filter(function (x) { return x.v; }).sort(function (x, y) { return (ISSUE[x.k].level === 'red' ? -1000 : 0) + y.v - x.v - (ISSUE[y.k].level === 'red' ? -1000 : 0); });
+        var zero = rowsA.filter(function (x) { return !x.v; });
+        var max = Math.max.apply(null, live.map(function (x) { return x.v; }).concat([1]));
+        return '<div class="pl-rows" role="list">' + live.map(function (x) {
+          var lv = ISSUE[x.k].level;
+          return '<div class="pl-row" role="listitem"><span class="pl-n ' + lv + '">' + whyBtn('iss-' + x.k, n(x.v)) + '</span>' +
+            '<span class="pl-t"><b>' + esc(ISSUE[x.k].short) + '</b><span>' + esc(ISSUE[x.k].d) + '</span></span>' +
+            '<span class="pl-bar"><i class="' + lv + '" style="width:' + Math.max(2, x.v / max * 100) + '%"></i></span>' +
+            '<button class="btn small" data-issue="' + x.k + '">Show ' + plural(x.v, 'vehicle') + '</button></div>';
+        }).join('') + '</div>' +
+        (zero.length ? '<p class="pl-zero">' + statusWord('green', 'None found') + ' ' + zero.map(function (x) { return esc(ISSUE[x.k].short.toLowerCase()); }).join(', ') + '.</p>' : '');
+      })() +
     '</section>' +
 
     '<section class="panel" aria-labelledby="clh">' +
@@ -1638,8 +1740,8 @@ VIEWS.register = function (el, q) {
       var st = top ? statusWord(top.f.level, ISSUE[top.f.key].short + (nFlag > 1 ? ' +' + (nFlag - 1) + ' more' : '')) : statusWord('green', 'All clear');
       return '<div class="crow" role="listitem" data-c="' + c.id + '" tabindex="0" aria-label="' + esc(c.name) + '. Open client">' +
         '<div><div class="nm">' + esc(c.name) + '</div><div class="sub">' + esc(c.segmentLabel) + ' · ' + esc(c.town) + '</div></div>' +
-        '<div class="c-area"><div class="sub" style="color:var(--text)">' + c.district + ' · ' + esc(c.zoneName) + '</div><div class="sub">Client since ' + dShort(c.joined) + '</div></div>' +
-        '<div class="vc">' + c.assetIds.length + '<small>' + plural(c.assetIds.length, 'vehicle') + '</small></div>' +
+        '<div class="c-area"><div class="sub" style="color:var(--text)">' + c.district + ' · ' + esc(c.zoneName) + '</div><div class="sub">' + (DRIVE.districts[c.districtKey] ? driveTxt(c.districtKey) + ' from Invergordon' : 'Client since ' + dShort(c.joined)) + '</div></div>' +
+        '<div class="vc"><span>' + c.assetIds.length + '<small>' + plural(c.assetIds.length, 'vehicle') + '</small></span>' + (function () { var cnt = { red: 0, amber: 0, green: 0 }; c.assetIds.forEach(function (id) { cnt[levelOf(id)]++; }); return '<span class="statusbar mini" aria-hidden="true"><i class="r" style="flex:' + cnt.red + '"></i><i class="a" style="flex:' + cnt.amber + '"></i><i class="g" style="flex:' + cnt.green + '"></i></span>'; })() + '</div>' +
         '<div class="c-status" style="display:flex;align-items:center;gap:14px;min-width:0"><span class="c-art">' + art + '</span>' + st + '</div>' +
         '<div class="c-last">' + (last ? '<div class="sub" style="color:var(--text)">Visited ' + dShort(last.date) + '</div><div class="bookar">Bookar <b>' + last.bookar + '</b></div>' : '<div class="sub">First inspection due ' + dShort(D.assetById[c.assetIds[0]].inspectionDue) + '</div>') + '</div>' +
       '</div>';
@@ -1653,6 +1755,7 @@ VIEWS.register = function (el, q) {
   el.addEventListener('click', function (e) {
     var ib = e.target.closest('[data-issue]'); if (ib) { REG.issue = ib.getAttribute('data-issue'); rows(); $('#clh').scrollIntoView({ behavior: REDUCED ? 'auto' : 'smooth' }); return; }
     if (e.target.closest('#clearIssue')) { REG.issue = null; rows(); return; }
+    var hc = e.target.closest('.rh-card'); if (hc) { openClient(hc.getAttribute('data-c'), hc.getAttribute('data-asset')); return; }
     var tr = e.target.closest('.crow[data-c]'); if (tr) openClient(tr.getAttribute('data-c'));
   });
   $('#clientRows').addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { var tr = e.target.closest('.crow[data-c]'); if (tr) { e.preventDefault(); openClient(tr.getAttribute('data-c')); } } });
@@ -1861,7 +1964,7 @@ function gauge(val, max, marks, aria, fillFrom) {
   var fill = fillFrom === 'right' ? 'left:' + pct(val) + '%;right:0' : 'left:0;width:' + pct(val) + '%';
   return '<div class="tgauge" role="img" aria-label="' + esc(aria) + '"><div class="tg-track"><i style="' + fill + '"></i>' +
     marks.map(function (m) { return '<b class="' + (m.cls || '') + '" style="left:' + pct(m.v) + '%"></b>'; }).join('') + '</div>' +
-    '<div class="tg-scale">' + marks.map(function (m) { var p = pct(m.v); return '<span style="left:' + p + '%;transform:' + (p < 10 ? 'none' : p > 90 ? 'translateX(-100%)' : 'translateX(-50%)') + '">' + esc(m.label) + '</span>'; }).join('') + '</div></div>';
+    '<div class="tg-scale">' + marks.map(function (m) { return '<span' + (m.cls ? ' class="' + m.cls + '"' : '') + '>' + esc(m.label) + '</span>'; }).join('') + '</div></div>';
 }
 /* The hero number fits the problem: tyre age for an age rule, pressure for under-inflation, otherwise tread */
 function heroFor(a, w, wt) {
@@ -1961,7 +2064,7 @@ VIEWS.map = function (el) {
     var t0 = performance.now();
     (function step(t) {
       if (!map || !alive || !right.classList.contains('has-card')) return;
-      var p = ((t - t0) % 1800) / 1800;
+      var p = Math.max(0, Math.min(1, (((t - t0) % 1800) + 1800) % 1800 / 1800));
       if (map.getLayer('sel-ring')) { map.setPaintProperty('sel-ring', 'circle-radius', 14 + p * 12); map.setPaintProperty('sel-ring', 'circle-stroke-opacity', 1 - p); }
       raf = requestAnimationFrame(step);
     })(t0);
