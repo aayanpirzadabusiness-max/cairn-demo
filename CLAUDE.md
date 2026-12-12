@@ -59,6 +59,22 @@ Commercial-grade standard:
 - Before showing each section, critique your own screenshots against this bar and fix anything that looks templated, cramped, inconsistent or vague. Only then show me.
 - Honesty is part of the quality: no invented statistics in the UI. Any assumption (cost per day off road, fuel price, retread saving) is labelled and editable.
 
+## Design process: use your skills, no AI slop (mandatory)
+Before designing or restyling ANY screen, load and follow these skills with the Skill tool (use whichever are available in the session):
+- `anthropic-skills:frontend-design`: set a distinctive aesthetic direction first (not templated defaults).
+- `anthropic-skills:ui-ux-pro-max`: pick the style, palette, font pairing and UX rules from its data; record the choices in a `DESIGN.md` in the repo and keep to them.
+- `dataviz`: for every chart, gauge, sparkline, countdown bar, map colour scale and stat tile.
+- `anthropic-skills:web-animation-3d-library`: for the 3D terrain map, camera flights and any motion.
+- `design:design-system`: build and keep the design tokens consistent.
+- `design:ux-copy`: every label, button, empty state and error message.
+- `design:design-critique` then `design:accessibility-review`: run both on your own screenshots after each section, fix what they find, and only then show me.
+
+Banned (signs of AI slop): generic white card grids, purple/blue gradients, emoji or stock icons, centred hero with three feature cards, everything the same size, tiny grey text, "Next" labels everywhere, Inter-only typography, random rounded corners and shadows, filler copy, numbers with no meaning.
+
+Required: one clear focal point per screen; strong type scale; tabular figures; real hierarchy (what needs action first); a CAIRN visual identity tied to the Highlands and tyres; designed motion; dense but calm data like the best commercial ops tools.
+
+Process per screen: skills → DESIGN.md check → build → screenshots → design-critique + accessibility-review → fix → screenshots → show me. Say in one line which skills you used.
+
 ## Build order
 0. Shared made-up data generator (everything else reads from it).
 1. Live postcode map (section 5) first: it is the showpiece and proves the data and the route planner.
