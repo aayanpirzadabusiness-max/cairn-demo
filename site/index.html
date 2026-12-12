@@ -147,7 +147,7 @@ body {
   font-family: var(--font-ui); font-size: var(--fs-15); line-height: 1.5;
   -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
 }
-h1, h2, h3 { margin: 0; font-family: var(--font-display); font-weight: var(--display-weight); font-stretch: var(--display-stretch); text-transform: var(--display-case); letter-spacing: var(--display-track); line-height: 1.06; }
+h1, h2, h3 { text-wrap: balance; margin: 0; font-family: var(--font-display); font-weight: var(--display-weight); font-stretch: var(--display-stretch); text-transform: var(--display-case); letter-spacing: var(--display-track); line-height: 1.06; }
 h1 { font-size: var(--fs-52); }
 h2 { font-size: var(--fs-24); }
 h3 { font-size: var(--fs-17); font-weight: calc(var(--display-weight) + 200); }
@@ -217,6 +217,7 @@ kbd { font: 600 11px/1.3 var(--font-ui); padding: 2px 6px; border-radius: 5px; b
 .navlink[aria-disabled="true"] { opacity: .45; cursor: default; }
 .navlink[aria-disabled="true"]:hover { background: transparent; color: var(--text-2); }
 .navlink .nm { opacity: 0; transition: opacity var(--t-1); }
+@media (min-width: 961px) { .rail:not(:hover):not(:focus-within) .navlink { max-width: calc(var(--rail-w) - 20px); overflow: hidden; } }
 .rail:hover .navlink .nm, .rail:focus-within .navlink .nm { opacity: 1; }
 .rail-foot { margin-top: auto; font-size: var(--fs-12); color: var(--text-3); white-space: normal; width: 240px; opacity: 0; transition: opacity var(--t-1); padding: 0 4px; }
 .rail:hover .rail-foot, .rail:focus-within .rail-foot { opacity: 1; }
@@ -667,6 +668,103 @@ dialog::backdrop { background: rgba(2,8,10,.62); }
   .rep-title { text-align: left; }
 }
 
+/* ---------- Free fleet tyre check ---------- */
+.ck-sub { margin-top: var(--s-3); font-size: var(--fs-17); color: var(--text-2); max-width: 62ch; line-height: 1.5; }
+.ck-input { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: var(--s-8); padding: var(--s-6); margin-bottom: var(--s-4); }
+.ck-form { display: grid; gap: var(--s-2); align-content: start; }
+.ck-form .input { font-size: 16px; height: 46px; }
+.ck-form textarea.input { height: auto; padding: 12px; font: 600 16px/1.6 var(--font-display); letter-spacing: .04em; resize: vertical; }
+.ck-form .label { margin-top: var(--s-2); }
+.ck-samples { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: var(--s-2) 0; }
+.ck-samples .label { margin: 0 4px 0 0; }
+.chip { border: 1px solid var(--hair-strong); background: transparent; color: var(--text-2); font: inherit; font-size: var(--fs-13); font-weight: 600; padding: 8px 12px; border-radius: 999px; cursor: pointer; min-height: 38px; }
+.chip b { color: var(--text-3); margin-left: 4px; }
+.chip[aria-pressed="true"] { border-color: var(--accent); color: var(--text); background: var(--accent-soft); }
+.btn.big { min-height: 52px; font-size: var(--fs-15); padding: 0 var(--s-6); }
+.ck-form .btn.big { justify-self: start; margin-top: var(--s-2); }
+.ck-what { border-left: 1px solid var(--hair); padding-left: var(--s-8); align-self: stretch; }
+.ck-what-h { font-weight: 600; color: var(--text); margin-bottom: var(--s-3); }
+.ck-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-4); counter-reset: s; }
+.ck-steps li { display: grid; grid-template-columns: 30px minmax(0,1fr); gap: 2px var(--s-3); counter-increment: s; }
+.ck-steps li::before { content: counter(s); grid-row: span 2; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--accent); color: var(--accent); font: 600 13px/1 var(--font-display); }
+.ck-steps b { color: var(--text); font-weight: 600; font-size: var(--fs-15); }
+.ck-steps span { color: var(--text-2); font-size: var(--fs-13); }
+.ck-run { padding: var(--s-5) var(--s-6); }
+.ck-run-head { display: flex; justify-content: space-between; margin-bottom: var(--s-3); }
+.ck-run-head span { font-family: var(--font-num); color: var(--accent); font-size: var(--fs-17); }
+.ck-prog { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 6px 16px; }
+.ck-prog li { display: flex; gap: 10px; align-items: center; font-size: var(--fs-13); color: var(--text-3); padding: 6px 0; }
+.ck-prog li[data-s="ok"] { color: var(--text-2); }
+.ck-prog li[data-s="ok"] .ck-st::before { content: "✓ "; color: var(--risk-green); }
+.ck-prog li[data-s="none"] .ck-st { color: var(--risk-amber); }
+.ck-res { display: grid; gap: var(--s-4); }
+.ck-find { padding: var(--s-6); display: grid; gap: var(--s-4); background: radial-gradient(70% 100% at 100% 0%, var(--accent-soft), transparent 60%), var(--panel); }
+.ck-time { font-size: var(--fs-14); color: var(--accent); font-weight: 600; }
+.ck-h { font-size: clamp(26px, 3vw, 40px); line-height: 1.12; max-width: 30ch; }
+.ck-tiles { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: var(--s-3); }
+.ck-tiles div { display: grid; gap: 4px; padding: var(--s-4); border: 1px solid var(--hair); border-radius: var(--r-3); }
+.ck-tiles span { font-family: var(--font-num); font-weight: var(--num-weight); font-size: var(--fs-40); line-height: 1; font-variant-numeric: tabular-nums; color: var(--text); }
+.ck-tiles small { font-size: var(--fs-13); color: var(--text-2); line-height: 1.4; }
+.ck-cta { display: flex; gap: var(--s-3); flex-wrap: wrap; }
+.ck-list { display: grid; gap: var(--s-3); }
+.ck-veh { display: grid; grid-template-columns: 240px minmax(0,1fr) 230px; gap: var(--s-6); padding: var(--s-5); align-items: start; }
+.ck-veh[data-w="red"] { border-color: color-mix(in oklab, var(--risk-red) 45%, var(--hair)); }
+.cv-art .vehicle-art { width: 100%; height: auto; }
+.cv-main { display: grid; gap: var(--s-3); }
+.cv-top { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+.cv-mk { color: var(--text); font-weight: 600; }
+.cv-notes { margin: 0; padding-left: 18px; display: grid; gap: 3px; font-size: var(--fs-14); color: var(--text); }
+.cv-adv { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: var(--fs-13); color: var(--text-2); }
+.cv-adv li { display: grid; grid-template-columns: 96px minmax(0,1fr); gap: 10px; }
+.cv-adv li span { color: var(--text-3); font-variant-numeric: tabular-nums; }
+.cv-adv b { color: var(--risk-red); }
+.cv-side { display: grid; gap: var(--s-4); }
+.cv-due { display: grid; gap: 2px; }
+.cv-due small, .cv-miles small { font-size: 12px; color: var(--text-2); }
+.cv-due b { font-size: var(--fs-17); color: var(--text); }
+.cv-due span { font-size: var(--fs-13); color: var(--accent); }
+.cv-miles { display: grid; gap: 6px; }
+.cvm-bars { display: flex; align-items: flex-end; gap: 4px; height: 46px; }
+.cvm-bars i { flex: 1; background: color-mix(in oklab, var(--accent) 55%, transparent); border-radius: 3px 3px 0 0; }
+.cvm-bars i:last-child { background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+.cvm-lab { font-size: 12px; color: var(--text-3); }
+/* Portal preview frame */
+.ck-portal { outline: none; margin-top: var(--s-4); }
+.cp-frame { border-radius: 14px; border: 1px solid var(--hair-strong); overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,.5), 0 0 0 6px rgba(70,200,226,.06); animation: cp-in 420ms var(--ease-out) both; }
+@keyframes cp-in { from { opacity: 0; transform: translateY(16px) scale(.985); } to { opacity: 1; transform: none; } }
+.cp-bar { display: flex; align-items: center; gap: 7px; padding: 10px 14px; background: rgba(0,0,0,.35); border-bottom: 1px solid var(--hair); }
+.cp-bar span { width: 10px; height: 10px; border-radius: 50%; background: var(--hair-strong); }
+.cp-bar b { margin-left: 10px; font-size: var(--fs-13); color: var(--text-2); font-weight: 600; }
+.cp-body { padding: var(--s-6); display: grid; gap: var(--s-5); background: radial-gradient(80% 60% at 50% 0%, var(--accent-soft), transparent 70%), var(--bg); }
+.cp-name { font-size: clamp(30px, 4vw, 48px); }
+.cp-row { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.6fr); gap: var(--s-4); }
+.cp-health, .cp-cd { padding: var(--s-5); border: 1px solid var(--hair); border-radius: var(--r-3); background: var(--panel); display: grid; gap: var(--s-3); align-content: start; }
+.cpc-row { display: grid; grid-template-columns: 96px minmax(0,1fr) 90px; gap: var(--s-3); align-items: center; }
+.cpc-axis { margin-bottom: -6px; }
+.cpc-ax { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-3); }
+.cpc-ax i { font-style: normal; }
+.cpc-v { text-align: right; font-family: var(--font-num); color: var(--text); font-size: var(--fs-15); }
+.cp-note { font-size: 12px; color: var(--text-3); line-height: 1.45; }
+.cp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: var(--s-3); }
+.cp-v { display: grid; gap: 8px; padding: var(--s-3); border: 1px solid var(--hair); border-radius: var(--r-3); background: var(--panel); animation: cp-in 420ms var(--ease-out) both; }
+.cp-v .vehicle-art { width: 100%; height: auto; }
+.cp-v:nth-child(2) { animation-delay: 40ms; } .cp-v:nth-child(3) { animation-delay: 80ms; } .cp-v:nth-child(4) { animation-delay: 120ms; } .cp-v:nth-child(5) { animation-delay: 160ms; } .cp-v:nth-child(n+6) { animation-delay: 200ms; }
+.cp-foot { font-size: var(--fs-14); color: var(--accent); font-weight: 600; }
+.rep-recs { display: grid; gap: 8px; padding: 14px 16px; background: #EEF3F4; border-radius: 6px; }
+.rep-recs ol { margin: 0; padding-left: 20px; display: grid; gap: 4px; color: #33464D; }
+@media (max-width: 1100px) { .ck-veh { grid-template-columns: 200px minmax(0,1fr); } .cv-side { grid-column: 2; grid-template-columns: 1fr 1fr; } .ck-tiles { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+@media (max-width: 760px) {
+  .ck-input { grid-template-columns: minmax(0,1fr); padding: var(--s-5); gap: var(--s-5); }
+  .ck-what { border-left: 0; padding-left: 0; border-top: 1px solid var(--hair); padding-top: var(--s-5); }
+  .ck-veh { grid-template-columns: minmax(0,1fr); gap: var(--s-3); }
+  .cv-side { grid-column: auto; }
+  .cv-art .vehicle-art { max-width: 260px; }
+  .cp-row { grid-template-columns: minmax(0,1fr); }
+  .cp-body { padding: var(--s-4); }
+  .cpc-row { grid-template-columns: 84px minmax(0,1fr) 70px; gap: 8px; }
+  .ck-cta .btn { flex: 1 1 100%; }
+}
+
 /* ==========================================================================
    MAP STAGE
    ========================================================================== */
@@ -748,7 +846,7 @@ dialog::backdrop { background: rgba(2,8,10,.62); }
 .sb-nums { display: flex; gap: var(--s-4); font-size: var(--fs-14); color: var(--text-2); margin-top: 4px; }
 .sb-nums .why { font-family: var(--font-num); font-size: var(--fs-20); font-weight: var(--num-weight); margin-right: 2px; }
 .sb-nums .r .why { color: var(--risk-red); } .sb-nums .a .why { color: var(--risk-amber); } .sb-nums .g .why { color: var(--risk-green); }
-.ml-tabs { display: flex; gap: 2px; padding: 6px; border-bottom: 1px solid var(--hair); }
+.ml-tabs { display: flex; gap: 4px; padding: 6px; border-bottom: 1px solid var(--hair); position: relative; z-index: 1; }
 .ml-tabs button { flex: 1; border: 0; background: transparent; color: var(--text-2); font: inherit; font-size: var(--fs-14); font-weight: 600; padding: 10px 8px; border-radius: var(--r-2); cursor: pointer; min-height: 44px; }
 .ml-tabs button b { font-family: var(--font-num); font-weight: var(--num-weight); margin-left: 6px; color: var(--text-3); }
 .ml-tabs button[aria-selected="true"] { background: var(--accent-soft); color: var(--text); box-shadow: inset 0 0 0 1px var(--hair-strong); }
@@ -1923,7 +2021,7 @@ $all('dialog').forEach(function (dlg) {
 /* ---------- Sections (names match the summary PDF sent to HTS) ---------- */
 var SECTIONS = [
   { no: 1, id: 'pitch', group: 'a', name: 'Pitch home', built: false },
-  { no: 2, id: 'check', group: 'a', name: 'Free fleet tyre check', built: false },
+  { no: 2, id: 'check', group: 'a', name: 'Free fleet tyre check', built: true },
   { no: 3, id: 'portal', group: 'a', name: 'Client portal', built: true },
   { no: 4, id: 'savings', group: 'a', name: 'Savings calculator', built: false },
   { no: 5, id: 'map', group: 'b', name: 'Live postcode map', built: true },
@@ -2942,6 +3040,161 @@ VIEWS.portal = function (el, q) {
   $all('.pv-card', el).forEach(function (b) { b.addEventListener('click', function () { vehicleSheet(D.assetById[b.getAttribute('data-asset')]); }); });
   if (q.v && D.assetById[q.v]) vehicleSheet(D.assetById[q.v]);
   if (q.report) reportSheet(c, month);
+};
+
+
+/* ======================================================================
+   VIEW: Free fleet tyre check
+   Registrations in; public MOT test history read (sample responses in the demo);
+   tyre risk preview, a portal preview and a branded audit out.
+   ====================================================================== */
+var CHECK = { pid: 'PR1', ran: false, name: '', regs: '' };
+function prospectVehicle(reg) {
+  var key = reg.replace(/\s+/g, '').toUpperCase(), hit = null;
+  D.prospects.forEach(function (p) { p.vehicles.forEach(function (v) { if (v.reg.replace(/\s+/g, '') === key) hit = v; }); });
+  return hit;
+}
+function testInsight(v) {
+  var tests = v.dvsa ? v.dvsa.tests : [], adv = [], miles = [];
+  tests.forEach(function (t, i) {
+    t.advisories.concat(t.failures.map(function (f) { return { tyre: f.tyre, text: f.text, fail: true }; })).forEach(function (a) { if (a.tyre) adv.push({ date: t.date, text: a.text, fail: !!a.fail }); });
+    if (i) { var p = tests[i - 1], days = U.day(t.date) - U.day(p.date); if (days > 200) miles.push({ y: t.date.slice(0, 4), mi: (t.odometer - p.odometer) / days * 365 }); }
+  });
+  var recent = adv.filter(function (a) { return TODAY - U.day(a.date) <= 730; });
+  var edge = adv.some(function (a) { return /edge/.test(a.text); }), limit = adv.some(function (a) { return /legal limit/.test(a.text); }), dmg = adv.some(function (a) { return /damage|perishing/.test(a.text); });
+  var due = v.dvsa ? U.day(v.dvsa.nextDue) - TODAY : null;
+  var pts = recent.length * 2 + adv.length + (edge ? 2 : 0) + (limit ? 3 : 0) + (dmg ? 2 : 0) + (due !== null && due <= 90 ? 2 : 0) + (v.annualUse > 80000 ? 2 : v.annualUse > 50000 ? 1 : 0);
+  var watch = pts >= 7 ? 'red' : pts >= 3 ? 'amber' : 'green';
+  var notes = [];
+  if (limit) notes.push('A tyre ran close to the legal limit before a past test');
+  if (edge) notes.push('Edge wear seen at test: worth an alignment check');
+  if (dmg) notes.push('Tyre damage or perishing recorded at test');
+  if (due !== null && due <= 90) notes.push('Annual test in ' + daysTxt(due) + ': tyres checked before then');
+  if (v.annualUse > 80000) notes.push('High mileage: ' + n(v.annualUse) + ' miles a year wears tyres fast');
+  if (!notes.length) notes.push('Nothing tyre-related in recent tests');
+  var axleHit = null; adv.slice().reverse().some(function (a) { var m = a.text.match(/Axle (\d)/); if (m) { axleHit = +m[1]; return true; } return false; });
+  return { tests: tests, adv: adv, recent: recent, miles: miles, due: due, watch: watch, notes: notes, axle: axleHit, edge: edge };
+}
+function checkFindings(list) {
+  var withAdv = list.filter(function (x) { return x.i.adv.length; }).length;
+  var due90 = list.filter(function (x) { return x.i.due !== null && x.i.due <= 90; }).length;
+  var edge = list.filter(function (x) { return x.i.edge; }).length;
+  var advTotal = list.reduce(function (s, x) { return s + x.i.adv.length; }, 0);
+  var avg = list.reduce(function (s, x) { return s + x.v.annualUse; }, 0) / Math.max(1, list.length);
+  var hi = list.filter(function (x) { return x.i.watch === 'red'; }).length;
+  return { withAdv: withAdv, due90: due90, edge: edge, advTotal: advTotal, avg: avg, hi: hi };
+}
+VIEWS.check = function (el) {
+  var P = D.prospects.filter(function (p) { return p.id === CHECK.pid; })[0] || D.prospects[0];
+  if (!CHECK.regs) { CHECK.name = P.name; CHECK.regs = P.vehicles.map(function (v) { return v.reg; }).join('\n'); }
+  el.innerHTML =
+    '<header class="page-head"><div><h1>Free fleet tyre check</h1><p class="ck-sub">Type a prospect\'s registrations. CAIRN reads their public MOT test history and shows tyre risk before the first meeting, then turns it into a portal preview and an audit they can keep.</p></div>' +
+      '<p class="sample-note">Sample test-history responses in this demo. Live checks use the free DVSA MOT History API.</p></header>' +
+    '<section class="ck-input panel">' +
+      '<div class="ck-form"><label class="label" for="ckName">Prospect</label><input class="input" id="ckName" value="' + esc(CHECK.name) + '" autocomplete="off">' +
+        '<label class="label" for="ckRegs">Registrations, one per line</label><textarea class="input" id="ckRegs" rows="6" spellcheck="false">' + esc(CHECK.regs) + '</textarea>' +
+        '<div class="ck-samples"><span class="label">Sample prospects</span>' + D.prospects.map(function (p) { return '<button class="chip" data-p="' + p.id + '" aria-pressed="' + (p.id === CHECK.pid) + '">' + esc(p.name) + ' <b>' + p.vehicles.length + '</b></button>'; }).join('') + '</div>' +
+        '<button class="btn primary big" id="ckRun">Run the check</button></div>' +
+      '<div class="ck-what"><p class="ck-what-h">For every registration</p><ol class="ck-steps"><li><b>Test history</b><span>Every annual test, pass or fail, with the odometer reading</span></li><li><b>Tyre advisories and failures</b><span>Edge wear, damage, tyres near the limit</span></li><li><b>Mileage a year</b><span>From odometer readings between tests</span></li><li><b>Next test due</b><span>So tyres are checked before it</span></li></ol></div>' +
+    '</section>' +
+    '<section id="ckOut" aria-live="polite"></section>';
+  $all('.chip[data-p]', el).forEach(function (b) { b.addEventListener('click', function () { CHECK.pid = b.getAttribute('data-p'); CHECK.regs = ''; CHECK.ran = false; route(); }); });
+  $('#ckRun').addEventListener('click', run);
+  if (CHECK.ran) run(true);
+
+  function run(instant) {
+    CHECK.name = $('#ckName').value.trim() || 'Prospect'; CHECK.regs = $('#ckRegs').value;
+    var regs = CHECK.regs.split(/[\n,;]+/).map(function (s) { return s.trim().toUpperCase(); }).filter(Boolean).slice(0, 40);
+    var out = $('#ckOut'), t0 = performance.now();
+    out.innerHTML = '<div class="panel ck-run"><div class="ck-run-head"><b>Reading test history</b><span id="ckClock" class="tnum">0.0 s</span></div><ol class="ck-prog">' + regs.map(function (r, i) { return '<li id="ckp' + i + '"><span class="reg">' + esc(r) + '</span><span class="ck-st">Waiting</span></li>'; }).join('') + '</ol></div>';
+    var found = [], i = 0, step = instant === true || REDUCED ? 0 : 170;
+    var clock = setInterval(function () { var c = $('#ckClock'); if (c) c.textContent = ((performance.now() - t0) / 1000).toFixed(1) + ' s'; }, 100);
+    (function next() {
+      if (i >= regs.length) { clearInterval(clock); var secs = (performance.now() - t0) / 1000; CHECK.ran = true; results(found, regs, secs); return; }
+      var li = $('#ckp' + i), v = prospectVehicle(regs[i]);
+      if (li) { li.setAttribute('data-s', v ? 'ok' : 'none'); $('.ck-st', li).textContent = v ? v.make + ', ' + v.year + ' · ' + (v.dvsa ? v.dvsa.tests.length + ' tests' : 'no annual test') : 'Not found in the sample records'; }
+      if (v) found.push({ v: v, i: testInsight(v) });
+      i++; if (step) setTimeout(next, step); else next();
+    })();
+  }
+
+  function results(list, regs, secs) {
+    var out = $('#ckOut');
+    if (!list.length) { out.innerHTML = '<div class="panel list-empty">None of those registrations are in the sample records. Pick a sample prospect above to see the check.</div>'; return; }
+    var F = checkFindings(list), name = esc(CHECK.name);
+    var head = F.withAdv + ' of ' + list.length + ' vehicles have had tyre advisories at test' + (F.due90 ? '. ' + F.due90 + ' ' + plural(F.due90, 'test is', 'tests are') + ' due in the next 90 days.' : '.');
+    out.innerHTML =
+      '<section class="ck-res">' +
+        '<div class="ck-find panel"><p class="ck-time">Checked ' + list.length + ' of ' + regs.length + ' registrations in ' + secs.toFixed(1) + ' seconds</p><h2 class="ck-h">' + head + '</h2>' +
+          '<div class="ck-tiles">' +
+            '<div><span>' + F.advTotal + '</span><small>tyre advisories and failures in test history</small></div>' +
+            '<div><span>' + F.edge + '</span><small>' + plural(F.edge, 'vehicle', 'vehicles') + ' with edge wear: alignment worth checking</small></div>' +
+            '<div><span>' + F.due90 + '</span><small>annual ' + plural(F.due90, 'test', 'tests') + ' due within 90 days</small></div>' +
+            '<div><span>' + n(Math.round(F.avg / 100) * 100) + '</span><small>average miles a year</small></div>' +
+          '</div>' +
+          '<div class="ck-cta"><button class="btn primary big" id="ckPortal">Show ' + name + '\'s portal</button><button class="btn big" id="ckAudit">Open the audit report</button></div></div>' +
+        '<div class="ck-list">' + list.map(function (x, k) {
+          var v = x.v, I = x.i, mx = Math.max.apply(null, I.miles.map(function (m) { return m.mi; }).concat([1]));
+          return '<article class="ck-veh panel" data-w="' + I.watch + '">' +
+            '<div class="cv-art">' + vehicleArt(v.type, I.axle ? { axle: I.axle, level: I.watch === 'green' ? 'amber' : I.watch } : null, 230) + '</div>' +
+            '<div class="cv-main"><div class="cv-top">' + plate(v) + '<span class="cv-mk">' + esc(v.make) + ' · ' + v.year + '</span>' + statusWord(I.watch, I.watch === 'red' ? 'Tyre watch: high' : I.watch === 'amber' ? 'Tyre watch: medium' : 'Tyre watch: low') + '</div>' +
+              '<ul class="cv-notes">' + I.notes.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' +
+              (I.adv.length ? '<ol class="cv-adv">' + I.adv.slice().reverse().map(function (a) { return '<li><span>' + dShort(a.date) + ' ' + a.date.slice(0, 4) + '</span>' + esc(a.text) + (a.fail ? ' <b>Fail</b>' : '') + '</li>'; }).join('') + '</ol>' : '') + '</div>' +
+            '<div class="cv-side"><div class="cv-due"><small>Next annual test</small><b>' + (v.dvsa ? dLong(v.dvsa.nextDue) : 'Not required') + '</b>' + (I.due !== null ? '<span>' + (I.due <= 0 ? 'Overdue' : 'in ' + daysTxt(I.due)) + '</span>' : '') + '</div>' +
+              (I.miles.length ? '<div class="cv-miles" aria-label="Miles a year from test odometer readings"><small>Miles a year, from tests</small><div class="cvm-bars">' + I.miles.slice(-6).map(function (m) { return '<i style="height:' + Math.max(8, m.mi / mx * 100) + '%" title="' + m.y + ': ' + n(m.mi) + ' miles"></i>'; }).join('') + '</div><span class="cvm-lab">' + I.miles.slice(-6)[0].y + ' to ' + I.miles.slice(-1)[0].y + ' · latest ' + n(I.miles.slice(-1)[0].mi) + '</span></div>' : '') + '</div>' +
+          '</article>';
+        }).join('') + '</div>' +
+        '<div id="ckPrev"></div>' +
+      '</section>';
+    $('#ckPortal').addEventListener('click', function () { portalPreview(list); });
+    $('#ckAudit').addEventListener('click', function () { auditSheet(list, F); });
+  }
+
+  function portalPreview(list) {
+    var box = $('#ckPrev'), name = esc(CHECK.name), cnt = { red: 0, amber: 0, green: 0 };
+    list.forEach(function (x) { cnt[x.i.watch]++; });
+    var demo = list.slice().sort(function (x, y) { return y.v.annualUse - x.v.annualUse; }).slice(0, 4).map(function (x) {
+      var role = x.v.type === 'van' || x.v.type === 'pickup' ? 'front' : 'steer', co = D.cohorts[role], rate = (co.rate[0] + co.rate[1]) / 2;
+      var mm = (co.newMm + co.policyMm) / 2, perDay = x.v.annualUse / 365 / 1000, days = (mm - co.policyMm) / (rate * perDay);
+      return { v: x.v, days: days, lo: days * 0.75, hi: days * 1.3 };
+    });
+    box.innerHTML = '<section class="ck-portal" tabindex="-1" id="ckPortalBox">' +
+      '<div class="cp-frame"><div class="cp-bar"><span></span><span></span><span></span><b>' + name + ' · CAIRN client portal</b></div>' +
+      '<div class="cp-body"><p class="pt-pre">This is what ' + name + ' would log into tomorrow</p><h2 class="cp-name">' + name + '</h2>' +
+        '<div class="cp-row"><div class="cp-health"><p class="label">Tyre watch from test history</p><div class="statusbar big" aria-hidden="true"><i class="r" style="flex:' + cnt.red + '"></i><i class="a" style="flex:' + cnt.amber + '"></i><i class="g" style="flex:' + cnt.green + '"></i></div>' +
+          '<div class="rh-split"><div><span class="rs-n r">' + cnt.red + '</span><span class="rs-l">high</span></div><div><span class="rs-n a">' + cnt.amber + '</span><span class="rs-l">medium</span></div><div><span class="rs-n g">' + cnt.green + '</span><span class="rs-l">low</span></div></div></div>' +
+          '<div class="cp-cd"><p class="label">Example tyre countdown, next 12 months</p><div class="cpc-row cpc-axis" aria-hidden="true"><span></span><span class="cpc-ax"><i>Today</i><i>6 months</i><i>12 months</i></span><span></span></div>' + demo.map(function (d) {
+            var pct = function (v) { return Math.max(0, Math.min(100, v / 365 * 100)); };
+            return '<div class="cpc-row"><span class="reg">' + esc(d.v.reg) + '</span><span class="cd-track"><span class="cd-grid"></span><span class="cd-band" style="left:' + pct(d.lo) + '%;width:' + (pct(d.hi) - pct(d.lo)) + '%"></span><span class="cd-dot" style="left:' + pct(d.days) + '%"></span></span><span class="cpc-v">' + daysTxt(d.days) + '</span></div>';
+          }).join('') + '<p class="cp-note">Example only: assumes front tyres are half worn, with typical wear for each vehicle\'s mileage from its tests. The first HTS inspection replaces this with real readings.</p></div></div>' +
+        '<div class="cp-grid">' + list.map(function (x) { return '<div class="cp-v">' + vehicleArt(x.v.type, x.i.axle ? { axle: x.i.axle, level: x.i.watch === 'green' ? 'amber' : x.i.watch } : null, 170) + '<span>' + plate(x.v) + '</span>' + statusWord(x.i.watch, x.i.watch === 'red' ? 'Check first' : x.i.watch === 'amber' ? 'Check soon' : 'Low risk') + '</div>'; }).join('') + '</div>' +
+        '<p class="cp-foot">Set up from ' + list.length + ' registrations in under a minute. Monthly compliance reports start after the first inspection.</p>' +
+      '</div></div></section>';
+    var pb = $('#ckPortalBox'); pb.scrollIntoView({ behavior: REDUCED ? 'auto' : 'smooth', block: 'start' }); pb.focus({ preventScroll: true });
+  }
+
+  function auditSheet(list, F) {
+    var name = esc(CHECK.name), recs = [];
+    if (F.edge) recs.push('Alignment check on the ' + F.edge + ' ' + plural(F.edge, 'vehicle', 'vehicles') + ' with edge wear at test, to stop uneven wear eating tyres early');
+    if (F.due90) recs.push('Tyre inspection before the ' + F.due90 + ' annual ' + plural(F.due90, 'test', 'tests') + ' due in the next 90 days');
+    if (F.hi) recs.push('First visit to the ' + F.hi + ' high tyre-watch ' + plural(F.hi, 'vehicle', 'vehicles') + ' within two weeks');
+    recs.push('Monthly HTS inspections with a compliance report for your records, aligned with DVSA guidance');
+    var body = '<article class="rep">' +
+      '<header class="rep-head"><div class="rep-brand"><span class="rep-mark" aria-hidden="true"></span><span><b>Highland Tyre Services</b><small>Unit 2b Inverbreakie Industrial Estate, Invergordon</small></span></div><div class="rep-title"><b>Free fleet tyre check</b><small>' + name + ' · ' + dLong(D.meta.today) + '</small></div></header>' +
+      '<p class="rep-lede">We read the public MOT test history for ' + list.length + ' of your vehicles. Here is what it says about your tyres, and what we would do first. No cost and no obligation.</p>' +
+      '<div class="rep-tiles"><div><span>' + list.length + '</span><small>vehicles checked</small></div><div><span>' + F.withAdv + '</span><small>with tyre advisories at test</small></div><div><span>' + F.advTotal + '</span><small>tyre advisories and failures</small></div><div><span>' + F.due90 + '</span><small>tests due in 90 days</small></div><div><span>' + n(F.avg) + '</span><small>average miles a year</small></div></div>' +
+      '<table class="rep-table stack"><thead><tr><th>Vehicle</th><th>Next test</th><th>What the test history shows</th><th>Tyre watch</th></tr></thead><tbody>' +
+        list.map(function (x) { return '<tr><td>' + esc(x.v.reg) + ' · ' + esc(x.v.make) + '</td><td>' + (x.v.dvsa ? dShort(x.v.dvsa.nextDue) + ' ' + x.v.dvsa.nextDue.slice(0, 4) : 'Not required') + '</td><td>' + esc(x.i.notes.join('. ')) + '</td><td>' + (x.i.watch === 'red' ? 'High' : x.i.watch === 'amber' ? 'Medium' : 'Low') + '</td></tr>'; }).join('') +
+      '</tbody></table>' +
+      '<div class="rep-recs"><b>What we would do first</b><ol>' + recs.map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('') + '</ol></div>' +
+      '<p class="rep-sample">Prepared by Highland Tyre Services from public MOT test records. Sample data for the CAIRN demo.</p>' +
+    '</article><div class="rep-actions"><button class="btn primary" id="auCopy">Copy summary</button></div>';
+    var dlg = sheet('Audit report', name + ' · free fleet tyre check', body, 'is-sheet wide');
+    $('#auCopy', dlg).addEventListener('click', function () {
+      var txt = 'Free fleet tyre check for ' + CHECK.name + ' by Highland Tyre Services\n' + list.length + ' vehicles checked, ' + F.withAdv + ' with tyre advisories at test, ' + F.due90 + ' tests due in 90 days.\n' + recs.map(function (r, i) { return (i + 1) + '. ' + r; }).join('\n');
+      try { navigator.clipboard.writeText(txt).then(function () { $('#auCopy', dlg).textContent = 'Copied'; }, function () { $('#auCopy', dlg).textContent = 'Copy not allowed here'; }); } catch (e) { $('#auCopy', dlg).textContent = 'Copy not allowed here'; }
+    });
+  }
 };
 
 /* ---------- Boot ---------- */
