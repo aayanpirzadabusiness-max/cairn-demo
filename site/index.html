@@ -935,9 +935,9 @@ svg:has(.ad-tyre:hover) .ad-tyre:not(:hover):not(.is-sel) { opacity: .62; }
 .ph-stage { position: absolute; inset: 0; }
 .ph-stage img, .ph-stage svg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 60% 45%; }
 .ph-stage svg { overflow: visible; }
-.ph-stage::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--bg) 0%, var(--bg) 46%, color-mix(in oklab, var(--bg) 70%, transparent) 56%, transparent 72%), linear-gradient(0deg, var(--bg) 0%, transparent 22%); pointer-events: none; }
-@media (max-width: 1100px) { .ph-stage::after { background: linear-gradient(0deg, var(--bg) 0%, color-mix(in oklab, var(--bg) 88%, transparent) 55%, color-mix(in oklab, var(--bg) 72%, transparent) 100%); } .ph-stage svg { opacity: .3; } }
-:root[data-theme="light"] .ph-stage img { filter: invert(.92) hue-rotate(180deg) saturate(.6) brightness(1.05); }
+.ph-stage::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--bg) 0%, color-mix(in oklab, var(--bg) 88%, transparent) 30%, color-mix(in oklab, var(--bg) 55%, transparent) 46%, transparent 62%), linear-gradient(0deg, var(--bg) 0%, transparent 18%); pointer-events: none; }
+@media (max-width: 1100px) { .ph-stage::after { background: linear-gradient(0deg, var(--bg) 0%, color-mix(in oklab, var(--bg) 88%, transparent) 55%, color-mix(in oklab, var(--bg) 72%, transparent) 100%); } .ph-stage svg { opacity: .55; } }
+.ph-stage .hd-off { opacity: 0 !important; filter: none !important; }
 .hd-routes polyline { fill: none; stroke: #9BEBFF; stroke-width: 5; stroke-linejoin: round; stroke-linecap: round; filter: drop-shadow(0 0 10px #46C8E2); opacity: .9; }
 .hd-dots circle { opacity: .9; }
 .hd-green { fill: #45D18C; opacity: .45 !important; } .hd-amber { fill: #F6B23C; } .hd-red { fill: #FF6E61; filter: drop-shadow(0 0 8px #FF6E61); }
@@ -1994,7 +1994,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 </script>
 <script id="cairn-hero">
 /* Shaded relief of the Highlands rendered from Terrain Tiles on AWS (Mapzen) by tools; real terrain, made-up clients */
-window.CAIRN_HERO = {x0:216,y0:278,w:1966,h:1498,s:2};
+window.CAIRN_HERO = {x0:216,y0:278,w:2949,h:2247,s:3};
 </script>
 <script id="cairn-app">
 (function () {
@@ -2427,7 +2427,7 @@ $('#msTheme').addEventListener('click', function () { $('#themeBtn').click(); })
   $('#themeBtn').addEventListener('click', function () {
     var light = document.documentElement.getAttribute('data-theme') === 'light';
     if (light) document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', 'light');
-    store('cairn-theme', light ? 'dark' : 'light'); syncMeta();
+    store('cairn-theme', light ? 'dark' : 'light'); syncMeta(); heroRelief();
     if (window.CAIRN_MAP_RESTYLE) window.CAIRN_MAP_RESTYLE();
   });
   
@@ -4574,6 +4574,12 @@ VIEWS.dashboard = function (el) {
 /* ======================================================================
    VIEW: Pitch home + presenter mode
    ====================================================================== */
+/* the relief is drawn per theme (night and daylight renders), never colour-inverted */
+function heroRelief() {
+  var im = $('#phImg'); if (!im) return;
+  var light = document.documentElement.getAttribute('data-theme') === 'light';
+  lazyImage(light ? 'img/relief-light.webp' : 'img/relief.webp').then(function (u) { if (im.isConnected) { im.src = u; im.classList.add('on'); } }).catch(function () {});
+}
 function heroXY(lon, lat) {
   var H = window.CAIRN_HERO, n = 256, lr = lat * Math.PI / 180;
   var X = (lon + 180) / 360 * n * 256 - 122 * 256 - H.x0, Y = (1 - Math.log(Math.tan(lr) + 1 / Math.cos(lr)) / Math.PI) / 2 * n * 256 - 75 * 256 - H.y0;
@@ -4615,7 +4621,17 @@ VIEWS.pitch = function (el) {
         return '<a class="po-a" href="' + s[0] + '"><span class="po-top"><svg class="po-i" viewBox="0 0 24 24" aria-hidden="true">' + ICON[id] + '</svg><svg class="po-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></span><b>' + s[1] + '</b><span class="po-d">' + esc(s[2]) + '</span></a>';
       }).join('') + '</div></section>';
   $('#phTour').addEventListener('click', function () { presenter(0); });
-  lazyImage('img/relief.webp').then(function (u) { var im = $('#phImg'); if (im) { im.src = u; im.classList.add('on'); } }).catch(function () {});
+  heroRelief();
+  /* the map stays full; only dots that would sit behind the headline, text, buttons or figures are hidden */
+  function clearCopy() {
+    var boxes = $all('.ph-pre, .ph-h, .ph-sub, .ph-cta, .ph-figs, .ph-mix', el).map(function (n) { return n.getBoundingClientRect(); });
+    $all('.hd-dots circle, .ph-stage g[transform] circle', el).forEach(function (c) {
+      var r = c.getBoundingClientRect(), hit = boxes.some(function (b) { return r.right > b.left - 10 && r.left < b.right + 10 && r.bottom > b.top - 8 && r.top < b.bottom + 8; });
+      c.classList.toggle('hd-off', hit);
+    });
+  }
+  requestAnimationFrame(clearCopy);
+  var ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(clearCopy) : null; if (ro) ro.observe(el);
 };
 
 var PRES = { on: false, i: 0 };
