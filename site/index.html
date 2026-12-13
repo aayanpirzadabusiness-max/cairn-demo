@@ -4,9 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>CAIRN · Highland Tyre Services</title>
-<meta name="claude:search" content="CAIRN, a fleet tyre management demo for a Highland tyre business. A dark interface over a real 3D relief of the Scottish Highlands, with a sales pitch home, a free fleet tyre check, a client portal with tyre countdowns and a verifiable compliance report, a savings calculator, planned runs on a live map, a field inspection screen, callout triage and a business dashboard. Like a fleet operations control room, with made-up sample data.">
+<meta name="claude:search" content="CAIRN, a fleet tyre management demo for a Highland tyre business. A daylight interface (night theme optional) over a real 3D relief of the Scottish Highlands, with a sales pitch home, a free fleet tyre check, a client portal with tyre countdowns and a verifiable compliance report, a savings calculator, planned runs on a live map, a field inspection screen, callout triage and a business dashboard. Like a fleet operations control room, with made-up sample data.">
 <meta name="description" content="CAIRN: fleet tyre forecasts, compliance and planned runs for Highland Tyre Services fleet clients. Demo with made-up data.">
-<meta name="theme-color" content="#081419">
+<meta name="theme-color" content="#F4F5F3">
+<script>/* Daylight theme by default; night theme only if chosen. Set before first paint so there is no flash. */
+(function () { var d = null; try { d = localStorage.getItem('cairn-theme'); } catch { d = null; } if (d !== 'dark') document.documentElement.setAttribute('data-theme', 'light'); })();</script>
 <link rel="manifest" href="manifest.json">
 <style>
 /*FONTS:start*/
@@ -2406,13 +2408,15 @@ $('#assumeBtn').addEventListener('click', function () { assumptionsSheet(functio
 $('#msTour').addEventListener('click', function () { closeMore(); presenter(0); });
 $('#msTheme').addEventListener('click', function () { $('#themeBtn').click(); });
 
-/* ---------- Theme (night default, daylight option) and design direction (review only) ---------- */
+/* ---------- Theme (daylight default, night option) and design direction (review only) ---------- */
 (function () {
-  var t = store('cairn-theme'); if (t === 'light') document.documentElement.setAttribute('data-theme', 'light');
+  var meta = document.querySelector('meta[name="theme-color"]');
+  function syncMeta() { if (meta) meta.setAttribute('content', document.documentElement.getAttribute('data-theme') === 'light' ? '#F4F5F3' : '#081419'); }
+  syncMeta();
   $('#themeBtn').addEventListener('click', function () {
     var light = document.documentElement.getAttribute('data-theme') === 'light';
     if (light) document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', 'light');
-    store('cairn-theme', light ? 'dark' : 'light');
+    store('cairn-theme', light ? 'dark' : 'light'); syncMeta();
     if (window.CAIRN_MAP_RESTYLE) window.CAIRN_MAP_RESTYLE();
   });
   

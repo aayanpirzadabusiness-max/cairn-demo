@@ -35,6 +35,8 @@ async function withPage(fn, opts = {}) {
 }
 
 async function axeScan(page, label) {
+  // let entrance fades finish: mid-fade text is partly transparent and would be measured at the wrong contrast
+  await page.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.effect && a.effect.getTiming().iterations !== Infinity).map((a) => a.finished.catch(() => {}))));
   await page.addScriptTag({ content: AXE });
   const res = await page.evaluate(async () => {
     const r = await window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] }, resultTypes: ['violations'] });

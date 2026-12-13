@@ -19,7 +19,8 @@ for (const theme of (process.env.THEMES || 'dark').split(',')) {
   for (const s of sizes) {
     const ctx = await browser.newContext({ ...s, colorScheme: theme });
     await prepareContext(ctx);
-    if (process.env.LIGHT) await ctx.addInitScript(() => { try { localStorage.setItem('cairn-theme', 'light'); } catch (e) {} });
+    const th = process.env.LIGHT ? 'light' : 'dark';
+    await ctx.addInitScript((t) => { try { localStorage.setItem('cairn-theme', t); } catch (e) {} }, th);
     if (process.env.MAP3D) await ctx.addInitScript(() => { try { localStorage.setItem('cairn-map3d', '3d'); } catch (e) {} });
     if (process.env.DIR) await ctx.addInitScript((d) => { try { localStorage.setItem('cairn-direction', d); } catch (e) {} }, process.env.DIR);
     const page = await ctx.newPage();
