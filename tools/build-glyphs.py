@@ -12,7 +12,7 @@ from scipy import ndimage
 
 SRC = sys.argv[1]
 OUT = 'site/data/glyphs'
-STACKS = {'Plex Medium': '500', 'Plex SemiBold': '600'}
+STACKS = {'PlexMedium': '500', 'PlexSemiBold': '600'}
 RANGES = [(0, 255), (256, 511), (8192, 8447)]
 SIZE, BUF, RAD, CUT, OS = 24, 3, 8, 0.25, 4
 

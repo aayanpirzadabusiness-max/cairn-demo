@@ -1181,7 +1181,7 @@ body.presenting main { padding-bottom: 180px; }
 .flat-zoom button:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 .flat-attr { position: absolute; right: 8px; bottom: 6px; margin: 0; padding: 2px 6px; font-size: 11px; color: var(--text-2); background: color-mix(in oklab, var(--bg) 70%, transparent); border-radius: 4px; pointer-events: none; }
 @media (max-width: 767px) {
-  .flat-zoom { bottom: calc(36vh + 40px); right: 10px; grid-auto-flow: column; }
+  .flat-zoom { bottom: calc(36vh + 50px); right: 10px; grid-auto-flow: column; }
   .flat-attr { bottom: calc(36vh + 18px); font-size: 10px; }
   .map-stage .maplibregl-ctrl-bottom-right { bottom: calc(36vh + 14px); }
   .map-stage:has(.map-right.has-card) .flat-zoom, .map-stage:has(.map-right.has-card) .flat-attr, .map-stage:has(.map-right.has-card) .maplibregl-ctrl-bottom-right { display: none; }
@@ -3038,7 +3038,7 @@ VIEWS.map = function (el, q) {
     if (flat) flatDraw();
     pulse();
     var wide = window.innerWidth >= 1200;
-    if (map && fly !== false) map.flyTo({ center: [a.lon, a.lat], zoom: 9.7, pitch: REDUCED || mode === '2d' ? 0 : 62, bearing: REDUCED || mode === '2d' ? 0 : -24, duration: REDUCED ? 0 : 2200, essential: true, padding: wide ? { left: 380, right: 380 } : small ? { bottom: 300 } : { left: 300, right: 340 } });
+    if (map && fly !== false) map.flyTo({ center: [a.lon, a.lat], zoom: 13.2, pitch: REDUCED || mode === '2d' ? 0 : 62, bearing: REDUCED || mode === '2d' ? 0 : -24, duration: REDUCED ? 0 : 2200, essential: true, padding: wide ? { left: 380, right: 380 } : small ? { bottom: 300 } : { left: 300, right: 340 } });
   }
   function deselect() {
     right.innerHTML = ''; right.classList.remove('has-card');
@@ -3118,6 +3118,14 @@ VIEWS.map = function (el, q) {
         ctx.fillStyle = P.accent; ctx.beginPath(); ctx.arc(b[0], b[1], 5, 0, 7); ctx.fill();
         var sel = $('.map-item[aria-pressed="true"]', el), id = sel ? sel.getAttribute('data-asset') : (right.classList.contains('has-card') ? curSel : null);
         if (id && D.assetById[id]) { var a = D.assetById[id], q = px(a.lon, a.lat); ctx.strokeStyle = P.accent; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(q[0], q[1], 16, 0, 7); ctx.stroke(); }
+      },
+      /* keep labels out from under the panels, controls and attribution laid over the map */
+      reserve: function (boxes) {
+        var hr = $('#flatHost').getBoundingClientRect();
+        $all('.map-left, .chips, .map-ctrls, .map-right.has-card, .flat-zoom, .flat-attr, #mapMode:not([hidden])', $('#mapStage') || document).forEach(function (n) {
+          var r = n.getBoundingClientRect(); if (!r.width) return;
+          boxes.push([r.left - hr.left - 4, r.top - hr.top - 4, r.right - hr.left + 4, r.bottom - hr.top + 4]);
+        });
       },
       labels: function (text, px) { var P = mapPalette(), b = px(D.base.lon, D.base.lat); text('HTS workshop', b[0] + 62, b[1], '650 13px Archivo, sans-serif', P.accent, P.halo); },
       onClick: function (lon, lat, x, y, px) {
@@ -3430,11 +3438,11 @@ var PRIMARY_ROUTES = ['A9', 'A82', 'A835', 'A96', 'A87', 'A830', 'A99', 'A86', '
 function mapBaseURL() { return location.href.split('#')[0].split('?')[0].replace(/[^/]*$/, ''); }
 function osmPalette(light) {
   return light ? {
-    t1: '#0A6B82', t1c: '#06495A', t2: '#FFFFFF', t2c: '#93A5AB', t3: '#FFFFFF', t3c: '#AAB9BE', t4: '#FFFFFF', t4c: '#BFCACD', trk: '#8A9DA3',
-    water: '#B9CED4', river: '#9FBEC7', build: '#D9E0DF', buildLine: '#BFC9C8', ind: 'rgba(10,107,130,.07)', indLine: 'rgba(10,107,130,.28)',
+    t1: '#0A5F74', t1c: '#063F4D', t2: '#FFFFFF', t2c: '#8497A0', t3: '#FFFFFF', t3c: '#9FB0B6', t4: '#FFFFFF', t4c: '#B3C0C4', trk: '#7E9399', lo2: '#7D9097', lo3: '#98A9AF', lo4: '#A9B8BD',
+    water: '#B9CED4', river: '#9FBEC7', build: '#D3DBDA', buildLine: '#A5B3B2', ind: 'rgba(10,107,130,.07)', indLine: 'rgba(10,107,130,.28)',
     contour: 'rgba(48,78,88,.16)', contourIdx: 'rgba(48,78,88,.30)', bathy: 'rgba(10,107,130,.22)', label: '#22343A', labelSoft: '#4D6168', halo: '#F4F6F4', steep: '#B76A00', estate: '#0A6B82', coast: '#7F9AA2' }
   : {
-    t1: '#86D9EC', t1c: '#04131A', t2: '#AFC4CA', t2c: '#04131A', t3: '#6F8E96', t3c: '#06171D', t4: '#4F6B73', t4c: '#06171D', trk: '#4F6B73',
+    t1: '#86D9EC', t1c: '#04131A', t2: '#AFC4CA', t2c: '#04131A', t3: '#6F8E96', t3c: '#06171D', t4: '#4F6B73', t4c: '#06171D', trk: '#4F6B73', lo2: '#AFC4CA', lo3: '#6F8E96', lo4: '#4F6B73',
     water: '#06161C', river: '#0F3B48', build: '#15303A', buildLine: '#21434F', ind: 'rgba(70,200,226,.05)', indLine: 'rgba(70,200,226,.22)',
     contour: 'rgba(150,215,232,.09)', contourIdx: 'rgba(150,215,232,.20)', bathy: 'rgba(70,200,226,.13)', label: '#C9DDE2', labelSoft: '#8FAAB1', halo: '#06141A', steep: '#F6B23C', estate: '#7FD6EA', coast: '#2C6676' };
 }
@@ -3449,9 +3457,9 @@ function zw(stops) { var e = ['interpolate', ['exponential', 1.6], ['zoom']]; st
 function osmLayersBelow(P, light, sea, land) {
   var O = osmPalette(light), tier = function (t) { return ['==', ['get', 'tier'], t]; };
   var W = {
-    1: [[6, 0.9], [8, 1.4], [10, 2.2], [12, 3.4], [14, 6], [16, 12], [18, 28]],
+    1: [[6, 1.2], [8, 2], [10, 2.6], [12, 3.6], [14, 6], [16, 12], [18, 28]],
     2: [[8, 0.6], [10, 1.2], [12, 2.2], [14, 4.4], [16, 9], [18, 22]],
-    3: [[11, 0.4], [12, 0.9], [14, 2.6], [16, 6.5], [18, 16]],
+    3: [[11, 0.7], [12, 1.2], [14, 2.8], [16, 6.5], [18, 16]],
     4: [[13, 0.5], [14, 1.1], [16, 3.4], [18, 9]]
   };
   var cas = function (t) { return zw(W[t].map(function (s) { return [s[0], s[0] >= 12 ? s[1] + (t === 4 ? 1.2 : 1.8) : s[1]]; })); };
@@ -3472,9 +3480,9 @@ function osmLayersBelow(P, light, sea, land) {
     { id: 'road-t1-case', type: 'line', source: 'osm', 'source-layer': 'road', minzoom: 10, filter: tier(1), layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': O.t1c, 'line-width': cas(1) } },
     /* fills */
     { id: 'road-track', type: 'line', source: 'osm', 'source-layer': 'road', filter: ['all', tier(4), ['==', ['get', 'cls'], 'track']], paint: { 'line-color': O.trk, 'line-width': zw([[13, 0.6], [16, 1.6], [18, 3]]), 'line-dasharray': [2.2, 1.6] } },
-    { id: 'road-t4', type: 'line', source: 'osm', 'source-layer': 'road', filter: ['all', tier(4), ['!=', ['get', 'cls'], 'track']], layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': O.t4, 'line-width': zw(W[4]) } },
-    { id: 'road-t3', type: 'line', source: 'osm', 'source-layer': 'road', filter: tier(3), layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': O.t3, 'line-width': zw(W[3]) } },
-    { id: 'road-t2', type: 'line', source: 'osm', 'source-layer': 'road', filter: tier(2), layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': O.t2, 'line-width': zw(W[2]), 'line-opacity': ['interpolate', ['linear'], ['zoom'], 8, 0.55, 11, 1] } },
+    { id: 'road-t4', type: 'line', source: 'osm', 'source-layer': 'road', filter: ['all', tier(4), ['!=', ['get', 'cls'], 'track']], layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': ['interpolate', ['linear'], ['zoom'], 13.5, O.lo4, 14.5, O.t4], 'line-width': zw(W[4]) } },
+    { id: 'road-t3', type: 'line', source: 'osm', 'source-layer': 'road', filter: tier(3), layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': ['interpolate', ['linear'], ['zoom'], 11.5, O.lo3, 12.5, O.t3], 'line-width': zw(W[3]) } },
+    { id: 'road-t2', type: 'line', source: 'osm', 'source-layer': 'road', filter: tier(2), layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': ['interpolate', ['linear'], ['zoom'], 10.5, O.lo2, 11.5, O.t2], 'line-width': zw(W[2]), 'line-opacity': ['interpolate', ['linear'], ['zoom'], 8, 0.7, 11, 1] } },
     { id: 'road-t1-glow', type: 'line', source: 'osm', 'source-layer': 'road', filter: tier(1), maxzoom: 12, layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': P.roadGlow, 'line-width': ['interpolate', ['linear'], ['zoom'], 6, 5, 10, 12], 'line-blur': ['interpolate', ['linear'], ['zoom'], 6, 3, 10, 7] } },
     { id: 'road-t1', type: 'line', source: 'osm', 'source-layer': 'road', filter: tier(1), layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': O.t1, 'line-width': zw(W[1]) } },
     { id: 'steep', type: 'line', source: 'osm', 'source-layer': 'steep', layout: { 'line-cap': 'butt' }, paint: { 'line-color': O.steep, 'line-width': zw([[10, 1.2], [14, 2.6], [17, 5]]), 'line-dasharray': [1, 0.8], 'line-opacity': 0.9 } }
@@ -3484,12 +3492,12 @@ function osmLayersBelow(P, light, sea, land) {
 function osmLabels(light) {
   var O = osmPalette(light), ref1 = ['slice', ['concat', ['get', 'ref'], ';'], 0, ['index-of', ';', ['concat', ['get', 'ref'], ';']]];
   return [
-    { id: 'contour-label', type: 'symbol', source: 'osm', 'source-layer': 'contour', minzoom: 12, filter: ['==', ['get', 'idx'], 1], layout: { 'symbol-placement': 'line', 'text-field': ['concat', ['to-string', ['get', 'ele']], ' m'], 'text-font': ['Plex Medium'], 'text-size': 10, 'symbol-spacing': 420, 'text-max-angle': 25 }, paint: { 'text-color': O.labelSoft, 'text-halo-color': O.halo, 'text-halo-width': 1.2 } },
-    { id: 'steep-label', type: 'symbol', source: 'osm', 'source-layer': 'steep', minzoom: 12, layout: { 'symbol-placement': 'line-center', 'text-field': ['concat', 'Steep ', ['to-string', ['get', 'g']], '%'], 'text-font': ['Plex SemiBold'], 'text-size': 10.5, 'text-max-angle': 30 }, paint: { 'text-color': O.steep, 'text-halo-color': O.halo, 'text-halo-width': 1.4 } },
-    { id: 'road-name', type: 'symbol', source: 'osm', 'source-layer': 'road', minzoom: 12, filter: ['all', ['has', 'name'], ['any', ['<=', ['get', 'tier'], 3], ['>=', ['zoom'], 15]]], layout: { 'symbol-placement': 'line', 'symbol-sort-key': ['get', 'tier'], 'text-field': ['get', 'name'], 'text-font': ['Plex Medium'], 'text-size': ['interpolate', ['linear'], ['zoom'], 12, 10, 16, 13.5], 'text-letter-spacing': 0.02, 'symbol-spacing': 260, 'text-max-angle': 30, 'text-padding': 4 }, paint: { 'text-color': O.label, 'text-halo-color': O.halo, 'text-halo-width': 1.5 } },
-    { id: 'road-shield', type: 'symbol', source: 'osm', 'source-layer': 'road', minzoom: 7, filter: ['all', ['has', 'ref'], ['<=', ['get', 'tier'], 2], ['any', ['>=', ['zoom'], 10], ['in', ref1, ['literal', PRIMARY_ROUTES]]]], layout: { 'symbol-placement': 'line', 'symbol-spacing': ['interpolate', ['linear'], ['zoom'], 7, 220, 12, 420], 'text-field': ref1, 'text-font': ['Plex SemiBold'], 'text-size': ['interpolate', ['linear'], ['zoom'], 7, 9.5, 12, 11], 'text-rotation-alignment': 'viewport', 'icon-rotation-alignment': 'viewport', 'icon-image': ['case', ['in', ref1, ['literal', PRIMARY_ROUTES]], 'shield-p', 'shield-w'], 'icon-text-fit': 'both', 'icon-text-fit-padding': [2, 5, 1, 5], 'symbol-sort-key': ['get', 'tier'] }, paint: { 'text-color': ['case', ['in', ref1, ['literal', PRIMARY_ROUTES]], '#FFD84D', '#111111'] } },
-    { id: 'estate-label', type: 'symbol', source: 'osm', 'source-layer': 'poi', minzoom: 13, layout: { 'text-field': ['get', 'name'], 'text-font': ['Plex SemiBold'], 'text-size': ['interpolate', ['linear'], ['zoom'], 13, 10.5, 16, 13], 'text-max-width': 9, 'text-letter-spacing': 0.02 }, paint: { 'text-color': O.estate, 'text-halo-color': O.halo, 'text-halo-width': 1.5 } },
-    { id: 'place-label', type: 'symbol', source: 'osm', 'source-layer': 'place', filter: ['!', ['in', ['get', 'name'], ['literal', Object.keys(TOWN_RANK)]]], layout: { 'text-field': ['get', 'name'], 'text-font': ['match', ['get', 'k'], ['town', 'city'], ['literal', ['Plex SemiBold']], ['literal', ['Plex Medium']]], 'text-size': ['match', ['get', 'k'], ['town', 'city'], 13, 'village', 12, 11], 'symbol-sort-key': ['get', 'r'], 'text-padding': 6 }, paint: { 'text-color': ['match', ['get', 'k'], ['town', 'city', 'village'], O.label, O.labelSoft], 'text-halo-color': O.halo, 'text-halo-width': 1.5 } }
+    { id: 'contour-label', type: 'symbol', source: 'osm', 'source-layer': 'contour', minzoom: 12, filter: ['==', ['get', 'idx'], 1], layout: { 'symbol-placement': 'line', 'text-field': ['concat', ['to-string', ['get', 'ele']], ' m'], 'text-font': ['PlexMedium'], 'text-size': 10, 'symbol-spacing': 420, 'text-max-angle': 25 }, paint: { 'text-color': O.labelSoft, 'text-halo-color': O.halo, 'text-halo-width': 1.2 } },
+    { id: 'steep-label', type: 'symbol', source: 'osm', 'source-layer': 'steep', minzoom: 12, layout: { 'symbol-placement': 'line-center', 'text-field': ['concat', 'Steep ', ['to-string', ['get', 'g']], '%'], 'text-font': ['PlexSemiBold'], 'text-size': 10.5, 'text-max-angle': 30 }, paint: { 'text-color': O.steep, 'text-halo-color': O.halo, 'text-halo-width': 1.4 } },
+    { id: 'road-name', type: 'symbol', source: 'osm', 'source-layer': 'road', minzoom: 12, filter: ['all', ['has', 'name'], ['any', ['<=', ['get', 'tier'], 3], ['>=', ['zoom'], 15]]], layout: { 'symbol-placement': 'line', 'symbol-sort-key': ['get', 'tier'], 'text-field': ['get', 'name'], 'text-font': ['PlexMedium'], 'text-size': ['interpolate', ['linear'], ['zoom'], 12, 10, 16, 13.5], 'text-letter-spacing': 0.02, 'symbol-spacing': 260, 'text-max-angle': 30, 'text-padding': 4 }, paint: { 'text-color': O.label, 'text-halo-color': O.halo, 'text-halo-width': 1.5 } },
+    { id: 'road-shield', type: 'symbol', source: 'osm', 'source-layer': 'road', minzoom: 7, filter: ['all', ['has', 'ref'], ['<=', ['get', 'tier'], 2], ['any', ['>=', ['zoom'], 10], ['in', ref1, ['literal', PRIMARY_ROUTES]]]], layout: { 'symbol-placement': 'line', 'symbol-spacing': ['interpolate', ['linear'], ['zoom'], 7, 220, 12, 420], 'text-field': ref1, 'text-font': ['PlexSemiBold'], 'text-size': ['interpolate', ['linear'], ['zoom'], 7, 9.5, 12, 11], 'text-rotation-alignment': 'viewport', 'icon-rotation-alignment': 'viewport', 'icon-image': ['case', ['in', ref1, ['literal', PRIMARY_ROUTES]], 'shield-p', 'shield-w'], 'icon-text-fit': 'both', 'icon-text-fit-padding': [2, 5, 1, 5], 'symbol-sort-key': ['get', 'tier'] }, paint: { 'text-color': ['case', ['in', ref1, ['literal', PRIMARY_ROUTES]], '#FFD84D', '#111111'] } },
+    { id: 'estate-label', type: 'symbol', source: 'osm', 'source-layer': 'poi', minzoom: 13, layout: { 'text-field': ['get', 'name'], 'text-font': ['PlexSemiBold'], 'text-size': ['interpolate', ['linear'], ['zoom'], 13, 10.5, 16, 13], 'text-max-width': 9, 'text-letter-spacing': 0.02 }, paint: { 'text-color': O.estate, 'text-halo-color': O.halo, 'text-halo-width': 1.5 } },
+    { id: 'place-label', type: 'symbol', source: 'osm', 'source-layer': 'place', filter: ['!', ['in', ['get', 'name'], ['literal', Object.keys(TOWN_RANK)]]], layout: { 'text-field': ['get', 'name'], 'text-font': ['match', ['get', 'k'], ['town', 'city'], ['literal', ['PlexSemiBold']], ['literal', ['PlexMedium']]], 'text-size': ['match', ['get', 'k'], ['town', 'city'], 13, 'village', 12, 11], 'symbol-sort-key': ['get', 'r'], 'text-padding': 6 }, paint: { 'text-color': ['match', ['get', 'k'], ['town', 'city', 'village'], O.label, O.labelSoft], 'text-halo-color': O.halo, 'text-halo-width': 1.5 } }
   ];
 }
 function shieldImage(fill, stroke) {
@@ -3605,7 +3613,7 @@ function FlatMap(host, opt) {
     for (var i = 1; i < stops.length; i++) if (z <= stops[i][0]) { var a = stops[i - 1], b = stops[i], t = (z - a[0]) / (b[0] - a[0]); return a[1] + (b[1] - a[1]) * t; }
     return stops[stops.length - 1][1];
   }
-  var RW = { 1: [[6, 0.9], [8, 1.4], [10, 2.2], [12, 3.4], [14, 6], [16, 12], [18, 28]], 2: [[8, 0.6], [10, 1.2], [12, 2.2], [14, 4.4], [16, 9], [18, 22]], 3: [[11, 0.4], [12, 0.9], [14, 2.6], [16, 6.5], [18, 16]], 4: [[13, 0.5], [14, 1.1], [16, 3.4], [18, 9]] };
+  var RW = { 1: [[6, 1.2], [8, 2], [10, 2.6], [12, 3.4], [14, 6], [16, 12], [18, 28]], 2: [[8, 0.6], [10, 1.2], [12, 2.2], [14, 4.4], [16, 9], [18, 22]], 3: [[11, 0.7], [12, 1.2], [14, 2.8], [16, 6.5], [18, 16]], 4: [[13, 0.5], [14, 1.1], [16, 3.4], [18, 9]] };
   var MINZ = { 1: 0, 2: 8, 3: 11, 4: 13 };
 
   /* ---- drawing ---- */
@@ -3632,7 +3640,7 @@ function FlatMap(host, opt) {
     if (S.z >= 14) { ctx.fillStyle = O.build; ctx.strokeStyle = O.buildLine; lw(0.6); eachLayer(vis, 'building', function (f, fr, e) { var p = pathOf(f, fr, e, true); ctx.fill(p); ctx.stroke(p); }); }
     // roads: casings from the lowest tier, then fills; corridor highlight on top
     ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-    var casing = { 1: O.t1c, 2: O.t2c, 3: O.t3c, 4: O.t4c }, fill = { 1: O.t1, 2: O.t2, 3: O.t3, 4: O.t4 };
+    var casing = { 1: O.t1c, 2: O.t2c, 3: O.t3c, 4: O.t4c }, fill = { 1: O.t1, 2: O.t2, 3: O.t3, 4: O.t4 }, lo = { 1: O.t1, 2: O.lo2, 3: O.lo3, 4: O.lo4 };
     [4, 3, 2, 1].forEach(function (t) {
       if (S.z < MINZ[t] || S.z < (t === 4 ? 14 : t === 3 ? 12 : t === 2 ? 11 : 10)) return;
       ctx.strokeStyle = casing[t]; lw(widthAt(RW[t]) + (t === 4 ? 1.2 : 1.8));
@@ -3643,7 +3651,7 @@ function FlatMap(host, opt) {
       eachLayer(vis, 'road', function (f, fr, e) {
         if (f.p.tier !== t) return;
         if (f.p.cls === 'track') { ctx.setLineDash([3, 2.5]); ctx.strokeStyle = O.trk; lw(widthAt([[13, 0.6], [16, 1.6], [18, 3]])); ctx.stroke(pathOf(f, fr, e)); ctx.setLineDash([]); return; }
-        ctx.strokeStyle = fill[t]; lw(widthAt(RW[t])); ctx.stroke(pathOf(f, fr, e));
+        ctx.strokeStyle = S.z < (t === 4 ? 14 : t === 3 ? 12 : t === 2 ? 11 : 0) ? lo[t] : fill[t]; lw(widthAt(RW[t])); ctx.stroke(pathOf(f, fr, e));
       });
     });
     if (opt.corridor && opt.corridor()) {
@@ -3791,7 +3799,11 @@ function FlatMap(host, opt) {
   return {
     redraw: mark, flyTo: flyTo, fitBounds: fitBounds, project: px,
     view: function () { var c = un(W / 2, H / 2); return { lon: c[0], lat: c[1], zoom: S.z }; },
-    jumpTo: function (lon, lat, z) { setCenter(lon, lat); if (z != null) S.z = clampZ(z); mark(); },
+    jumpTo: function (lon, lat, z, pad) {
+      if (z != null) S.z = clampZ(z); setCenter(lon, lat);
+      if (pad) { var s = size(); S.mx -= ((pad.left || 0) - (pad.right || 0)) / 2 / s; S.my -= ((pad.top || 0) - (pad.bottom || 0)) / 2 / s; }
+      mark();
+    },
     loaded: function () { var v = visibleTiles(); return Object.keys(tiles).every(function (k) { return tiles[k].state !== 'load'; }) && v.length >= 0; },
     destroy: function () { alive = false; cancelAnimationFrame(raf); if (ro) ro.disconnect(); }
   };

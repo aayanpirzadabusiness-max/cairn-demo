@@ -151,7 +151,7 @@ if land and not OUT_SUFFIX and len(lines) > 100:
 def metres(a, b):
     return math.hypot((b[0] - a[0]) * 111320 * math.cos(math.radians((a[1] + b[1]) / 2)), (b[1] - a[1]) * 110540)
 steep = []
-for t in (1, 2, 3):
+for t in (1, 2):                      # trunk, primary, B and tertiary roads: where HGVs climb
     for f in h.roads[t]:
         p = f['properties']
         if p.get('br') or p.get('tn'): continue
@@ -172,7 +172,8 @@ for t in (1, 2, 3):
             if g >= 9: run.append((i, j, g))
             elif run:
                 a0, a1 = run[0][0], run[-1][1]
-                if dist[a1] - dist[a0] >= 150:
-                    steep.append({'type': 'Feature', 'properties': {'g': int(round(max(r[2] for r in run))), 'tier': t}, 'geometry': {'type': 'LineString', 'coordinates': [[round(x, 6), round(y, 6)] for x, y in pts[a0:a1 + 1]]}})
+                gmax = max(r[2] for r in run)
+                if dist[a1] - dist[a0] >= 200 and gmax <= 25:   # over 25% is an elevation artefact (cliff or shore), not a road
+                    steep.append({'type': 'Feature', 'properties': {'g': int(round(gmax)), 'tier': t}, 'geometry': {'type': 'LineString', 'coordinates': [[round(x, 6), round(y, 6)] for x, y in pts[a0:a1 + 1]]}})
                 run = []
 dump('steep', steep)
