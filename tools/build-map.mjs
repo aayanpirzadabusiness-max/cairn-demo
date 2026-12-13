@@ -1,9 +1,9 @@
 // One-off: builds the lazy-loaded map packs in site/data/map/ from the terrain and OpenStreetMap layers
 // in tools/data/build/. Each pack is one gzip file holding every vector tile (Mapbox Vector Tile) and
 // elevation tile (Terrarium WebP) for one area, so a view needs one or two small requests:
-//   w.pack           zoom 6-8 for the whole Highlands (loaded with the map)
-//   9-x-y.pack       zoom 9-10 for one zoom-9 cell (~40 km)
-//   11-x-y.pack      zoom 11-14 for one zoom-11 cell (~10 km): every street, lane, track and alley
+//   w.json           zoom 6-8 for the whole Highlands (loaded with the map)
+//   9-x-y.json       zoom 9-10 for one zoom-9 cell (~40 km)
+//   11-x-y.json      zoom 11-14 for one zoom-11 cell (~10 km): every street, lane, track and alley
 // Pack format (before gzip): "CPK1", uint32 LE index length, JSON index { "v/z/x/y": [offset, length],
 // "d/z/x/y": [...] }, then the tile bytes. index.json lists the packs that exist.
 // Usage: node --max-old-space-size=8000 tools/build-map.mjs
@@ -52,6 +52,7 @@ for (const s of SPECS) {
 }
 
 const packs = new Map();
+// each pack file holds the gzip below, base64-encoded in a small JSON wrapper
 const put = (id, key, buf) => { if (!packs.has(id)) packs.set(id, []); packs.get(id).push([key, buf]); };
 let nv = 0;
 for (let z = 6; z <= MAXZ; z++) {
@@ -95,7 +96,8 @@ for (const [id, entries] of packs) {
   const len = Buffer.alloc(4); len.writeUInt32LE(head.length);
   const raw = Buffer.concat([Buffer.from('CPK1'), len, head, ...entries.map((e) => e[1])]);
   const gz = gzipSync(raw, { level: 9 });
-  writeFileSync(path.join(OUT, id + '.pack'), gz);
+  // stored as JSON ({ gz: base64 }) so any static host, including the artifact viewer, serves it
+  writeFileSync(path.join(OUT, id + '.json'), JSON.stringify({ gz: gz.toString('base64') }));
   list[id] = gz.length; total += gz.length;
   if (gz.length > biggest[1]) biggest = [id, gz.length];
 }

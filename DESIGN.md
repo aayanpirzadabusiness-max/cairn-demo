@@ -153,10 +153,10 @@ White card grids. Purple or blue gradients. Emoji or stock icons. A centred hero
 ## 14. Map engine: street-level packs, terrain and 2D fallback (Dec 2026)
 
 **Data**
-- Map data lives in `site/data/map/`. There are three kinds of gzip pack, each holding vector tiles (MVT) and elevation tiles (Terrarium WebP):
-  - `w.pack`: zoom 6–8 for the whole Highlands.
-  - `9-x-y.pack`: zoom 9–10, one per zoom-9 cell.
-  - `11-x-y.pack`: zoom 11–14, one per ~10 km zoom-11 cell, carrying every street, lane, track and alley.
+- Map data lives in `site/data/map/`. There are three kinds of pack (gzip, wrapped as base64 in JSON so any static host serves them), each holding vector tiles (MVT) and elevation tiles (Terrarium WebP):
+  - `w.json`: zoom 6–8 for the whole Highlands.
+  - `9-x-y.json`: zoom 9–10, one per zoom-9 cell.
+  - `11-x-y.json`: zoom 11–14, one per ~10 km zoom-11 cell, carrying every street, lane, track and alley.
 - `index.json` lists the packs. A view fetches one or two packs, and the service worker keeps each viewed area for offline use.
 - Elevation comes from SRTM and EU-DEM via Terrain Tiles on AWS. It runs up to zoom 11 (~41 m per pixel at 57.7° N, about the source resolution). Sea is flattened to 0 m, and missing tiles are upsampled from their parent.
 - Contours are every 100 m, with an index line every 500 m. Depth lines in the firths are at 10, 20, 50 and 100 m.

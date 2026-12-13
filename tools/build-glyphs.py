@@ -2,7 +2,8 @@
 numbers and place names on the map use the same typeface as the rest of CAIRN and need no font server.
 Format matches MapLibre / sdf-glyph-foundry: 24 px em, 3 px border, radius 8, cutoff 0.25.
 Usage: python3 tools/build-glyphs.py /tmp/fonts/node_modules/@fontsource/ibm-plex-sans/files
-Writes site/data/glyphs/<stack>/<start>-<end>.pbf
+Writes site/data/glyphs.json: { "<stack>/<start>-<end>": base64 glyph PBF } (served as JSON; the page's
+cairnglyph:// protocol hands each range to MapLibre)
 """
 import io, os, sys, math
 import numpy as np
@@ -11,7 +12,9 @@ from fontTools.ttLib import TTFont
 from scipy import ndimage
 
 SRC = sys.argv[1]
-OUT = 'site/data/glyphs'
+OUT = 'site/data/glyphs.json'
+import base64, json
+BUNDLE = {}
 STACKS = {'PlexMedium': '500', 'PlexSemiBold': '600'}
 RANGES = [(0, 255), (256, 511), (8192, 8447)]
 SIZE, BUF, RAD, CUT, OS = 24, 3, 8, 0.25, 4
@@ -62,12 +65,13 @@ for stack, wt in STACKS.items():
     for sub in ('latin', 'latin-ext'):
         face = freetype.Face(io.BytesIO(ttf(f'{SRC}/ibm-plex-sans-{sub}-{wt}-normal.woff2')))
         face.set_pixel_sizes(0, SIZE * OS); faces.append(face)
-    os.makedirs(f'{OUT}/{stack}', exist_ok=True)
     for s, e in RANGES:
         gl = []
         for cp in range(s, e + 1):
             for face in faces:
                 g = glyph(face, cp)
                 if g: gl.append(g); break
-        open(f'{OUT}/{stack}/{s}-{e}.pbf', 'wb').write(encode(stack, s, e, gl))
+        BUNDLE[f'{stack}/{s}-{e}'] = base64.b64encode(encode(stack, s, e, gl)).decode()
         print(stack, s, e, len(gl), 'glyphs')
+
+json.dump(BUNDLE, open(OUT, 'w'), separators=(',', ':'))

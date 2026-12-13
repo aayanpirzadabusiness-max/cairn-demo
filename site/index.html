@@ -2779,7 +2779,7 @@ function buildStyle(geo) {
   geo.roads.features.forEach(function (f) { f.properties.trunk = TRUNK[f.properties.ref] ? 1 : 0; });
   return {
     version: 8,
-    glyphs: mapBaseURL() + 'data/glyphs/{fontstack}/{range}.pbf',
+    glyphs: 'cairnglyph://{fontstack}/{range}',
     sky: light ? { 'sky-color': '#DDE7EA', 'horizon-color': '#EEF3F4', 'fog-color': '#EEF3F4', 'sky-horizon-blend': 0.6, 'horizon-fog-blend': 0.6, 'fog-ground-blend': 0.7 }
                : { 'sky-color': '#02070A', 'horizon-color': '#0E3A47', 'fog-color': '#06141A', 'sky-horizon-blend': 0.55, 'horizon-fog-blend': 0.7, 'fog-ground-blend': 0.6, 'atmosphere-blend': 0.6 },
     light: { anchor: 'map', position: [1.4, 210, 40], color: light ? '#ffffff' : '#CFEFF7', intensity: light ? 0.25 : 0.38 },
@@ -3276,6 +3276,7 @@ var MAPDATA = (function () {
     return index;
   }
   function packOf(z, x, y) { return z <= 8 ? 'w' : z <= 10 ? '9-' + (x >> (z - 9)) + '-' + (y >> (z - 9)) : '11-' + (x >> (z - 11)) + '-' + (y >> (z - 11)); }
+  function b64bytes(s) { var bin = atob(s), u = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; }
   function inflate(buf) {
     if (typeof DecompressionStream === 'undefined') return Promise.reject(new Error('no gzip'));
     return new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
@@ -3290,7 +3291,7 @@ var MAPDATA = (function () {
     if (packs[id]) { order.splice(order.indexOf(id), 1); order.push(id); return packs[id]; }
     packs[id] = getIndex().then(function (j) {
       if (!j.set[id]) return null;
-      return fetch('data/map/' + id + '.pack?v=' + j.v).then(function (r) { if (!r.ok) throw new Error(id); return r.arrayBuffer(); }).then(inflate).then(parse);
+      return fetch('data/map/' + id + '.json?v=' + j.v).then(function (r) { if (!r.ok) throw new Error(id); return r.json(); }).then(function (o) { return inflate(b64bytes(o.gz)); }).then(parse);
     }).catch(function (e) { delete packs[id]; order.splice(order.indexOf(id), 1); throw e; });
     order.push(id);
     while (order.length > LIMIT) delete packs[order.shift()];
@@ -3308,7 +3309,12 @@ var MAPDATA = (function () {
     var lat = function (yy) { var a = Math.PI - 2 * Math.PI * yy / n; return 180 / Math.PI * Math.atan(0.5 * (Math.exp(a) - Math.exp(-a))); };
     return lon1 > REGION[0] && lon0 < REGION[2] && lat(y) > REGION[1] && lat(y + 1) < REGION[3];
   }
-  return { tile: tile, index: getIndex, inRegion: inRegion, region: function () { return REGION; } };
+  var glyphs = null;
+  function glyph(stack, range) {
+    if (!glyphs) glyphs = fetch('data/glyphs.json').then(function (r) { if (!r.ok) throw new Error('glyphs'); return r.json(); }).catch(function (e) { glyphs = null; throw e; });
+    return glyphs.then(function (g) { var s = g[stack + '/' + range]; return s ? b64bytes(s).buffer : new ArrayBuffer(0); });
+  }
+  return { tile: tile, index: getIndex, inRegion: inRegion, glyph: glyph, region: function () { return REGION; } };
 })();
 
 /* Mapbox Vector Tile decoder (for the 2D canvas map; the 3D map decodes in MapLibre's worker) */
@@ -3427,6 +3433,10 @@ function registerMapProtocols(ml) {
     var m = params.url.match(/(\d+)\/(\d+)\/(\d+)/);
     return MAPDATA.tile('v', +m[1], +m[2], +m[3]).then(function (b) { return { data: b ? b.buffer : new ArrayBuffer(0) }; }, function () { return { data: new ArrayBuffer(0) }; });
   });
+  ml.addProtocol('cairnglyph', function (params) {
+    var m = params.url.match(/cairnglyph:\/\/([^/]+)\/(\d+-\d+)/);
+    return MAPDATA.glyph(decodeURIComponent(m[1]).split(',')[0], m[2]).then(function (b) { return { data: b }; }, function () { return { data: new ArrayBuffer(0) }; });
+  });
   ml.addProtocol('cairnd', function (params) {
     var m = params.url.match(/(\d+)\/(\d+)\/(\d+)/);
     return DEMTILE.get(+m[1], +m[2], +m[3]).then(function (b) { return { data: b }; });
@@ -3435,7 +3445,6 @@ function registerMapProtocols(ml) {
 
 /* UK route shields: primary routes green with yellow numbers, other A and B roads white */
 var PRIMARY_ROUTES = ['A9', 'A82', 'A835', 'A96', 'A87', 'A830', 'A99', 'A86', 'A95', 'A889'];
-function mapBaseURL() { return location.href.split('#')[0].split('?')[0].replace(/[^/]*$/, ''); }
 function osmPalette(light) {
   return light ? {
     t1: '#0A5F74', t1c: '#063F4D', t2: '#FFFFFF', t2c: '#8497A0', t3: '#FFFFFF', t3c: '#9FB0B6', t4: '#FFFFFF', t4c: '#B3C0C4', trk: '#7E9399', lo2: '#7D9097', lo3: '#98A9AF', lo4: '#A9B8BD',
