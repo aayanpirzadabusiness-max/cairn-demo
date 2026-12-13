@@ -222,3 +222,10 @@ Aayan asked to use the design repos from chaseai.io's list. Cloned to the sessio
 ### 16.2 Live Operations bottom strip (reference B)
 - Three figures for the rest of today sit above the map key: next job (time, client, van), miles left on real roads, and last van back against closing time.
 - They come from the same route plan as the map and refresh with it, so they always agree with the vans drawn above.
+
+## 17. Interaction layer and declutter pass (13 Dec 2026)
+- **Everything you can press floats under a mouse.** Buttons, chips and search lift 2 px with a deeper shadow; clickable cards (van cards, overview links, needs-action cards, scenarios, the tablet's vehicle picker) lift 3 px. A press sinks them (`scale(.97)`, cards `.99`) in 80 ms. Only on a real pointer (`hover: hover` and `pointer: fine`), so touch never sticks; under reduced motion nothing moves, the shadow still shows.
+- **Main buttons carry a soft light that follows the pointer** (radial highlight on the button's own `--mx`/`--my`, one read per frame).
+- **Things you only read do not lift.** The Live Operations figures and KPI tiles stay still; their numbers open the working when tapped.
+- **Pointing at a van card on Callout Dispatch draws that van's road to the callout** and dims the others; keyboard focus does the same.
+- **Declutter rules:** one plain context line under each page title; "sample data" lives once, in the top-bar status capsule (merged with online/offline); notes repeated in every column move into the row label; the Fleet Assessment explainer hides once results show; secondary detail lives in the "tap any number" sheet, not under the number.

@@ -363,3 +363,34 @@ test('every section opens without errors and passes the WCAG AA scan', async () 
     }
   });
 });
+
+test('interaction: buttons lift under a mouse and sink on press, touch gets no lift, van cards drive the dispatch map', async () => {
+  const { srv, url } = await startServer();
+  const browser = await chromium.launch();
+  try {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    await prepareContext(ctx);
+    const page = await ctx.newPage(); const errors = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.goto(url + '/#/check'); await page.waitForSelector('#ckRun');
+    const run = page.locator('#ckRun');
+    assert.equal(await run.evaluate((e) => getComputedStyle(e).transform), 'none', 'at rest');
+    await run.hover(); await page.waitForTimeout(250);
+    assert.match(await run.evaluate((e) => getComputedStyle(e).transform), /matrix\(1, 0, 0, 1, 0, -2\)/, 'lifts under the pointer');
+    assert.ok(await run.evaluate((e) => e.style.getPropertyValue('--mx') !== ''), 'pointer light follows the cursor');
+    await page.goto(url + '/#/triage'); await page.waitForSelector('.dxc[data-van]');
+    const second = page.locator('.dxc[data-van]').nth(1);
+    await second.hover(); await page.waitForTimeout(150);
+    assert.ok(await second.evaluate((e) => e.classList.contains('is-hover')), 'hovered van is marked for the map');
+    await page.mouse.move(5, 5); await page.waitForTimeout(150);
+    assert.equal(await page.locator('.dxc.is-hover').count(), 0, 'leaving clears it');
+    assert.deepEqual(errors, []);
+    await ctx.close();
+    const touch = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    await prepareContext(touch);
+    const tp = await touch.newPage(); await tp.goto(url + '/#/check'); await tp.waitForSelector('#ckRun');
+    await tp.locator('#ckRun').hover().catch(() => {}); await tp.waitForTimeout(250);
+    assert.equal(await tp.locator('#ckRun').evaluate((e) => getComputedStyle(e).transform), 'none', 'no hover lift on touch');
+    await touch.close();
+  } finally { await browser.close(); srv.close(); }
+});
