@@ -157,7 +157,7 @@ button { font: inherit; color: inherit; }
 .side-foot { flex: none; padding: 14px 16px 18px; border-top: 1px solid var(--hair); display: grid; gap: 12px; }
 .side-foot .btn { width: 100%; }
 .side-foot p { font-size: 12px; color: var(--text-3); line-height: 1.45; }
-.topbar { position: fixed; z-index: 35; top: 0; right: 0; left: var(--side-w); height: var(--top-h); display: flex; align-items: center; gap: 10px; padding: 0 20px 0 32px; background: color-mix(in oklab, var(--bg) 86%, transparent); border-bottom: 1px solid var(--hair); backdrop-filter: blur(14px) saturate(140%); -webkit-backdrop-filter: blur(14px) saturate(140%); }
+.topbar { position: fixed; z-index: 35; top: 0; right: 0; left: var(--side-w); height: var(--top-h); display: flex; align-items: center; gap: 10px; padding: 0 40px 0 32px; background: color-mix(in oklab, var(--bg) 86%, transparent); border-bottom: 1px solid var(--hair); backdrop-filter: blur(14px) saturate(140%); -webkit-backdrop-filter: blur(14px) saturate(140%); }
 .crumb { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: var(--fs-14); color: var(--text-3); }
 .crumb b { color: var(--text); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .crumb .sep { opacity: .5; }
@@ -174,6 +174,9 @@ kbd { font: 600 11px/1.3 var(--font-ui); padding: 2px 6px; border-radius: 5px; b
 .iconbtn:hover { background: rgba(255,255,255,.06); }
 :root[data-theme="light"] .iconbtn:hover { background: rgba(9,24,30,.05); }
 .iconbtn svg { width: 20px; height: 20px; }
+#themeBtn { width: 36px; height: 36px; border: 1px solid var(--hair-strong); background: var(--panel); }
+#themeBtn:hover { border-color: var(--accent); }
+#themeBtn svg { width: 18px; height: 18px; }
 main { --pad-t: 28px; --pad-x: 40px; padding: calc(var(--top-h) + var(--pad-t)) var(--pad-x) 72px calc(var(--side-w) + var(--pad-x)); min-height: 100dvh; }
 main.stage { padding: 0; }
 main.stage .view { animation: none; transform: none; max-width: none; }
@@ -193,7 +196,7 @@ main.stage .view { animation: none; transform: none; max-width: none; }
   .side-foot { padding: 12px 10px; }
   .side-foot .btn { padding: 0; }
   .search-btn { min-width: 200px; }
-  main { --pad-x: 28px; }
+  main { --pad-x: 28px; } .topbar { padding-right: 28px; }
 }
 /* Phone: top bar + bottom tabs */
 @media (max-width: 767px) {
@@ -932,7 +935,8 @@ svg:has(.ad-tyre:hover) .ad-tyre:not(:hover):not(.is-sel) { opacity: .62; }
 .ph-stage { position: absolute; inset: 0; }
 .ph-stage img, .ph-stage svg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 60% 45%; }
 .ph-stage svg { overflow: visible; }
-.ph-stage::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--bg) 0%, color-mix(in oklab, var(--bg) 82%, transparent) 30%, transparent 62%), linear-gradient(0deg, var(--bg) 0%, transparent 22%); pointer-events: none; }
+.ph-stage::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--bg) 0%, var(--bg) 46%, color-mix(in oklab, var(--bg) 70%, transparent) 56%, transparent 72%), linear-gradient(0deg, var(--bg) 0%, transparent 22%); pointer-events: none; }
+@media (max-width: 1100px) { .ph-stage::after { background: linear-gradient(0deg, var(--bg) 0%, color-mix(in oklab, var(--bg) 88%, transparent) 55%, color-mix(in oklab, var(--bg) 72%, transparent) 100%); } .ph-stage svg { opacity: .3; } }
 :root[data-theme="light"] .ph-stage img { filter: invert(.92) hue-rotate(180deg) saturate(.6) brightness(1.05); }
 .hd-routes polyline { fill: none; stroke: #9BEBFF; stroke-width: 5; stroke-linejoin: round; stroke-linecap: round; filter: drop-shadow(0 0 10px #46C8E2); opacity: .9; }
 .hd-dots circle { opacity: .9; }
@@ -943,7 +947,7 @@ svg:has(.ad-tyre:hover) .ad-tyre:not(:hover):not(.is-sel) { opacity: .62; }
 @keyframes hb { from { transform: scale(.6); opacity: .9; } to { transform: scale(1.6); opacity: 0; } }
 .ph-copy { position: relative; z-index: 2; display: grid; gap: var(--s-5); align-content: center; }
 .ph-pre { font-size: var(--fs-15); color: var(--accent); font-weight: 600; }
-.ph-h { font-size: clamp(40px, 5.4vw, 76px); line-height: 1.02; letter-spacing: -.015em; }
+.ph-h { font-size: clamp(32px, 3.5vw, 50px); line-height: 1.06; letter-spacing: -.012em; max-width: 16ch; }
 .ph-sub { font-size: var(--fs-17); line-height: 1.55; color: var(--text-2); max-width: 50ch; }
 .ph-cta { display: flex; gap: var(--s-3); flex-wrap: wrap; }
 .ph-figs { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: var(--s-4); margin: var(--s-4) 0 0; padding-top: var(--s-5); border-top: 1px solid var(--hair); }
@@ -953,7 +957,7 @@ svg:has(.ad-tyre:hover) .ad-tyre:not(:hover):not(.is-sel) { opacity: .62; }
 .ph-mix span { color: var(--text); font-weight: 600; margin-right: 4px; }
 .ph-mix b { font-family: var(--font-num); font-weight: 500; color: var(--text); font-variant-numeric: tabular-nums; }
 .ph-mix .mx { white-space: nowrap; }
-.ph-figs dd { margin: 0; font-family: var(--font-num); font-weight: var(--num-weight); font-size: var(--fs-40); line-height: 1; color: var(--text); font-variant-numeric: tabular-nums; }
+.ph-figs dd { margin: 0; font-family: var(--font-display); font-weight: 560; font-stretch: 100%; font-size: clamp(30px, 2.6vw, 38px); line-height: 1; letter-spacing: -.01em; color: var(--text); font-variant-numeric: tabular-nums lining-nums; }
 .ph-pin { position: absolute; z-index: 2; right: max(4vw, 24px); top: 18%; width: 250px; padding: var(--s-4); display: grid; gap: 8px; animation: vc-in 420ms var(--ease-out) 300ms both; }
 .ph-pin .vehicle-art { width: 100%; height: auto; }
 .php-t { display: grid; gap: 4px; font-size: var(--fs-13); color: var(--text-2); }
@@ -965,15 +969,23 @@ svg:has(.ad-tyre:hover) .ad-tyre:not(:hover):not(.is-sel) { opacity: .62; }
 .pj-steps a { display: grid; gap: var(--s-2); align-content: start; padding: var(--s-5) var(--s-5) var(--s-6); text-decoration: none; color: inherit; height: 100%; position: relative; transition: background var(--t-1); }
 .pj-steps a:hover { background: var(--accent-soft); }
 .pj-steps a:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
-.pj-n { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--accent); color: var(--accent); font: 500 13px/1 var(--font-num); }
-.pj-steps b { font-size: var(--fs-17); color: var(--text); margin-top: var(--s-2); }
+.pj-k { display: flex; align-items: baseline; gap: 8px; font-size: var(--fs-13); font-weight: 600; color: var(--accent); }
+.pj-s { font-weight: 500; color: var(--text-3, var(--text-2)); font-variant-numeric: tabular-nums; }
+.pj-steps b { font-size: var(--fs-17); color: var(--text); margin-top: 2px; }
 .pj-d { font-size: var(--fs-14); color: var(--text-2); line-height: 1.5; }
 .pj-f { font-size: var(--fs-13); color: var(--accent); font-weight: 600; margin-top: var(--s-2); }
 .po-row { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: var(--s-3); }
-.po-a { display: grid; gap: 4px; padding: var(--s-4) var(--s-5); border-radius: var(--r-3); border: 1px solid var(--hair); text-decoration: none; color: inherit; transition: border-color var(--t-1); }
-.po-a:hover { border-color: var(--accent); }
+.po-a { display: grid; grid-template-rows: auto auto 1fr; gap: 6px; min-height: 132px; padding: var(--s-4) var(--s-5) var(--s-5); border-radius: var(--r-3); border: 1px solid var(--hair); background: var(--panel); text-decoration: none; color: inherit; cursor: pointer; transition: border-color var(--t-1), background var(--t-1), transform var(--t-1), box-shadow var(--t-1); }
+.po-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+.po-i { width: 22px; height: 22px; fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.po-go { width: 18px; height: 18px; fill: none; stroke: var(--text-3, var(--text-2)); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform var(--t-1), stroke var(--t-1); }
 .po-a b { color: var(--text); font-size: var(--fs-15); }
-.po-a span { font-size: var(--fs-13); color: var(--text-2); }
+.po-d { font-size: var(--fs-13); color: var(--text-2); line-height: 1.45; }
+.po-a:hover { border-color: var(--accent); background: color-mix(in oklab, var(--accent) 5%, var(--panel)); box-shadow: 0 6px 18px -12px color-mix(in oklab, var(--accent) 60%, transparent); }
+.po-a:hover .po-go, .po-a:focus-visible .po-go { stroke: var(--accent); transform: translate(2px, -2px); }
+.po-a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-color: var(--accent); }
+.po-a:active { transform: translateY(1px); }
+@media (prefers-reduced-motion: reduce) { .po-a, .po-go { transition: none; } .po-a:active { transform: none; } }
 /* Presenter bar */
 #presBar { position: fixed; z-index: 60; left: calc(50% + var(--side-w) / 2); bottom: calc(18px + var(--tab-h)); transform: translateX(-50%); width: min(980px, calc(100vw - var(--side-w) - 32px)); display: grid; grid-template-columns: auto minmax(0,1fr) auto; gap: var(--s-4); align-items: center; padding: 14px 16px 14px 20px; border-radius: 16px; background: rgba(6,16,20,.92); border: 1px solid var(--hair-strong); box-shadow: 0 20px 60px rgba(0,0,0,.6), 0 0 0 1px rgba(70,200,226,.12); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); animation: pb-in 240ms var(--ease-out) both; }
 @keyframes pb-in { from { opacity: 0; transform: translate(-50%, 10px); } to { opacity: 1; transform: translate(-50%, 0); } }
@@ -1233,7 +1245,7 @@ body.presenting main { padding-bottom: 180px; }
   <aside class="side" aria-label="Highland Tyre Services">
     <a class="side-brand" href="#/pitch" aria-label="Highland Tyre Services, CAIRN, home"><svg class="hts-mark" viewBox="0 0 34 34" aria-hidden="true"><rect x=".5" y=".5" width="33" height="33" rx="9" fill="var(--brand-ink)" stroke="var(--hair-strong)"/><path d="M6 21.5 11.5 13.5 15 18 20.5 9.5 28 21.5" fill="none" stroke="#ECF3F5" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><g fill="#ECF3F5" opacity=".9"><rect x="6" y="24.5" width="4.4" height="3" rx=".8"/><rect x="11.9" y="24.5" width="4.4" height="3" rx=".8"/><rect x="17.8" y="24.5" width="4.4" height="3" rx=".8"/><rect x="23.7" y="24.5" width="4.4" height="3" rx=".8"/></g><circle cx="20.5" cy="9.5" r="2.1" fill="var(--brand-accent)"/></svg><span class="bt"><b>Highland Tyre Services</b><small>CAIRN fleet tyre platform</small></span></a>
     <nav class="side-nav" id="sideNav" aria-label="Sections"></nav>
-    <div class="side-foot"><button class="btn small primary" id="sideTour" aria-label="Start the guided walkthrough"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span class="t">Start walkthrough</span></button><p>Unit 2b, Inverbreakie Industrial Estate, Invergordon IV18 0QR. Demo data: every client, vehicle and reading is made up.</p></div>
+    <div class="side-foot"><p>Unit 2b, Inverbreakie Industrial Estate, Invergordon IV18 0QR. Demo data: every client, vehicle and reading is made up.</p></div>
   </aside>
   <header class="topbar">
     <a class="top-brand" href="#/pitch" aria-label="Highland Tyre Services, home"><svg class="hts-mark" viewBox="0 0 34 34" aria-hidden="true"><rect x=".5" y=".5" width="33" height="33" rx="9" fill="var(--brand-ink)" stroke="var(--hair-strong)"/><path d="M6 21.5 11.5 13.5 15 18 20.5 9.5 28 21.5" fill="none" stroke="#ECF3F5" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><g fill="#ECF3F5" opacity=".9"><rect x="6" y="24.5" width="4.4" height="3" rx=".8"/><rect x="11.9" y="24.5" width="4.4" height="3" rx=".8"/><rect x="17.8" y="24.5" width="4.4" height="3" rx=".8"/><rect x="23.7" y="24.5" width="4.4" height="3" rx=".8"/></g><circle cx="20.5" cy="9.5" r="2.1" fill="var(--brand-accent)"/></svg><b id="topTitle">Overview</b></a>
@@ -2403,7 +2415,6 @@ function closeMore() { $('#moreSheet').removeAttribute('data-open'); $('#backdro
 $('#moreBtn').addEventListener('click', function () { if ($('#moreSheet').getAttribute('data-open')) closeMore(); else openMore(); });
 $('#backdrop').addEventListener('click', closeMore);
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('#moreSheet').getAttribute('data-open')) { closeMore(); $('#moreBtn').focus(); } });
-$('#sideTour').addEventListener('click', function () { presenter(0); });
 $('#assumeBtn').addEventListener('click', function () { assumptionsSheet(function () { route(); }); });
 $('#msTour').addEventListener('click', function () { closeMore(); presenter(0); });
 $('#msTheme').addEventListener('click', function () { $('#themeBtn').click(); });
@@ -4596,11 +4607,12 @@ VIEWS.pitch = function (el) {
        ['#/portal', 'Fleet Portal', 'Every vehicle and tyre, what is due and what doing nothing would cost.', c1.name + ': ' + fmtGBP(risk1.total) + ' at risk this month'],
        ['#/portal?report=1', 'Monthly compliance report', 'Tread, pressure, tyre age and torque, linked so any change shows.', 'Aligned with DVSA guidance, records kept 15 months'],
        ['#/savings', 'Savings Forecast', 'Your own figures, your own answer.', 'Example fleet of 22: ' + fmtGBP(2981) + ' saved a year']].map(function (s, i) {
-        return '<li><a href="' + s[0] + '"><span class="pj-n">' + (i + 1) + '</span><b>' + s[1] + '</b><span class="pj-d">' + s[2] + '</span><span class="pj-f">' + esc(s[3]) + '</span></a></li>';
+        return '<li><a href="' + s[0] + '"><span class="pj-k"><span class="pj-s">Step ' + (i + 1) + '</span>' + ['Assess', 'Monitor', 'Prove', 'Decide'][i] + '</span><b>' + s[1] + '</b><span class="pj-d">' + s[2] + '</span><span class="pj-f">' + esc(s[3]) + '</span></a></li>';
       }).join('') + '</ol></section>' +
     '<section class="ph-ops" aria-labelledby="poh"><h2 id="poh" class="ph-h2">Live operations from Invergordon</h2><div class="po-row">' +
       [['#/map', 'Live Operations', PL.runs.length + ' runs planned for tomorrow, ' + n(saved) + ' miles saved'], ['#/inspect', 'Inspections', 'Works with no signal, glove-friendly'], ['#/triage', 'Callout Dispatch', 'Safety rules first, then distance'], ['#/dashboard', 'Performance & Analytics', share + '% of jobs planned since October']].map(function (s) {
-        return '<a class="po-a" href="' + s[0] + '"><b>' + s[1] + '</b><span>' + esc(s[2]) + '</span></a>';
+        var id = s[0].slice(2);
+        return '<a class="po-a" href="' + s[0] + '"><span class="po-top"><svg class="po-i" viewBox="0 0 24 24" aria-hidden="true">' + ICON[id] + '</svg><svg class="po-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></span><b>' + s[1] + '</b><span class="po-d">' + esc(s[2]) + '</span></a>';
       }).join('') + '</div></section>';
   $('#phTour').addEventListener('click', function () { presenter(0); });
   lazyImage('img/relief.webp').then(function (u) { var im = $('#phImg'); if (im) { im.src = u; im.classList.add('on'); } }).catch(function () {});
