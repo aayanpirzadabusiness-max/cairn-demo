@@ -5,10 +5,14 @@
   "type": "module",
   "scripts": {
     "test": "node --test tests/*.test.mjs",
-    "shoot": "node tools/shoot.mjs"
+    "shoot": "node tools/shoot.mjs",
+    "lint": "node tools/lint.mjs",
+    "check": "npm run lint && npm test"
   },
   "devDependencies": {
     "axe-core": "^4.10.2",
+    "eslint": "^9.39.5",
+    "globals": "^17.15.0",
     "maplibre-gl": "^4.7.1",
     "playwright": "^1.63.0"
   }

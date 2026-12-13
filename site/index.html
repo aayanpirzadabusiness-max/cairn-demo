@@ -947,6 +947,10 @@ svg:has(.ad-tyre:hover) .ad-tyre:not(:hover):not(.is-sel) { opacity: .62; }
 .ph-figs { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: var(--s-4); margin: var(--s-4) 0 0; padding-top: var(--s-5); border-top: 1px solid var(--hair); }
 .ph-figs dt { font-size: 12px; color: var(--text-2); order: 2; }
 .ph-figs div { display: flex; flex-direction: column; gap: 4px; }
+.ph-mix { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: var(--s-4) 0 0; font-size: var(--fs-13); color: var(--text-2); max-width: 64ch; }
+.ph-mix span { color: var(--text); font-weight: 600; margin-right: 4px; }
+.ph-mix b { font-family: var(--font-num); font-weight: 500; color: var(--text); font-variant-numeric: tabular-nums; }
+.ph-mix i { font-style: normal; color: var(--text-3, var(--text-2)); }
 .ph-figs dd { margin: 0; font-family: var(--font-num); font-weight: var(--num-weight); font-size: var(--fs-40); line-height: 1; color: var(--text); font-variant-numeric: tabular-nums; }
 .ph-pin { position: absolute; z-index: 2; right: max(4vw, 24px); top: 18%; width: 250px; padding: var(--s-4); display: grid; gap: 8px; animation: vc-in 420ms var(--ease-out) 300ms both; }
 .ph-pin .vehicle-art { width: 100%; height: auto; }
@@ -1166,9 +1170,20 @@ body.presenting main { padding-bottom: 180px; }
 .ml-spin { width: 18px; height: 18px; margin-right: 10px; display: inline-block; vertical-align: -4px; border-radius: 50%; border: 2px solid var(--hair-strong); border-top-color: var(--accent); animation: spin 900ms linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .flat { position: absolute; inset: 0; background: var(--brand-ink); overflow: hidden; }
-.flat img, .flat svg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.flat img { opacity: 0; transition: opacity 180ms ease-out; }
-.flat img.on { opacity: .9; }
+.flat-cv { position: absolute; inset: 0; display: block; touch-action: none; cursor: grab; outline: none; }
+.flat-cv:active { cursor: grabbing; }
+.flat-cv:focus-visible { box-shadow: inset 0 0 0 2px var(--focus); }
+.flat-zoom { position: absolute; right: 14px; bottom: 34px; display: grid; gap: 2px; padding: 3px; border-radius: var(--r-2); background: var(--glass); border: 1px solid var(--hair-strong); backdrop-filter: blur(var(--panel-blur)); -webkit-backdrop-filter: blur(var(--panel-blur)); }
+.flat-zoom button { width: 44px; height: 44px; border: 0; border-radius: 7px; background: transparent; color: var(--text); font: 500 20px/1 var(--font-num); cursor: pointer; }
+.flat-zoom button:hover { background: var(--accent-soft); }
+.flat-zoom button:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.flat-attr { position: absolute; right: 8px; bottom: 6px; margin: 0; padding: 2px 6px; font-size: 11px; color: var(--text-2); background: color-mix(in oklab, var(--bg) 70%, transparent); border-radius: 4px; pointer-events: none; }
+@media (max-width: 767px) {
+  .flat-zoom { bottom: calc(36vh + 40px); right: 10px; grid-auto-flow: column; }
+  .flat-attr { bottom: calc(36vh + 18px); font-size: 10px; }
+  .map-stage .maplibregl-ctrl-bottom-right { bottom: calc(36vh + 14px); }
+  .map-stage:has(.map-right.has-card) .flat-zoom, .map-stage:has(.map-right.has-card) .flat-attr, .map-stage:has(.map-right.has-card) .maplibregl-ctrl-bottom-right { display: none; }
+}
 .vc-links { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
 .vc-links a { flex: 1 1 auto; text-align: center; padding: 10px 8px; min-height: 44px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--r-2); border: 1px solid var(--hair); color: var(--text); text-decoration: none; font-size: var(--fs-13); font-weight: 560; }
 .vc-links a:hover { border-color: var(--accent); color: var(--accent); }
@@ -1585,7 +1600,6 @@ function positions(layout) {
 /* ---------- DVSA-style test history (road vehicles only) ---------- */
 var POS_WORDS = { NS: 'Nearside', OS: 'Offside', NSO: 'Nearside outer', NSI: 'Nearside inner', OSI: 'Offside inner', OSO: 'Offside outer' };
 function axleWord(layout, axle) {
-  var n = layout.axles.length;
   if (layout.cls === 'LCV') return axle === 1 ? 'Front' : 'Rear';
   if (axle === 1) return 'Axle 1';
   return 'Axle ' + axle;
@@ -1971,7 +1985,7 @@ window.CAIRN_HERO = {x0:216,y0:278,w:1966,h:1498,s:2};
 <script id="cairn-app">
 (function () {
 'use strict';
-var D = CAIRN.data, U = D.util, TODAY = D.meta.todayDay;
+var D = window.CAIRN.data, U = D.util, TODAY = D.meta.todayDay;
 
 /* ---------- Formatting (British) ---------- */
 var nf = new Intl.NumberFormat('en-GB');
@@ -1984,7 +1998,7 @@ function dDay(iso) { return DAYS[U.dow(U.day(iso))] + ' ' + dLong(iso); }
 function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 function $(sel, root) { return (root || document).querySelector(sel); }
 function $all(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
-function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch { return null; } }
 function plural(k, one, many) { return k === 1 ? one : (many || one + 's'); }
 var REDUCED = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -2070,7 +2084,7 @@ var MIDX = {}; MATRIX.keys.forEach(function (k, i) { MIDX[k] = i; });
 function mMin(a, b) { return MATRIX.min[MIDX[a]][MIDX[b]]; }
 function mMi(a, b) { return MATRIX.mi[MIDX[a]][MIDX[b]]; }
 var ASSUME_DEFAULT = { dayOffRoad: { HGV: 800, TRL: 350, LCV: 450, AGRI: 600, PLANT: 550 }, callout: 180, mpg: 30, fuel: 1.45, workMin: 25, kCohort: 2 };
-var ASSUME = (function () { try { var s = JSON.parse(store('cairn-assume') || 'null'); if (s && s.dayOffRoad) return s; } catch (e) {} return JSON.parse(JSON.stringify(ASSUME_DEFAULT)); })();
+var ASSUME = (function () { try { var s = JSON.parse(store('cairn-assume') || 'null'); if (s && s.dayOffRoad) return s; } catch {} return JSON.parse(JSON.stringify(ASSUME_DEFAULT)); })();
 function saveAssume() { store('cairn-assume', JSON.stringify(ASSUME)); FC.reset(); }
 var AXLE_W = { steer: 1, drive: 0.85, lift: 0.7, rearsteer: 0.75, trailer: 0.7, front: 0.9, rear: 0.75, agfront: 0.6, agrear: 0.6, tele: 0.65 };
 var FC = (function () {
@@ -2244,7 +2258,7 @@ var PLAN = (function () {
   }
   return { get: function () { return memo || (memo = build()); }, reset: function () { memo = null; }, order: order, tourMin: tourMin };
 })();
-CAIRN.facts = FACTS; CAIRN.FC = FC; CAIRN.PLAN = PLAN;
+window.CAIRN.facts = FACTS; window.CAIRN.FC = FC; window.CAIRN.PLAN = PLAN;
 
 /* ======================================================================
    Vehicle outline drawings (side view, facing left). The affected axle lights up.
@@ -2493,8 +2507,7 @@ function registerActionWhys() {
 var REG = { group: 'All', q: '', issue: null };
 VIEWS.register = function (el, q) {
   registerActionWhys();
-  var red = FACTS.redAssets, worst = red[0] || FACTS.amberAssets[0];
-  var worstF = worst ? worstOf(worst.id) : null, worstC = worst ? D.clientById[worst.clientId] : null;
+  var red = FACTS.redAssets;
   var pct = Math.round(100 * FACTS.onSchedule / D.assets.length);
   var groups = ['Hauliers', 'Fuel distributors', 'Council-type fleet', 'Farms and agri contractors', 'Plant and construction', 'Other fleets'];
 
@@ -2762,6 +2775,7 @@ function buildStyle(geo) {
   geo.roads.features.forEach(function (f) { f.properties.trunk = TRUNK[f.properties.ref] ? 1 : 0; });
   return {
     version: 8,
+    glyphs: mapBaseURL() + 'data/glyphs/{fontstack}/{range}.pbf',
     sky: light ? { 'sky-color': '#DDE7EA', 'horizon-color': '#EEF3F4', 'fog-color': '#EEF3F4', 'sky-horizon-blend': 0.6, 'horizon-fog-blend': 0.6, 'fog-ground-blend': 0.7 }
                : { 'sky-color': '#02070A', 'horizon-color': '#0E3A47', 'fog-color': '#06141A', 'sky-horizon-blend': 0.55, 'horizon-fog-blend': 0.7, 'fog-ground-blend': 0.6, 'atmosphere-blend': 0.6 },
     light: { anchor: 'map', position: [1.4, 210, 40], color: light ? '#ffffff' : '#CFEFF7', intensity: light ? 0.25 : 0.38 },
@@ -2775,7 +2789,8 @@ function buildStyle(geo) {
       sel: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
       run: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
       runstops: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
-      base: { type: 'geojson', data: { type: 'FeatureCollection', features: [{ type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: [D.base.lon, D.base.lat] } }] } }
+      base: { type: 'geojson', data: { type: 'FeatureCollection', features: [{ type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: [D.base.lon, D.base.lat] } }] } },
+      osm: osmSources().osm, rmask: osmSources().rmask
     },
     layers: [
       { id: 'sea', type: 'background', paint: { 'background-color': P.sea } },
@@ -2783,8 +2798,12 @@ function buildStyle(geo) {
       { id: 'coast-glow', type: 'line', source: 'land', paint: { 'line-color': light ? 'rgba(40,110,130,.18)' : 'rgba(70,200,226,.16)', 'line-width': ['interpolate', ['linear'], ['zoom'], 5, 6, 10, 18], 'line-blur': ['interpolate', ['linear'], ['zoom'], 5, 6, 10, 16] } },
       { id: 'land', type: 'fill', source: 'land', paint: { 'fill-color': P.land } },
       { id: 'coast', type: 'line', source: 'land', paint: { 'line-color': light ? '#8FA9B0' : '#2C6676', 'line-width': ['interpolate', ['linear'], ['zoom'], 6, 0.7, 10, 1.6] } },
+    ].concat(osmLayersBelow(P, light, P.sea, P.land)).concat([
       { id: 'road-glow', type: 'line', source: 'roads', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': P.roadGlow, 'line-width': ['interpolate', ['linear'], ['zoom'], 6, ['case', ['==', ['get', 'trunk'], 1], 7, 4], 10, ['case', ['==', ['get', 'trunk'], 1], 16, 9]], 'line-blur': ['interpolate', ['linear'], ['zoom'], 6, 4, 10, 9] } },
       { id: 'road', type: 'line', source: 'roads', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': ['case', ['==', ['get', 'trunk'], 1], light ? '#4E6A72' : '#6CC7DC', P.road], 'line-width': ['interpolate', ['linear'], ['zoom'], 6, ['case', ['==', ['get', 'trunk'], 1], 1.3, 0.7], 10, ['case', ['==', ['get', 'trunk'], 1], 2.6, 1.6]] } },
+    ]).concat(osmLabels(light).slice(0, 4)).concat([
+      { id: 'corridor-osm-glow', type: 'line', source: 'osm', 'source-layer': 'road', filter: ['==', ['get', 'ref'], '__none__'], layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': P.accent, 'line-width': 16, 'line-blur': 10, 'line-opacity': 0.5 } },
+      { id: 'corridor-osm', type: 'line', source: 'osm', 'source-layer': 'road', filter: ['==', ['get', 'ref'], '__none__'], layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': light ? '#0A6B82' : '#B8F1FF', 'line-width': 3.2 } },
       { id: 'cairn-foot', type: 'circle', source: 'cairns', filter: ['==', ['get', 'level'], 'red'], paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 6, 10, 9, 26], 'circle-color': C.red, 'circle-opacity': ['interpolate', ['linear'], ['zoom'], 7.8, 0.22, 8.6, 0], 'circle-blur': 1 } },
       { id: 'cairns', type: 'fill-extrusion', source: 'cairns', paint: {
         'fill-extrusion-color': ['match', ['get', 'level'], 'red', C.red, 'amber', C.amber, C.greenCol],
@@ -2804,10 +2823,11 @@ function buildStyle(geo) {
       { id: 'run-stop', type: 'circle', source: 'runstops', paint: { 'circle-radius': 11, 'circle-color': P.accent, 'circle-stroke-color': P.halo, 'circle-stroke-width': 2 } },
       { id: 'run-stop-no', type: 'symbol', source: 'runstops', layout: { 'icon-image': ['get', 'img'], 'icon-allow-overlap': true } },
       { id: 'sel-ring', type: 'circle', source: 'sel', paint: { 'circle-radius': 16, 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-color': P.accent, 'circle-stroke-width': 2 } },
+    ]).concat(osmLabels(light).slice(4)).concat([
       { id: 'towns', type: 'symbol', source: 'towns', layout: { 'icon-image': ['get', 'img'], 'icon-anchor': 'left', 'icon-offset': [5, 0], 'symbol-sort-key': ['get', 'rank'], 'icon-allow-overlap': false }, filter: ['<=', ['get', 'rank'], 2] },
       { id: 'base', type: 'symbol', source: 'base', layout: { 'icon-image': 'hts-base', 'icon-allow-overlap': true } },
       { id: 'base-label', type: 'symbol', source: 'base', layout: { 'icon-image': 'base-label', 'icon-anchor': 'left', 'icon-offset': [14, 0], 'icon-allow-overlap': true } }
-    ]
+    ])
   };
 }
 function addImages(map, geo) {
@@ -2897,7 +2917,6 @@ var PROFILES = [
   { id: 'agri', name: 'Agricultural tractors and trailers', types: ['tractor'] },
   { id: 'plant', name: 'Telehandlers and plant', types: ['tele'] }
 ];
-function profileOf(a) { for (var i = 0; i < PROFILES.length; i++) if (PROFILES[i].types.indexOf(a.type) >= 0) return PROFILES[i]; return PROFILES[0]; }
 /* Compliance readiness: no fixed-rule breach and inspection within its interval */
 function readiness(assets) {
   var ok = assets.filter(function (a) { return levelOf(a.id) !== 'red' && U.day(a.inspectionDue) >= TODAY; }).length;
@@ -2918,9 +2937,8 @@ function yardPlan() {
 }
 /* Lazy assets: terrain and relief image load only when a view needs them */
 var LAZY = {};
-function lazyJSON(path) { return LAZY[path] || (LAZY[path] = fetch(path).then(function (r) { if (!r.ok) throw new Error(path); return r.json(); })); }
 function lazyImage(path) { return LAZY[path] || (LAZY[path] = fetch(path).then(function (r) { if (!r.ok) throw new Error(path); return r.blob(); }).then(function (b) { return URL.createObjectURL(b); })); }
-function webglOK() { try { var c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl') || c.getContext('experimental-webgl')); } catch (e) { return false; } }
+function webglOK() { try { var c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl') || c.getContext('experimental-webgl')); } catch { return false; } }
 
 VIEWS.map = function (el, q) {
   registerActionWhys();
@@ -2989,7 +3007,7 @@ VIEWS.map = function (el, q) {
     '</div></div>';
 
   var map = null, alive = true, raf = 0, flat = null, mode = store('cairn-map3d') === '2d' ? '2d' : '3d', curRun = -1, lvNow = null;
-  LEAVE = function () { alive = false; cancelAnimationFrame(raf); window.CAIRN_MAP_RESTYLE = null; if (map) { try { map.remove(); } catch (e) {} map = null; } };
+  LEAVE = function () { alive = false; cancelAnimationFrame(raf); window.CAIRN_MAP_RESTYLE = null; if (map) { try { map.remove(); } catch {} map = null; } };
   var geo = mapGeo(); geo.cairns = cairnGeo();
   var right = $('#mapRight');
   var small = window.innerWidth < 768;
@@ -3008,6 +3026,8 @@ VIEWS.map = function (el, q) {
   }
   function select(id, fly) {
     var a = D.assetById[id]; if (!a) return;
+    curSel = id;
+    if (flat && fly !== false) flat.flyTo(a.lon, a.lat, 13);
     right.innerHTML = vehicleCard(a); right.classList.add('has-card');
     $all('.map-item', el).forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-asset') === id ? 'true' : 'false'); });
     if (map && map.getSource('sel')) map.getSource('sel').setData({ type: 'FeatureCollection', features: [{ type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: [a.lon, a.lat] } }] });
@@ -3031,7 +3051,7 @@ VIEWS.map = function (el, q) {
   /* ----- 2D / 3D and automatic fallback ----- */
   function to2D(why) {
     mode = '2d'; setModeButtons();
-    if (map) { try { map.setTerrain(null); } catch (e) {} map.easeTo({ pitch: 0, bearing: 0, duration: REDUCED ? 0 : 700 }); }
+    if (map) { try { map.setTerrain(null); } catch {} map.easeTo({ pitch: 0, bearing: 0, duration: REDUCED ? 0 : 700 }); }
     if (why) note(why);
   }
   function to3D() {
@@ -3058,54 +3078,73 @@ VIEWS.map = function (el, q) {
       if (times.length < 6 || med > 55) to2D('Switched to the flat map for smoother running on this device. Press 3D to try it again.');
     }, 2000);
   }
-  /* Flat fallback: real relief image with every vehicle drawn on it. Never blank. */
+  /* Flat fallback: a 2D canvas map drawing every road tier, water and contour from the same packs,
+     with every vehicle, the selected one, runs and corridors. Never blank, works without WebGL. */
   function renderFlat(reason) {
-    if (map) { try { map.remove(); } catch (e) {} map = null; }
+    if (map) { try { map.remove(); } catch {} map = null; }
     window.CAIRN_MAP = null;
-    var H = window.CAIRN_HERO, host = $('#map');
-    host.innerHTML = '<div class="flat"><img alt="" id="flatImg"><svg id="flatSvg" viewBox="0 0 ' + H.w + ' ' + H.h + '" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg></div>';
-    flat = { svg: $('#flatSvg') };
-    lazyImage('img/relief.webp').then(function (u) { var im = $('#flatImg'); if (im) { im.src = u; im.classList.add('on'); } }).catch(function () {});
+    var host = $('#map'); host.innerHTML = '<div class="flat" id="flatHost"></div>';
     var l = $('#mapLoading'); if (l) l.remove();
     mode = '2d'; setModeButtons(); note(reason);
-    flatDraw();
-    flat.svg.parentNode.addEventListener('click', function (e) {
-      var r = flat.svg.getBoundingClientRect(), sc = Math.max(r.width / H.w, r.height / H.h), ox = (r.width - H.w * sc) / 2, oy = (r.height - H.h * sc) / 2;
-      var x = (e.clientX - r.left - ox) / sc, y = (e.clientY - r.top - oy) / sc, best = null, bd = 1e9;
-      D.assets.forEach(function (a) { var p = heroXY(a.lon, a.lat), d = (p[0] - x) * (p[0] - x) + (p[1] - y) * (p[1] - y); if (d < bd) { bd = d; best = a; } });
-      if (best && bd < 900) select(best.id, false);
+    var lvl = function (a) { return lvNow ? lvNow[a.id] : levelOf(a.id); };
+    var COL = light2() ? { red: '#D63B30', amber: '#C98500', green: '#2E9A5E' } : { red: '#FF6E61', amber: '#F6B23C', green: '#45D18C' };
+    flat = FlatMap($('#flatHost'), {
+      center: home.center, zoom: small ? 6.3 : 6.9, land: geo.land,
+      corridor: function () { return corr ? CORRIDORS[corr].refs : null; },
+      overlay: function (ctx, px, z) {
+        var P = mapPalette(), rn = PL.runs[curRun];
+        if (rn) {
+          var line = rn.geo || [];
+          ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+          [[10, 0.25], [3, 1]].forEach(function (s) { ctx.strokeStyle = P.accent; ctx.globalAlpha = s[1]; ctx.lineWidth = s[0]; ctx.beginPath(); line.forEach(function (c, i) { var p = px(c[0], c[1]); if (i) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); }); ctx.stroke(); });
+          ctx.globalAlpha = 1;
+          rn.seq.forEach(function (k, i) { var d = D.districts.filter(function (x) { return x.key === k; })[0], p = px(d.lon, d.lat); ctx.fillStyle = P.accent; ctx.beginPath(); ctx.arc(p[0], p[1], 10, 0, 7); ctx.fill(); ctx.fillStyle = P.halo; ctx.font = '700 11px Archivo, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(i + 1), p[0], p[1] + 0.5); });
+        }
+        var r = z < 9 ? 2.6 : z < 12 ? 4 : 6;
+        ['green', 'amber', 'red'].forEach(function (lv) {
+          D.assets.forEach(function (a) {
+            if (lvl(a) !== lv) return;
+            if (corr && CORRIDORS[corr].keys.indexOf(districtOf(a)) < 0) return;
+            var p = px(a.lon, a.lat); ctx.fillStyle = COL[lv]; ctx.strokeStyle = P.halo; ctx.lineWidth = 1.2;
+            ctx.beginPath(); ctx.arc(p[0], p[1], lv === 'green' ? r : r + 1.4, 0, 7); ctx.fill(); ctx.stroke();
+          });
+        });
+        var b = px(D.base.lon, D.base.lat);
+        ctx.strokeStyle = P.accent; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(b[0], b[1], 13, 0, 7); ctx.stroke();
+        ctx.fillStyle = P.accent; ctx.beginPath(); ctx.arc(b[0], b[1], 5, 0, 7); ctx.fill();
+        var sel = $('.map-item[aria-pressed="true"]', el), id = sel ? sel.getAttribute('data-asset') : (right.classList.contains('has-card') ? curSel : null);
+        if (id && D.assetById[id]) { var a = D.assetById[id], q = px(a.lon, a.lat); ctx.strokeStyle = P.accent; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(q[0], q[1], 16, 0, 7); ctx.stroke(); }
+      },
+      labels: function (text, px) { var P = mapPalette(), b = px(D.base.lon, D.base.lat); text('HTS workshop', b[0] + 62, b[1], '650 13px Archivo, sans-serif', P.accent, P.halo); },
+      onClick: function (lon, lat, x, y, px) {
+        var best = null, bd = 1e9;
+        D.assets.forEach(function (a) { var p = px(a.lon, a.lat), d = (p[0] - x) * (p[0] - x) + (p[1] - y) * (p[1] - y); if (d < bd) { bd = d; best = a; } });
+        if (best && bd < 400) select(best.id, false);
+      }
     });
+    window.CAIRN_FLAT = flat;
   }
-  function flatDraw() {
-    if (!flat) return;
-    var sel = right.classList.contains('has-card') ? $('.vcard', right) : null, selId = null;
-    $all('.map-item[aria-pressed="true"]', el).forEach(function (b) { selId = b.getAttribute('data-asset'); });
-    var rn = PL.runs[curRun], route = rn && rn.geo ? '<polyline class="fl-route" points="' + rn.geo.map(function (c) { var p = heroXY(c[0], c[1]); return p[0].toFixed(0) + ',' + p[1].toFixed(0); }).join(' ') + '"/>' : '';
-    var b = heroXY(D.base.lon, D.base.lat);
-    flat.svg.innerHTML = route + D.assets.map(function (a) {
-      var lv = lvNow ? lvNow[a.id] : levelOf(a.id), p = heroXY(a.lon, a.lat);
-      if (corr && CORRIDORS[corr].keys.indexOf(districtOf(a)) < 0) return '';
-      return '<circle cx="' + p[0].toFixed(0) + '" cy="' + p[1].toFixed(0) + '" r="' + (lv === 'green' ? 5 : 8) + '" class="hd-' + lv + '"/>';
-    }).join('') + '<g transform="translate(' + b[0].toFixed(0) + ' ' + b[1].toFixed(0) + ')"><circle r="16" class="hb-in"/><circle r="7" class="hb-dot"/></g>' +
-      (selId ? (function () { var a = D.assetById[selId], p = heroXY(a.lon, a.lat); return '<circle cx="' + p[0].toFixed(0) + '" cy="' + p[1].toFixed(0) + '" r="22" class="fl-sel"/>'; })() : '');
-  }
+  function light2() { return document.documentElement.getAttribute('data-theme') === 'light'; }
+  var curSel = null;
+  function flatDraw() { if (flat) flat.redraw(); }
 
   function start() {
-    if (!webglOK()) { renderFlat('3D needs graphics this device does not offer. Showing the flat map, with every vehicle.'); return; }
+    if (!webglOK() || store('cairn-mapengine') === 'canvas') { renderFlat('3D needs graphics this device does not offer. Showing the flat map, with every road and vehicle.'); return; }
     loadMapLibre().then(function (ml) {
       if (!alive) return;
+      registerMapProtocols(ml);
       try {
         map = new ml.Map({
           container: 'map', style: buildStyle(geo), attributionControl: { compact: small },
-          center: home.center, zoom: home.zoom, pitch: home.pitch, bearing: home.bearing, maxPitch: 70,
+          center: home.center, zoom: home.zoom, pitch: home.pitch, bearing: home.bearing, maxPitch: 70, maxZoom: 18.5,
           maxBounds: [[-9.5, 55.4], [-0.5, 60.2]], fadeDuration: 0
         });
-      } catch (e) { renderFlat('3D could not start on this device. Showing the flat map.'); return; }
+      } catch { renderFlat('3D could not start on this device. Showing the flat map.'); return; }
       window.CAIRN_MAP = map;
       map.on('styleimagemissing', function () {});
       map.getCanvas().addEventListener('webglcontextlost', function () { renderFlat('The 3D map stopped on this device. Showing the flat map.'); });
       map.on('load', function () {
-        addImages(map, geo);
+        addImages(map, geo); addShields(map); useStreetPacks(map);
         var l = $('#mapLoading'); if (l) l.remove();
         var at = $('.maplibregl-ctrl-attrib', el); if (at && small) at.classList.remove('maplibregl-compact-show');
         if (mode === '3d') { tryTerrain(map); setTimeout(guardFPS, 400); } else note('');
@@ -3119,7 +3158,7 @@ VIEWS.map = function (el, q) {
         map.on('mouseenter', lr, function () { map.getCanvas().style.cursor = 'pointer'; });
         map.on('mouseleave', lr, function () { map.getCanvas().style.cursor = ''; });
       });
-      window.CAIRN_MAP_RESTYLE = function () { if (!map) return; map.setStyle(buildStyle(geo)); map.once('styledata', function () { addImages(map, geo); if (mode === '3d') tryTerrain(map); }); };
+      window.CAIRN_MAP_RESTYLE = function () { if (!map) return; map.setStyle(buildStyle(geo)); map.once('styledata', function () { addImages(map, geo); addShields(map); useStreetPacks(map); if (mode === '3d') tryTerrain(map); }); };
     }).catch(function () { renderFlat('Offline: showing the flat map. The 3D map needs one visit with signal.'); });
   }
   setModeButtons(); start();
@@ -3145,7 +3184,7 @@ VIEWS.map = function (el, q) {
   function showRun(i) {
     var rn = PL.runs[i]; if (!rn) return; curRun = i;
     $all('.run-card', el).forEach(function (c) { if (+c.getAttribute('data-run') === i) c.setAttribute('data-on', 'true'); else c.removeAttribute('data-on'); });
-    if (flat) { flatDraw(); return; }
+    if (flat) { var fp = (rn.geo || []).concat([[D.base.lon, D.base.lat]]); flat.fitBounds(fp, 70); flatDraw(); return; }
     if (!map || !map.getSource('run')) return;
     var pts = [[D.base.lon, D.base.lat]].concat(rn.seq.map(function (k) { var d = D.districts.filter(function (x) { return x.key === k; })[0]; return [d.lon, d.lat]; }));
     var line = rn.geo || pts.concat([pts[0]]);
@@ -3162,8 +3201,13 @@ VIEWS.map = function (el, q) {
       var list = corr ? topAll.filter(function (a) { return CORRIDORS[corr].keys.indexOf(districtOf(a)) >= 0; }) : topAll;
       $('#mlAct').innerHTML = alertItems(list); bindItems();
       $('.ml-tabs [data-tab="act"] b').textContent = n(list.length);
-      if (flat) { flatDraw(); return; }
+      if (flat) {
+        if (corr) { var cp = [[D.base.lon, D.base.lat]]; D.districts.forEach(function (d) { if (CORRIDORS[corr].keys.indexOf(d.key) >= 0) cp.push([d.lon, d.lat]); }); flat.fitBounds(cp, 70); }
+        flatDraw(); return;
+      }
       if (!map) return;
+      var REF1 = ['slice', ['concat', ['get', 'ref'], ';'], 0, ['index-of', ';', ['concat', ['get', 'ref'], ';']]];
+      ['corridor-osm', 'corridor-osm-glow'].forEach(function (id) { if (map.getLayer(id)) map.setFilter(id, corr ? ['in', REF1, ['literal', CORRIDORS[corr].refs]] : ['==', ['get', 'ref'], '__none__']); });
       if (map.getLayer('corridor')) map.setFilter('corridor', corr ? ['in', ['get', 'ref'], ['literal', CORRIDORS[corr].refs]] : ['==', ['get', 'ref'], '__none__']);
       if (map.getLayer('corridor-glow')) map.setFilter('corridor-glow', corr ? ['in', ['get', 'ref'], ['literal', CORRIDORS[corr].refs]] : ['==', ['get', 'ref'], '__none__']);
       if (corr) {
@@ -3204,32 +3248,576 @@ VIEWS.map = function (el, q) {
   tmR.addEventListener('input', function () { if (!tmQ) tmQ = requestAnimationFrame(applyTM); });
 };
 
-/* 3D Highland relief from the embedded elevation tiles (no network needed) */
-var demProtocol = false;
-function b64buf(s) { var bin = atob(s), u = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u.buffer; }
-function tryTerrain(map) {
-  var ml = window.maplibregl, DEM = window.CAIRN_DEM;
-  if (!ml || !map || !map.getStyle()) return;
-  if (!DEM) { lazyJSON('data/dem.json').then(function (j) { window.CAIRN_DEM = j; if (map && map.getStyle()) tryTerrain(map); }).catch(function () {}); return; }
-  if (!demProtocol) {
-    ml.addProtocol('cairndem', function (params) {
-      var key = params.url.replace('cairndem://', '');
-      return Promise.resolve({ data: b64buf(DEM[key] || DEM.flat) });
-    });
-    demProtocol = true;
+/* ======================================================================
+   MAP DATA ENGINE
+   Every street, lane, track and alley (OpenStreetMap), real relief (SRTM / EU-DEM), contours and
+   firth depths, served from small lazy packs in data/map/. One pack per area, fetched only when a
+   view needs it, cached for offline use. Shared by the 3D map (MapLibre) and the 2D canvas map.
+   ====================================================================== */
+var MAPDATA = (function () {
+  var index = null, packs = {}, order = [], LIMIT = 48;
+  var REGION = [-6.6, 56.6, -2.7, 58.75];
+  function getIndex() {
+    if (!index) index = fetch('data/map/index.json').then(function (r) { if (!r.ok) throw new Error('index'); return r.json(); })
+      .then(function (j) { j.set = {}; j.packs.forEach(function (p) { j.set[p] = 1; }); REGION = j.region || REGION; return j; })
+      .catch(function (e) { index = null; throw e; });
+    return index;
   }
-  var light = document.documentElement.getAttribute('data-theme') === 'light';
-  if (!map.getSource('dem')) map.addSource('dem', { type: 'raster-dem', tiles: ['cairndem://{z}/{x}/{y}'], tileSize: 256, encoding: 'terrarium', minzoom: 6, maxzoom: 8, bounds: [-8.45, 55.77, -1.40, 59.54], attribution: 'Elevation: Terrain Tiles on AWS (Mapzen)' });
-  if (!map.getSource('dem-shade')) map.addSource('dem-shade', { type: 'raster-dem', tiles: ['cairndem://{z}/{x}/{y}'], tileSize: 256, encoding: 'terrarium', minzoom: 6, maxzoom: 8, bounds: [-8.45, 55.77, -1.40, 59.54] });
-  if (!map.getLayer('hillshade')) map.addLayer({ id: 'hillshade', type: 'hillshade', source: 'dem-shade', paint: {
-    'hillshade-shadow-color': light ? '#7F949A' : '#010507',
-    'hillshade-highlight-color': light ? '#FFFFFF' : 'rgba(150,215,232,.30)',
-    'hillshade-accent-color': light ? '#5E7378' : '#06171D',
-    'hillshade-exaggeration': ['interpolate', ['linear'], ['zoom'], 6, light ? 0.55 : 0.9, 9, light ? 0.4 : 0.6],
-    'hillshade-illumination-direction': 315 } }, 'coast');
-  if (!REDUCED) map.setTerrain({ source: 'dem', exaggeration: 1.7 });
+  function packOf(z, x, y) { return z <= 8 ? 'w' : z <= 10 ? '9-' + (x >> (z - 9)) + '-' + (y >> (z - 9)) : '11-' + (x >> (z - 11)) + '-' + (y >> (z - 11)); }
+  function inflate(buf) {
+    if (typeof DecompressionStream === 'undefined') return Promise.reject(new Error('no gzip'));
+    return new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+  }
+  function parse(ab) {
+    var u = new Uint8Array(ab), dv = new DataView(ab);
+    if (u[0] !== 67 || u[1] !== 80 || u[2] !== 75 || u[3] !== 49) throw new Error('pack');
+    var n = dv.getUint32(4, true), idx = JSON.parse(new TextDecoder().decode(u.subarray(8, 8 + n)));
+    return { idx: idx, bytes: u, off: 8 + n };
+  }
+  function load(id) {
+    if (packs[id]) { order.splice(order.indexOf(id), 1); order.push(id); return packs[id]; }
+    packs[id] = getIndex().then(function (j) {
+      if (!j.set[id]) return null;
+      return fetch('data/map/' + id + '.pack?v=' + j.v).then(function (r) { if (!r.ok) throw new Error(id); return r.arrayBuffer(); }).then(inflate).then(parse);
+    }).catch(function (e) { delete packs[id]; order.splice(order.indexOf(id), 1); throw e; });
+    order.push(id);
+    while (order.length > LIMIT) delete packs[order.shift()];
+    return packs[id];
+  }
+  function tile(kind, z, x, y) {
+    return load(packOf(z, x, y)).then(function (p) {
+      if (!p) return null;
+      var e = p.idx[kind + '/' + z + '/' + x + '/' + y];
+      return e ? p.bytes.slice(p.off + e[0], p.off + e[0] + e[1]) : null;
+    });
+  }
+  function inRegion(z, x, y) {
+    var n = Math.pow(2, z), lon0 = x / n * 360 - 180, lon1 = (x + 1) / n * 360 - 180;
+    var lat = function (yy) { var a = Math.PI - 2 * Math.PI * yy / n; return 180 / Math.PI * Math.atan(0.5 * (Math.exp(a) - Math.exp(-a))); };
+    return lon1 > REGION[0] && lon0 < REGION[2] && lat(y) > REGION[1] && lat(y + 1) < REGION[3];
+  }
+  return { tile: tile, index: getIndex, inRegion: inRegion, region: function () { return REGION; } };
+})();
+
+/* Mapbox Vector Tile decoder (for the 2D canvas map; the 3D map decodes in MapLibre's worker) */
+function decodeMVT(u8) {
+  var pos = 0, end = u8.length, layers = {};
+  function varint() { var r = 0, s = 0, b; do { b = u8[pos++]; r += (b & 0x7f) * Math.pow(2, s); s += 7; } while (b >= 0x80); return r; }
+  function skip(t) { if (t === 0) varint(); else if (t === 1) pos += 8; else if (t === 2) { var n = varint(); pos += n; } else if (t === 5) pos += 4; }
+  function packed(lim) { var out = []; while (pos < lim) out.push(varint()); return out; }
+  function str(len) { var s = new TextDecoder().decode(u8.subarray(pos, pos + len)); pos += len; return s; }
+  function value(lim) {
+    var v = null;
+    while (pos < lim) {
+      var k = varint(), f = k >> 3, t = k & 7;
+      if (f === 1) v = str(varint());
+      else if (f === 2) { v = new DataView(u8.buffer, u8.byteOffset + pos, 4).getFloat32(0, true); pos += 4; }
+      else if (f === 3) { v = new DataView(u8.buffer, u8.byteOffset + pos, 8).getFloat64(0, true); pos += 8; }
+      else if (f === 4 || f === 5) v = varint();
+      else if (f === 6) { var z = varint(); v = (z >>> 1) ^ -(z & 1); }
+      else if (f === 7) v = !!varint();
+      else skip(t);
+    }
+    return v;
+  }
+  while (pos < end) {
+    var key = varint();
+    if ((key >> 3) !== 3) { skip(key & 7); continue; }
+    var ll = varint(), lend = pos + ll, name = '', keys = [], vals = [], feats = [], extent = 4096;
+    while (pos < lend) {
+      var k2 = varint(), f2 = k2 >> 3;
+      if (f2 === 1) name = str(varint());
+      else if (f2 === 3) keys.push(str(varint()));
+      else if (f2 === 4) { var vn = varint(), vl = pos + vn; vals.push(value(vl)); pos = vl; }
+      else if (f2 === 5) extent = varint();
+      else if (f2 === 2) {
+        var fl = varint(), fend = pos + fl, tags = [], type = 0, geom = [];
+        while (pos < fend) {
+          var k3 = varint(), f3 = k3 >> 3;
+          if (f3 === 2) { var tl = varint(); tags = packed(pos + tl); }
+          else if (f3 === 3) type = varint();
+          else if (f3 === 4) { var gl = varint(); geom = packed(pos + gl); }
+          else skip(k3 & 7);
+        }
+        feats.push({ tags: tags, type: type, geom: geom });
+      } else skip(k2 & 7);
+    }
+    var L = layers[name] || (layers[name] = { extent: extent, features: [] });
+    feats.forEach(function (ft) {
+      var p = {}; for (var i = 0; i < ft.tags.length; i += 2) p[keys[ft.tags[i]]] = vals[ft.tags[i + 1]];
+      var rings = [], cur = null, x = 0, y = 0, i2 = 0, g2 = ft.geom;
+      while (i2 < g2.length) {
+        var cmd = g2[i2] & 7, cnt = g2[i2] >> 3; i2++;
+        if (cmd === 7) { if (cur && cur.length) cur.push(cur[0], cur[1]); continue; }
+        for (var c = 0; c < cnt; c++) {
+          var dx = g2[i2++], dy = g2[i2++];
+          x += (dx >>> 1) ^ -(dx & 1); y += (dy >>> 1) ^ -(dy & 1);
+          if (cmd === 1) { cur = [x, y]; rings.push(cur); } else cur.push(x, y);
+        }
+      }
+      L.features.push({ type: ft.type, p: p, rings: rings });
+    });
+  }
+  return layers;
 }
 
+/* Terrarium elevation tiles: missing ones come from their parent, decoded and upsampled smoothly */
+var DEMTILE = (function () {
+  var flat = null;
+  function canvas(w, h) { if (typeof OffscreenCanvas !== 'undefined') return new OffscreenCanvas(w, h); var c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+  function toBuf(c) { return (c.convertToBlob ? c.convertToBlob({ type: 'image/png' }) : new Promise(function (res) { c.toBlob(res, 'image/png'); })).then(function (b) { return b.arrayBuffer(); }); }
+  function flatTile() {
+    if (!flat) { var c = canvas(256, 256), x = c.getContext('2d'); x.fillStyle = 'rgb(128,0,0)'; x.fillRect(0, 0, 256, 256); flat = toBuf(c); }
+    return flat.then(function (b) { return b.slice(0); });
+  }
+  function heights(bytes) {
+    return createImageBitmap(new Blob([bytes])).then(function (bm) {
+      var c = canvas(256, 256), x = c.getContext('2d'); x.drawImage(bm, 0, 0);
+      var d = x.getImageData(0, 0, 256, 256).data, h = new Float32Array(65536);
+      for (var i = 0; i < 65536; i++) h[i] = d[i * 4] * 256 + d[i * 4 + 1] + d[i * 4 + 2] / 256 - 32768;
+      return h;
+    });
+  }
+  function upsample(pz, px, py, z, x, y, bytes) {
+    return heights(bytes).then(function (h) {
+      var k = Math.pow(2, z - pz), ox = (x - px * k) * 256 / k, oy = (y - py * k) * 256 / k, s = 1 / k;
+      var c = canvas(256, 256), cx = c.getContext('2d'), img = cx.createImageData(256, 256), d = img.data;
+      for (var j = 0; j < 256; j++) for (var i = 0; i < 256; i++) {
+        var fx = Math.min(254.999, Math.max(0, ox + i * s)), fy = Math.min(254.999, Math.max(0, oy + j * s)), x0 = fx | 0, y0 = fy | 0, tx = fx - x0, ty = fy - y0;
+        var v = (h[y0 * 256 + x0] * (1 - tx) + h[y0 * 256 + x0 + 1] * tx) * (1 - ty) + (h[(y0 + 1) * 256 + x0] * (1 - tx) + h[(y0 + 1) * 256 + x0 + 1] * tx) * ty;
+        var e = Math.round(v) + 32768, o = (j * 256 + i) * 4;
+        d[o] = e >> 8; d[o + 1] = e & 255; d[o + 2] = 0; d[o + 3] = 255;
+      }
+      cx.putImageData(img, 0, 0);
+      return toBuf(c);
+    });
+  }
+  function get(z, x, y) {
+    return MAPDATA.tile('d', z, x, y).then(function (b) {
+      if (b) return b.buffer.byteLength === b.length ? b.buffer : b.slice().buffer;
+      if (z >= 9 && MAPDATA.inRegion(z, x, y)) return flatTile();        // open sea inside the region
+      var pz = z - 1, px = x >> 1, py = y >> 1;
+      function up() {
+        if (pz < 6) return flatTile();
+        return MAPDATA.tile('d', pz, px, py).then(function (pb) { if (pb) return upsample(pz, px, py, z, x, y, pb); pz--; px >>= 1; py >>= 1; return up(); });
+      }
+      return up();
+    }).catch(function () { return flatTile(); });
+  }
+  return { get: get };
+})();
+
+window.CAIRN.map = { data: MAPDATA, decode: decodeMVT, dem: DEMTILE };   /* for the automated checks */
+var mapProtocols = false;
+function registerMapProtocols(ml) {
+  if (mapProtocols) return; mapProtocols = true;
+  ml.addProtocol('cairnv', function (params) {
+    var m = params.url.match(/(\d+)\/(\d+)\/(\d+)/);
+    return MAPDATA.tile('v', +m[1], +m[2], +m[3]).then(function (b) { return { data: b ? b.buffer : new ArrayBuffer(0) }; }, function () { return { data: new ArrayBuffer(0) }; });
+  });
+  ml.addProtocol('cairnd', function (params) {
+    var m = params.url.match(/(\d+)\/(\d+)\/(\d+)/);
+    return DEMTILE.get(+m[1], +m[2], +m[3]).then(function (b) { return { data: b }; });
+  });
+}
+
+/* UK route shields: primary routes green with yellow numbers, other A and B roads white */
+var PRIMARY_ROUTES = ['A9', 'A82', 'A835', 'A96', 'A87', 'A830', 'A99', 'A86', 'A95', 'A889'];
+function mapBaseURL() { return location.href.split('#')[0].split('?')[0].replace(/[^/]*$/, ''); }
+function osmPalette(light) {
+  return light ? {
+    t1: '#0A6B82', t1c: '#06495A', t2: '#FFFFFF', t2c: '#93A5AB', t3: '#FFFFFF', t3c: '#AAB9BE', t4: '#FFFFFF', t4c: '#BFCACD', trk: '#8A9DA3',
+    water: '#B9CED4', river: '#9FBEC7', build: '#D9E0DF', buildLine: '#BFC9C8', ind: 'rgba(10,107,130,.07)', indLine: 'rgba(10,107,130,.28)',
+    contour: 'rgba(48,78,88,.16)', contourIdx: 'rgba(48,78,88,.30)', bathy: 'rgba(10,107,130,.22)', label: '#22343A', labelSoft: '#4D6168', halo: '#F4F6F4', steep: '#B76A00', estate: '#0A6B82', coast: '#7F9AA2' }
+  : {
+    t1: '#86D9EC', t1c: '#04131A', t2: '#AFC4CA', t2c: '#04131A', t3: '#6F8E96', t3c: '#06171D', t4: '#4F6B73', t4c: '#06171D', trk: '#4F6B73',
+    water: '#06161C', river: '#0F3B48', build: '#15303A', buildLine: '#21434F', ind: 'rgba(70,200,226,.05)', indLine: 'rgba(70,200,226,.22)',
+    contour: 'rgba(150,215,232,.09)', contourIdx: 'rgba(150,215,232,.20)', bathy: 'rgba(70,200,226,.13)', label: '#C9DDE2', labelSoft: '#8FAAB1', halo: '#06141A', steep: '#F6B23C', estate: '#7FD6EA', coast: '#2C6676' };
+}
+function osmSources() {
+  return {
+    osm: { type: 'vector', tiles: ['cairnv://{z}/{x}/{y}'], minzoom: 6, maxzoom: 14, bounds: [-8.45, 55.77, -1.40, 59.54], attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' },
+    rmask: { type: 'geojson', data: { type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [[[-6.6, 56.6], [-2.7, 56.6], [-2.7, 58.75], [-6.6, 58.75], [-6.6, 56.6]]] } } }
+  };
+}
+function zw(stops) { var e = ['interpolate', ['exponential', 1.6], ['zoom']]; stops.forEach(function (s) { e.push(s[0], s[1]); }); return e; }
+/* Layers that sit under the vehicles: land detail, water, relief lines, every road tier */
+function osmLayersBelow(P, light, sea, land) {
+  var O = osmPalette(light), tier = function (t) { return ['==', ['get', 'tier'], t]; };
+  var W = {
+    1: [[6, 0.9], [8, 1.4], [10, 2.2], [12, 3.4], [14, 6], [16, 12], [18, 28]],
+    2: [[8, 0.6], [10, 1.2], [12, 2.2], [14, 4.4], [16, 9], [18, 22]],
+    3: [[11, 0.4], [12, 0.9], [14, 2.6], [16, 6.5], [18, 16]],
+    4: [[13, 0.5], [14, 1.1], [16, 3.4], [18, 9]]
+  };
+  var cas = function (t) { return zw(W[t].map(function (s) { return [s[0], s[0] >= 12 ? s[1] + (t === 4 ? 1.2 : 1.8) : s[1]]; })); };
+  return [
+    { id: 'rmask', type: 'fill', source: 'rmask', minzoom: 8.8, paint: { 'fill-color': sea, 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 8.8, 0, 9, 1] } },
+    { id: 'vland', type: 'fill', source: 'osm', 'source-layer': 'land', minzoom: 8.8, paint: { 'fill-color': land, 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 8.8, 0, 9, 1] } },
+    { id: 'landuse', type: 'fill', source: 'osm', 'source-layer': 'landuse', paint: { 'fill-color': O.ind, 'fill-outline-color': O.indLine } },
+    { id: 'water', type: 'fill', source: 'osm', 'source-layer': 'water', paint: { 'fill-color': O.water } },
+    { id: 'waterway', type: 'line', source: 'osm', 'source-layer': 'waterway', paint: { 'line-color': O.river, 'line-width': ['interpolate', ['linear'], ['zoom'], 10, ['case', ['==', ['get', 'k'], 'river'], 0.8, 0.3], 15, ['case', ['==', ['get', 'k'], 'river'], 3.5, 1]] } },
+    { id: 'bathy', type: 'line', source: 'osm', 'source-layer': 'bathy', paint: { 'line-color': O.bathy, 'line-width': ['match', ['get', 'depth'], 50, 1, 100, 1.1, 0.7], 'line-dasharray': [3, 2] } },
+    { id: 'contour', type: 'line', source: 'osm', 'source-layer': 'contour', paint: { 'line-color': ['case', ['==', ['get', 'idx'], 1], O.contourIdx, O.contour], 'line-width': ['case', ['==', ['get', 'idx'], 1], 1, 0.6] } },
+    { id: 'vcoast', type: 'line', source: 'osm', 'source-layer': 'land', minzoom: 9, paint: { 'line-color': O.coast, 'line-width': ['interpolate', ['linear'], ['zoom'], 9, 0.8, 14, 1.6], 'line-opacity': ['interpolate', ['linear'], ['zoom'], 9, 0, 9.4, 1] } },
+    { id: 'building', type: 'fill', source: 'osm', 'source-layer': 'building', minzoom: 14, paint: { 'fill-color': O.build, 'fill-outline-color': O.buildLine, 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 14, 0, 14.6, 1] } },
+    /* casings, lowest tier first */
+    { id: 'road-t4-case', type: 'line', source: 'osm', 'source-layer': 'road', minzoom: 14, filter: ['all', tier(4), ['!=', ['get', 'cls'], 'track']], layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': O.t4c, 'line-width': cas(4) } },
+    { id: 'road-t3-case', type: 'line', source: 'osm', 'source-layer': 'road', minzoom: 12, filter: tier(3), layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': O.t3c, 'line-width': cas(3) } },
+    { id: 'road-t2-case', type: 'line', source: 'osm', 'source-layer': 'road', minzoom: 11, filter: tier(2), layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': O.t2c, 'line-width': cas(2) } },
+    { id: 'road-t1-case', type: 'line', source: 'osm', 'source-layer': 'road', minzoom: 10, filter: tier(1), layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': O.t1c, 'line-width': cas(1) } },
+    /* fills */
+    { id: 'road-track', type: 'line', source: 'osm', 'source-layer': 'road', filter: ['all', tier(4), ['==', ['get', 'cls'], 'track']], paint: { 'line-color': O.trk, 'line-width': zw([[13, 0.6], [16, 1.6], [18, 3]]), 'line-dasharray': [2.2, 1.6] } },
+    { id: 'road-t4', type: 'line', source: 'osm', 'source-layer': 'road', filter: ['all', tier(4), ['!=', ['get', 'cls'], 'track']], layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': O.t4, 'line-width': zw(W[4]) } },
+    { id: 'road-t3', type: 'line', source: 'osm', 'source-layer': 'road', filter: tier(3), layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': O.t3, 'line-width': zw(W[3]) } },
+    { id: 'road-t2', type: 'line', source: 'osm', 'source-layer': 'road', filter: tier(2), layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': O.t2, 'line-width': zw(W[2]), 'line-opacity': ['interpolate', ['linear'], ['zoom'], 8, 0.55, 11, 1] } },
+    { id: 'road-t1-glow', type: 'line', source: 'osm', 'source-layer': 'road', filter: tier(1), maxzoom: 12, layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': P.roadGlow, 'line-width': ['interpolate', ['linear'], ['zoom'], 6, 5, 10, 12], 'line-blur': ['interpolate', ['linear'], ['zoom'], 6, 3, 10, 7] } },
+    { id: 'road-t1', type: 'line', source: 'osm', 'source-layer': 'road', filter: tier(1), layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': O.t1, 'line-width': zw(W[1]) } },
+    { id: 'steep', type: 'line', source: 'osm', 'source-layer': 'steep', layout: { 'line-cap': 'butt' }, paint: { 'line-color': O.steep, 'line-width': zw([[10, 1.2], [14, 2.6], [17, 5]]), 'line-dasharray': [1, 0.8], 'line-opacity': 0.9 } }
+  ];
+}
+/* Labels: road numbers on shields, street names along the street, places, estates, contour heights */
+function osmLabels(light) {
+  var O = osmPalette(light), ref1 = ['slice', ['concat', ['get', 'ref'], ';'], 0, ['index-of', ';', ['concat', ['get', 'ref'], ';']]];
+  return [
+    { id: 'contour-label', type: 'symbol', source: 'osm', 'source-layer': 'contour', minzoom: 12, filter: ['==', ['get', 'idx'], 1], layout: { 'symbol-placement': 'line', 'text-field': ['concat', ['to-string', ['get', 'ele']], ' m'], 'text-font': ['Plex Medium'], 'text-size': 10, 'symbol-spacing': 420, 'text-max-angle': 25 }, paint: { 'text-color': O.labelSoft, 'text-halo-color': O.halo, 'text-halo-width': 1.2 } },
+    { id: 'steep-label', type: 'symbol', source: 'osm', 'source-layer': 'steep', minzoom: 12, layout: { 'symbol-placement': 'line-center', 'text-field': ['concat', 'Steep ', ['to-string', ['get', 'g']], '%'], 'text-font': ['Plex SemiBold'], 'text-size': 10.5, 'text-max-angle': 30 }, paint: { 'text-color': O.steep, 'text-halo-color': O.halo, 'text-halo-width': 1.4 } },
+    { id: 'road-name', type: 'symbol', source: 'osm', 'source-layer': 'road', minzoom: 12, filter: ['all', ['has', 'name'], ['any', ['<=', ['get', 'tier'], 3], ['>=', ['zoom'], 15]]], layout: { 'symbol-placement': 'line', 'symbol-sort-key': ['get', 'tier'], 'text-field': ['get', 'name'], 'text-font': ['Plex Medium'], 'text-size': ['interpolate', ['linear'], ['zoom'], 12, 10, 16, 13.5], 'text-letter-spacing': 0.02, 'symbol-spacing': 260, 'text-max-angle': 30, 'text-padding': 4 }, paint: { 'text-color': O.label, 'text-halo-color': O.halo, 'text-halo-width': 1.5 } },
+    { id: 'road-shield', type: 'symbol', source: 'osm', 'source-layer': 'road', minzoom: 7, filter: ['all', ['has', 'ref'], ['<=', ['get', 'tier'], 2], ['any', ['>=', ['zoom'], 10], ['in', ref1, ['literal', PRIMARY_ROUTES]]]], layout: { 'symbol-placement': 'line', 'symbol-spacing': ['interpolate', ['linear'], ['zoom'], 7, 220, 12, 420], 'text-field': ref1, 'text-font': ['Plex SemiBold'], 'text-size': ['interpolate', ['linear'], ['zoom'], 7, 9.5, 12, 11], 'text-rotation-alignment': 'viewport', 'icon-rotation-alignment': 'viewport', 'icon-image': ['case', ['in', ref1, ['literal', PRIMARY_ROUTES]], 'shield-p', 'shield-w'], 'icon-text-fit': 'both', 'icon-text-fit-padding': [2, 5, 1, 5], 'symbol-sort-key': ['get', 'tier'] }, paint: { 'text-color': ['case', ['in', ref1, ['literal', PRIMARY_ROUTES]], '#FFD84D', '#111111'] } },
+    { id: 'estate-label', type: 'symbol', source: 'osm', 'source-layer': 'poi', minzoom: 13, layout: { 'text-field': ['get', 'name'], 'text-font': ['Plex SemiBold'], 'text-size': ['interpolate', ['linear'], ['zoom'], 13, 10.5, 16, 13], 'text-max-width': 9, 'text-letter-spacing': 0.02 }, paint: { 'text-color': O.estate, 'text-halo-color': O.halo, 'text-halo-width': 1.5 } },
+    { id: 'place-label', type: 'symbol', source: 'osm', 'source-layer': 'place', filter: ['!', ['in', ['get', 'name'], ['literal', Object.keys(TOWN_RANK)]]], layout: { 'text-field': ['get', 'name'], 'text-font': ['match', ['get', 'k'], ['town', 'city'], ['literal', ['Plex SemiBold']], ['literal', ['Plex Medium']]], 'text-size': ['match', ['get', 'k'], ['town', 'city'], 13, 'village', 12, 11], 'symbol-sort-key': ['get', 'r'], 'text-padding': 6 }, paint: { 'text-color': ['match', ['get', 'k'], ['town', 'city', 'village'], O.label, O.labelSoft], 'text-halo-color': O.halo, 'text-halo-width': 1.5 } }
+  ];
+}
+function shieldImage(fill, stroke) {
+  var dpr = 2, w = 18, h = 16, c = document.createElement('canvas'); c.width = w * dpr; c.height = h * dpr;
+  var x = c.getContext('2d'); x.scale(dpr, dpr);
+  x.fillStyle = fill; x.strokeStyle = stroke; x.lineWidth = 1.2;
+  x.beginPath(); if (x.roundRect) x.roundRect(0.75, 0.75, w - 1.5, h - 1.5, 3); else x.rect(0.75, 0.75, w - 1.5, h - 1.5); x.fill(); x.stroke();
+  return { width: c.width, height: c.height, data: x.getImageData(0, 0, c.width, c.height).data, pixelRatio: dpr };
+}
+function addShields(map) {
+  [['shield-p', '#00703C', '#FFFFFF'], ['shield-w', '#FFFFFF', '#1A1A1A']].forEach(function (s) {
+    if (map.hasImage(s[0])) map.removeImage(s[0]);
+    map.addImage(s[0], shieldImage(s[1], s[2]), { pixelRatio: 2, stretchX: [[8, 28]], stretchY: [[8, 24]], content: [6, 5, 30, 27] });
+  });
+}
+/* Embedded overview roads stay only until the street packs load (or if they cannot) */
+function useStreetPacks(map) {
+  MAPDATA.index().then(function (j) {
+    if (!map || !map.getStyle() || j.layers.indexOf('road') < 0) return;
+    ['road-glow', 'road', 'corridor', 'corridor-glow'].forEach(function (id) { if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', 'none'); });
+  }).catch(function () {
+    ['rmask', 'vland', 'vcoast'].forEach(function (id) { if (map && map.getLayer(id)) map.setLayoutProperty(id, 'visibility', 'none'); });
+  });
+}
+
+/* ======================================================================
+   2D CANVAS MAP: used when the device has no WebGL or it fails. Draws the same street packs as the
+   3D map (every road tier, water, contours, buildings, labels) with pan, pinch and wheel zoom.
+   ====================================================================== */
+function FlatMap(host, opt) {
+  var cv = document.createElement('canvas'), ctx = cv.getContext('2d');
+  cv.className = 'flat-cv'; cv.tabIndex = 0; cv.setAttribute('role', 'application');
+  cv.setAttribute('aria-label', 'Flat map of client vehicles and every road. Drag or use arrow keys to move, plus and minus to zoom.');
+  host.appendChild(cv);
+  var ui = document.createElement('div'); ui.className = 'flat-zoom';
+  ui.innerHTML = '<button type="button" data-fz="1" aria-label="Zoom in">+</button><button type="button" data-fz="-1" aria-label="Zoom out">−</button>';
+  host.appendChild(ui);
+  var attr = document.createElement('p'); attr.className = 'flat-attr'; attr.textContent = '© OpenStreetMap contributors · elevation SRTM, EU-DEM';
+  host.appendChild(attr);
+  var S = { mx: 0, my: 0, z: opt.zoom || 7 }, W = 0, H = 0, dpr = 1, dirty = true, alive = true, raf = 0;
+  var tiles = {}, tOrder = [], light = document.documentElement.getAttribute('data-theme') === 'light';
+  var P = mapPalette(), O = osmPalette(light);
+  function mx(lon) { return (lon + 180) / 360; }
+  function my(lat) { var r = lat * Math.PI / 180; return (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2; }
+  function lonOf(x) { return x * 360 - 180; }
+  function latOf(y) { var a = Math.PI - 2 * Math.PI * y; return 180 / Math.PI * Math.atan(0.5 * (Math.exp(a) - Math.exp(-a))); }
+  function size() { return 256 * Math.pow(2, S.z); }
+  function px(lon, lat) { var s = size(); return [(mx(lon) - S.mx) * s + W / 2, (my(lat) - S.my) * s + H / 2]; }
+  function un(x, y) { var s = size(); return [lonOf(S.mx + (x - W / 2) / s), latOf(S.my + (y - H / 2) / s)]; }
+  function setCenter(lon, lat) { S.mx = mx(lon); S.my = my(lat); }
+  setCenter(opt.center[0], opt.center[1]);
+  function resize() {
+    var r = host.getBoundingClientRect(); dpr = Math.min(2, window.devicePixelRatio || 1);
+    W = Math.max(1, r.width); H = Math.max(1, r.height); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    cv.style.width = W + 'px'; cv.style.height = H + 'px'; mark();
+  }
+  function mark() { dirty = true; if (!raf) raf = requestAnimationFrame(frame); }
+  function frame() { raf = 0; if (!alive) return; if (anim) step(); if (dirty) { dirty = false; draw(); } if (anim) mark(); }
+  function clampZ(z) { return Math.max(5.5, Math.min(18, z)); }
+
+  /* ---- tiles ---- */
+  function key(z, x, y) { return z + '/' + x + '/' + y; }
+  function getTile(z, x, y) {
+    var k = key(z, x, y), t = tiles[k];
+    if (t) return t;
+    t = tiles[k] = { state: 'load', data: null };
+    tOrder.push(k); if (tOrder.length > 260) delete tiles[tOrder.shift()];
+    MAPDATA.tile('v', z, x, y).then(function (b) { t.data = b ? decodeMVT(b) : null; t.state = 'done'; mark(); }, function () { t.state = 'fail'; delete tiles[k]; });
+    return t;
+  }
+  function visibleTiles() {
+    var tz = Math.max(6, Math.min(14, Math.round(S.z))), n = Math.pow(2, tz), s = size();
+    var x0 = Math.floor((S.mx - W / 2 / s) * n), x1 = Math.floor((S.mx + W / 2 / s) * n), y0 = Math.floor((S.my - H / 2 / s) * n), y1 = Math.floor((S.my + H / 2 / s) * n);
+    var out = [];
+    for (var x = x0; x <= x1; x++) for (var y = y0; y <= y1; y++) {
+      if (tz >= 9 && !MAPDATA.inRegion(tz, x, y)) continue;
+      var t = getTile(tz, x, y), use = { z: tz, x: x, y: y, cz: tz, cx: x, cy: y, t: t };
+      if (t.state !== 'done') {           // draw the nearest loaded ancestor clipped to this tile
+        for (var az = tz - 1; az >= 6; az--) {
+          var ax = x >> (tz - az), ay = y >> (tz - az), at = tiles[key(az, ax, ay)];
+          if (at && at.state === 'done') { use.z = az; use.x = ax; use.y = ay; use.t = at; break; }
+        }
+      }
+      if (use.t.state === 'done' && use.t.data) out.push(use);
+    }
+    return out;
+  }
+  function frameOf(u) {
+    var s = size(), n = Math.pow(2, u.z), cn = Math.pow(2, u.cz);
+    return { ox: (u.x / n - S.mx) * s + W / 2, oy: (u.y / n - S.my) * s + H / 2, k: s / n,
+      clip: [(u.cx / cn - S.mx) * s + W / 2, (u.cy / cn - S.my) * s + H / 2, s / cn, s / cn] };
+  }
+  function pathOf(f, fr, ext, close) {
+    var p = new Path2D(), k = fr.k / ext;
+    f.rings.forEach(function (r) {
+      p.moveTo(fr.ox + r[0] * k, fr.oy + r[1] * k);
+      for (var i = 2; i < r.length; i += 2) p.lineTo(fr.ox + r[i] * k, fr.oy + r[i + 1] * k);
+      if (close) p.closePath();
+    });
+    return p;
+  }
+  function eachLayer(vis, name, fn) {
+    vis.forEach(function (u) {
+      var L = u.t.data[name]; if (!L) return;
+      var fr = frameOf(u);
+      ctx.save(); ctx.beginPath(); ctx.rect(fr.clip[0], fr.clip[1], fr.clip[2], fr.clip[3]); ctx.clip();
+      L.features.forEach(function (f) { fn(f, fr, L.extent); });
+      ctx.restore();
+    });
+  }
+  function widthAt(stops) {
+    var z = S.z; if (z <= stops[0][0]) return stops[0][1];
+    for (var i = 1; i < stops.length; i++) if (z <= stops[i][0]) { var a = stops[i - 1], b = stops[i], t = (z - a[0]) / (b[0] - a[0]); return a[1] + (b[1] - a[1]) * t; }
+    return stops[stops.length - 1][1];
+  }
+  var RW = { 1: [[6, 0.9], [8, 1.4], [10, 2.2], [12, 3.4], [14, 6], [16, 12], [18, 28]], 2: [[8, 0.6], [10, 1.2], [12, 2.2], [14, 4.4], [16, 9], [18, 22]], 3: [[11, 0.4], [12, 0.9], [14, 2.6], [16, 6.5], [18, 16]], 4: [[13, 0.5], [14, 1.1], [16, 3.4], [18, 9]] };
+  var MINZ = { 1: 0, 2: 8, 3: 11, 4: 13 };
+
+  /* ---- drawing ---- */
+  function draw() {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = P.sea; ctx.fillRect(0, 0, W, H);
+    // overview land (whole Highlands), replaced inside the operating region by the detailed coast at zoom 9+
+    ctx.fillStyle = P.land; ctx.beginPath();
+    opt.land.features.forEach(function (f) { f.geometry.coordinates.forEach(function (ring) { ring.forEach(function (c, i) { var p = px(c[0], c[1]); if (i) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); }); ctx.closePath(); }); });
+    ctx.fill('evenodd');
+    var vis = visibleTiles(), lw = function (w) { ctx.lineWidth = w; };
+    if (S.z >= 9) {
+      var R = MAPDATA.region(), a = px(R[0], R[3]), b = px(R[2], R[1]);
+      ctx.fillStyle = P.sea; ctx.fillRect(a[0], a[1], b[0] - a[0], b[1] - a[1]);
+      ctx.fillStyle = P.land; eachLayer(vis, 'land', function (f, fr, e) { ctx.fill(pathOf(f, fr, e, true), 'evenodd'); });
+    }
+    ctx.fillStyle = O.ind; ctx.strokeStyle = O.indLine; lw(1);
+    eachLayer(vis, 'landuse', function (f, fr, e) { var p = pathOf(f, fr, e, true); ctx.fill(p, 'evenodd'); if (S.z >= 13) ctx.stroke(p); });
+    ctx.fillStyle = O.water; eachLayer(vis, 'water', function (f, fr, e) { ctx.fill(pathOf(f, fr, e, true), 'evenodd'); });
+    ctx.strokeStyle = O.river; eachLayer(vis, 'waterway', function (f, fr, e) { lw(f.p.k === 'river' ? widthAt([[10, 0.8], [15, 3.5]]) : widthAt([[13, 0.3], [16, 1.2]])); ctx.stroke(pathOf(f, fr, e)); });
+    ctx.setLineDash([3, 2]); ctx.strokeStyle = O.bathy; lw(0.8); eachLayer(vis, 'bathy', function (f, fr, e) { ctx.stroke(pathOf(f, fr, e)); }); ctx.setLineDash([]);
+    eachLayer(vis, 'contour', function (f, fr, e) { ctx.strokeStyle = f.p.idx ? O.contourIdx : O.contour; lw(f.p.idx ? 1 : 0.6); ctx.stroke(pathOf(f, fr, e)); });
+    if (S.z >= 9) { ctx.strokeStyle = O.coast; lw(widthAt([[9, 0.8], [14, 1.6]])); eachLayer(vis, 'land', function (f, fr, e) { ctx.stroke(pathOf(f, fr, e, true)); }); }
+    if (S.z >= 14) { ctx.fillStyle = O.build; ctx.strokeStyle = O.buildLine; lw(0.6); eachLayer(vis, 'building', function (f, fr, e) { var p = pathOf(f, fr, e, true); ctx.fill(p); ctx.stroke(p); }); }
+    // roads: casings from the lowest tier, then fills; corridor highlight on top
+    ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    var casing = { 1: O.t1c, 2: O.t2c, 3: O.t3c, 4: O.t4c }, fill = { 1: O.t1, 2: O.t2, 3: O.t3, 4: O.t4 };
+    [4, 3, 2, 1].forEach(function (t) {
+      if (S.z < MINZ[t] || S.z < (t === 4 ? 14 : t === 3 ? 12 : t === 2 ? 11 : 10)) return;
+      ctx.strokeStyle = casing[t]; lw(widthAt(RW[t]) + (t === 4 ? 1.2 : 1.8));
+      eachLayer(vis, 'road', function (f, fr, e) { if (f.p.tier === t && f.p.cls !== 'track') ctx.stroke(pathOf(f, fr, e)); });
+    });
+    [4, 3, 2, 1].forEach(function (t) {
+      if (S.z < MINZ[t]) return;
+      eachLayer(vis, 'road', function (f, fr, e) {
+        if (f.p.tier !== t) return;
+        if (f.p.cls === 'track') { ctx.setLineDash([3, 2.5]); ctx.strokeStyle = O.trk; lw(widthAt([[13, 0.6], [16, 1.6], [18, 3]])); ctx.stroke(pathOf(f, fr, e)); ctx.setLineDash([]); return; }
+        ctx.strokeStyle = fill[t]; lw(widthAt(RW[t])); ctx.stroke(pathOf(f, fr, e));
+      });
+    });
+    if (opt.corridor && opt.corridor()) {
+      var refs = opt.corridor(); ctx.strokeStyle = P.accent; ctx.globalAlpha = 0.9; lw(Math.max(3, widthAt(RW[1]) + 1));
+      eachLayer(vis, 'road', function (f, fr, e) { if (f.p.ref && refs.indexOf(String(f.p.ref).split(';')[0]) >= 0) ctx.stroke(pathOf(f, fr, e)); });
+      ctx.globalAlpha = 1;
+    }
+    if (S.z >= 10) { ctx.setLineDash([2, 2]); ctx.strokeStyle = O.steep; lw(widthAt([[10, 1.2], [14, 2.6], [17, 5]])); eachLayer(vis, 'steep', function (f, fr, e) { ctx.stroke(pathOf(f, fr, e)); }); ctx.setLineDash([]); }
+    if (opt.overlay) opt.overlay(ctx, px, S.z, W, H);
+    labels(vis);
+  }
+
+  /* ---- labels with simple collision boxes ---- */
+  function labels(vis) {
+    var boxes = [], hit = function (b) { for (var i = 0; i < boxes.length; i++) { var c = boxes[i]; if (b[0] < c[2] && b[2] > c[0] && b[1] < c[3] && b[3] > c[1]) return true; } return false; };
+    function text(t, x, y, font, color, halo) {
+      ctx.font = font; var w = ctx.measureText(t).width, h = parseInt(font.match(/(\d+(\.\d+)?)px/)[1], 10);
+      var b = [x - w / 2 - 3, y - h / 2 - 3, x + w / 2 + 3, y + h / 2 + 3];
+      if (b[0] < 0 || b[1] < 0 || b[2] > W || b[3] > H || hit(b)) return false;
+      boxes.push(b); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.lineWidth = 3; ctx.strokeStyle = halo; ctx.strokeText(t, x, y); ctx.fillStyle = color; ctx.fillText(t, x, y);
+      return true;
+    }
+    if (opt.reserve) opt.reserve(boxes);
+    // places
+    var seen = {};
+    eachLayerNoClip(vis, 'place', function (f, fr, e) {
+      var nm = f.p.name; if (!nm || seen[nm] || TOWN_RANK[nm]) return;
+      if (S.z < (f.p.minz || 9)) return;
+      var r = f.rings[0], k = fr.k / e; seen[nm] = 1;
+      var big = f.p.k === 'town' || f.p.k === 'city';
+      text(nm, fr.ox + r[0] * k, fr.oy + r[1] * k, (big ? '600 13px' : '500 ' + (f.p.k === 'village' ? 12 : 11) + 'px') + ' "IBM Plex Sans", sans-serif', f.p.k === 'hamlet' || f.p.k === 'locality' ? O.labelSoft : O.label, O.halo);
+    });
+    if (S.z >= 13) eachLayerNoClip(vis, 'poi', function (f, fr, e) { var r = f.rings[0], k = fr.k / e; text(f.p.name, fr.ox + r[0] * k, fr.oy + r[1] * k, '600 11.5px "IBM Plex Sans", sans-serif', O.estate, O.halo); });
+    // shields on numbered roads, names along streets
+    var shields = {};
+    eachLayerNoClip(vis, 'road', function (f, fr, e) {
+      var ref = f.p.ref ? String(f.p.ref).split(';')[0] : '';
+      if (!ref || f.p.tier > 2) return;
+      var prim = PRIMARY_ROUTES.indexOf(ref) >= 0; if (S.z < (prim ? 7 : 10)) return;
+      var m = midOf(f, fr, e); if (!m) return;
+      var cell = ref + ':' + Math.round(m[0] / 260) + ':' + Math.round(m[1] / 260); if (shields[cell]) return; shields[cell] = 1;
+      ctx.font = '600 11px "IBM Plex Sans", sans-serif'; var w = ctx.measureText(ref).width + 10, h = 16, b = [m[0] - w / 2, m[1] - h / 2, m[0] + w / 2, m[1] + h / 2];
+      if (b[0] < 0 || b[1] < 0 || b[2] > W || b[3] > H || hit(b)) return; boxes.push(b);
+      ctx.fillStyle = prim ? '#00703C' : '#FFFFFF'; ctx.strokeStyle = prim ? '#FFFFFF' : '#1A1A1A'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(b[0], b[1], w, h, 3); else ctx.rect(b[0], b[1], w, h); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = prim ? '#FFD84D' : '#111'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(ref, m[0], m[1] + 0.5);
+    });
+    if (S.z >= 12) {
+      var named = {};
+      eachLayerNoClip(vis, 'road', function (f, fr, e) {
+        var nm = f.p.name; if (!nm || (f.p.tier === 4 && S.z < 15)) return;
+        var seg = longestSeg(f, fr, e); if (!seg) return;
+        var cell = nm + ':' + Math.round(seg.x / 220) + ':' + Math.round(seg.y / 220); if (named[cell]) return;
+        var fs = Math.round(widthAt([[12, 10], [16, 13.5]]) * 2) / 2;
+        ctx.font = '500 ' + fs + 'px "IBM Plex Sans", sans-serif';
+        var w = ctx.measureText(nm).width; if (w > seg.len - 6) return;
+        var ca = Math.abs(Math.cos(seg.a)), sa = Math.abs(Math.sin(seg.a)), bw = w * ca + fs * sa, bh = w * sa + fs * ca;
+        var b = [seg.x - bw / 2 - 2, seg.y - bh / 2 - 2, seg.x + bw / 2 + 2, seg.y + bh / 2 + 2];
+        if (b[0] < 0 || b[1] < 0 || b[2] > W || b[3] > H || hit(b)) return;
+        boxes.push(b); named[cell] = 1;
+        ctx.save(); ctx.translate(seg.x, seg.y); ctx.rotate(seg.a); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.lineWidth = 3; ctx.strokeStyle = O.halo; ctx.strokeText(nm, 0, 0); ctx.fillStyle = O.label; ctx.fillText(nm, 0, 0); ctx.restore();
+      });
+    }
+    if (opt.labels) opt.labels(text, px, S.z);
+  }
+  function eachLayerNoClip(vis, name, fn) {
+    vis.forEach(function (u) { if (u.z !== u.cz) return; var L = u.t.data[name]; if (!L) return; var fr = frameOf(u); L.features.forEach(function (f) { fn(f, fr, L.extent); }); });
+  }
+  function midOf(f, fr, e) {
+    var r = f.rings[0]; if (!r || r.length < 4) return null; var k = fr.k / e, i = Math.floor(r.length / 4) * 2;
+    return [fr.ox + r[i] * k, fr.oy + r[i + 1] * k];
+  }
+  function longestSeg(f, fr, e) {
+    var best = null, k = fr.k / e;
+    f.rings.forEach(function (r) {
+      // longest run of near-straight segments, so the name sits on a straight part of the street
+      var sx = r[0], sy = r[1];
+      for (var i = 2; i < r.length; i += 2) {
+        var dx = (r[i] - sx) * k, dy = (r[i + 1] - sy) * k, len = Math.sqrt(dx * dx + dy * dy);
+        if (!best || len > best.len) { var a = Math.atan2(dy, dx); if (a > Math.PI / 2) a -= Math.PI; if (a < -Math.PI / 2) a += Math.PI; best = { len: len, a: a, x: fr.ox + (sx + r[i]) / 2 * k, y: fr.oy + (sy + r[i + 1]) / 2 * k }; }
+        sx = r[i]; sy = r[i + 1];
+      }
+    });
+    return best;
+  }
+
+  /* ---- interaction ---- */
+  var ptrs = {}, drag = null, moved = 0, anim = null;
+  function zoomAt(dz, x, y) {
+    var before = un(x, y); S.z = clampZ(S.z + dz);
+    var s = size(); S.mx = mx(before[0]) - (x - W / 2) / s; S.my = my(before[1]) - (y - H / 2) / s; mark();
+  }
+  cv.addEventListener('pointerdown', function (e) { cv.setPointerCapture(e.pointerId); ptrs[e.pointerId] = [e.offsetX, e.offsetY]; moved = 0; anim = null; drag = { x: e.offsetX, y: e.offsetY, mx: S.mx, my: S.my }; });
+  cv.addEventListener('pointermove', function (e) {
+    if (!ptrs[e.pointerId]) return;
+    var ids = Object.keys(ptrs);
+    if (ids.length === 2) {
+      var o = ptrs[ids[0]], q = ptrs[ids[1]], d0 = Math.hypot(o[0] - q[0], o[1] - q[1]);
+      ptrs[e.pointerId] = [e.offsetX, e.offsetY];
+      var o2 = ptrs[ids[0]], q2 = ptrs[ids[1]], d1 = Math.hypot(o2[0] - q2[0], o2[1] - q2[1]);
+      if (d0 > 0 && d1 > 0) zoomAt(Math.log2(d1 / d0), (o2[0] + q2[0]) / 2, (o2[1] + q2[1]) / 2);
+      moved += 10; return;
+    }
+    ptrs[e.pointerId] = [e.offsetX, e.offsetY];
+    if (!drag) return;
+    var s = size(); moved = Math.max(moved, Math.hypot(e.offsetX - drag.x, e.offsetY - drag.y));
+    S.mx = drag.mx - (e.offsetX - drag.x) / s; S.my = drag.my - (e.offsetY - drag.y) / s; mark();
+  });
+  function up(e) {
+    delete ptrs[e.pointerId];
+    if (drag && moved < 5 && opt.onClick) { var ll = un(e.offsetX, e.offsetY); opt.onClick(ll[0], ll[1], e.offsetX, e.offsetY, px); }
+    var rest = Object.keys(ptrs); drag = rest.length ? { x: ptrs[rest[0]][0], y: ptrs[rest[0]][1], mx: S.mx, my: S.my } : null;
+  }
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', function (e) { delete ptrs[e.pointerId]; drag = null; });
+  cv.addEventListener('wheel', function (e) { e.preventDefault(); zoomAt(-e.deltaY * (e.deltaMode ? 0.05 : 0.0022), e.offsetX, e.offsetY); }, { passive: false });
+  cv.addEventListener('dblclick', function (e) { zoomAt(1, e.offsetX, e.offsetY); });
+  cv.addEventListener('keydown', function (e) {
+    var s = size(), d = 90 / s;
+    if (e.key === 'ArrowLeft') S.mx -= d; else if (e.key === 'ArrowRight') S.mx += d; else if (e.key === 'ArrowUp') S.my -= d; else if (e.key === 'ArrowDown') S.my += d;
+    else if (e.key === '+' || e.key === '=') zoomAt(1, W / 2, H / 2); else if (e.key === '-') zoomAt(-1, W / 2, H / 2); else return;
+    e.preventDefault(); mark();
+  });
+  ui.addEventListener('click', function (e) { var b = e.target.closest('[data-fz]'); if (b) zoomAt(+b.getAttribute('data-fz'), W / 2, H / 2); });
+  function step() {
+    var t = Math.min(1, (performance.now() - anim.t0) / anim.ms), k = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+    S.mx = anim.a.mx + (anim.b.mx - anim.a.mx) * k; S.my = anim.a.my + (anim.b.my - anim.a.my) * k; S.z = anim.a.z + (anim.b.z - anim.a.z) * k;
+    dirty = true; if (t >= 1) anim = null;
+  }
+  function flyTo(lon, lat, z) {
+    var b = { mx: mx(lon), my: my(lat), z: clampZ(z == null ? S.z : z) };
+    if (REDUCED) { S.mx = b.mx; S.my = b.my; S.z = b.z; mark(); return; }
+    anim = { a: { mx: S.mx, my: S.my, z: S.z }, b: b, t0: performance.now(), ms: 700 }; mark();
+  }
+  function fitBounds(pts, pad) {
+    var xs = pts.map(function (p) { return mx(p[0]); }), ys = pts.map(function (p) { return my(p[1]); });
+    var x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
+    pad = pad || 60; var z = Math.log2(Math.min((W - 2 * pad) / Math.max(1e-9, (x1 - x0) * 256), (H - 2 * pad) / Math.max(1e-9, (y1 - y0) * 256)));
+    flyTo(lonOf((x0 + x1) / 2), latOf((y0 + y1) / 2), Math.min(z, 12));
+  }
+  var ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(resize) : null;
+  if (ro) ro.observe(host); else window.addEventListener('resize', resize);
+  resize();
+  return {
+    redraw: mark, flyTo: flyTo, fitBounds: fitBounds, project: px,
+    view: function () { var c = un(W / 2, H / 2); return { lon: c[0], lat: c[1], zoom: S.z }; },
+    jumpTo: function (lon, lat, z) { setCenter(lon, lat); if (z != null) S.z = clampZ(z); mark(); },
+    loaded: function () { var v = visibleTiles(); return Object.keys(tiles).every(function (k) { return tiles[k].state !== 'load'; }) && v.length >= 0; },
+    destroy: function () { alive = false; cancelAnimationFrame(raf); if (ro) ro.disconnect(); }
+  };
+}
+
+/* 3D Highland relief: SRTM / EU-DEM elevation from the lazy packs, hillshaded from two directions */
+function tryTerrain(map) {
+  var ml = window.maplibregl;
+  if (!ml || !map || !map.getStyle()) return;
+  registerMapProtocols(ml);
+  var light = document.documentElement.getAttribute('data-theme') === 'light';
+  var dem = { type: 'raster-dem', tiles: ['cairnd://{z}/{x}/{y}'], tileSize: 256, encoding: 'terrarium', minzoom: 6, maxzoom: 11, bounds: [-8.45, 55.77, -1.40, 59.54] };
+  if (!map.getSource('dem')) map.addSource('dem', Object.assign({ attribution: 'Elevation: SRTM and EU-DEM (Terrain Tiles on AWS)' }, dem));
+  if (!map.getSource('dem-shade')) map.addSource('dem-shade', dem);
+  var before = map.getLayer('water') ? 'water' : 'coast';
+  if (!map.getLayer('hillshade')) map.addLayer({ id: 'hillshade', type: 'hillshade', source: 'dem-shade', paint: {
+    'hillshade-shadow-color': light ? '#71878D' : '#010507',
+    'hillshade-highlight-color': light ? '#FFFFFF' : 'rgba(150,215,232,.30)',
+    'hillshade-accent-color': light ? '#566B70' : '#06171D',
+    'hillshade-exaggeration': ['interpolate', ['linear'], ['zoom'], 6, light ? 0.5 : 0.85, 10, light ? 0.42 : 0.62, 14, light ? 0.3 : 0.45],
+    'hillshade-illumination-direction': 315, 'hillshade-illumination-anchor': 'map' } }, before);
+  /* a second, softer light from the north-east lifts slopes the main light leaves flat */
+  if (!map.getLayer('hillshade-ne')) map.addLayer({ id: 'hillshade-ne', type: 'hillshade', source: 'dem-shade', paint: {
+    'hillshade-shadow-color': light ? 'rgba(60,85,92,.35)' : 'rgba(0,0,0,.45)',
+    'hillshade-highlight-color': light ? 'rgba(255,255,255,.25)' : 'rgba(150,215,232,.10)',
+    'hillshade-accent-color': 'rgba(0,0,0,0)',
+    'hillshade-exaggeration': ['interpolate', ['linear'], ['zoom'], 6, 0.25, 14, 0.18],
+    'hillshade-illumination-direction': 45, 'hillshade-illumination-anchor': 'map' } }, before);
+  if (!REDUCED) map.setTerrain({ source: 'dem', exaggeration: ['interpolate', ['linear'], ['zoom'], 6, 1.8, 11, 1.4, 15, 1.15] });
+}
 
 /* ======================================================================
    SHARED: SHA-256 (sync), QR as SVG, assumptions dialog, small charts
@@ -3363,7 +3951,7 @@ function axleDiagram(a, selId) {
 }
 
 function tyrePassport(t) {
-  var f = FC.tyre(t.id), a = D.assetById[t.assetId], fit = D.fittings.filter(function (x) { return x.tyreId === t.id; })[0];
+  var f = FC.tyre(t.id), fit = D.fittings.filter(function (x) { return x.tyreId === t.id; })[0];
   var items = [];
   items.push({ d: fit ? fit.date : null, k: 'fit', t: fit ? 'Fitted by HTS' : 'Fitted before HTS records', s: fit ? fitterName(fit.fitter) + ' · torqued to ' + fit.torqueNm + ' Nm · Bookar ' + fit.bookar : t.model + ' · DOT ' + t.dot + ' (made week ' + t.dotWeek + ', ' + t.dotYear + ')' });
   if (fit) items.push({ d: fit.retorque ? fit.retorque.date : null, k: fit.retorque ? 'ok' : 'open', t: fit.retorque ? 'Re-torque checked' : 'Re-torque check open', s: fit.retorque ? fit.retorque.nm + ' Nm · ' + fit.retorque.method + ' · ' + fitterName(fit.retorque.by) : 'Due after 30 min standing or 25 to 50 miles' });
@@ -3445,7 +4033,7 @@ function reportSheet(c, month) {
   var dlg = sheet('Compliance report', esc(c.name) + ' · ' + mLabel, body, 'is-sheet wide');
   $('#repCopy', dlg).addEventListener('click', function () {
     var txt = 'HTS monthly tyre compliance report, ' + c.name + ', ' + mLabel + '\n' + tiles.map(function (x) { return x[0] + ': ' + x[1]; }).join('\n') + '\nRecord fingerprint: ' + fpShort(R.fingerprint);
-    try { navigator.clipboard.writeText(txt).then(function () { $('#repCopy', dlg).textContent = 'Copied'; }, function () { $('#repCopy', dlg).textContent = 'Copy not allowed here'; }); } catch (e) { $('#repCopy', dlg).textContent = 'Copy not allowed here'; }
+    try { navigator.clipboard.writeText(txt).then(function () { $('#repCopy', dlg).textContent = 'Copied'; }, function () { $('#repCopy', dlg).textContent = 'Copy not allowed here'; }); } catch { $('#repCopy', dlg).textContent = 'Copy not allowed here'; }
   });
   function verify(tamper) {
     var recs = R.recs.map(function (r) { return { kind: r.kind, date: r.date, asset: r.asset, data: r.data, hash: r.hash }; });
@@ -3473,7 +4061,7 @@ VIEWS.portal = function (el, q) {
   var g = FC.get(), risk = FC.atRisk(assets, 30);
   var tyres = []; assets.forEach(function (a) { a.tyreIds.forEach(function (id) { tyres.push(g.byTyre[id]); }); });
   var read = tyres.filter(function (f) { return !f.none; }).sort(function (x, y) { return x.p50 - y.p50; }), unread = tyres.length - read.length;
-  var due30 = read.filter(function (f) { return f.p10 <= 30; }).length, due90 = read.filter(function (f) { return f.p50 <= 90; }).length;
+  var due90 = read.filter(function (f) { return f.p50 <= 90; }).length;
   var cnt = { red: 0, amber: 0, green: 0 }; assets.forEach(function (a) { cnt[levelOf(a.id)]++; });
   var onSch = assets.filter(function (a) { return U.day(a.inspectionDue) >= TODAY; }).length, pct = Math.round(onSch / assets.length * 100);
   var nextVisit = assets.map(function (a) { return a.inspectionDue; }).sort()[0];
@@ -3671,7 +4259,7 @@ VIEWS.check = function (el) {
     var dlg = sheet('Audit report', name + ' · free fleet tyre check', body, 'is-sheet wide');
     $('#auCopy', dlg).addEventListener('click', function () {
       var txt = 'Fleet assessment for ' + CHECK.name + ' by Highland Tyre Services\n' + list.length + ' vehicles checked, ' + F.withAdv + ' with tyre advisories at test, ' + F.due90 + ' tests due in 90 days.\n' + recs.map(function (r, i) { return (i + 1) + '. ' + r; }).join('\n');
-      try { navigator.clipboard.writeText(txt).then(function () { $('#auCopy', dlg).textContent = 'Copied'; }, function () { $('#auCopy', dlg).textContent = 'Copy not allowed here'; }); } catch (e) { $('#auCopy', dlg).textContent = 'Copy not allowed here'; }
+      try { navigator.clipboard.writeText(txt).then(function () { $('#auCopy', dlg).textContent = 'Copied'; }, function () { $('#auCopy', dlg).textContent = 'Copy not allowed here'; }); } catch { $('#auCopy', dlg).textContent = 'Copy not allowed here'; }
     });
   }
 };
@@ -3681,7 +4269,7 @@ VIEWS.check = function (el) {
    VIEW: Savings calculator
    Every figure comes from inputs on the page or the shared "your figures".
    ====================================================================== */
-var SAV = (function () { try { var s = JSON.parse(store('cairn-sav') || 'null'); if (s && s.mix) return s; } catch (e) {} return { mix: { HGV: 10, TRL: 8, LCV: 4, AGRI: 0, PLANT: 0 }, rate: 0.3, prevent: 60 }; })();
+var SAV = (function () { try { var s = JSON.parse(store('cairn-sav') || 'null'); if (s && s.mix) return s; } catch {} return { mix: { HGV: 10, TRL: 8, LCV: 4, AGRI: 0, PLANT: 0 }, rate: 0.3, prevent: 60 }; })();
 var SAV_LABEL = { HGV: 'HGVs', TRL: 'Trailers', LCV: 'Vans and pick-ups', AGRI: 'Tractors', PLANT: 'Telehandlers' };
 var SAV_LOWER = { HGV: 'HGVs', TRL: 'trailers', LCV: 'vans and pick-ups', AGRI: 'tractors', PLANT: 'telehandlers' };
 var SAV_TYRE = { HGV: 'steer', TRL: 'trailer', LCV: 'front', AGRI: 'agrear', PLANT: 'tele' };
@@ -3745,7 +4333,7 @@ VIEWS.savings = function (el) {
    VIEW: Fleet inspection (field mode)
    ====================================================================== */
 var INSP = { run: 0, asset: null, tyre: null, edits: {}, offline: false };
-function inspQueue() { try { return JSON.parse(store('cairn-queue') || '[]'); } catch (e) { return []; } }
+function inspQueue() { try { return JSON.parse(store('cairn-queue') || '[]'); } catch { return []; } }
 function setQueue(q) { store('cairn-queue', JSON.stringify(q)); }
 VIEWS.inspect = function (el, q) {
   var runs = PLAN.get().runs;
@@ -3973,7 +4561,8 @@ VIEWS.pitch = function (el) {
         '<h1 class="ph-h">Every tyre on your fleet, planned before it fails</h1>' +
         '<p class="ph-sub">We check, forecast and prove the condition of every tyre across your fleet, from HGVs and trailers to tractors and telehandlers. You see it all in one place, and we come to you before anything breaks down, however far out you are.</p>' +
         '<div class="ph-cta"><button class="btn primary big" id="phTour">Start walkthrough</button><a class="btn big" href="#/check">Run a fleet assessment</a></div>' +
-        '<dl class="ph-figs"><div><dt>Fleet clients</dt><dd>' + D.clients.length + '</dd></div><div><dt>Vehicles looked after</dt><dd>' + D.assets.length + '</dd></div><div><dt>Tyre readings since October</dt><dd>' + n(D.totals.readings) + '</dd></div><div><dt>Jobs planned, not callouts</dt><dd>' + share + '%</dd></div></dl></div>' +
+        '<dl class="ph-figs"><div><dt>Fleet clients</dt><dd>' + D.clients.length + '</dd></div><div><dt>Vehicles looked after</dt><dd>' + D.assets.length + '</dd></div><div><dt>Tyre readings since October</dt><dd>' + n(D.totals.readings) + '</dd></div><div><dt>Jobs planned, not callouts</dt><dd>' + share + '%</dd></div></dl>' +
+        '<p class="ph-mix"><span>Fleet mix</span>' + PROFILES.map(function (pf) { var c = D.assets.filter(function (x) { return pf.types.indexOf(x.type) >= 0; }).length; return c ? '<b>' + n(c) + '</b> ' + esc(pf.name.toLowerCase()) : ''; }).filter(Boolean).join('<i aria-hidden="true">/</i>') + '</p></div>' +
       (pin ? '<div class="ph-pin panel"><span class="php-k">' + statusWord('red', 'Caught at inspection') + '</span>' + vehicleArt(pin.type, litFor(pin.id), 190) + '<span class="php-t">' + plate(pin) + '<span>' + esc(D.clientById[pin.clientId].town) + ' · ' + esc(ISSUE[worstOf(pin.id).key].short.toLowerCase()) + '</span></span></div>' : '') +
       '<p class="ph-note">Real Highland relief from public elevation data. Every client, vehicle and reading is made up.</p>' +
     '</section>' +
@@ -4016,7 +4605,7 @@ function presenter(i) {
   $('#pbPrev').onclick = function () { presenter(PRES.i - 1); };
   $('#pbNext').onclick = function () { if (PRES.i === PRES_STEPS.length - 1) endPresenter(); else presenter(PRES.i + 1); };
   $('#pbExit').onclick = endPresenter;
-  $('#pbFull').onclick = function () { try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(function () {}); } catch (e) {} };
+  $('#pbFull').onclick = function () { try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(function () {}); } catch {} };
   document.body.classList.add('presenting');
   if (st.act) setTimeout(st.act, REDUCED ? 30 : 450);
 }
@@ -4029,7 +4618,7 @@ document.addEventListener('keydown', function (e) {
 });
 
 /* ---------- Offline: service worker on the hosted site (not inside previews, which do not allow it) ---------- */
-(function () { try { if ('serviceWorker' in navigator && location.protocol === 'https:' && window.self === window.top) navigator.serviceWorker.register('sw.js').catch(function () {}); } catch (e) {} })();
+(function () { try { if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1') && window.self === window.top) navigator.serviceWorker.register('sw.js').catch(function () {}); } catch {} })();
 /* ---------- Boot ---------- */
 renderNav();
 netState();

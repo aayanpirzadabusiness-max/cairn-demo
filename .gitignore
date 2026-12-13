@@ -1,3 +1,6 @@
 node_modules/
 shots/
 *.log
+tools/data/dem/
+tools/data/osm/
+tools/data/build/

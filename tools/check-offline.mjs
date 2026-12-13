@@ -1,0 +1,30 @@
+// Offline check: first visit with signal installs the service worker and caches what was viewed;
+// then the network is switched off and the demo must still open, including the map at street level.
+import { startServer } from '../tests/server.mjs';
+import { chromium, prepareContext, isRealError } from '../tests/browser.mjs';
+const { srv } = await startServer(); const port = srv.address().port;
+const url = `http://127.0.0.1:${port}`;
+const browser = await chromium.launch();
+const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'allow' });
+await prepareContext(ctx);
+await ctx.addInitScript(() => { try { localStorage.setItem('cairn-mapengine', 'canvas'); } catch (e) {} });
+const page = await ctx.newPage(); const errors = [];
+page.on('pageerror', (e) => errors.push(e.message));
+await page.goto(url + '/#/map'); await page.waitForFunction(() => !!window.CAIRN_FLAT, null, { timeout: 20000 });
+await page.evaluate(() => navigator.serviceWorker.ready);
+await page.evaluate(() => window.CAIRN_FLAT.jumpTo(CAIRN.data.base.lon, CAIRN.data.base.lat, 14));
+await page.waitForTimeout(2500);
+await page.reload(); await page.waitForTimeout(1500);   // now controlled by the worker
+await page.evaluate(() => window.CAIRN_FLAT.jumpTo(CAIRN.data.base.lon, CAIRN.data.base.lat, 14));
+await page.waitForTimeout(2000);
+const cached = await page.evaluate(async () => { const c = await caches.open((await caches.keys())[0]); return (await c.keys()).map((r) => new URL(r.url).pathname); });
+console.log('cached files', cached.length, cached.filter((p) => p.includes('/data/map/')).join(' '));
+await ctx.setOffline(true);
+await page.reload({ waitUntil: 'load' });
+await page.waitForFunction(() => !!window.CAIRN_FLAT, null, { timeout: 20000 });
+await page.evaluate(() => window.CAIRN_FLAT.jumpTo(CAIRN.data.base.lon, CAIRN.data.base.lat, 14));
+await page.waitForTimeout(2500);
+await page.screenshot({ path: process.argv[2] || '/tmp/offline-map.png' });
+const ok = await page.evaluate(() => document.querySelector('.flat-cv') !== null);
+console.log(ok ? 'offline map OK' : 'offline map MISSING', errors.filter(isRealError));
+await browser.close(); srv.close();

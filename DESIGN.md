@@ -149,3 +149,37 @@ White card grids. Purple or blue gradients. Emoji or stock icons. A centred hero
 - Terrain DEM (about 1 MB) lives in `data/dem.json` and is fetched only when 3D terrain starts.
 - The relief image lives in `img/relief.webp` and is fetched lazily as a blob.
 - If WebGL is missing, slow (median frame over 55 ms during the opening flight) or loses context, the map switches to a flat 2D relief with the same vehicles, runs and selection.
+
+## 14. Map engine: street-level packs, terrain and 2D fallback (Dec 2026)
+
+**Data**
+- Map data lives in `site/data/map/`. There are three kinds of gzip pack, each holding vector tiles (MVT) and elevation tiles (Terrarium WebP):
+  - `w.pack`: zoom 6–8 for the whole Highlands.
+  - `9-x-y.pack`: zoom 9–10, one per zoom-9 cell.
+  - `11-x-y.pack`: zoom 11–14, one per ~10 km zoom-11 cell, carrying every street, lane, track and alley.
+- `index.json` lists the packs. A view fetches one or two packs, and the service worker keeps each viewed area for offline use.
+- Elevation comes from SRTM and EU-DEM via Terrain Tiles on AWS. It runs up to zoom 11 (~41 m per pixel at 57.7° N, about the source resolution). Sea is flattened to 0 m, and missing tiles are upsampled from their parent.
+- Contours are every 100 m, with an index line every 500 m. Depth lines in the firths are at 10, 20, 50 and 100 m.
+- The coast is traced from the elevation data until the OSM coastline replaces it. Inside the operating region, the coarse overview outline gives way to the detailed coast from zoom 9.
+- Roads, water, buildings, places and estates come from OpenStreetMap, built by `tools/build-osm.py` from the Geofabrik Scotland extract. Road tiers:
+  - t1: trunk and primary roads, shown from zoom 6.
+  - t2: secondary and tertiary roads, from zoom 8.
+  - t3: unclassified, residential and pedestrian streets, from zoom 11.
+  - t4: service roads, yard lanes, alleys and tracks, from zoom 13.
+- Steep stretches (9% or more over 120–160 m) are estimated from the elevation data. Bridges and tunnels are skipped.
+- Labels use IBM Plex Sans SDF glyphs built by `tools/build-glyphs.py`, so the map shares the app's typeface. Road numbers sit on UK shields: primary routes green with yellow numbers, other roads white.
+
+**Engines**
+- 3D: MapLibre with `cairnv://` and `cairnd://` protocols, terrain drape (roads are rendered into the terrain texture, so nothing floats or z-fights), and two hillshades (315° main, 45° soft fill).
+- 2D: `FlatMap` canvas renders the same packs with pan, pinch, wheel, keyboard and ± buttons. It is used when WebGL is missing or lost. If WebGL is merely slow, the map drops to flat MapLibre, which keeps every street.
+
+**Build**
+- Commands, in order:
+  - `node tools/fetch-dem.mjs`
+  - `python3 tools/build-terrain.py`
+  - `python3 tools/build-osm.py` (or `build-coast.py` without OSM)
+  - `node tools/build-map.mjs`
+- Checks:
+  - `npm run lint`, `npm test`
+  - `node tools/shoot-map.mjs` (three zoom levels × engine × theme × size)
+  - `node tools/check-offline.mjs`

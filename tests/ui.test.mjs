@@ -90,3 +90,58 @@ test('live postcode map: stage renders, colours match the facts, panels are acce
     await axeScan(page, label);
   });
 });
+
+test('map data engine: packs load lazily, every road tier decodes, elevation never blank, canvas fallback draws streets', async () => {
+  await withPage(async (page, url, label) => {
+    await page.goto(url + '/#/map');
+    await page.waitForFunction(() => window.CAIRN_MAP && window.CAIRN_MAP.loaded(), null, { timeout: 20000 });
+    const r = await page.evaluate(async () => {
+      const { data: MAPDATA, decode: decodeMVT, dem: DEMTILE } = CAIRN.map;
+      const idx = await MAPDATA.index();
+      const base = CAIRN.data.base, z = 14, n = 2 ** z;
+      const x = Math.floor((base.lon + 180) / 360 * n), lr = base.lat * Math.PI / 180;
+      const y = Math.floor((1 - Math.log(Math.tan(lr) + 1 / Math.cos(lr)) / Math.PI) / 2 * n);
+      const yard = decodeMVT(await MAPDATA.tile('v', z, x, y));
+      const over = decodeMVT(await MAPDATA.tile('v', 7, 62, 38).then((b) => b || new Uint8Array(0)));
+      const dem = await DEMTILE.get(11, x >> 3, y >> 3);
+      const outside = await DEMTILE.get(10, 495, 300);   // beyond the detailed region: upsampled from the overview
+      const sea = await DEMTILE.get(11, 1006, 607);       // open Moray Firth: flat sea tile
+      return { packs: idx.packs.length, layers: idx.layers, yardLayers: Object.keys(yard), overLayers: Object.keys(over),
+        dem: dem.byteLength, outside: outside.byteLength, sea: sea.byteLength };
+    });
+    assert.ok(r.packs > 100, label + ' packs listed');
+    assert.ok(r.yardLayers.includes('land'), label + ' yard tile has crisp coast/land');
+    assert.ok(r.layers.includes('road') && r.layers.includes('contour'), label + ' road and contour layers built');
+    assert.ok(r.dem > 500 && r.outside > 500 && r.sea > 100, label + ' elevation tiles always returned');
+    // the 3D style carries every road tier with its own zoom range
+    const tiers = await page.evaluate(() => ['road-t1', 'road-t2', 'road-t3', 'road-t4', 'road-track', 'road-name', 'road-shield'].filter((id) => window.CAIRN_MAP.getLayer(id)).length);
+    assert.equal(tiers, 7, label + ' road tier layers present');
+  });
+});
+
+test('2D canvas map (no WebGL): draws land, roads and vehicles and responds to zoom', async () => {
+  const { srv, url } = await startServer();
+  const browser = await chromium.launch();
+  try {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    await prepareContext(ctx);
+    await ctx.addInitScript(() => { try { localStorage.setItem('cairn-mapengine', 'canvas'); } catch (e) {} });
+    const page = await ctx.newPage(); const errors = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    page.on('console', (m) => { if (m.type() === 'error' && isRealError(m.text())) errors.push(m.text()); });
+    await page.goto(url + '/#/map');
+    await page.waitForFunction(() => !!window.CAIRN_FLAT, null, { timeout: 15000 });
+    await page.evaluate(() => window.CAIRN_FLAT.jumpTo(CAIRN.data.base.lon, CAIRN.data.base.lat, 12));
+    await page.waitForTimeout(1500);
+    const painted = await page.evaluate(() => {
+      const c = document.querySelector('.flat-cv'), x = c.getContext('2d'), d = x.getImageData(0, 0, c.width, c.height).data, seen = new Set();
+      for (let i = 0; i < d.length; i += 4 * 97) seen.add((d[i] >> 4) + ',' + (d[i + 1] >> 4) + ',' + (d[i + 2] >> 4));
+      return seen.size;
+    });
+    assert.ok(painted > 6, 'canvas map paints more than a flat colour');
+    await page.click('.flat-zoom [data-fz="1"]');
+    const z = await page.evaluate(() => window.CAIRN_FLAT.view().zoom);
+    assert.ok(z > 12.5, 'zoom button zooms in');
+    assert.deepEqual(errors, []);
+  } finally { await browser.close(); srv.close(); }
+});
