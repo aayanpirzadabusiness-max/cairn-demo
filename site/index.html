@@ -949,10 +949,10 @@ svg:has(.ad-tyre:hover) .ad-tyre:not(:hover):not(.is-sel) { opacity: .62; }
 .ph-figs { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: var(--s-4); margin: var(--s-4) 0 0; padding-top: var(--s-5); border-top: 1px solid var(--hair); }
 .ph-figs dt { font-size: 12px; color: var(--text-2); order: 2; }
 .ph-figs div { display: flex; flex-direction: column; gap: 4px; }
-.ph-mix { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: var(--s-4) 0 0; font-size: var(--fs-13); color: var(--text-2); max-width: 64ch; }
+.ph-mix { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 20px; margin: var(--s-4) 0 0; font-size: var(--fs-13); color: var(--text-2); max-width: 64ch; }
 .ph-mix span { color: var(--text); font-weight: 600; margin-right: 4px; }
 .ph-mix b { font-family: var(--font-num); font-weight: 500; color: var(--text); font-variant-numeric: tabular-nums; }
-.ph-mix i { font-style: normal; color: var(--text-3, var(--text-2)); }
+.ph-mix .mx { white-space: nowrap; }
 .ph-figs dd { margin: 0; font-family: var(--font-num); font-weight: var(--num-weight); font-size: var(--fs-40); line-height: 1; color: var(--text); font-variant-numeric: tabular-nums; }
 .ph-pin { position: absolute; z-index: 2; right: max(4vw, 24px); top: 18%; width: 250px; padding: var(--s-4); display: grid; gap: 8px; animation: vc-in 420ms var(--ease-out) 300ms both; }
 .ph-pin .vehicle-art { width: 100%; height: auto; }
@@ -4566,7 +4566,7 @@ VIEWS.pitch = function (el) {
         '<p class="ph-sub">We check, forecast and prove the condition of every tyre across your fleet, from HGVs and trailers to tractors and telehandlers. You see it all in one place, and we come to you before anything breaks down, however far out you are.</p>' +
         '<div class="ph-cta"><button class="btn primary big" id="phTour">Start walkthrough</button><a class="btn big" href="#/check">Run a fleet assessment</a></div>' +
         '<dl class="ph-figs"><div><dt>Fleet clients</dt><dd>' + D.clients.length + '</dd></div><div><dt>Vehicles looked after</dt><dd>' + D.assets.length + '</dd></div><div><dt>Tyre readings since October</dt><dd>' + n(D.totals.readings) + '</dd></div><div><dt>Jobs planned, not callouts</dt><dd>' + share + '%</dd></div></dl>' +
-        '<p class="ph-mix"><span>Fleet mix</span>' + PROFILES.map(function (pf) { var c = D.assets.filter(function (x) { return pf.types.indexOf(x.type) >= 0; }).length; return c ? '<b>' + n(c) + '</b> ' + esc(pf.name.toLowerCase()) : ''; }).filter(Boolean).join('<i aria-hidden="true">/</i>') + '</p></div>' +
+        '<p class="ph-mix"><span>Fleet mix</span>' + PROFILES.map(function (pf) { var c = D.assets.filter(function (x) { return pf.types.indexOf(x.type) >= 0; }).length; var nm = pf.name.charAt(1) === pf.name.charAt(1).toUpperCase() ? pf.name : pf.name.charAt(0).toLowerCase() + pf.name.slice(1); return c ? '<span class="mx"><b>' + n(c) + '</b> ' + esc(nm) + '</span>' : ''; }).filter(Boolean).join('') + '</p></div>' +
       (pin ? '<div class="ph-pin panel"><span class="php-k">' + statusWord('red', 'Caught at inspection') + '</span>' + vehicleArt(pin.type, litFor(pin.id), 190) + '<span class="php-t">' + plate(pin) + '<span>' + esc(D.clientById[pin.clientId].town) + ' · ' + esc(ISSUE[worstOf(pin.id).key].short.toLowerCase()) + '</span></span></div>' : '') +
       '<p class="ph-note">Real Highland relief from public elevation data. Every client, vehicle and reading is made up.</p>' +
     '</section>' +
