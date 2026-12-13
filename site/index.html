@@ -889,11 +889,13 @@ svg:has(.ad-tyre:hover) .ad-tyre:not(:hover):not(.is-sel) { opacity: .62; }
 .tb-net[data-s="on"] { background: var(--risk-green-soft); } .tb-net[data-s="on"] i { background: var(--risk-green); } .tb-net[data-s="on"] b { color: var(--risk-green); }
 .tb-net[data-s="off"] { background: var(--risk-amber-soft); } .tb-net[data-s="off"] i { background: var(--risk-amber); box-shadow: 0 0 0 4px color-mix(in oklab, var(--risk-amber) 25%, transparent); } .tb-net[data-s="off"] b { color: var(--risk-amber); }
 .tb-sigbtn, .tb-nav { min-height: 48px; }
+.tb-short { display: none; }
 .tb-flash { padding: var(--s-3) var(--s-4); border-radius: var(--r-3); background: var(--risk-green-soft); color: var(--text); font-size: var(--fs-15); font-weight: 500; line-height: 1.45; border-left: 4px solid var(--risk-green); animation: tb-in var(--t-2) var(--ease-out); }
 @keyframes tb-in { from { opacity: 0; transform: translateY(-4px); } }
 .tb-tabs { display: inline-flex; gap: 4px; padding: 4px; border-radius: var(--r-3); background: var(--panel); border: 1px solid var(--hair); justify-self: start; }
 .tb-tabs button { all: unset; box-sizing: border-box; min-height: 48px; padding: 0 var(--s-5); border-radius: var(--r-2); font-weight: 600; font-size: var(--fs-15); color: var(--text-2); cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
 .tb-tabs button b { font-family: var(--font-num); font-weight: 400; color: var(--text-3); }
+.tb-tabs button b span { font-family: var(--font-ui); }
 .tb-tabs button[aria-selected="true"] { background: var(--accent-soft); color: var(--text); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--accent) 30%, transparent); }
 .tb-tabs button:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
 .tb-grid { display: grid; grid-template-columns: minmax(0,1.4fr) minmax(300px,1fr); gap: var(--s-4); align-items: start; }
@@ -988,7 +990,7 @@ svg:has(.ad-tyre:hover) .ad-tyre:not(:hover):not(.is-sel) { opacity: .62; }
 @media (max-width: 960px) { .tb-grid { grid-template-columns: minmax(0,1fr); } }
 @media (max-width: 640px) {
   .tb-bar { top: calc(var(--top-h) + 4px); padding: 6px 8px; gap: 6px; flex-wrap: nowrap; }
-  .tb-who { flex-wrap: nowrap; gap: 6px; min-width: 0; flex: 1; } .tb-av { width: 36px; height: 36px; font-size: 13px; } .tb-run, .tb-nav, .tb-net span, .tb-long { display: none; }
+  .tb-who { flex-wrap: nowrap; gap: 6px; min-width: 0; flex: 1; } .tb-av { width: 36px; height: 36px; font-size: 13px; } .tb-run, .tb-nav, .tb-net span, .tb-long { display: none; } .tb-short { display: inline; }
   .tb-pick { min-width: 0; flex: 1; } .tb-sel { width: 100%; font-size: var(--fs-15); padding-left: 2px; height: 44px; text-overflow: ellipsis; }
   .tb-right { flex-wrap: nowrap; gap: 6px; flex: none; } .tb-net { min-height: 44px; padding: 4px 10px; display: flex; gap: 6px; } .tb-net i { grid-row: auto; } .tb-net em { display: inline; }
   .tb-sigbtn { min-height: 44px; padding: 0 10px; font-size: var(--fs-13); }
@@ -5586,9 +5588,9 @@ VIEWS.inspect = function (el, q) {
     var net = INSP.offline ? '<span class="tb-net" data-s="off" role="status"><i></i><b>Offline' + (qd ? '<em> · ' + qd + ' stored</em>' : '') + '</b><span>' + (qd ? qd + ' ' + plural(qd, 'inspection') + ' stored on this tablet' : 'Ready: readings save on this tablet') + '</span></span>'
       : '<span class="tb-net" data-s="on" role="status"><i></i><b>Online</b><span>' + (inspQueue().length ? 'Everything synced to HTS' : 'Readings go straight to HTS') + '</span></span>';
     $('#tbBar').innerHTML =
-      '<div class="tb-who"><span class="tb-av" aria-hidden="true">' + esc(initials(f.name)) + '</span><label class="tb-pick"><span class="sr-only">Fitter</span><select id="tbFitter" class="tb-sel">' + OPS.get().fitters.map(function (x) { var vv = OPS.get().vans.filter(function (w) { return w.fitter.id === x.id; })[0]; var nm = x.name.split(' '); return '<option value="' + x.id + '"' + (x.id === f.id ? ' selected' : '') + '>' + esc(nm[0] + ' ' + nm[nm.length - 1][0] + '.') + ' · ' + (vv ? vv.name : 'Workshop') + '</option>'; }).join('') + '</select></label>' +
+      '<div class="tb-who"><span class="tb-av" aria-hidden="true">' + esc(initials(f.name)) + '</span><label class="tb-pick"><span class="sr-only">Fitter</span><select id="tbFitter" class="tb-sel">' + OPS.get().fitters.map(function (x) { var vv = OPS.get().vans.filter(function (w) { return w.fitter.id === x.id; })[0]; var nm = x.name.split(' '); return '<option value="' + x.id + '"' + (x.id === f.id ? ' selected' : '') + '>' + esc(nm[0]) + ' · ' + (vv ? vv.name : 'Workshop') + '</option>'; }).join('') + '</select></label>' +
         '<span class="tb-run">' + (v && v.run ? esc(v.run.zoneName) + ' run' : v ? 'No run today' : 'Workshop bays') + '</span></div>' +
-      '<div class="tb-right">' + net + '<button class="btn tb-sigbtn" id="tbSig" aria-pressed="' + INSP.offline + '">' + (INSP.offline ? 'Signal back' : '<span class="tb-long">Try with </span>no signal') + '</button>' +
+      '<div class="tb-right">' + net + '<button class="btn tb-sigbtn" id="tbSig" aria-pressed="' + INSP.offline + '">' + (INSP.offline ? 'Signal back' : '<span class="tb-long">Try with no signal</span><span class="tb-short">No signal</span>') + '</button>' +
         (cur && cur.kind !== 'yard' ? '<a class="btn primary tb-nav" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&amp;destination=' + cur.assets[0].lat.toFixed(5) + ',' + cur.assets[0].lon.toFixed(5) + '">Navigate to ' + esc(place(cur)) + '</a>' : '') + '</div>';
     $('#tbFitter').addEventListener('change', function (e) { FIT.fitter = e.target.value; FIT.step = 'jobs'; FIT.job = null; FIT.tab = 'jobs'; saveFit(); draw(); });
     $('#tbSig').addEventListener('click', function () {
@@ -5618,7 +5620,7 @@ VIEWS.inspect = function (el, q) {
     var f = fitter(), v = van();
     var flash = FIT.flash ? '<p class="tb-flash" role="status">' + esc(FIT.flash) + '</p>' : ''; FIT.flash = '';
     $('#tbBody').innerHTML = flash +
-      '<div class="tb-tabs" role="tablist" aria-label="Show"><button role="tab" aria-selected="' + (FIT.tab === 'jobs') + '" data-tab="jobs">My jobs <b>' + (L.length - done.length) + ' to do</b></button><button role="tab" aria-selected="' + (FIT.tab === 'map') + '" data-tab="map">Route map</button></div>' +
+      '<div class="tb-tabs" role="tablist" aria-label="Show"><button role="tab" aria-selected="' + (FIT.tab === 'jobs') + '" data-tab="jobs">My jobs <b>' + (L.length - done.length) + ' <span>to do</span></b></button><button role="tab" aria-selected="' + (FIT.tab === 'map') + '" data-tab="map">Route map</button></div>' +
       (FIT.tab === 'map' ? '<section class="panel tb-map"><div id="tbMap" class="tb-maphost"></div><p class="tb-mapnote">' + (v && v.run ? esc(v.run.zoneName) + ' run: ' + v.jobs.length + ' stops, back at Invergordon about ' + hm(v.back) : 'Workshop bays today: no route') + '</p></section>' :
       '<div class="tb-grid">' +
         '<section class="tb-now" aria-labelledby="tbNowH"><h2 class="tb-h" id="tbNowH">' + (cur ? 'Current job' : 'All done for today') + '</h2>' +
