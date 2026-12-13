@@ -88,7 +88,7 @@ test('live postcode map: stage renders, colours match the facts, panels are acce
     assert.equal(counts.total, counts.assets);
     assert.equal(counts.red, counts.factsRed);
     // The same figure appears on the map chip and on the register hero
-    assert.equal((await page.textContent('.chips [data-why="m-red"]')).trim(), String(counts.factsRed));
+    assert.equal((await page.textContent('.cr-strip [data-why="m-red"]')).trim(), String(counts.factsRed));
     await axeScan(page, label);
   });
 });
@@ -146,4 +146,46 @@ test('2D canvas map (no WebGL): draws land, roads and vehicles and responds to z
     assert.ok(z > 12.5, 'zoom button zooms in');
     assert.deepEqual(errors, []);
   } finally { await browser.close(); srv.close(); }
+});
+
+test('fitter tablet: safety check, inspection, sign-off offline, then sync', async () => {
+  await withPage(async (page, url, label) => {
+    await page.goto(url + '/#/inspect');
+    await page.evaluate(() => { localStorage.removeItem('cairn-fit'); localStorage.removeItem('cairn-queue'); });
+    await page.reload(); await page.waitForSelector('#tbStart');
+    await page.click('#tbSig');
+    assert.equal(await page.getAttribute('.tb-net', 'data-s'), 'off', label + ' offline badge');
+    await page.click('#tbStart');
+    assert.ok(await page.$('#tbSafeGo[disabled]'), label + ' vehicles locked until every check is ticked');
+    for (const b of await page.$$('[data-ck]')) await page.click(`[data-ck="${await b.getAttribute('data-ck')}"]`);
+    await page.click('#tbSafeGo');
+    // tap through each vehicle (DOM click: the phone tab bar may sit over the button at the scroll edge)
+    let guard = 0; while (!(await page.$('#tbSigner')) && guard++ < 12) await page.$eval('#fmFinish', (b) => b.click());
+    await page.fill('#tbSigner', 'Test Signer');
+    await page.$eval('#tbDone', (b) => b.click());
+    const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('cairn-queue')).filter((x) => x.pending && x.record).length);
+    assert.ok(stored > 0, label + ' signed-off inspections stored on the tablet');
+    assert.match(await page.textContent('.tb-flash'), /saved on this tablet/);
+    await page.click('#tbSig');
+    assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('cairn-queue')).filter((x) => x.pending).length), 0, label + ' all synced');
+    await axeScan(page, label + ' tablet');
+  });
+});
+
+test('control room: strip, callout assignment, layers, vans card', async () => {
+  await withPage(async (page, url, label) => {
+    await page.goto(url + '/#/map');
+    await page.evaluate(() => localStorage.removeItem('cairn-assign'));
+    await page.reload(); await page.waitForSelector('.cq-call');
+    await page.click('.cq-call');
+    await page.click('[data-assign="V2"]');
+    assert.match(await page.textContent('#cqCalls'), /Assigned to Van 2/, label + ' callout assigned');
+    assert.equal((await page.textContent('.crs-k[data-alert] b')).trim(), '0', label + ' no callouts waiting');
+    await page.click('[data-vc-close]');
+    await page.click('#crLyrBtn');
+    await page.check('[data-layer="signal"]');
+    await page.waitForFunction(() => document.querySelector('#crLegend').textContent.includes('Ofcom'), null, { timeout: 8000 });
+    await page.click('#crLyrBtn');
+    await axeScan(page, label + ' control room');
+  });
 });
