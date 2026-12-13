@@ -17,7 +17,7 @@ const sizes = [
 ].filter((s) => !process.env.SIZES || process.env.SIZES.split(',').includes(s.name));
 for (const theme of (process.env.THEMES || 'dark').split(',')) {
   for (const s of sizes) {
-    const ctx = await browser.newContext({ ...s, colorScheme: theme });
+    const ctx = await browser.newContext({ ...s, colorScheme: theme, locale: 'en-GB', timezoneId: 'Europe/London' });
     await prepareContext(ctx);
     const th = process.env.LIGHT ? 'light' : 'dark';
     await ctx.addInitScript((t) => { try { localStorage.setItem('cairn-theme', t); } catch (e) {} }, th);
