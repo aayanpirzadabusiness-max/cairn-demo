@@ -3275,7 +3275,7 @@ var MAPDATA = (function () {
       .catch(function (e) { index = null; throw e; });
     return index;
   }
-  function packOf(z, x, y) { return z <= 8 ? 'w' : z <= 10 ? '9-' + (x >> (z - 9)) + '-' + (y >> (z - 9)) : '11-' + (x >> (z - 11)) + '-' + (y >> (z - 11)); }
+  function packOf(z, x, y) { return z <= 8 ? 'w' : z <= 10 ? '9-' + (x >> (z - 9)) + '-' + (y >> (z - 9)) : '10-' + (x >> (z - 10)) + '-' + (y >> (z - 10)); }
   function b64bytes(s) { var bin = atob(s), u = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; }
   function inflate(buf) {
     if (typeof DecompressionStream === 'undefined') return Promise.reject(new Error('no gzip'));

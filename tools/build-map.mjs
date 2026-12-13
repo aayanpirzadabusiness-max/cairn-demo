@@ -3,7 +3,7 @@
 // elevation tile (Terrarium WebP) for one area, so a view needs one or two small requests:
 //   w.json           zoom 6-8 for the whole Highlands (loaded with the map)
 //   9-x-y.json       zoom 9-10 for one zoom-9 cell (~40 km)
-//   11-x-y.json      zoom 11-14 for one zoom-11 cell (~10 km): every street, lane, track and alley
+//   10-x-y.json      zoom 11-14 for one zoom-10 cell (~20 km): every street, lane, track and alley
 // Pack format (before gzip): "CPK1", uint32 LE index length, JSON index { "v/z/x/y": [offset, length],
 // "d/z/x/y": [...] }, then the tile bytes. index.json lists the packs that exist.
 // Usage: node --max-old-space-size=8000 tools/build-map.mjs
@@ -41,7 +41,7 @@ const SPECS = [
 
 const lon2x = (lon, z) => Math.floor((lon + 180) / 360 * 2 ** z);
 const lat2y = (lat, z) => { const r = lat * Math.PI / 180; return Math.floor((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * 2 ** z); };
-const packOf = (z, x, y) => z <= 8 ? 'w' : z <= 10 ? `9-${x >> (z - 9)}-${y >> (z - 9)}` : `11-${x >> (z - 11)}-${y >> (z - 11)}`;
+const packOf = (z, x, y) => z <= 8 ? 'w' : z <= 10 ? `9-${x >> (z - 9)}-${y >> (z - 9)}` : `10-${x >> (z - 10)}-${y >> (z - 10)}`;
 
 const idx = [];
 for (const s of SPECS) {
