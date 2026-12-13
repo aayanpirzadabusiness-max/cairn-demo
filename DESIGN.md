@@ -183,3 +183,23 @@ White card grids. Purple or blue gradients. Emoji or stock icons. A centred hero
   - `npm run lint`, `npm test`
   - `node tools/shoot-map.mjs` (three zoom levels × engine × theme × size)
   - `node tools/check-offline.mjs`
+
+## 15. Workspace redesign: references and rules (13 Dec 2026)
+
+Aayan's brief: the working screens read as single-column forms in an empty grid. They must feel like an operational command platform. References studied:
+
+- **Palantir Foundry, operational applications.** An operational app is anchored on a named decision, shows only what that decision needs, lets the user compare scenarios before committing, puts the action in the same screen, and writes the result back so every other view updates. A dashboard does none of these. Workshop layout rules: F-shaped scan from top left, filters and configuration on the left with content flowing right, configuration on darker or inset surfaces and content on lighter raised ones, compact 16 px spacing, about ten components per view, and no horizontal scrolling.
+- **Computer-aided dispatch (Motorola PremierOne, Guardian CAD).** One console for the call, the unit recommendation and the map; the recommended unit is explicit and dispatch is one action that reaches the responder's device.
+- **Samsara redesign.** Map or list as the user prefers, collapsible navigation to give the map space, the same data on desktop and phone.
+- **Linear refresh.** Keep density but let navigation recede; not every element earns equal weight; softer borders give structure without noise.
+- **B2B value calculators.** The best feel like tools, not forms: real-time results as inputs change, every assumption visible and editable, scenarios compared side by side, and a business case the buyer can take away.
+
+Rules that follow, applied to every working screen (Overview hero excepted):
+
+1. **Workspace shell.** Compact header row: title (30 px, not 52), one-line context, the screen's primary action on the right. Under it a KPI strip of divided cells, not floating cards. Then a multi-pane grid that fills the width. No centred form column.
+2. **Configure left, decide right.** Inputs sit in an inset pane on the left (slightly darker surface). Results and the decision sit in raised panes on the right and update as inputs change.
+3. **Dense inputs.** Tables with inline editable cells and segmented choices replace stacked steppers. Keyboard arrows still step values.
+4. **The action lives with the decision.** Assign, Dispatch, Generate proposal sit next to the recommendation that justifies them, and write back to the shared state (control room, tablet queue, portal).
+5. **Panes have a header bar** (title, one meta line, small actions) and a body. Pane bodies scroll with a slim 6 px scrollbar; the page does not.
+6. **Interactive things look interactive.** Rows, cards, chips and steppers get pointer cursor, a hover tint or border darkening and an active state, transitions on colour, border, shadow and transform only, 120 to 180 ms, none with reduced motion.
+7. **Honesty stays.** Simulated vans say so; anything HTS has not told us (response tiers, stock) is an editable example or points to Bookar.

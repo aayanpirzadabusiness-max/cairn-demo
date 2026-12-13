@@ -290,3 +290,76 @@ test('offline: after one visit the demo, road legs and signal data open with no 
     await ctx.close();
   } finally { await browser.close(); srv.close(); }
 });
+
+test('callout dispatch: rules, ranked vans, dispatch reaches Live Operations and the fitter tablet, undo', async () => {
+  await withPage(async (page, url, label) => {
+    await page.goto(url + '/#/triage');
+    await page.waitForSelector('#dxVerdict .dxv-v');
+    assert.match(await page.textContent('#dxVerdict'), /Go now/);
+    // a live lane is a fixed safety rule
+    await page.click('[data-where="unsafe"]');
+    assert.match(await page.textContent('#dxVerdict'), /Safety rule applies/);
+    await page.click('[data-where="safe"]');
+    // vans ranked by arrival, the best one first and highlighted
+    const arr = await page.$$eval('.dxc .dxc-nums div:first-child b', (b) => b.map((x) => x.textContent));
+    assert.ok(arr.length >= 2, label + ' several vans timed');
+    const best = await page.getAttribute('.dxc.is-best', 'data-van');
+    await page.$eval('.dxc.is-best [data-send]', (b) => b.click());
+    await page.waitForSelector('.dx-sent');
+    assert.match(await page.textContent('.dx-sent'), /on its way/);
+    const fitter = await page.evaluate((v) => window.CAIRN.OPS.get().vans.find((x) => x.id === v).fitter.id, best);
+    // the control room shows it assigned, the fitter's tablet has the callout
+    await page.goto(url + '/#/map');
+    await page.waitForSelector('.cq-call');
+    assert.match(await page.textContent('.cq-call'), /Assigned/);
+    await page.goto(url + '/#/inspect?f=' + fitter);
+    await page.waitForSelector('.tb-job');
+    assert.match(await page.textContent('#tbBody'), /Roadside callout/);
+    // out of hours goes to the on-call fitter
+    await page.goto(url + '/#/triage');
+    await page.waitForSelector('.dx-sent');
+    await page.click('#dxUndo');
+    assert.equal(await page.$('.dx-sent'), null, 'undo clears the dispatch');
+    await page.click('[data-qt="22:40"]');
+    assert.match(await page.textContent('#dxMatchH'), /On-call fitter|First van out/);
+    await axeScan(page, label + ' callout dispatch');
+  });
+});
+
+test('savings forecast: live figures, plan matrix, scenarios, client proposal', async () => {
+  await withPage(async (page, url, label) => {
+    await page.goto(url + '/#/savings');
+    await page.waitForSelector('.sv-mx');
+    const before = await page.textContent('#svKpis .kpi:nth-child(4) .kpi-v');
+    await page.fill('#sv-HGV', '20'); await page.dispatchEvent('#sv-HGV', 'input');
+    const after = await page.textContent('#svKpis .kpi:nth-child(4) .kpi-v');
+    assert.notEqual(before, after, label + ' inspections follow the fleet size');
+    // the three totals in the matrix match the bars
+    const tot = await page.$$eval('.sv-tot td .why', (b) => b.map((x) => x.textContent));
+    const bar = await page.$$eval('.sv-sv', (b) => b.map((x) => x.textContent));
+    assert.deepEqual(tot, bar, label + ' matrix and bars agree');
+    await page.fill('#svName', 'Test Haulage'); await page.dispatchEvent('#svName', 'input');
+    await page.click('#svSave');
+    assert.match(await page.textContent('#svScen'), /Test Haulage/);
+    await page.click('#svProp');
+    await page.waitForSelector('#propDoc');
+    assert.match(await page.textContent('#propDoc'), /Test Haulage/);
+    assert.match(await page.textContent('#propDoc'), /Not a quote/);
+    await page.click('#propClose');
+    await page.fill('#sv-HGV', '10'); await page.dispatchEvent('#sv-HGV', 'input');
+    await page.evaluate(() => { localStorage.removeItem('cairn-sav-scen'); });
+    await axeScan(page, label + ' savings');
+  });
+});
+
+test('every section opens without errors and passes the WCAG AA scan', async () => {
+  await withPage(async (page, url, label) => {
+    for (const r of ['#/pitch', '#/check', '#/portal', '#/savings', '#/register', '#/map', '#/inspect', '#/triage', '#/dashboard']) {
+      await page.goto(url + '/' + r);
+      await page.waitForTimeout(700);
+      const h = await page.$('main h1, main h2');
+      assert.ok(h, label + ' ' + r + ' has a heading');
+      await axeScan(page, label + ' ' + r);
+    }
+  });
+});
