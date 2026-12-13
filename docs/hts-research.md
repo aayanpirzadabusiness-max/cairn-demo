@@ -11,7 +11,7 @@ Gathered from highlandtyreservices.com, Companies House and public sources. Use 
 
 ## Hours and cover
 - Workshop and office: Monday to Friday 07:00 to 16:00. Closed weekends.
-- 24/7 emergency callout line, 365 days, for cars, vans, HGVs and agricultural machinery (punctures, blowouts, damaged tyres). No response time is promised ("as quickly as we can").
+- 24/7 emergency callout line, 365 days (HTS does go out at any hour; Callout Dispatch decides whether a call needs a fitter now or can safely wait for the 07:00 start), for cars, vans, HGVs and agricultural machinery (punctures, blowouts, damaged tyres). No response time is promised ("as quickly as we can").
 - Callers are asked for location, vehicle, what happened, and tyre size from the sidewall if known, and to get somewhere safe first.
 - Areas named: Invergordon, Inverness, Nairn, Dingwall, Alness, Tain, Easter Ross, the Black Isle, "and further afield".
 
@@ -19,7 +19,7 @@ Gathered from highlandtyreservices.com, Companies House and public sources. Use 
 - Workshop fitting: car, van, HGV.
 - Mobile fitting and repair: home, work, roadside, depots and sites; planned visits booked ahead.
 - Laser wheel alignment (natural follow-up to CAIRN's irregular-wear alerts).
-- Agricultural: tractors, trailers, farm machinery of all sizes, fitted on farm, field or yard; callouts during harvest and silage. Customers: farmers, crofters, contractors. Telehandlers and plant are not mentioned on the site (HTS told us they have them in the asset mix).
+- Agricultural: tractors, trailers, farm machinery of all sizes, fitted on farm, field or yard; callouts during harvest and silage. Customers: farmers, crofters, contractors. Telehandlers are not on the site, but Steven confirmed by message (12 Dec 2026) the fleet mix is HGVs, vans, tractors and telehandlers: keep them.
 - Fleet services: routine checks, replacements, maintenance.
 - Brands: Nexen, Falken, Pirelli, Michelin, Kumho, Dunlop, Toyo, Maxxis, Goodyear, Bridgestone, Firestone.
 
