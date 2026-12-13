@@ -1,7 +1,7 @@
 /* CAIRN offline support: after one visit with signal, the whole demo opens with none.
    Caches the page, its offline files and the map library; everything else is inside index.html. */
-const CACHE = 'cairn-v1';
-const CORE = ['./', './index.html', './manifest.json'];
+const CACHE = 'cairn-v2';
+const CORE = ['./', './index.html', './manifest.json', './data/dem.json', './img/relief.webp'];
 const LIB = ['https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js', 'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE).then(() => Promise.all(LIB.map((u) => fetch(u, { mode: 'cors' }).then((r) => r.ok && c.put(u, r)).catch(() => {}))))).then(() => self.skipWaiting()));

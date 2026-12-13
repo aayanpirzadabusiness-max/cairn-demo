@@ -114,3 +114,38 @@ White card grids. Purple or blue gradients. Emoji or stock icons. A centred hero
 - **Presenter mode:** eight steps, arrow keys, full screen.
 - **Shared figures** (`ASSUME`): every cost uses editable, labelled assumptions kept on the device.
 - **Size:** about 2 MB, mostly the elevation (1 MB) and relief image (0.15 MB). For GitHub Pages, move them to separate cached files.
+
+## 13. Command platform redesign (Dec 2026)
+
+**Information architecture**
+- Command: Overview.
+- Client view (what a fleet sees): Fleet Assessment → Savings Forecast → Fleet Portal. This is the only linear path and the only place a "Next step" link appears.
+- HTS operations (never shown to a client as theirs): Live Operations, Clients (all 73 fleets; each opens that client's Fleet Portal), Inspections, Callout Dispatch.
+- Insights: Performance & Analytics.
+- Boundary: Fleet Portal holds one client's vehicles, axle heatmaps, tyre passports and DVSA readiness. Clients is HTS's cross-fleet list.
+
+**Contextual deep-links (operations)**
+- Vehicle card on Live Operations: Create job in Bookar, plus Inspect (`#/inspect?v=`), Callout (`#/triage?v=`) and Tyre passport (`#/portal?c=&v=`).
+- Callout Dispatch: Show on Live Operations (`#/map?v=`) and Tyre passport.
+- Inspections accepts `?v=`. If the vehicle is on no run, it is added at the top of the current run list.
+
+**Visual system**
+- Depth comes from surface tone plus a 1 px edge (page, panel, popover). Glass is used only on map overlays and the presenter bar.
+- Semantic status pills `sPill(level)`: Compliant (circle), Advisory (square), Critical (diamond). Colour plus shape, so they don't rely on colour alone.
+- Headline numbers use IBM Plex Mono with tabular figures. Data tags mark Live (verified readings) or Projection (editable assumptions).
+- Motion is 120–180 ms: view crossfade, list/pane crossfade, and axle tyre lift on hover/focus with siblings dimmed. All of it is off under reduced motion.
+
+**Responsive discipline**
+- Desktop: map with three columns (command panel 360, centre controls and telemetry, vehicle card 360).
+- Tablet (768–1199): icon rail. The vehicle card overlays the right side and hides the centre controls while it is open.
+- Phone (<768, checked at 390):
+  - Corridor chips scroll as one row at the top, with a compact telemetry strip below.
+  - The command sheet takes at most 36 vh at the bottom; the vehicle card replaces it at up to 72 vh.
+  - `table.stack` becomes labelled two-column rows (labels copied from the headers by `labelTables`).
+  - The theme toggle moves to More, and touch targets are at least 44 px.
+- `tools/shoot.mjs` captures phone 390, tablet 1024 and desktop 1440 and reports any horizontal overflow.
+
+**Performance**
+- Terrain DEM (about 1 MB) lives in `data/dem.json` and is fetched only when 3D terrain starts.
+- The relief image lives in `img/relief.webp` and is fetched lazily as a blob.
+- If WebGL is missing, slow (median frame over 55 ms during the opening flight) or loses context, the map switches to a flat 2D relief with the same vehicles, runs and selection.
