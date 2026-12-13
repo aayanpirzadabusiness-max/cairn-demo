@@ -1,0 +1,33 @@
+# One-off job: GitHub's runner downloads the OpenStreetMap Scotland extract (Geofabrik, ODbL),
+# pulls out the HTS operating region with tools/build-osm.py --extract-only, and pushes the
+# compressed GeoJSON to the osm-extract branch for the map build.
+name: OSM extract
+on:
+  push:
+    branches: [osm-extract-job]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install osmium shapely numpy
+      - run: mkdir -p tools/data/osm && curl -fL --retry 3 -o tools/data/osm/scotland-latest.osm.pbf https://download.geofabrik.de/europe/united-kingdom/scotland-latest.osm.pbf && ls -la tools/data/osm
+      - run: python3 tools/build-osm.py --extract-only
+      - run: |
+          mkdir -p tools/data/osm-extract
+          for f in tools/data/build/osm/*.geojson; do gzip -9 -c "$f" > tools/data/osm-extract/$(basename "$f").gz; done
+          ls -la tools/data/osm-extract
+      - run: |
+          git config user.name "cairn-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git checkout -b osm-extract
+          git add -f tools/data/osm-extract/*.gz
+          git commit -m "OSM extract for the HTS operating region (ODbL, OpenStreetMap contributors)"
+          git push -f origin osm-extract
