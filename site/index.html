@@ -1954,6 +1954,7 @@ body.ops .crumb { display: none; }
 .dk-v { font: 400 var(--fs-20)/1.15 var(--font-num); font-variant-numeric: tabular-nums; color: var(--text); }
 .dk-s { font-size: var(--fs-12); color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 767px) { .lg-dock { display: none; } }
+.pv-next.due { color: var(--risk-amber); font-weight: 600; }
 </style>
 </head>
 <body>
@@ -5596,15 +5597,15 @@ VIEWS.portal = function (el, q) {
       var cnt = { red: 0, amber: 0, green: 0 }; assets.forEach(function (a) { cnt[levelOf(a.id)]++; });
       return '<section class="pane pt-veh" aria-labelledby="pvh"><div class="pane-h"><h2 id="pvh">Vehicles</h2><div class="seg pv-filter" role="group" aria-label="Show">' +
         [['all', 'All', assets.length], ['red', 'Act now', cnt.red], ['amber', 'Plan', cnt.amber], ['green', 'Clear', cnt.green]].map(function (f, i) { return '<button data-pvf="' + f[0] + '" aria-pressed="' + (i === 0) + '">' + f[1] + ' <b class="tnum">' + f[2] + '</b></button>'; }).join('') + '</div></div>' +
-        '<div class="pane-b flush"><table class="dt pv-tbl"><thead><tr><th>Vehicle</th><th>Status</th><th class="num">Risk</th><th>Worst tyre or next due</th><th>Next inspection</th><th>Last reading</th></tr></thead><tbody>' +
+        '<div class="pane-b flush"><table class="dt pv-tbl"><thead><tr><th>Vehicle</th><th>At last inspection</th><th class="num">Risk</th><th>Worst tyre or forecast</th><th>Next inspection</th><th>Last reading</th></tr></thead><tbody>' +
         assets.slice().sort(function (x, y) { return g.byAsset[y.id].score - g.byAsset[x.id].score; }).map(function (a) {
           var w = worstOf(a.id), fa = g.byAsset[a.id], f = fa.worst, lv = levelOf(a.id), last = null;
           a.tyreIds.forEach(function (id) { var r = lastReading(D.tyreById[id]); if (r && (!last || r.date > last)) last = r.date; });
-          var line = w ? ISSUE[w.key].short : (f && !f.none ? 'Next tyre due ' + (f.p50 <= 0 ? 'now' : 'in ' + daysTxt(f.p50) + ', ' + dateIn(f.p50)) : last ? 'No tyre due in the next 4 months' : 'Awaiting first HTS inspection');
+          var line = w ? ISSUE[w.key].short : (f && !f.none ? (f.p50 <= 0 ? 'Forecast at 3 mm by now: replace on the next visit' : 'Next tyre due in ' + daysTxt(f.p50) + ', ' + dateIn(f.p50)) : last ? 'No tyre due in the next 4 months' : 'Awaiting first HTS inspection');
           var od = U.day(a.inspectionDue) < TODAY;
           return '<tr class="pv-row" data-asset="' + a.id + '" data-lv="' + lv + '" tabindex="0"><td><span class="pv-v"><span class="pv-thumb">' + vehicleArt(a.type, litFor(a.id), 96) + '</span><span>' + plate(a) + '<small>' + esc(a.typeLabel) + '</small></span></span></td>' +
-            '<td>' + sPill(lv) + '</td><td class="num">' + (fa.score ? '<span class="pv-risk"><i style="width:' + fa.score + '%"></i></span>' + fa.score : '<small>n/a</small>') + '</td>' +
-            '<td>' + (w ? statusWord(lv, line) : '<span class="pv-next">' + esc(line) + '</span>') + '</td>' +
+            '<td>' + sPill(lv) + '</td><td class="num">' + (fa.score ? '<span class="pv-risk"><i style="width:' + fa.score + '%"></i></span>' + fa.score : last ? '<small>Low</small>' : '<small>n/a</small>') + '</td>' +
+            '<td>' + (w ? statusWord(lv, line) : '<span class="pv-next' + (f && !f.none && f.p50 <= 0 ? ' due' : '') + '">' + esc(line) + '</span>') + '</td>' +
             '<td class="tnum">' + (od ? '<span class="pv-od">Overdue</span><small>since ' + dShort(a.inspectionDue) + '</small>' : dShort(a.inspectionDue) + '<small>' + esc(a.interval.label.toLowerCase()) + '</small>') + '</td>' +
             '<td class="tnum">' + (last ? dShort(last) : '<small>None yet</small>') + '</td></tr>';
         }).join('') + '</tbody></table><p class="pv-empty" hidden>No vehicles in this group. Choose All to see the whole fleet.</p></div></section>';
