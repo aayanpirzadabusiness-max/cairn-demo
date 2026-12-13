@@ -991,6 +991,7 @@ svg:has(.ad-tyre:hover) .ad-tyre:not(:hover):not(.is-sel) { opacity: .62; }
 @media (max-width: 640px) {
   .tb-bar { top: calc(var(--top-h) + 4px); padding: 6px 8px; gap: 6px; flex-wrap: nowrap; }
   .tb-who { flex-wrap: nowrap; gap: 6px; min-width: 0; flex: 1; } .tb-av { width: 36px; height: 36px; font-size: 13px; } .tb-run, .tb-nav, .tb-net span, .tb-long { display: none; } .tb-short { display: inline; }
+  .tb-net[data-s="on"] b { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .tb-pick { min-width: 0; flex: 1; } .tb-sel { width: 100%; font-size: var(--fs-15); padding-left: 2px; height: 44px; text-overflow: ellipsis; }
   .tb-right { flex-wrap: nowrap; gap: 6px; flex: none; } .tb-net { min-height: 44px; padding: 4px 10px; display: flex; gap: 6px; } .tb-net i { grid-row: auto; } .tb-net em { display: inline; }
   .tb-sigbtn { min-height: 44px; padding: 0 10px; font-size: var(--fs-13); }
