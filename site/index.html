@@ -4578,7 +4578,6 @@ VIEWS.dashboard = function (el) {
 /* one relief image; the light theme shows it through a filter (see .ph-stage img) */
 function heroRelief() {
   var im = $('#phImg'); if (!im) return;
-  var light = document.documentElement.getAttribute('data-theme') === 'light';
   lazyImage('img/relief.webp').then(function (u) { if (im.isConnected) { im.src = u; im.classList.add('on'); } }).catch(function () {});
 }
 function heroXY(lon, lat) {
