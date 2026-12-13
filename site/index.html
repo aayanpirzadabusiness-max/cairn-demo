@@ -1947,7 +1947,7 @@ body.ops .crumb { display: none; }
 .mode-sw { margin-left: 0; }
 @media (max-width: 767px) { .mode-sw { display: none !important; } }
 /* Live Operations: three figures for the rest of the day along the bottom of the map */
-@media (min-width: 900px) { .cr-legend { min-width: min(720px, 100%); } }
+@media (min-width: 900px) { .lg-dock { min-width: min(600px, 52vw); } }
 .lg-dock { flex-basis: 100%; display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; margin-bottom: 4px; }
 .dk { display: grid; gap: 1px; padding: 8px 12px; border-radius: var(--r-2); background: color-mix(in oklab, var(--text) 5%, transparent); border: 1px solid var(--hair); min-width: 0; }
 .dk-l { font-size: var(--fs-12); color: var(--text-2); }
@@ -4271,7 +4271,7 @@ VIEWS.map = function (el, q) {
       v.tl.segs.forEach(function (g) { if (g.type !== 'drive' || g.t1 <= now) return; var f = (g.t1 - Math.max(g.t0, now)) / Math.max(0.01, g.t1 - g.t0); miles += f * Math.abs(g.f1 - g.f0) * mMi(g.from, g.to); });
       back = Math.max(back, v.back);
     });
-    return '<div class="dk"><span class="dk-l">Next job</span><b class="dk-v">' + (next ? hm(next.start) : 'None left') + '</b><span class="dk-s">' + (next ? esc(D.clientById[next.clientId].name) + ' · ' + esc(next.van ? next.van.name : '') : 'Every job for today is done') + '</span></div>' +
+    return '<div class="dk"><span class="dk-l">Next job' + (next && next.van ? ', ' + esc(next.van.name) : '') + '</span><b class="dk-v">' + (next ? hm(next.start) : 'None left') + '</b><span class="dk-s" title="' + (next ? esc(D.clientById[next.clientId].name) : '') + '">' + (next ? esc(D.clientById[next.clientId].name) : 'Every job for today is done') + '</span></div>' +
       '<div class="dk"><span class="dk-l">Miles left today</span><b class="dk-v">' + n(miles) + '</b><span class="dk-s">across ' + O.vans.length + ' ' + plural(O.vans.length, 'van') + ', on real roads</span></div>' +
       '<div class="dk"><span class="dk-l">Last van back</span><b class="dk-v">' + hm(back) + '</b><span class="dk-s">' + (back > HOURS.close * 60 ? (back - HOURS.close * 60 <= OVERTIME_MAX ? 'within the 30-minute allowance' : 'after closing') : 'before the workshop closes') + '</span></div>';
   }
