@@ -4582,10 +4582,10 @@ VIEWS.pitch = function (el) {
         '<svg viewBox="0 0 ' + H.w + ' ' + H.h + '" preserveAspectRatio="xMidYMid slice"><g class="hd-routes">' + routes + '</g><g class="hd-dots">' + dots + '</g>' +
           '<g class="hd-base" transform="translate(' + base[0].toFixed(0) + ' ' + base[1].toFixed(0) + ')"><circle r="34" class="hb-ring"/><circle r="16" class="hb-in"/><circle r="7" class="hb-dot"/></g>' +
           (pp ? '<g transform="translate(' + pp[0].toFixed(0) + ' ' + pp[1].toFixed(0) + ')"><circle r="22" class="hp-ring"/><circle r="9" class="hp-dot"/></g>' : '') + '</svg></div>' +
-      '<div class="ph-copy"><p class="ph-pre">Highland Tyre Services · Unit 2b, Inverbreakie, Invergordon</p>' +
-        '<h1 class="ph-h">Every tyre on your fleet, planned before it fails</h1>' +
-        '<p class="ph-sub">We check, forecast and prove the condition of every tyre across your fleet, from HGVs and trailers to tractors and telehandlers. You see it all in one place, and we come to you before anything breaks down, however far out you are.</p>' +
-        '<div class="ph-cta"><button class="btn primary big" id="phTour">Start walkthrough</button><a class="btn big" href="#/check">Run a fleet assessment</a></div>' +
+      '<div class="ph-copy"><p class="ph-pre">Highland Tyre Services, Invergordon</p>' +
+        '<h1 class="ph-h">Your fleet\'s tyres, in sixty seconds.</h1>' +
+        '<p class="ph-sub">Give us your registrations and we\'ll show you which tyres need attention, when your tests are due, and what doing nothing would cost. Then we look after every tyre from HGVs to telehandlers, wherever in the Highlands you work.</p>' +
+        '<div class="ph-cta"><a class="btn primary big" href="#/check">Check a fleet now</a><button class="btn big" id="phTour">Start walkthrough</button></div>' +
         '<dl class="ph-figs"><div><dt>Fleet clients</dt><dd>' + D.clients.length + '</dd></div><div><dt>Vehicles looked after</dt><dd>' + D.assets.length + '</dd></div><div><dt>Tyre readings since October</dt><dd>' + n(D.totals.readings) + '</dd></div><div><dt>Jobs planned, not callouts</dt><dd>' + share + '%</dd></div></dl>' +
         '<p class="ph-mix"><span>Fleet mix</span>' + PROFILES.map(function (pf) { var c = D.assets.filter(function (x) { return pf.types.indexOf(x.type) >= 0; }).length; var nm = pf.name.charAt(1) === pf.name.charAt(1).toUpperCase() ? pf.name : pf.name.charAt(0).toLowerCase() + pf.name.slice(1); return c ? '<span class="mx"><b>' + n(c) + '</b> ' + esc(nm) + '</span>' : ''; }).filter(Boolean).join('') + '</p></div>' +
       (pin ? '<div class="ph-pin panel"><span class="php-k">' + statusWord('red', 'Caught at inspection') + '</span>' + vehicleArt(pin.type, litFor(pin.id), 190) + '<span class="php-t">' + plate(pin) + '<span>' + esc(D.clientById[pin.clientId].town) + ' · ' + esc(ISSUE[worstOf(pin.id).key].short.toLowerCase()) + '</span></span></div>' : '') +
