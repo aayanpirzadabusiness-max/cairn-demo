@@ -203,3 +203,22 @@ Rules that follow, applied to every working screen (Overview hero excepted):
 5. **Panes have a header bar** (title, one meta line, small actions) and a body. Pane bodies scroll with a slim 6 px scrollbar; the page does not.
 6. **Interactive things look interactive.** Rows, cards, chips and steppers get pointer cursor, a hover tint or border darkening and an active state, transitions on colour, border, shadow and transform only, 120 to 180 ms, none with reduced motion.
 7. **Honesty stays.** Simulated vans say so; anything HTS has not told us (response tiers, stock) is an editable example or points to Bookar.
+
+## 16. Outside design skills adopted (13 Dec 2026)
+
+Aayan asked to use the design repos from chaseai.io's list. Cloned to the session (not committed). What applies to CAIRN, an operational product, and what does not:
+
+- **Impeccable (pbakaus/impeccable)**, Operate mode. Adopted: the tool should disappear into the task; familiar controls over invented ones; tighter type scale on working screens; accent only for primary actions, selection and state; every component has default, hover, focus, active, disabled, loading and error; 150 to 250 ms motion that conveys state only; no page-load choreography on working screens. Craft floor refusals now enforced: no bar down one side of a rounded box (verdict, best van and table rows use full borders or tints), no eyebrow labels above headings, no glass as decoration, monospace only for data and measurements, sparklines only where they carry real data with values.
+- **Jury (juliobsz/skills)**: the final quality check scores screenshots blind, by a critic that never sees the code or this file, with a ranked fix list.
+- **Awesome DESIGN.md (VoltAgent)**: Linear's file confirms the direction already taken: surface ladder plus hairlines for depth, one chromatic accent, 12 px radius on cards.
+- **Not used**: Taste Skill, Hallmark, Site Clone and /awwwards target marketing websites (Persuade mode); React Bits needs React; Oil Motion, Animate, AnyMachine, Blender to Web and Blueprint are motion, 3D and Blender tools with no place in a working screen.
+
+### 16.1 Motion rules from Emil Kowalski's skills (review-animations, animate, apple-design)
+- One strong ease-out for all UI motion: `cubic-bezier(.23,1,.32,1)`; durations stay at 120 to 180 ms.
+- Buttons, chips, segments and icon buttons press to `scale(.97)`; under reduced motion they do not move.
+- Hover lifts and nudges only run on a real pointer (`@media (hover: hover) and (pointer: fine)`), so touch screens never stick mid-lift. Keyboard focus keeps its own state.
+- No `transition: all`, no entrances from `scale(0)`, and no motion on the command palette or keyboard shortcuts (used many times a day).
+
+### 16.2 Live Operations bottom strip (reference B)
+- Three figures for the rest of today sit above the map key: next job (time, client, van), miles left on real roads, and last van back against closing time.
+- They come from the same route plan as the map and refresh with it, so they always agree with the vans drawn above.
