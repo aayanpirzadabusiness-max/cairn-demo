@@ -189,3 +189,104 @@ test('control room: strip, callout assignment, layers, vans card', async () => {
     await axeScan(page, label + ' control room');
   });
 });
+
+test('route planner: continuous van days, callout inserted where the van is, earliest arrival suggested, detour rule', async () => {
+  const { srv, url } = await startServer();
+  const browser = await chromium.launch();
+  try {
+    const ctx = await browser.newContext(); await prepareContext(ctx);
+    const page = await ctx.newPage();
+    await page.goto(url + '/#/pitch');
+    const r = await page.evaluate(async () => {
+      const C = window.CAIRN; localStorage.removeItem('cairn-assign'); localStorage.removeItem('cairn-join'); C.OPS.reset();
+      await C.LEGS.load().catch(() => {});
+      const O = C.OPS.get(), call = O.openCall, S = C.OPS.suggest(call, call.dispatched);
+      const days = (OO) => OO.vans.map((v) => {
+        let t = 7 * 60, gaps = 0, jumps = 0, prev = null;
+        v.tl.segs.forEach((g) => { if (Math.abs(g.t0 - t) > 0.05 || g.t1 < g.t0 - 0.01) gaps++; t = g.t1; });
+        if (Math.abs(t - v.back) > 0.05) gaps++;
+        for (let m = 420; m <= 1080; m++) { const q = C.OPS.vanAt(v, m); if (prev && Math.hypot((q.lon - prev.lon) * 31, (q.lat - prev.lat) * 69) > 3.5) jumps++; prev = q; }
+        return { gaps, jumps };
+      });
+      const before = days(O);
+      const sorted = S.every((x, i) => !i || x.arrive >= S[i - 1].arrive - 10);
+      localStorage.setItem('cairn-assign', JSON.stringify({ [call.id]: S[0].v.id })); C.OPS.reset();
+      const O1 = C.OPS.get(), v1 = O1.vans.find((v) => v.id === S[0].v.id), cj = v1.jobs.find((j) => j.kind === 'callout');
+      const after = days(O1);
+      const sig = (L) => L.map((x) => [x.v.id, Math.round(x.arrive), Math.round(x.back), x.deferred.length, x.why].join('|')).join(' ; ');
+      const same = sig(S) === sig(C.OPS.suggest(call, call.dispatched));
+      const joins = C.data.assets.map((a) => C.OPS.joinOption(a)).filter((j) => j && !j.on);
+      localStorage.removeItem('cairn-assign'); C.OPS.reset();
+      return { before, after, sorted, same, arrive: S[0].arrive, cjStart: cj.start, back: v1.back, sBack: S[0].back, maxBack: 16 * 60 + 30,
+        joinsOk: joins.every((j) => j.add < 10 && j.back <= 16 * 60 + 30), nJoins: joins.length, others: O1.vans.filter((v) => v !== v1).every((v) => !v.jobs.some((j) => j.kind === 'callout')) };
+    });
+    r.before.concat(r.after).forEach((d) => { assert.equal(d.gaps, 0, 'timeline has no gaps or overlaps'); assert.equal(d.jumps, 0, 'vans never jump'); });
+    assert.ok(r.sorted, 'suggestions ordered by arrival');
+    assert.ok(r.same, 'suggestions read the same before and after assigning');
+    assert.ok(Math.abs(r.cjStart - r.arrive) < 0.5, 'callout arrives when the suggestion said');
+    assert.ok(Math.abs(r.back - r.sBack) < 0.5, 'van back when the suggestion said');
+    assert.ok(r.back <= r.maxBack + 0.5, 'day kept to 30 minutes after closing by moving the last stops to tomorrow');
+    assert.ok(r.joinsOk, 'joins respect the 10-minute detour and 16:30 limits');
+    assert.ok(r.others, 'callout only on the assigned van');
+    // every van count, every hour, a spread of vehicles: no gaps, no lost vehicles, arrival as promised
+    const sw = await page.evaluate(() => {
+      const C = window.CAIRN, res = { cases: 0, gaps: 0, lost: 0, late: 0, order: 0 };
+      const assets = C.data.assets.filter((a, i) => i % 37 === 0);
+      for (const nv of [1, 2, 3, 4]) {
+        C.setVans(nv);
+        for (const a of assets) {
+          const call = { id: 'T', asset: a, clientId: a.clientId, district: C.districtOf(a), problem: 'Puncture', where: 'Yard' };
+          for (let t = 420; t <= 960; t += 60) {
+            const S = C.OPS.suggest(call, t);
+            for (let i = 1; i < S.length; i++) if (S[i].arrive < S[i - 1].arrive - 10.01) res.order++;
+            for (const s of S) {
+              res.cases++;
+              const stops = s.v.baseStops.map((x) => ({ kind: x.kind, clientId: x.clientId, district: x.district, assets: x.assets }));
+              const w = C.OPS.withCallout(stops, call, t);
+              let tt = 420, home = true, bad = 0;
+              w.segs.forEach((g) => { const idle = g.t0 > tt + 0.05 && home && g.from === 'BASE'; if ((Math.abs(g.t0 - tt) > 0.05 && !idle) || g.t1 < g.t0 - 0.01) bad++; tt = g.t1; home = g.type === 'drive' && g.to === 'BASE' && g.f1 === 1; });
+              if (bad || Math.abs(tt - w.back) > 0.05) res.gaps++;
+              const nIn = stops.reduce((n, x) => n + x.assets.length, 0), nOut = w.stops.filter((x) => x.kind !== 'callout').concat(w.deferred).reduce((n, x) => n + x.assets.length, 0);
+              if (nOut + (w.alsoDue ? 1 : 0) !== nIn) res.lost++;
+              const cs = w.stops.find((x) => x.kind === 'callout'); if (!cs || Math.abs(cs.start - s.arrive) > 0.5 || s.arrive < t - 0.01) res.late++;
+            }
+          }
+        }
+      }
+      C.setVans(3);
+      return res;
+    });
+    assert.ok(sw.cases > 500, 'enough planner cases checked');
+    assert.deepEqual({ gaps: sw.gaps, lost: sw.lost, late: sw.late, order: sw.order }, { gaps: 0, lost: 0, late: 0, order: 0 }, 'planner holds for every van count and hour');
+  } finally { await browser.close(); srv.close(); }
+});
+
+test('offline: after one visit the demo, road legs and signal data open with no network', async () => {
+  const { srv, url } = await startServer();
+  const browser = await chromium.launch();
+  try {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    const errors = [];
+    const page = await ctx.newPage();
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.goto(url + '/#/pitch');
+    const cached = await page.evaluate(async () => {
+      await navigator.serviceWorker.ready;
+      for (let i = 0; i < 50; i++) {
+        const keys = await caches.keys();
+        for (const k of keys) { const c = await caches.open(k); if (await c.match('./data/legs.json') && await c.match('./data/signal.json')) return true; }
+        await new Promise((r) => setTimeout(r, 200));
+      }
+      return false;
+    });
+    assert.ok(cached, 'road legs and signal data are cached on the first visit');
+    await ctx.setOffline(true);
+    await page.goto(url + '/#/map');
+    await page.waitForSelector('#crStrip');
+    const ok = await page.evaluate(async () => { const C = window.CAIRN; await C.LEGS.load(); return { legs: C.LEGS.ready, path: !!C.OPS.path(C.OPS.get().vans[0]), online: navigator.onLine }; });
+    assert.equal(ok.online, false, 'browser is offline');
+    assert.ok(ok.legs && ok.path, 'van routes draw from cached road legs');
+    assert.deepEqual(errors, [], 'no page errors offline');
+    await ctx.close();
+  } finally { await browser.close(); srv.close(); }
+});
