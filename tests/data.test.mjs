@@ -66,3 +66,14 @@ test('no API keys or live DVSA calls in the page', () => {
   assert.ok(!/x-api-key|apikey=|api_key/i.test(html));
   assert.ok(!/history\.mot\.api\.gov\.uk|beta\.check-mot/i.test(html));
 });
+
+test('only services HTS offers: no retreads, regrooving or casing trade; old tyres go for recycling; cars are in the mix', () => {
+  const text = JSON.stringify(D);
+  assert.ok(!/retread|regroov/i.test(text), 'retread or regroove in the data');
+  for (const t of D.tyres.filter((x) => x.status === 'removed')) assert.match(t.casing, /recycling/);
+  const cars = D.assets.filter((a) => a.type === 'car');
+  assert.ok(cars.length >= 3, 'cars in the fleet mix');
+  for (const a of cars) for (const id of a.tyreIds) assert.equal(D.tyreById[id].legalMm, 1.6);
+  const page = html.replace(/<style[\s\S]*?<\/style>/g, '');
+  assert.ok(!/retread|regroov/i.test(page), 'retread or regroove in the page');
+});

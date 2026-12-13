@@ -394,3 +394,62 @@ test('interaction: buttons lift under a mouse and sink on press, touch gets no l
     await touch.close();
   } finally { await browser.close(); srv.close(); }
 });
+
+test('HTS-only flows: driver report reaches Callout Dispatch, fleet approves changes, laser alignment only on cars and vans, pressure source on the tablet', async () => {
+  const { srv, url } = await startServer();
+  const browser = await chromium.launch();
+  try {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    await prepareContext(ctx);
+    const page = await ctx.newPage(); const errors = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    page.on('console', (m) => { if (m.type() === 'error' && isRealError(m.text())) errors.push(m.text()); });
+    // driver report from the portal
+    await page.goto(url + '/#/portal'); await page.waitForSelector('#ptDriver');
+    await page.click('#ptDriver');
+    const veh = await page.$eval('#drvVeh', (s) => s.options[1].value); await page.selectOption('#drvVeh', veh);
+    await page.click('[data-dpb="Tyre blown"]'); await page.click('[data-dsafe="unsafe"]');
+    await page.fill('#drvName', 'Test Driver'); await page.fill('#drvWhere', 'A9 lay-by north of Alness');
+    await page.click('#drvForm button[type="submit"]');
+    await page.waitForSelector('.dx-rep');
+    assert.match(await page.textContent('.dx-rep'), /Test Driver.*A9 lay-by/);
+    assert.equal(await page.$eval('#trAsset', (s) => s.value), veh, 'reported vehicle selected');
+    assert.equal(await page.getAttribute('[data-pb="Tyre blown"]', 'aria-pressed'), 'true');
+    assert.equal(await page.getAttribute('[data-where="unsafe"]', 'aria-pressed'), 'true');
+    // approval in the portal, kept after reload, undone
+    await page.goto(url + '/#/portal?c=C001'); await page.waitForSelector('.pt-cost');
+    if (await page.$('#ptApproveGo')) {
+      await page.click('#ptApproveGo'); await page.waitForSelector('#ptUnapprove');
+      assert.match(await page.textContent('#ptApprove'), /Job drafted in Bookar/);
+      await page.reload(); await page.waitForSelector('#ptUnapprove');
+      await page.click('#ptUnapprove'); await page.waitForSelector('#ptApproveGo');
+    }
+    // no service HTS does not offer, on any screen
+    for (const r of ['#/pitch', '#/check', '#/portal', '#/savings', '#/register', '#/map', '#/inspect', '#/triage', '#/dashboard']) {
+      await page.goto(url + '/' + r); await page.waitForTimeout(600);
+      const txt = await page.evaluate(() => document.body.innerText);
+      assert.ok(!/retread|regroov/i.test(txt), r + ' mentions retreads or regrooving');
+    }
+    // laser alignment offered only for cars and vans
+    const bad = await page.evaluate(() => {
+      const D = window.CAIRN.data; const out = [];
+      for (const a of D.assets) { if (a.cls === 'LCV') continue; const h = window.CAIRN.alignOffer ? window.CAIRN.alignOffer(a) : ''; if (/Laser/.test(h)) out.push(a.ident); }
+      return out;
+    });
+    assert.deepEqual(bad, []);
+    await page.goto(url + '/#/dashboard'); await page.waitForTimeout(800);
+    const dash = await page.evaluate(() => document.body.innerText);
+    assert.ok(!/Retread/.test(dash));
+    assert.ok(/Laser alignment with new tyres/.test(dash), 'alignment upsell listed');
+    assert.ok(!/\b0 tyres due|within over|NaN|undefined/.test(dash), 'extra work wording');
+    // tablet: pressure read by gauge or TPMS
+    await page.goto(url + '/#/inspect'); await page.waitForSelector('#tbStart'); await page.click('#tbStart');
+    const nCk = await page.$$eval('[data-ck]', (x) => x.length);
+    for (let i = 0; i < nCk; i++) await page.click(`[data-ck="${i}"]`);
+    await page.click('#tbSafeGo'); await page.waitForSelector('[data-src="tpms"]');
+    await page.click('[data-src="tpms"]');
+    assert.equal(await page.getAttribute('[data-src="tpms"]', 'aria-pressed'), 'true');
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  } finally { await browser.close(); srv.close(); }
+});

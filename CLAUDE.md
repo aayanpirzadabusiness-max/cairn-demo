@@ -33,7 +33,7 @@ These names match the summary PDF already sent to HTS (`docs/HTS fleet tyre syst
 7. **Callout triage:** out-of-hours call in (vehicle, location, problem), recommendation "go now" or "first thing in the morning" with the reason. Fixed safety rules always override.
 
 **C. To track the business**
-8. **Business dashboard:** planned against emergency jobs, miles per job, extra work raised, income from fleet clients, and a list of extra work spotted (alignment, eco tyres, retreads, farm tyre pressure advice).
+8. **Business dashboard:** planned against emergency jobs, miles per job, extra work raised, income from fleet clients, and a list of extra work spotted, only services HTS offers (laser alignment for cars and vans, eco tyres, farm tyre advice).
 
 ## The bar: revolutionary, commercial grade (read before every section)
 This must be far beyond a dashboard demo (including our earlier SENTINEL demo). Nothing generic. Every section must earn its place with something a fleet manager has not seen from a tyre supplier. Build these signature features into the sections named:
@@ -44,7 +44,7 @@ This must be far beyond a dashboard demo (including our earlier SENTINEL demo). 
 4. **Highland-aware risk (everywhere).** Risk weighs how far out a vehicle is (drive time from Invergordon), so a worn tyre on a farm two hours away outranks one in town. National platforms do not do this; make it visible and explained.
 5. **Verifiable compliance report (Client portal).** Monthly report PDF carries a QR code and record fingerprint (hash chain). Scanning it opens a "verify this report" view that proves the records have not been altered. Wording: "aligned with DVSA guidance".
 6. **Cost of doing nothing (Client portal, Savings calculator).** A clear "£ at risk this month" per client from overdue or near-limit tyres, with every assumption shown and editable.
-7. **Tyre passport (Client portal).** Each tyre's life from fitting to inspection, regroove, retread or disposal, with retread and fuel savings shown as editable assumptions, not claims.
+7. **Tyre passport (Client portal).** Each tyre's life from fitting to inspection and recycling (HTS collects old tyres for recycling; it does not advertise regrooving or retreads), with fuel savings shown as editable assumptions, not claims.
 8. **Presenter mode (Pitch home).** A five-minute guided story for a sales meeting that steps through the sections using one sample prospect, with a clean full-screen view for a laptop or TV.
 9. **Field mode (Fleet inspection).** Works fully offline, one-handed, gloves on, big targets, high contrast for daylight; visible sync queue.
 
@@ -106,6 +106,7 @@ Process per screen: skills → DESIGN.md check → build → screenshots → des
 - Plain JavaScript, no build step. No API keys in the page.
 
 ## Not in scope
+- Only what HTS offers (13 Dec 2026 research of highlandtyreservices.com): no retreads, regrooving or casing management, no HGV laser alignment (their alignment is cars and vans, 2 or 4 wheel). Uneven wear on heavier vehicles is flagged as an alignment check for the operator.
 - No "snap the clipboard" or paper-sheet reading: HTS already records inspections digitally in Bookar.
 - Readings should come from Bookar where possible (export or API, to be confirmed). The CAIRN inspection screen is for fleet-specific extras (axle diagram, 3-point tread, tyre age, re-torque follow-up), not a duplicate of Bookar's health check.
 

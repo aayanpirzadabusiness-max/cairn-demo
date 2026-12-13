@@ -229,3 +229,11 @@ Aayan asked to use the design repos from chaseai.io's list. Cloned to the sessio
 - **Things you only read do not lift.** The Live Operations figures and KPI tiles stay still; their numbers open the working when tapped.
 - **Pointing at a van card on Callout Dispatch draws that van's road to the callout** and dims the others; keyboard focus does the same.
 - **Declutter rules:** one plain context line under each page title; "sample data" lives once, in the top-bar status capsule (merged with online/offline); notes repeated in every column move into the row label; the Fleet Assessment explainer hides once results show; secondary detail lives in the "tap any number" sheet, not under the number.
+
+## 18. Only what HTS offers (13 Dec 2026)
+Source: highlandtyreservices.com (home, fleet, 24/7, mobile, alignment, agricultural pages and the fleet plan article).
+- **Removed:** retreads, regrooving and casing management (not advertised by HTS). Old tyres are "collected and sent for responsible recycling", HTS's own words, in the passport, savings plans and monthly report.
+- **Laser alignment is a car and van service** (2 wheel; 4 wheel for all-wheel drive). It is offered for uneven wear and when new tyres go on. On HGVs and trailers CAIRN flags "alignment check needed" for the operator instead.
+- **Cars added** as an asset type (HTS fits cars): a few pool cars in council, aquaculture and rural fleets.
+- **Added through HTS's existing tools:** drivers report a tyre problem from the Fleet Portal straight onto the 24/7 callout line; fleets approve planned changes (job drafted in Bookar); inspection photos live in Bookar and are referenced on every passport entry; pressure can be read by gauge or TPMS sensor (HTS's fleet plan mentions both); front/rear rotation is suggested on cars and vans when wear differs by 2 mm or more; the monthly report counts old tyres sent for recycling.
+- **Not added** until Steven confirms: breakdown cover outside the Highlands, wheel balancing, any service not on the website.
