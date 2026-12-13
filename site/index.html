@@ -935,9 +935,10 @@ svg:has(.ad-tyre:hover) .ad-tyre:not(:hover):not(.is-sel) { opacity: .62; }
 .ph-stage { position: absolute; inset: 0; }
 .ph-stage img, .ph-stage svg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 60% 45%; }
 .ph-stage svg { overflow: visible; }
-.ph-stage::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--bg) 0%, color-mix(in oklab, var(--bg) 88%, transparent) 30%, color-mix(in oklab, var(--bg) 55%, transparent) 46%, transparent 62%), linear-gradient(0deg, var(--bg) 0%, transparent 18%); pointer-events: none; }
+.ph-stage::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--bg) 0%, color-mix(in oklab, var(--bg) 82%, transparent) 30%, transparent 62%), linear-gradient(0deg, var(--bg) 0%, transparent 22%); pointer-events: none; }
 @media (max-width: 1100px) { .ph-stage::after { background: linear-gradient(0deg, var(--bg) 0%, color-mix(in oklab, var(--bg) 88%, transparent) 55%, color-mix(in oklab, var(--bg) 72%, transparent) 100%); } .ph-stage svg { opacity: .55; } }
 .ph-stage .hd-off { opacity: 0 !important; filter: none !important; }
+:root[data-theme="light"] .ph-stage img { filter: invert(.92) hue-rotate(180deg) saturate(.6) brightness(1.05); }
 .hd-routes polyline { fill: none; stroke: #9BEBFF; stroke-width: 5; stroke-linejoin: round; stroke-linecap: round; filter: drop-shadow(0 0 10px #46C8E2); opacity: .9; }
 .hd-dots circle { opacity: .9; }
 .hd-green { fill: #45D18C; opacity: .45 !important; } .hd-amber { fill: #F6B23C; } .hd-red { fill: #FF6E61; filter: drop-shadow(0 0 8px #FF6E61); }
@@ -4574,11 +4575,11 @@ VIEWS.dashboard = function (el) {
 /* ======================================================================
    VIEW: Pitch home + presenter mode
    ====================================================================== */
-/* the relief is drawn per theme (night and daylight renders), never colour-inverted */
+/* one relief image; the light theme shows it through a filter (see .ph-stage img) */
 function heroRelief() {
   var im = $('#phImg'); if (!im) return;
   var light = document.documentElement.getAttribute('data-theme') === 'light';
-  lazyImage(light ? 'img/relief-light.webp' : 'img/relief.webp').then(function (u) { if (im.isConnected) { im.src = u; im.classList.add('on'); } }).catch(function () {});
+  lazyImage('img/relief.webp').then(function (u) { if (im.isConnected) { im.src = u; im.classList.add('on'); } }).catch(function () {});
 }
 function heroXY(lon, lat) {
   var H = window.CAIRN_HERO, n = 256, lr = lat * Math.PI / 180;

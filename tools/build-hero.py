@@ -3,7 +3,7 @@
 Same extent as before (zoom-8 world pixels x0..x0+w/s, y0..y0+h/s from tile 122/75), now drawn at
 3 output pixels per zoom-8 pixel from zoom-10 elevation where we have it (the operating region) and
 zoom-8 elsewhere, lit from three directions, with the OpenStreetMap coastline and lochs.
-Writes site/img/relief.webp (night) and site/img/relief-light.webp (daylight).
+Writes site/img/relief.webp; the light theme shows it through a CSS filter, the look HTS has already seen.
 Usage: python3 tools/build-hero.py
 """
 import json, math, os
@@ -100,5 +100,6 @@ def render(pal, path):
     im.save(path, 'WEBP', quality=84, method=6)
     print(path, im.size, os.path.getsize(path) // 1024, 'KB', flush=True)
 
-render({'c': [(206, 216, 208), (240, 242, 238), (214, 228, 232), (196, 214, 222), (110, 140, 150)], 'dark': 0.5, 'spec': 0.10}, 'site/img/relief-light.webp')
-render({'c': [(16, 40, 48), (52, 78, 86), (8, 22, 28), (5, 14, 18), (60, 120, 136)], 'dark': 0.18, 'spec': 0.22}, 'site/img/relief.webp')
+# render({'c': [(206, 216, 208), (240, 242, 238), (214, 228, 232), (196, 214, 222), (110, 140, 150)], 'dark': 0.5, 'spec': 0.10}, 'site/img/relief-light.webp')
+# night palette matched to the original hero; the daylight theme shows this same image through the page's light filter
+render({'c': [(6, 30, 38), (58, 112, 126), (4, 12, 15), (3, 10, 12), (40, 100, 115)], 'dark': 0.2, 'spec': 0.2}, 'site/img/relief.webp')

@@ -3,7 +3,7 @@
    street-level packs are cached as each area is viewed. */
 const CACHE = 'cairn-v5';
 // Map packs beyond the overview are cached as each area is first viewed, so revisited areas open offline.
-const CORE = ['./', './index.html', './manifest.json', './img/relief.webp', './img/relief-light.webp', './data/map/index.json'].concat(['./data/glyphs.json']);
+const CORE = ['./', './index.html', './manifest.json', './img/relief.webp', './data/map/index.json'].concat(['./data/glyphs.json']);
 const LIB = ['https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js', 'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE).then(() => Promise.all(LIB.map((u) => fetch(u, { mode: 'cors' }).then((r) => r.ok && c.put(u, r)).catch(() => {}))))).then(() => self.skipWaiting()));
