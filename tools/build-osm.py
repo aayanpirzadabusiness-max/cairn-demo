@@ -10,7 +10,9 @@ Output: tools/data/build/osm/*.geojson, and land.geojson / sea.geojson rebuilt f
   steep     stretches of road climbing 9% or more, estimated from the elevation data
   water, water-big, rivers, streams, landuse (industrial, commercial, retail), buildings,
   places (towns to hamlets), estates (named industrial and business estates)
-Usage: python3 tools/build-osm.py
+Usage: python3 tools/build-osm.py                 (extract and finish in one go)
+       python3 tools/build-osm.py --extract-only  (stage 1: pbf -> osm/*.geojson + coastline.geojson)
+       python3 tools/build-osm.py --from-geojson  (stage 2: land/sea and steep climbs from stage 1 output)
 """
 import json, math, os, sys
 import numpy as np
@@ -19,7 +21,10 @@ from shapely.geometry import shape, box, mapping, Point, LineString
 from shapely.ops import unary_union, polygonize, linemerge
 from shapely.validation import make_valid
 
-PBF = sys.argv[1] if len(sys.argv) > 1 else 'tools/data/osm/scotland-latest.osm.pbf'
+ARGS = [a for a in sys.argv[1:] if not a.startswith('--')]
+EXTRACT_ONLY = '--extract-only' in sys.argv
+FROM_GEOJSON = '--from-geojson' in sys.argv
+PBF = ARGS[0] if ARGS else 'tools/data/osm/scotland-latest.osm.pbf'
 OUT_SUFFIX = os.environ.get('OSM_OUT', '')
 B = 'tools/data/build'
 OUT = B + '/osm' + OUT_SUFFIX
@@ -95,14 +100,22 @@ class H(osmium.SimpleHandler):
             rp = s.representative_point()
             self.estates.append({'type': 'Feature', 'properties': {'name': nm}, 'geometry': {'type': 'Point', 'coordinates': [round(rp.x, 6), round(rp.y, 6)]}})
 
-h = H()
-print('reading', PBF, flush=True)
-h.apply_file(PBF, locations=True, idx='flex_mem')
 def dump(name, feats): json.dump({'type': 'FeatureCollection', 'features': feats}, open(f'{OUT}/{name}.geojson', 'w')); print(name, len(feats), flush=True)
-for t in (1, 2, 3, 4): dump(f'roads-t{t}', h.roads[t])
-dump('rivers', h.rivers); dump('streams', h.streams)
-dump('water', [f for f, a in h.water]); dump('water-big', [f for f, a in h.water if a > 0.4])
-dump('landuse', h.landuse); dump('buildings', h.buildings); dump('places', h.places); dump('estates', h.estates)
+if FROM_GEOJSON:
+    class Loaded: pass
+    h = Loaded()
+    h.roads = {t: json.load(open(f'{OUT}/roads-t{t}.geojson'))['features'] for t in (1, 2, 3, 4)}
+    h.coast = [f['geometry']['coordinates'] for f in json.load(open(f'{OUT}/coastline.geojson'))['features']]
+else:
+    h = H()
+    print('reading', PBF, flush=True)
+    h.apply_file(PBF, locations=True, idx='flex_mem')
+    for t in (1, 2, 3, 4): dump(f'roads-t{t}', h.roads[t])
+    dump('rivers', h.rivers); dump('streams', h.streams)
+    dump('water', [f for f, a in h.water]); dump('water-big', [f for f, a in h.water if a > 0.4])
+    dump('landuse', h.landuse); dump('buildings', h.buildings); dump('places', h.places); dump('estates', h.estates)
+    dump('coastline', [{'type': 'Feature', 'properties': {}, 'geometry': {'type': 'LineString', 'coordinates': [[round(x, 6), round(y, 6)] for x, y in c]}} for c in h.coast])
+    if EXTRACT_ONLY: sys.exit(0)
 
 # ---------- land and sea from the OSM coastline ----------
 d = np.load(B + '/steep.npz'); HZ, hx0, hy0, hz = d['h'], int(d['x0']), int(d['y0']), int(d['z'])
