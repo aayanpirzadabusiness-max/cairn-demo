@@ -4217,11 +4217,17 @@ function exportClients(list) {
     rowsOut.push([c.name, c.segmentLabel, c.town, c.district, c.zoneName, DRIVE.districts[c.districtKey] ? driveTxt(c.districtKey) : '', c.assetIds.length, cnt.red, cnt.amber, cnt.green, W[clientLevel(c)], top ? ISSUE[top.f.key].short : 'All clear', last ? last.date : '', last ? last.bookar : '']);
   });
   var csv = '\ufeff' + rowsOut.map(function (r) { return r.map(cell).join(','); }).join('\r\n');
-  var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
-  a.download = 'CAIRN clients ' + D.meta.today + ' sample data.csv'; document.body.appendChild(a); a.click();
-  setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  var name = 'CAIRN clients ' + D.meta.today + ' sample data.csv';
+  var plain = function () {
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    a.download = name; document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  };
+  /* inside the Claude artifact viewer a page may only hand over a file through its downloads capability */
+  if (DL_CAP) DL_CAP.then(function (dl) { if (dl) return dl.save({ filename: name, data: csv }); plain(); }).catch(function () {}); else plain();
   return list.length;
 }
+var DL_CAP = null; try { if (window.claude && typeof window.claude.use === 'function') DL_CAP = window.claude.use('downloads'); } catch { DL_CAP = null; }
 VIEWS.register = function (el, q) {
   registerActionWhys();
   var red = FACTS.redAssets;
