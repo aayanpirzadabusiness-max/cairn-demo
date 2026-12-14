@@ -453,3 +453,62 @@ test('HTS-only flows: driver report reaches Callout Dispatch, fleet approves cha
     await ctx.close();
   } finally { await browser.close(); srv.close(); }
 });
+
+test('motion and controls: count-up ends on the exact figure, charts switch, filters and export work, palette runs actions', async () => {
+  await withPage(async (page, url, label) => {
+    // lead figure: the page text is exact at every moment; the rolling copy is drawn and then removed
+    await page.goto(url + '/#/dashboard');
+    const lead = page.locator('.kpis > .kpi:first-child .kpi-v');
+    const t0 = (await lead.innerText()).trim();
+    await page.waitForTimeout(1200);
+    assert.equal((await lead.innerText()).trim(), t0, label + ' lead figure unchanged by the count-up');
+    assert.equal(await page.$$eval('.is-counting', (x) => x.length), 0, label + ' count-up finished');
+    // weekly chart: three measures, the same ten weeks
+    const weeks = await page.$$eval('#dbJobs .dbc-col', (x) => x.length);
+    for (const m of ['share', 'clients', 'jobs']) {
+      await page.click(`[data-dbm="${m}"]`);
+      assert.equal(await page.getAttribute(`[data-dbm="${m}"]`, 'aria-pressed'), 'true');
+      assert.equal(await page.$$eval('#dbJobs .dbc-col', (x) => x.length), weeks);
+    }
+    // crosshair from the keyboard
+    await page.focus('#dbJobs'); await page.keyboard.press('Home');
+    assert.match(await page.textContent('#dbJobsTip'), /Week of/);
+    assert.equal(await page.$$eval('#dbJobs .dbc-col.is-hot', (x) => x.length), 1);
+    // extra-work cards open
+    const sum = page.locator('.up-more2 summary').first();
+    if (await sum.count()) { await sum.click(); assert.equal(await page.$eval('.up-more2', (d) => d.open), true); }
+    // Callout Dispatch: the filter and the table agree
+    await page.goto(url + '/#/triage'); await page.waitForSelector('#dxRecent tr');
+    const all = await page.$$eval('#dxRecent tr', (x) => x.length);
+    await page.click('[data-cof="ooh"]'); const ooh = await page.$$eval('#dxRecent tr', (x) => x.length);
+    await page.click('[data-cof="day"]'); const day = await page.$$eval('#dxRecent tr', (x) => x.length);
+    assert.equal(ooh + day, all, label + ' out of hours plus working hours is every callout');
+    assert.equal(await page.$$eval('#dxRecent tr', (r) => r.every((x) => /Working hours/.test(x.textContent))), true);
+    assert.ok(await page.$$eval('.dx-tl-mark', (x) => x.length) > 0, 'callout strip drawn');
+    // Fleet Assessment: tyre watch filter and open all
+    await page.goto(url + '/#/check'); await page.click('#ckRun'); await page.waitForSelector('#ckOpenAll', { timeout: 8000 });
+    const total = await page.$$eval('.ck-row', (x) => x.length);
+    const hi = await page.$$eval('.ck-row[data-w="red"]', (x) => x.length);
+    await page.click('[data-ckf="red"]');
+    assert.equal(await page.$$eval('.ck-row:not([hidden])', (x) => x.length), hi);
+    await page.click('#ckOpenAll');
+    assert.equal(await page.$$eval('.ck-row:not([hidden])[aria-expanded="true"]', (x) => x.length), hi);
+    await page.click('[data-ckf="all"]');
+    assert.equal(await page.$$eval('.ck-row:not([hidden])', (x) => x.length), total);
+    // Clients: status counts add up, the filter narrows the table, export downloads that list
+    await page.goto(url + '/#/register'); await page.waitForSelector('#clientRows .crow');
+    const counts = await page.$$eval('[data-st] span', (x) => x.map((s) => +s.textContent));
+    assert.equal(counts[1] + counts[2] + counts[3], counts[0], label + ' status counts add up');
+    await page.click('[data-st="red"]');
+    assert.equal(await page.$$eval('#clientRows .crow', (x) => x.length), counts[1]);
+    const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#clExport')]);
+    assert.match(dl.suggestedFilename(), /^CAIRN clients .*\.csv$/);
+    await page.click('[data-st="all"]');
+    // palette: actions run
+    await page.keyboard.press('Control+k'); await page.waitForSelector('#palette[open]');
+    await page.fill('#paletteInput', 'night'); await page.keyboard.press('Enter');
+    const th = await page.evaluate(() => document.documentElement.getAttribute('data-theme'));
+    assert.notEqual(th, 'light', label + ' theme switched from the palette');
+    await page.evaluate(() => document.querySelector('#themeBtn').click());
+  });
+});

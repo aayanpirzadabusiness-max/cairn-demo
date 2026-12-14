@@ -237,3 +237,23 @@ Source: highlandtyreservices.com (home, fleet, 24/7, mobile, alignment, agricult
 - **Cars added** as an asset type (HTS fits cars): a few pool cars in council, aquaculture and rural fleets.
 - **Added through HTS's existing tools:** drivers report a tyre problem from the Fleet Portal straight onto the 24/7 callout line; fleets approve planned changes (job drafted in Bookar); inspection photos live in Bookar and are referenced on every passport entry; pressure can be read by gauge or TPMS sensor (HTS's fleet plan mentions both); front/rear rotation is suggested on cars and vans when wear differs by 2 mm or more; the monthly report counts old tyres sent for recycling.
 - **Not added** until Steven confirms: breakdown cover outside the Highlands, wheel balancing, any service not on the website.
+
+## 19. Motion system and the Softr-parity layer (14 Dec 2026)
+
+Brought in from the Softr build of CAIRN (screen recording, 14 Dec), on top of the Lovable copy in CAIRN-HTS `public/cairn/`.
+
+**Motion rules.** Controls answer in 120 to 180 ms with `cubic-bezier(.2,0,0,1)` (`--ease-ctl`); panels and lists settle in 260 to 340 ms with `cubic-bezier(.16,1,.3,1)` (`--ease-settle`), never overshooting. Only transform, opacity, clip-path and stroke-dashoffset animate. Under reduced motion every movement stops; the count-up is skipped.
+- Lead figure (first KPI of each workspace) counts up once when the section opens. The page text is always the exact figure: the rolling digits are a CSS `::after` copy drawn over it (`.is-counting`), so copy, screen readers and the figure tests never read an in-between value.
+- Chart bars, the ring and small bars draw in once; sections settle in with a 45 ms stagger capped at the third item.
+- Segmented switches share one highlight (`.seg-ind`) that slides between options with clip-path.
+- The "Sample data" tag carries a green dot with a slow pulse. Wording stays "Sample data", never "live".
+
+**Performance & Analytics.** Lead card holds a planned-against-callouts ring; Miles per vehicle served has paired bars; Jobs by week switches between Jobs, Planned share and Clients signed, with gridlines, "This week" marked and a crosshair tooltip (pointer or arrow keys); Extra work spotted is one card per kind of work with the vehicle outline, the count, the value and "Show the other N".
+
+**Callout Dispatch.** Incident form steps numbered 1 to 6; Recent callouts has an All / Out of hours / Working hours filter and a strip of the last four weeks (two on a phone): filled dots for working hours, rings for out of hours.
+
+**Fleet Assessment.** Above the vehicle table: a risk bar by tyre watch, a High / Medium / Low filter with counts, and Open all / Close all.
+
+**Clients.** Status filter (All, Act now, To plan, All clear, with counts) working with the sector and search filters; "Export list" downloads the clients on screen as a CSV file.
+
+**Command palette.** Actions as well as places: switch night and daylight, export the client list, generate a client proposal, save the savings scenario, start the walkthrough, run a fleet check.
