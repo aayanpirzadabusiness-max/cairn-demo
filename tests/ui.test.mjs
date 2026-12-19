@@ -512,3 +512,35 @@ test('motion and controls: count-up ends on the exact figure, charts switch, fil
     await page.evaluate(() => document.querySelector('#themeBtn').click());
   });
 });
+
+test('phones: no section is wider than the screen (a wide table zooms the page out and hides the tab bar), and label changes keep button widths', async () => {
+  const { srv, url } = await startServer();
+  const browser = await chromium.launch();
+  try {
+    for (const width of [375, 390]) {
+      const ctx = await browser.newContext({ viewport: { width, height: 844 }, isMobile: true, hasTouch: true });
+      await prepareContext(ctx);
+      const page = await ctx.newPage();
+      for (const r of ['pitch', 'check', 'portal', 'portal?report=1', 'savings', 'register', 'map', 'inspect', 'triage', 'dashboard']) {
+        await page.goto(`${url}/#/${r}`); await page.waitForTimeout(900);
+        const w = await page.evaluate(() => ({ doc: document.documentElement.scrollWidth, bar: document.querySelector('#tabbar').getBoundingClientRect().bottom, vh: innerHeight }));
+        assert.ok(w.doc <= width, `${r} at ${width}px is ${w.doc}px wide`);
+        assert.ok(w.bar <= w.vh + 1, `${r} at ${width}px: tab bar sits below the screen`);
+      }
+      await ctx.close();
+    }
+    // Save scenario and Export list swap their label without changing width, so the buttons beside them stay put
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } }); await prepareContext(ctx);
+    const page = await ctx.newPage();
+    for (const [r, id] of [['savings', '#svSave'], ['register', '#clExport']]) {
+      await page.goto(`${url}/#/${r}`); await page.waitForTimeout(900);
+      const before = await page.locator(id).evaluate((b) => b.getBoundingClientRect().width);
+      if (id === '#clExport') await Promise.all([page.waitForEvent('download'), page.click(id)]); else await page.click(id);
+      await page.waitForTimeout(150);
+      const after = await page.locator(id).evaluate((b) => ({ w: b.getBoundingClientRect().width, done: b.classList.contains('is-done'), name: b.innerText.trim() }));
+      assert.ok(after.done, `${id} shows its done state`);
+      assert.equal(Math.round(after.w), Math.round(before), `${id} keeps its width when the label changes`);
+    }
+    await ctx.close();
+  } finally { await browser.close(); srv.close(); }
+});

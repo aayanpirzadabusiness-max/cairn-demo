@@ -6,3 +6,4 @@ tools/data/osm/
 tools/data/build/
 tools/data/legs-raw.json
 tools/_*.mjs
+out/
