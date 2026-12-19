@@ -544,3 +544,26 @@ test('phones: no section is wider than the screen (a wide table zooms the page o
     await ctx.close();
   } finally { await browser.close(); srv.close(); }
 });
+
+test('motion: entrances play on the first visit to a section only, never on a re-render, a revisit or a keyboard jump', async () => {
+  const { srv, url } = await startServer();
+  const browser = await chromium.launch();
+  try {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } }); await prepareContext(ctx);
+    const page = await ctx.newPage();
+    const running = () => page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running' && /^(view-in|rise-in|settle-in|draw-|fade-in|ph-rise)/.test(a.animationName || '')).length);
+    await page.goto(`${url}/#/pitch`); await page.waitForTimeout(1800);
+    await page.click('.navlink[data-sec="savings"]'); await page.waitForTimeout(60);
+    assert.ok(await running() > 0, 'first visit to Savings plays its entrance');
+    await page.waitForTimeout(1800);
+    assert.ok(!(await page.locator('#view').getAttribute('class')).includes('enter'), 'the entrance class comes off once it has played');
+    await page.locator('[data-from], .sv-vc button').first().click(); await page.waitForTimeout(60);
+    assert.equal(await running(), 0, 'editing the fleet re-renders without replaying the entrance');
+    await page.click('.navlink[data-sec="register"]'); await page.waitForTimeout(1800);
+    await page.click('.navlink[data-sec="savings"]'); await page.waitForTimeout(60);
+    assert.equal(await running(), 0, 'a revisit opens instantly');
+    await page.keyboard.press('9'); await page.waitForTimeout(60);
+    assert.equal(await running(), 0, 'a keyboard jump opens instantly');
+    await ctx.close();
+  } finally { await browser.close(); srv.close(); }
+});
