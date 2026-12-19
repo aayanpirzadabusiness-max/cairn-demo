@@ -231,8 +231,9 @@ main.stage .view { animation: none; transform: none; max-width: none; }
   .tab svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
   .tab[aria-current="page"], .tab[aria-expanded="true"] { color: var(--accent); }
   .sheet-backdrop[data-open="true"] { display: block; position: fixed; inset: 0; z-index: 46; background: rgba(2,8,10,.55); }
-  .more-sheet { display: block; position: fixed; z-index: 47; left: 0; right: 0; bottom: 0; max-height: 82dvh; overflow-y: auto; padding: 10px 16px calc(var(--tab-h) + 16px + env(safe-area-inset-bottom, 0px)); background: var(--panel-solid); border-top: 1px solid var(--hair-strong); border-radius: 18px 18px 0 0; box-shadow: var(--e-2); transform: translateY(105%); transition: transform 220ms var(--ease-out); visibility: hidden; }
-  .more-sheet[data-open="true"] { transform: none; visibility: visible; }
+  .more-sheet { display: block; position: fixed; z-index: 47; left: 0; right: 0; bottom: 0; max-height: 82dvh; overflow-y: auto; padding: 10px 16px calc(var(--tab-h) + 16px + env(safe-area-inset-bottom, 0px)); background: var(--panel-solid); border-top: 1px solid var(--hair-strong); border-radius: 18px 18px 0 0; box-shadow: var(--e-2); transform: translateY(105%); transition: transform 220ms var(--ease-out), visibility 0s linear 220ms; visibility: hidden; pointer-events: none; }
+  .more-sheet[data-open="true"] { transform: none; visibility: visible; pointer-events: auto; transition: transform 220ms var(--ease-out), visibility 0s; }
+  @media (prefers-reduced-motion: reduce) { .more-sheet, .more-sheet[data-open="true"] { transition: none !important; } }
   .ms-grip { width: 40px; height: 4px; border-radius: 2px; background: var(--hair-strong); margin: 4px auto 10px; }
   .more-sheet .nav-grp { padding: 14px 6px 6px; }
   .more-sheet .navlink { height: 50px; font-size: var(--fs-15); }
@@ -3279,7 +3280,7 @@ function tyreAgeYears(t) { return (TODAY - (U.day(t.dotYear + '-01-01') + (t.dot
 function lastReading(t) { return t.readings.length ? t.readings[t.readings.length - 1] : null; }
 var ISSUE = {
   steer10:   { level: 'red',   rank: 1, title: 'Over 10 years old on a front steer axle', short: 'Steer tyre over 10 years', d: 'Banned on HGV front steered axles. Replace before the next run.' },
-  legal:     { level: 'red',   rank: 2, title: 'Within 0.5 mm of the legal tread limit', short: 'Near legal limit', d: 'HGV 1 mm, van 1.6 mm, across the tread width all the way round.' },
+  legal:     { level: 'red',   rank: 2, title: 'Within 0.5 mm of the legal tread limit', short: 'Near legal limit', d: 'HGV 1 mm across three-quarters of the tread width; van and car 1.6 mm across the central three-quarters. Both all the way round.' },
   bulge:     { level: 'red',   rank: 3, title: 'Sidewall damage recorded', short: 'Sidewall damage', d: 'Recorded at the last inspection. Off the road until checked.' },
   policy:    { level: 'amber', rank: 4, title: 'Within 0.6 mm of the replacement point', short: 'Near replacement point', d: 'Fleet policy is usually 3 mm on road tyres. Plan the change.' },
   pressure:  { level: 'amber', rank: 5, title: 'Repeat under-inflation', short: 'Repeat under-inflation', d: 'Low at two visits in a row. Opens an investigation: valve, puncture or rim.' },
@@ -4349,7 +4350,7 @@ VIEWS.register = function (el, q) {
   $all('[data-st]', el).forEach(function (b) {
     b.addEventListener('click', function () { REG.stat = b.getAttribute('data-st'); $all('[data-st]', el).forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); rows(); });
   });
-  $('#clExport').addEventListener('click', function () { var k = exportClients(REG.shown); $('#clExportMsg').textContent = 'Downloaded ' + k + ' ' + plural(k, 'client') + ' as a spreadsheet file.'; var b = this; b.textContent = 'Exported ' + k; setTimeout(function () { if (b.isConnected) b.textContent = 'Export list'; }, 2200); });
+  $('#clExport').addEventListener('click', function () { var k = exportClients(REG.shown); $('#clExportMsg').textContent = 'Downloaded ' + k + ' ' + plural(k, 'client') + ' as a spreadsheet file.'; var b = this; b.textContent = 'Exported ' + k; clearTimeout(b._reset); b._reset = setTimeout(function () { if (b.isConnected) b.textContent = 'Export list'; }, 2200); });
   el.addEventListener('click', function (e) {
     var so = e.target.closest('[data-sort]'); if (so) { var k = so.getAttribute('data-sort'); REG.dir = REG.sort === k ? -REG.dir : 1; REG.sort = k; rows(); return; }
     var ib = e.target.closest('[data-issue]'); if (ib) { REG.issue = ib.getAttribute('data-issue'); rows(); $('#clh').scrollIntoView({ behavior: REDUCED ? 'auto' : 'smooth' }); return; }
@@ -6831,7 +6832,7 @@ VIEWS.savings = function (el) {
     if ((b = e.target.closest('[data-del]'))) { var L = scenarios(); L.splice(+b.getAttribute('data-del'), 1); store('cairn-sav-scen', JSON.stringify(L)); $('#svScen').innerHTML = scenHTML(); }
     if (e.target.closest('#svSave')) {
       var L2 = scenarios().filter(function (x) { return x.name !== SAV.name; }); L2.unshift(JSON.parse(JSON.stringify(SAV))); store('cairn-sav-scen', JSON.stringify(L2.slice(0, 6))); $('#svScen').innerHTML = scenHTML();
-      var sb = $('#svSave'); sb.textContent = 'Saved'; setTimeout(function () { if (sb.isConnected) sb.textContent = 'Save scenario'; }, 1600);
+      var sb = $('#svSave'); sb.textContent = 'Saved'; clearTimeout(SAV_RESET); SAV_RESET = setTimeout(function () { if (sb.isConnected) sb.textContent = 'Save scenario'; }, 1600);
     }
     if (e.target.closest('#svProp')) proposal();
     if (e.target.closest('#svAssume')) assumptionsSheet(function () { route(); });
@@ -7598,13 +7599,14 @@ VIEWS.pitch = function (el) {
 };
 
 var PRES = { on: false, i: 0 };
+var SAV_RESET = 0;
 var PRES_STEPS = [
   { h: '#/pitch', t: 'Highland Tyre Services, Invergordon', s: 'We look after 73 fleets from Unit 2b, Inverbreakie. CAIRN shows every tyre on your fleet before it becomes a problem.' },
   { h: '#/check', t: 'Start with your own vehicles', s: 'Give us your registrations. We read the public test history and show what it says about your tyres, before we have even met.', act: function () { var b = $('#ckRun'); if (b) b.click(); } },
-  { h: '#/check', t: 'This is what you would log into tomorrow', s: 'Set up from your registrations in under a minute. The first inspection fills in every tyre.', act: function () { var b = $('#ckRun'); if (b) b.click(); setTimeout(function () { var p = $('#ckPortal'); if (p) p.click(); }, REDUCED ? 50 : 2000); } },
+  { h: '#/check', t: 'This is what you would log into tomorrow', s: 'Set up from your registrations in under a minute. The first inspection fills in every tyre.', act: function (live) { var b = $('#ckRun'); if (b) b.click(); setTimeout(function () { if (!live()) return; var p = $('#ckPortal'); if (p) p.click(); }, REDUCED ? 50 : 2000); } },
   { h: '#/portal', t: 'Every tyre, counted down', s: 'What is due, when each tyre reaches the replacement point, and what doing nothing would cost this month.' },
   { h: '#/portal?report=1', t: 'Proof for your records', s: 'Your monthly compliance report. Every record is linked to the one before it, so any later change shows. Aligned with DVSA guidance.', act: function () { var b = $('#repVerify'); if (b) b.click(); } },
-  { h: '#/map', t: 'Planned runs, however far out', s: 'Every client vehicle across the Highlands. Remote jobs share a planned run instead of waiting for a breakdown.', act: function () { var b = $('[data-tab=runs]'); if (b) setTimeout(function () { b.click(); }, 900); } },
+  { h: '#/map', t: 'Planned runs, however far out', s: 'Every client vehicle across the Highlands. Remote jobs share a planned run instead of waiting for a breakdown.', act: function (live) { var b = $('[data-tab=runs]'); if (b) setTimeout(function () { if (live() && b.isConnected) b.click(); }, 900); } },
   { h: '#/triage', t: 'Every callout, matched to the right van', s: 'Fixed safety rules come first. Then every van is timed to the vehicle on real roads, and one tap sends the job to the fitter\'s tablet.' },
   { h: '#/savings', t: 'What it is worth to you', s: 'Put in your own fleet and figures. This is the yearly saving from planned tyre care.' }
 ];
@@ -7630,9 +7632,10 @@ function presenter(i) {
   $('#pbExit').onclick = endPresenter;
   $('#pbFull').onclick = function () { try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(function () {}); } catch {} };
   document.body.classList.add('presenting');
-  if (st.act) setTimeout(st.act, REDUCED ? 30 : 450);
+  clearTimeout(PRES.t); var gen = PRES.gen = (PRES.gen || 0) + 1, live = function () { return PRES.on && PRES.gen === gen; };
+  if (st.act) PRES.t = setTimeout(function () { if (live()) st.act(live); }, REDUCED ? 30 : 450);
 }
-function endPresenter() { PRES.on = false; var b = $('#presBar'); if (b) b.remove(); document.body.classList.remove('presenting'); }
+function endPresenter() { PRES.on = false; clearTimeout(PRES.t); var b = $('#presBar'); if (b) b.remove(); document.body.classList.remove('presenting'); }
 document.addEventListener('keydown', function (e) {
   if (!PRES.on || e.target.closest('input, textarea, select')) return;
   if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); presenter(PRES.i + 1); }
