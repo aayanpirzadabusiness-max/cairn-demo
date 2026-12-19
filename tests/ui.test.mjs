@@ -330,9 +330,9 @@ test('savings forecast: live figures, plan matrix, scenarios, client proposal', 
   await withPage(async (page, url, label) => {
     await page.goto(url + '/#/savings');
     await page.waitForSelector('.sv-mx');
-    const before = await page.textContent('#svKpis .kpi:nth-child(4) .kpi-v');
+    const before = await page.textContent('#svKpis [data-why="sv-visits"]');
     await page.fill('#sv-HGV', '20'); await page.dispatchEvent('#sv-HGV', 'input');
-    const after = await page.textContent('#svKpis .kpi:nth-child(4) .kpi-v');
+    const after = await page.textContent('#svKpis [data-why="sv-visits"]');
     assert.notEqual(before, after, label + ' inspections follow the fleet size');
     // the three totals in the matrix match the bars
     const tot = await page.$$eval('.sv-tot td .why', (b) => b.map((x) => x.textContent));
@@ -458,7 +458,7 @@ test('motion and controls: count-up ends on the exact figure, charts switch, fil
   await withPage(async (page, url, label) => {
     // lead figure: the page text is exact at every moment; the rolling copy is drawn and then removed
     await page.goto(url + '/#/dashboard');
-    const lead = page.locator('.kpis > .kpi:first-child .kpi-v');
+    const lead = page.locator('.lead [data-count]');
     const t0 = (await lead.innerText()).trim();
     await page.waitForTimeout(1200);
     assert.equal((await lead.innerText()).trim(), t0, label + ' lead figure unchanged by the count-up');
@@ -564,6 +564,36 @@ test('motion: entrances play on the first visit to a section only, never on a re
     assert.equal(await running(), 0, 'a revisit opens instantly');
     await page.keyboard.press('9'); await page.waitForTimeout(60);
     assert.equal(await running(), 0, 'a keyboard jump opens instantly');
+    await ctx.close();
+  } finally { await browser.close(); srv.close(); }
+});
+
+test('bad inputs never reach the figures: Savings snaps back with a note, Assumptions blocks a blank, the fleet check names what it skipped', async () => {
+  const { srv, url } = await startServer();
+  const browser = await chromium.launch();
+  try {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } }); await prepareContext(ctx);
+    const page = await ctx.newPage();
+    await page.goto(`${url}/#/savings`); await page.waitForSelector('#su-HGV');
+    const saved = await page.textContent('#svKpis [data-why="sv-saved"]');
+    await page.fill('#su-HGV', ''); await page.dispatchEvent('#su-HGV', 'input'); await page.dispatchEvent('#su-HGV', 'change');
+    assert.equal(await page.textContent('#svKpis [data-why="sv-saved"]'), saved, 'an empty miles box does not change the saving');
+    assert.equal(await page.inputValue('#su-HGV'), '80000', 'the box shows the figure in use again');
+    assert.match(await page.textContent('#svCfgNote'), /was empty/, 'the header says why');
+    await page.fill('#su-HGV', '-500'); await page.dispatchEvent('#su-HGV', 'input'); await page.dispatchEvent('#su-HGV', 'change');
+    assert.equal(await page.inputValue('#su-HGV'), '0', 'a negative figure is set to the minimum');
+    assert.match(await page.textContent('#svCfgNote'), /can.t be below 0/);
+    await page.goto(`${url}/#/portal`); await page.waitForTimeout(600);
+    await page.click('#assumeBtn'); await page.fill('#asHGV', ''); await page.click('#asForm button[type=submit]');
+    assert.ok(await page.evaluate(() => document.querySelector('#sheetDialog').open), 'Save is blocked while a figure is empty');
+    assert.equal(await page.getAttribute('#asHGV', 'aria-invalid'), 'true');
+    assert.match(await page.textContent('#asHGV-err'), /Enter a figure/);
+    await page.keyboard.press('Escape');
+    await page.goto(`${url}/#/check`); await page.waitForSelector('#ckRegs');
+    await page.fill('#ckRegs', ''); await page.click('#ckRun');
+    assert.match(await page.textContent('#ckOut'), /Add at least one registration/);
+    await page.fill('#ckRegs', 'SY21 OLP\nhello\n12345'); await page.click('#ckRun'); await page.waitForSelector('.ck-res', { timeout: 10000 });
+    assert.match(await page.textContent('#ckOut'), /Not a UK registration: HELLO, 12345/);
     await ctx.close();
   } finally { await browser.close(); srv.close(); }
 });

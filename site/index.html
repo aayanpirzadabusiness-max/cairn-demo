@@ -72,6 +72,8 @@
   --font-display: "Archivo", "Arial Narrow", system-ui, sans-serif;
   --font-ui: "IBM Plex Sans", "Plex Sans Fallback", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-num: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  /* headline figures: Plex Sans digits are fixed-width already, and its comma does not leave a gap the way a monospace one does at size */
+  --font-fig: "IBM Plex Sans", "Plex Sans Fallback", system-ui, sans-serif;
   --display-weight: 500;
   --display-stretch: 104%;
   --display-case: none;
@@ -120,7 +122,7 @@
    ========================================================================== */
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; background: var(--bg); scroll-padding-top: calc(var(--top-h) + 16px); }
-body { margin: 0; background-color: var(--bg); background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: 32px 32px; background-attachment: fixed; color: var(--text); font-family: var(--font-ui); font-size: var(--fs-15); line-height: 1.5; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; overflow-x: clip; }
+body { margin: 0; background-color: var(--bg);  color: var(--text); font-family: var(--font-ui); font-size: var(--fs-15); line-height: 1.5; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; overflow-x: clip; }
 h1, h2, h3 { text-wrap: balance; margin: 0; font-family: var(--font-display); font-weight: var(--display-weight); font-stretch: var(--display-stretch); letter-spacing: var(--display-track); line-height: 1.08; }
 h1 { font-size: clamp(26px, 2.6vw, 34px); }
 h2 { font-size: var(--fs-20); }
@@ -300,7 +302,7 @@ main.stage .view { animation: none; transform: none; max-width: none; }
 .btn:hover { border-color: var(--accent); }
 .btn:active:not(:disabled) { transform: scale(.97); }
 .btn:disabled { opacity: .6; cursor: default; }
-.btn.primary { box-shadow: 0 0 0 1px var(--accent), 0 6px 20px rgba(63,198,228,.18); }
+.btn.primary { box-shadow: 0 0 0 1px var(--accent), 0 6px 16px -6px rgba(0,0,0,.35); }
 :root[data-theme="light"] .btn.primary { box-shadow: 0 1px 2px rgba(10,107,130,.25); }
 .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .btn.primary:hover { background: var(--accent-strong); }
@@ -502,6 +504,9 @@ dialog::backdrop { background: rgba(2,8,10,.62); }
 .as-row small { color: var(--text-2); font-size: var(--fs-13); }
 .as-in { display: inline-flex; align-items: center; gap: 6px; color: var(--text-2); }
 .as-in i { font-style: normal; font-size: var(--fs-13); }
+.ck-skip { font-size: var(--fs-13); color: var(--text-2); margin-top: 4px; overflow-wrap: anywhere; }
+.as-err { grid-column: 1 / -1; color: var(--risk-red); font-size: var(--fs-13); font-weight: 600; }
+.as-in .input[aria-invalid="true"] { border-color: var(--risk-red); box-shadow: 0 0 0 1px var(--risk-red); }
 .as-in .input { width: 110px; height: 44px; font-size: 16px; text-align: right; font-variant-numeric: tabular-nums; }
 .as-actions { display: flex; gap: var(--s-2); justify-content: flex-end; flex-wrap: wrap; margin-top: var(--s-4); }
 .as-note { font-size: var(--fs-13); color: var(--text-3); }
@@ -779,7 +784,7 @@ svg:has(.ad-tyre:hover) .ad-tyre:not(:hover):not(.is-sel) { opacity: .62; }
 .cvm-lab { font-size: 12px; color: var(--text-3); }
 /* Portal preview frame */
 .ck-portal { outline: none; margin-top: var(--s-4); }
-.cp-frame { border-radius: 14px; border: 1px solid var(--hair-strong); overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,.5), 0 0 0 6px rgba(70,200,226,.06); animation: cp-in 420ms var(--ease-out) both; }
+.cp-frame { border-radius: 14px; border: 1px solid var(--hair-strong); overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,.5), 0 0 0 1px var(--hair); animation: cp-in 420ms var(--ease-out) both; }
 @keyframes cp-in { from { opacity: 0; transform: translateY(16px) scale(.985); } to { opacity: 1; transform: none; } }
 .cp-bar { display: flex; align-items: center; gap: 7px; padding: 10px 14px; background: rgba(0,0,0,.35); border-bottom: 1px solid var(--hair); }
 .cp-bar span { width: 10px; height: 10px; border-radius: 50%; background: var(--hair-strong); }
@@ -1468,7 +1473,7 @@ svg:has(.ad-tyre:hover) .ad-tyre:not(:hover):not(.is-sel) { opacity: .62; }
 .run-card { padding: 16px 18px; border-top: 1px solid var(--hair); display: grid; gap: 12px; position: relative; }
 .run-card:first-child { border-top: 0; }
 .run-card[data-on="true"] { background: var(--accent-soft); }
-.run-card[data-on="true"]::before { content: ""; position: absolute; left: 0; top: 12px; bottom: 12px; width: 3px; border-radius: 0 3px 3px 0; background: var(--accent); box-shadow: 0 0 12px var(--accent); }
+.run-card[data-on="true"]::before { content: ""; position: absolute; left: 0; top: 12px; bottom: 12px; width: 3px; border-radius: 0 3px 3px 0; background: var(--accent); box-shadow: none; }
 .rc-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
 .rc-name { font-weight: 600; font-size: var(--fs-15); color: var(--text); }
 .rc-veh { font-size: var(--fs-13); color: var(--text-2); }
@@ -1491,8 +1496,8 @@ svg:has(.ad-tyre:hover) .ad-tyre:not(:hover):not(.is-sel) { opacity: .62; }
 .tm input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 28px; background: transparent; cursor: pointer; }
 .tm input[type=range]::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--accent) 0%, var(--hair-strong) 0%); background: var(--hair-strong); }
 .tm input[type=range]::-moz-range-track { height: 4px; border-radius: 2px; background: var(--hair-strong); }
-.tm input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; margin-top: -9px; border-radius: 50%; background: var(--accent); border: 3px solid var(--bg); box-shadow: 0 0 0 1px var(--accent), 0 0 14px var(--accent); }
-.tm input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: var(--accent); border: 3px solid var(--bg); box-shadow: 0 0 14px var(--accent); }
+.tm input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; margin-top: -9px; border-radius: 50%; background: var(--accent); border: 3px solid var(--bg); box-shadow: 0 0 0 1px var(--accent), 0 2px 6px rgba(0,0,0,.35); }
+.tm input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: var(--accent); border: 3px solid var(--bg); box-shadow: 0 2px 6px rgba(0,0,0,.35); }
 .tm input[type=range]:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
 .tmn { font-family: var(--font-num); font-size: var(--fs-20); font-weight: var(--num-weight); margin-right: 2px; }
 .sb-nums .r .tmn { color: var(--risk-red); } .sb-nums .a .tmn { color: var(--risk-amber); } .sb-nums .g .tmn { color: var(--risk-green); }
@@ -1813,6 +1818,7 @@ svg:has(.ad-tyre:hover) .ad-tyre:not(:hover):not(.is-sel) { opacity: .62; }
 select.input { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .chip, .seg button, .iconbtn, .input, .dt tbody tr { transition: none; } .chip:active, .seg button:active, .iconbtn:active { transform: none; } }
 /* Number stepper used in dense tables: value with small arrows, keyboard arrows still step */
+#svCfgNote.is-warn { color: var(--risk-amber); font-weight: 600; }
 .num-in { width: 100%; min-width: 64px; height: 36px; padding: 0 10px; border-radius: var(--r-2); border: 1px solid var(--hair-strong); background: var(--panel); color: var(--text); font: 400 var(--fs-15) var(--font-num); font-variant-numeric: tabular-nums; text-align: right; }
 .pane.inset .num-in { background: var(--panel); }
 .num-in { -moz-appearance: textfield; appearance: textfield; } .num-in::-webkit-inner-spin-button, .num-in::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
@@ -2488,6 +2494,47 @@ body.ops .crumb { display: none; }
 @media (prefers-reduced-motion: no-preference) { .ck-prog li[data-s] { animation: settle-in 240ms var(--ease-settle) both; } }
 @media (hover: hover) and (pointer: fine) { .ck-row:hover { background: color-mix(in oklab, var(--accent) 5%, transparent); } }
 @media (max-width: 640px) { .ck-bar .seg { width: 100%; } .ck-bar #ckOpenAll { margin-left: 0; } }
+
+/* Figures at headline size (24 px and up) are set in Plex Sans; Plex Mono stays for tables, times, plates and small data */
+.hero-num, .action-item .n, .crow .vc, .rh-num, .rs-n, .rs-pct, .pl-n, .pt-big, .vs-n, .rep-tiles span, .ck-tiles span, .ckb-v, .sv-big, .sv-p-total, .fm-v, .db-n, .pv-big, .pw-big, .vc-num, .chip-stat .v, .kpi-v, .sv-tot td, .sv-plan-t, .crs-clock b {
+  font-family: var(--font-fig); font-variant-numeric: tabular-nums lining-nums; letter-spacing: -0.015em; }
+/* a unit after a figure keeps a word space: "4.0 a year", "3 of 4" */
+.kpi-v > small, .kpi-v > .why + small { margin-inline-start: .3em; }
+
+/* a zero is not an alarm: nothing to act on shows in the quiet ink, whichever colour the count would carry */
+.rs-n.zero { color: var(--text-3) !important; }
+
+/* A record line under a title: figures inline in a sentence, instead of a row of tiles */
+.statline { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: 12px; font-size: var(--fs-14); color: var(--text-2); max-width: 980px; }
+.statline b { font: 600 var(--fs-17)/1.2 var(--font-fig); color: var(--text); font-variant-numeric: tabular-nums; }
+.statline b .why { font: inherit; color: inherit; }
+
+/* Savings opens on the answer, set like the Clients headline */
+.sv-lead, .lead { margin: 4px 0 var(--s-5); }
+.lead-h { font-family: var(--font-display); font-weight: var(--display-weight, 300); font-stretch: var(--display-stretch, 112%); font-size: clamp(26px, 3vw, 40px); line-height: 1.12; color: var(--text); max-width: 30ch; letter-spacing: -0.01em; text-wrap: balance; }
+.lead-n { font-family: var(--font-fig); font-weight: var(--num-weight, 400); color: var(--accent); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; white-space: nowrap; }
+.lead-n .why { font: inherit; color: inherit; }
+
+/* The title block keeps its action on the right when a record line sits under the title */
+@media (min-width: 768px) { .ws-head:has(.statline) { flex-wrap: nowrap; align-items: flex-start; } .ws-head:has(.statline) > div:first-child { flex: 1 1 auto; min-width: 0; } }
+/* No cards inside panels: items inside a panel are rows or columns on the panel's own surface, split by hairlines */
+.sv-vcs { gap: 0; }
+.sv-vc { background: transparent; border: 0; border-radius: 0; box-shadow: none; padding: 16px 12px; margin: 0 -12px; border-top: 1px solid var(--hair); }
+.sv-vc:first-child { border-top: 0; }
+.sv-vc.is-hot { background: var(--accent-soft); border-color: var(--hair); box-shadow: none; }
+.dx-asset { background: transparent; border: 0; border-radius: 0; padding: 14px 0; border-top: 1px solid var(--hair); border-bottom: 1px solid var(--hair); }
+.rh-cards, .up-cards { gap: 0; }
+.rh-card, .up-card { border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+:root[data-theme="light"] .rh-card { background: transparent; }
+.rh-card + .rh-card, .up-card + .up-card { border-left: 1px solid var(--hair); }
+@media (max-width: 767px) { .rh-card + .rh-card, .up-card + .up-card { border-left: 0; border-top: 1px solid var(--hair); } }
+@media (hover: hover) and (pointer: fine) { .rh-card:hover, .up-card:hover { transform: none !important; box-shadow: none !important; background: var(--accent-soft); } }
+.rh-card:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+
+/* Depth comes from offset shadows, never a coloured halo (night mode included) */
+:root:not([data-theme="light"]) { --lift-sh-accent: 0 1px 0 rgba(255,255,255,.06) inset, 0 14px 28px -12px rgba(0,0,0,.85); }
+/* No one-word last lines in running text */
+p, li, dd, .kpi-s, .rs-l { text-wrap: pretty; }
 </style>
 </head>
 <body>
@@ -3473,6 +3520,8 @@ var FC = (function () {
   return { get: get, tyre: function (id) { return get().byTyre[id]; }, asset: function (id) { return get().byAsset[id]; }, levelAt: levelAt, atRisk: atRisk, reset: function () { cache = null; } };
 })();
 function fmtGBP(v) { return '£' + n(v); }
+/* an estimate is shown at the precision it has: two significant figures from £10,000, three below */
+function aboutGBP(v) { var d = Math.abs(v) >= 10000 ? 2 : 3, m = Math.pow(10, Math.max(0, Math.floor(Math.log10(Math.abs(v) || 1)) + 1 - d)); return fmtGBP(Math.round(v / m) * m); }
 function daysTxt(d) { if (d <= 0) return 'now'; if (d < 1.5) return '1 day'; if (d < 60) return n(d) + ' days'; if (d < 730) return n(d / 30.4) + ' months'; return 'over 2 years'; }
 function dateIn(d) { return dShort(U.iso(TODAY + Math.round(d))); }
 
@@ -4282,9 +4331,9 @@ VIEWS.register = function (el, q) {
         '<p class="label">Fleet status, ' + n(D.assets.length) + ' vehicles</p>' +
         '<div class="statusbar big" aria-hidden="true"><i class="r" style="flex:' + red.length + '"></i><i class="a" style="flex:' + FACTS.amberAssets.length + '"></i><i class="g" style="flex:' + (D.assets.length - red.length - FACTS.amberAssets.length) + '"></i></div>' +
         '<div class="rh-split">' +
-          '<div><span class="rs-n r">' + n(red.length) + '</span><span class="rs-l">act now</span></div>' +
-          '<div><span class="rs-n a">' + n(FACTS.amberAssets.length) + '</span><span class="rs-l">to plan</span></div>' +
-          '<div><span class="rs-n g">' + n(D.assets.length - red.length - FACTS.amberAssets.length) + '</span><span class="rs-l">all clear</span></div>' +
+          '<div><span class="rs-n r' + (+String(n(red.length)).replace(/,/g, '') ? '' : ' zero') + '">' + n(red.length) + '</span><span class="rs-l">act now</span></div>' +
+          '<div><span class="rs-n a' + (+String(n(FACTS.amberAssets.length)).replace(/,/g, '') ? '' : ' zero') + '">' + n(FACTS.amberAssets.length) + '</span><span class="rs-l">to plan</span></div>' +
+          '<div><span class="rs-n g' + (+String(n(D.assets.length - red.length - FACTS.amberAssets.length)).replace(/,/g, '') ? '' : ' zero') + '">' + n(D.assets.length - red.length - FACTS.amberAssets.length) + '</span><span class="rs-l">all clear</span></div>' +
         '</div>' +
         '<div class="rh-sched"><div class="rh-sched-top"><span class="label">Inspections on schedule</span><span class="rs-pct">' + whyBtn('on-schedule', pct + '%') + '</span></div>' +
           gauge(pct, 100, [{ v: 0, label: '0' }, { v: 100, label: '100%' }], pct + '% of vehicles on schedule') + '</div>' +
@@ -6031,9 +6080,9 @@ function sheet(title, sub, body, cls) {
   return dlg;
 }
 function assumptionsSheet(onSave) {
-  var A = ASSUME, f = function (id, label, val, unit, help) { return '<label class="as-row" for="' + id + '"><span><b>' + label + '</b><small>' + help + '</small></span><span class="as-in">' + (unit === '£' ? '<i>£</i>' : '') + '<input class="input" id="' + id + '" type="number" inputmode="decimal" min="0" step="any" value="' + val + '">' + (unit && unit !== '£' ? '<i>' + unit + '</i>' : '') + '</span></label>'; };
+  var A = ASSUME, f = function (id, label, val, unit, help) { return '<label class="as-row" for="' + id + '"><span><b>' + label + '</b><small>' + help + '</small></span><span class="as-in">' + (unit === '£' ? '<i>£</i>' : '') + '<input class="input" id="' + id + '" type="number" inputmode="decimal" min="0" step="any" value="' + val + '">' + (unit && unit !== '£' ? '<i>' + unit + '</i>' : '') + '</span><span class="as-err" id="' + id + '-err" hidden></span></label>'; };
   var dlg = sheet('Your figures', 'Every cost and saving in CAIRN uses these. Change them to match the client.',
-    '<form id="asForm" class="as-form">' +
+    '<form id="asForm" class="as-form" novalidate>' +
       '<p class="as-h">Cost of a vehicle off the road for a day</p>' +
       f('asHGV', 'HGV', A.dayOffRoad.HGV, '£', 'Lost work, hire cover or a missed delivery') + f('asTRL', 'Trailer', A.dayOffRoad.TRL, '£', 'Idle load, rescheduling') + f('asLCV', 'Van or pick-up', A.dayOffRoad.LCV, '£', 'Missed jobs for the day') + f('asAGRI', 'Tractor', A.dayOffRoad.AGRI, '£', 'Field work lost') + f('asPLANT', 'Telehandler', A.dayOffRoad.PLANT, '£', 'Site work held up') +
       '<p class="as-h">Other figures</p>' +
@@ -6046,7 +6095,15 @@ function assumptionsSheet(onSave) {
     '</form>', 'is-sheet');
   var form = $('#asForm', dlg);
   form.addEventListener('submit', function (e) {
-    e.preventDefault(); var v = function (id) { return Math.max(0, parseFloat($('#' + id, dlg).value) || 0); };
+    e.preventDefault();
+    var bad = [];
+    $all('#asForm .input', dlg).forEach(function (inp) {
+      var err = $('#' + inp.id + '-err', dlg), raw = inp.value.trim(), msg = raw === '' ? 'Enter a figure. Leaving it empty would count as zero.' : !isFinite(+raw) ? 'Enter a number.' : +raw < 0 ? 'Enter 0 or more.' : '';
+      inp.setAttribute('aria-invalid', msg ? 'true' : 'false'); if (msg) inp.setAttribute('aria-describedby', inp.id + '-err'); else inp.removeAttribute('aria-describedby');
+      if (err) { err.textContent = msg; err.hidden = !msg; } if (msg) bad.push(inp);
+    });
+    if (bad.length) { bad[0].focus(); return; }
+    var v = function (id) { return Math.max(0, parseFloat($('#' + id, dlg).value) || 0); };
     ASSUME.dayOffRoad = { HGV: v('asHGV'), TRL: v('asTRL'), LCV: v('asLCV'), AGRI: v('asAGRI'), PLANT: v('asPLANT') };
     ASSUME.callout = v('asCall'); ASSUME.mpg = v('asMpg') || 30; ASSUME.fuel = v('asFuel'); ASSUME.workMin = v('asWork') || 25;
     ASSUME.labour = v('asLab'); ASSUME.lifeLost = Math.min(60, v('asLife')); ASSUME.managedMargin = v('asMarg'); ASSUME.fullUplift = v('asFull'); ASSUME.ecoPct = v('asEco'); ASSUME.alignPrice = v('asAlign'); ASSUME.vehMpg = { HGV: v('asHmpg') || 8.5, LCV: v('asVmpg') || 30 };
@@ -6271,7 +6328,7 @@ VIEWS.portal = function (el, q) {
         '<button class="btn-link" id="ptAssume">Change the figures behind this</button></div>' +
       '<div class="panel pt-health"><p class="label">Fleet health</p>' +
         '<div class="statusbar big" aria-hidden="true"><i class="r" style="flex:' + cnt.red + '"></i><i class="a" style="flex:' + cnt.amber + '"></i><i class="g" style="flex:' + cnt.green + '"></i></div>' +
-        '<div class="rh-split"><div><span class="rs-n r">' + cnt.red + '</span><span class="rs-l">act now</span></div><div><span class="rs-n a">' + cnt.amber + '</span><span class="rs-l">to plan</span></div><div><span class="rs-n g">' + cnt.green + '</span><span class="rs-l">all clear</span></div></div>' +
+        '<div class="rh-split"><div><span class="rs-n r' + (+String(cnt.red).replace(/,/g, '') ? '' : ' zero') + '">' + cnt.red + '</span><span class="rs-l">act now</span></div><div><span class="rs-n a' + (+String(cnt.amber).replace(/,/g, '') ? '' : ' zero') + '">' + cnt.amber + '</span><span class="rs-l">to plan</span></div><div><span class="rs-n g' + (+String(cnt.green).replace(/,/g, '') ? '' : ' zero') + '">' + cnt.green + '</span><span class="rs-l">all clear</span></div></div>' +
         '<dl class="rh-facts"><div><dt>Tyres due in the next 90 days</dt><dd><b>' + due90 + '</b>most likely, of ' + tyres.length + ' tyres</dd></div><div><dt>Inspections on schedule</dt><dd><b>' + pct + '%</b>next HTS visit ' + dLong(nextVisit) + '</dd></div></dl></div>' +
       '<div class="panel pt-report"><p class="label">Compliance report</p>' +
         '<button class="rep-mini" id="ptReport" aria-label="Open the November 2026 compliance report"><span class="rm-page"><span class="rm-band"></span><span class="rm-l w1"></span><span class="rm-l w2"></span><span class="rm-tiles"><i></i><i></i><i></i><i></i></span><span class="rm-l w3"></span><span class="rm-l w2"></span><span class="rm-l w3"></span><span class="rm-qr">' + qrSvg('CAIRN-VERIFY|' + c.id + '|' + month + '|' + R.fingerprint.slice(0, 32), 34) + '</span></span></button>' +
@@ -6443,17 +6500,19 @@ VIEWS.check = function (el) {
   $('#ckRegs').addEventListener('input', function () { if (!CHECK.ran) ready(); });
   if (CHECK.ran) run(true); else ready();
 
+  function isUKReg(r) { var x = r.replace(/\s+/g, ''); return /^[A-Z]{2}[0-9]{2}[A-Z]{3}$/.test(x) || /^[A-Z][0-9]{1,3}[A-Z]{3}$/.test(x) || /^[A-Z]{3}[0-9]{1,3}[A-Z]$/.test(x) || /^[0-9]{1,4}[A-Z]{1,3}$/.test(x) || /^[A-Z]{1,3}[0-9]{1,4}$/.test(x); }
   function run(instant) {
     CHECK.name = $('#ckName').value.trim() || 'Prospect'; CHECK.regs = $('#ckRegs').value;
     var regs = CHECK.regs.split(/[\n,;]+/).map(function (s) { return s.trim().toUpperCase(); }).filter(Boolean).slice(0, 40);
     var out = $('#ckOut'), t0 = performance.now();
+    if (!regs.length) { out.innerHTML = '<div class="panel list-empty" role="status">Add at least one registration, one per line, or pick a sample prospect.</div>'; $('#ckRegs').focus(); return; }
     out.innerHTML = '<div class="pane ck-run"><div class="pane-h"><h2>Reading test history</h2><span id="ckClock" class="meta tnum">0.0 s</span></div><ol class="ck-prog">' + regs.map(function (r, i) { return '<li id="ckp' + i + '"><span class="reg">' + esc(r) + '</span><span class="ck-st">Waiting</span></li>'; }).join('') + '</ol></div>';
     var found = [], i = 0, step = instant === true || REDUCED ? 0 : 170;
     var clock = setInterval(function () { var c = $('#ckClock'); if (c) c.textContent = ((performance.now() - t0) / 1000).toFixed(1) + ' s'; }, 100);
     (function next() {
       if (i >= regs.length) { clearInterval(clock); var secs = (performance.now() - t0) / 1000; CHECK.ran = true; results(found, regs, secs); return; }
       var li = $('#ckp' + i), v = prospectVehicle(regs[i]);
-      if (li) { li.setAttribute('data-s', v ? 'ok' : 'none'); $('.ck-st', li).textContent = v ? v.make + ', ' + v.year + ' · ' + (v.dvsa ? v.dvsa.tests.length + ' tests' : 'no annual test') : 'Not found in the sample records'; }
+      if (li) { li.setAttribute('data-s', v ? 'ok' : 'none'); $('.ck-st', li).textContent = v ? v.make + ', ' + v.year + ' · ' + (v.dvsa ? v.dvsa.tests.length + ' tests' : 'no annual test') : isUKReg(regs[i]) ? 'No record in the sample data' : 'Not a UK registration'; }
       if (v) found.push({ v: v, i: testInsight(v) });
       i++; if (step) setTimeout(next, step); else next();
     })();
@@ -6469,12 +6528,15 @@ VIEWS.check = function (el) {
   }
   function results(list, regs, secs) {
     var out = $('#ckOut');
-    if (!list.length) { out.innerHTML = '<div class="panel list-empty">None of those registrations are in the sample records. Pick a sample prospect above to see the check.</div>'; return; }
+    var short = function (r) { return esc(r.length > 14 ? r.slice(0, 13) + '…' : r); };
+    var badFmt = regs.filter(function (r) { return !isUKReg(r); }), noRec = regs.filter(function (r) { return isUKReg(r) && !prospectVehicle(r); });
+    var skipped = (badFmt.length ? '<p class="ck-skip">Not a UK registration: ' + badFmt.map(short).join(', ') + '.</p>' : '') + (noRec.length ? '<p class="ck-skip">No record in the sample data: ' + noRec.map(short).join(', ') + '.</p>' : '');
+    if (!list.length) { out.innerHTML = '<div class="panel list-empty">None of these could be checked. Pick a sample prospect above to see the check.' + skipped + '</div>'; return; }
     var F = checkFindings(list), name = esc(CHECK.name);
     var head = F.withAdv + ' of ' + list.length + ' vehicles have had tyre advisories at test' + (F.due90 ? '. ' + F.due90 + ' ' + plural(F.due90, 'test is', 'tests are') + ' due in the next 90 days.' : '.');
     out.innerHTML =
       '<section class="ck-res">' +
-        '<div class="ck-find pane"><div class="ck-find-b"><p class="ck-time">Checked ' + list.length + ' of ' + regs.length + ' registrations in ' + secs.toFixed(1) + ' seconds</p><h2 class="ck-h">' + head + '</h2>' +
+        '<div class="ck-find pane"><div class="ck-find-b"><p class="ck-time">Checked ' + list.length + ' of ' + regs.length + ' registrations in ' + secs.toFixed(1) + ' seconds</p>' + skipped + '<h2 class="ck-h">' + head + '</h2>' +
           '<div class="ck-cta"><button class="btn primary" id="ckPortal">Show ' + name + '\'s portal</button><button class="btn" id="ckAudit">Open the audit report</button></div></div>' +
           '<div class="kpis ck-kpis">' +
             '<div class="kpi" data-tone="' + (F.hi ? 'red' : 'accent') + '"><span class="kpi-l">High tyre watch</span><span class="kpi-v">' + F.hi + '<small>of ' + list.length + '</small></span><span class="kpi-s">vehicles to see first</span></div>' +
@@ -6552,7 +6614,7 @@ VIEWS.check = function (el) {
       '<div class="cp-frame"><div class="cp-bar"><span></span><span></span><span></span><b>' + name + ' · CAIRN client portal</b></div>' +
       '<div class="cp-body"><p class="pt-pre">This is what ' + name + ' would log into tomorrow</p><h2 class="cp-name">' + name + '</h2>' +
         '<div class="cp-row"><div class="cp-health"><p class="label">Tyre watch from test history</p><div class="statusbar big" aria-hidden="true"><i class="r" style="flex:' + cnt.red + '"></i><i class="a" style="flex:' + cnt.amber + '"></i><i class="g" style="flex:' + cnt.green + '"></i></div>' +
-          '<div class="rh-split"><div><span class="rs-n r">' + cnt.red + '</span><span class="rs-l">high</span></div><div><span class="rs-n a">' + cnt.amber + '</span><span class="rs-l">medium</span></div><div><span class="rs-n g">' + cnt.green + '</span><span class="rs-l">low</span></div></div></div>' +
+          '<div class="rh-split"><div><span class="rs-n r' + (+String(cnt.red).replace(/,/g, '') ? '' : ' zero') + '">' + cnt.red + '</span><span class="rs-l">high</span></div><div><span class="rs-n a' + (+String(cnt.amber).replace(/,/g, '') ? '' : ' zero') + '">' + cnt.amber + '</span><span class="rs-l">medium</span></div><div><span class="rs-n g' + (+String(cnt.green).replace(/,/g, '') ? '' : ' zero') + '">' + cnt.green + '</span><span class="rs-l">low</span></div></div></div>' +
           '<div class="cp-cd"><p class="label">Example tyre countdown, next 12 months</p><div class="cpc-row cpc-axis" aria-hidden="true"><span></span><span class="cpc-ax"><i>Today</i><i>6 months</i><i>12 months</i></span><span></span></div>' + demo.map(function (d) {
             var pct = function (v) { return Math.max(0, Math.min(100, v / 365 * 100)); };
             return '<div class="cpc-row"><span class="reg">' + esc(d.v.reg) + '</span><span class="cd-track"><span class="cd-grid"></span><span class="cd-band" style="left:' + pct(d.lo) + '%;width:' + (pct(d.hi) - pct(d.lo)) + '%"></span><span class="cd-dot" style="left:' + pct(d.days) + '%"></span></span><span class="cpc-v">' + daysTxt(d.days) + '</span></div>';
@@ -6706,11 +6768,15 @@ VIEWS.savings = function (el) {
       why('sv-' + p.id, p.name + ': a year for this fleet', '<p>' + esc(p.say) + '</p>' + tbl(rows) + (p.fee ? '<p>The monthly fee is an example built from the planned tyre spend and inspection time, plus ' + (p.id === 'managed' ? ASSUME.managedMargin + '%' : ASSUME.fullUplift + '% on top of the managed fee') + '. HTS sets the real price.</p>' : ''));
     });
     var pct = T.payg ? Math.round(T.saved / T.payg * 100) : 0;
-    $('#svKpis').innerHTML =
-      '<div class="kpi" data-tone="' + (T.saved >= 0 ? 'accent' : 'amber') + '"><span class="kpi-l">' + (T.saved >= 0 ? 'Saved a year, managed contract' : 'Managed contract costs more') + '</span><span class="kpi-v">' + whyBtn('sv-saved', fmtGBP(Math.abs(T.saved))) + '</span><span class="kpi-s">' + (T.veh ? Math.abs(pct) + '% against pay as you go' : 'Add vehicles to compare') + '</span></div>' +
-      '<div class="kpi"><span class="kpi-l">Lowest total a year</span><span class="kpi-v">' + fmtGBP(best.total) + '</span><span class="kpi-s">' + best.name + '</span></div>' +
-      '<div class="kpi"><span class="kpi-l">Roadside failures avoided</span><span class="kpi-v">' + whyBtn('sv-avoid', (T.fails - T.after).toFixed(1)) + '<small>a year</small></span><span class="kpi-s">at your failure rate</span></div>' +
-      '<div class="kpi"><span class="kpi-l">Planned inspections</span><span class="kpi-v">' + whyBtn('sv-visits', n(T.visits)) + '<small>a year</small></span><span class="kpi-s">' + T.veh + ' vehicles</span></div>';
+    /* the answer leads: one sentence from the plan comparison, the supporting figures in the line under it */
+    var lead = T.saved >= 0 ? 'A managed contract saves <span class="lead-n">' + whyBtn('sv-saved', fmtGBP(Math.abs(T.saved))) + '</span> a year' : 'Pay as you go is cheapest at these figures, by <span class="lead-n">' + whyBtn('sv-saved', fmtGBP(Math.abs(T.saved))) + '</span> a year';
+    $('#svKpis').innerHTML = T.veh ?
+      '<h2 class="lead-h">' + lead + '</h2>' +
+      '<p class="statline"><span>lowest total <b>' + fmtGBP(best.total) + '</b> a year, ' + esc(best.name.toLowerCase()) + '</span>' +
+        '<span><b>' + Math.abs(pct) + '%</b> ' + (T.saved >= 0 ? 'less' : 'more') + ' than pay as you go</span>' +
+        '<span><b>' + whyBtn('sv-avoid', (T.fails - T.after).toFixed(1)) + '</b> roadside failures avoided a year, at your failure rate</span>' +
+        '<span><b>' + whyBtn('sv-visits', n(T.visits)) + '</b> planned inspections a year across ' + T.veh + ' vehicles</span></p>'
+      : '<h2 class="lead-h">Add vehicles to the fleet to see the three ways to pay</h2>';
     $all('[data-int]', el).forEach(function (c) { var k = c.getAttribute('data-int'), r = R.filter(function (x) { return x.k === k; })[0]; c.textContent = SAV.mix[k] ? (r ? r.iv.label : '') : 'None'; });
     $all('[data-vc]', el).forEach(function (c) {
       var k = c.getAttribute('data-vc'), r = R.filter(function (x) { return x.k === k; })[0];
@@ -6798,9 +6864,9 @@ VIEWS.savings = function (el) {
       '<button class="chip" data-from="" aria-pressed="' + (same(SAV.mix, SAV_DEFAULT.mix) && same(SAV.use, SAV_DEFAULT.use)) + '">Sample fleet <b>' + savingsCalc(SAV_DEFAULT).T.veh + '</b></button>' +
       D.prospects.map(function (p) { var m = fleetMixOf(p.vehicles, SAV_DEFAULT.use); return '<button class="chip" data-from="' + p.id + '" aria-pressed="' + (same(SAV.mix, m.mix) && same(SAV.use, m.use)) + '">' + esc(p.name) + ' <b>' + p.vehicles.length + '</b></button>'; }).join('') +
       '<span class="subtle sv-from-n">Sample prospects from Fleet Assessment</span></div>' +
-    '<section class="kpis" id="svKpis" aria-label="Headline figures" aria-live="polite"></section>' +
+    '<section class="sv-lead" id="svKpis" aria-label="The answer for this fleet" aria-live="polite"></section>' +
     '<div class="sv-grid2">' +
-      '<section class="pane inset sv-cfg" aria-label="The fleet"><div class="pane-h"><h2>Fleet profile</h2><span class="meta">Change any figure: everything updates</span></div><div class="pane-b">' +
+      '<section class="pane inset sv-cfg" aria-label="The fleet"><div class="pane-h"><h2>Fleet profile</h2><span class="meta" id="svCfgNote" role="status">Change any figure: everything updates</span></div><div class="pane-b">' +
         '<div class="fld"><label class="lab" for="svName">Prepared for</label><input class="input" id="svName" maxlength="60" value="' + esc(SAV.name) + '"></div>' +
         '<div class="sv-vcs">' + Object.keys(SAV.mix).map(vcard).join('') + '</div>' +
         '<details class="sv-asm"><summary>HTS figures behind the plans</summary><dl>' +
@@ -6825,13 +6891,23 @@ VIEWS.savings = function (el) {
       '<p class="subtle sv-foot">Inspection intervals follow HTS\'s fleet tyre plan: cars and vans monthly, HGVs and trailers every 4 to 13 weeks depending on mileage. Tractors and telehandlers use engine-hour bands for HTS to confirm.</p></div></section>' +
     '</div>';
   function read() {
-    Object.keys(SAV.mix).forEach(function (k) { SAV.mix[k] = Math.max(0, Math.min(500, Math.round(+$('#sv-' + k).value || 0))); SAV.use[k] = Math.max(0, Math.round(+$('#su-' + k).value || 0)); });
-    SAV.rate = Math.max(0, Math.min(5, +$('#sv-rate').value || 0)); SAV.prevent = Math.max(0, Math.min(100, +$('#sv-prev').value || 0));
+    var num = function (id, prev, lo, hi, round) { var f = $('#' + id); if (!f || f.value.trim() === '' || !isFinite(+f.value)) return prev; var v = Math.max(lo, Math.min(hi, +f.value)); return round ? Math.round(v) : v; };
+    Object.keys(SAV.mix).forEach(function (k) { var f = $('#su-' + k); SAV.mix[k] = num('sv-' + k, SAV.mix[k], 0, 500, true); SAV.use[k] = num('su-' + k, SAV.use[k], 0, f ? +f.max : 200000, true); });
+    SAV.rate = num('sv-rate', SAV.rate, 0, 5); SAV.prevent = num('sv-prev', SAV.prevent, 0, 100, true);
     render();
   }
   el.addEventListener('input', function (e) {
     if (e.target.matches('.rng[data-for]')) { $('#' + e.target.getAttribute('data-for')).value = e.target.value; read(); return; }
     if (e.target.matches('.sv .num-in')) read(); if (e.target.id === 'svName') { SAV.name = e.target.value.trim() || 'Sample fleet'; store('cairn-sav', JSON.stringify(SAV)); } });
+  el.addEventListener('change', function (e) {
+    var f = e.target; if (!f.matches || !f.matches('.sv .num-in')) return;
+    var id = f.id, k = id.slice(3), model = id === 'sv-rate' ? SAV.rate : id === 'sv-prev' ? SAV.prevent : id.indexOf('su-') === 0 ? SAV.use[k] : SAV.mix[k];
+    if (model === undefined || (f.value.trim() !== '' && +f.value === model)) return;
+    var what = id === 'sv-rate' ? 'Tyre failures on the road' : id === 'sv-prev' ? 'Caught by planned inspections' : SAV_LABEL[k] + (id.indexOf('su-') === 0 ? ': ' + (f.closest('.sv-vc-use') ? f.closest('.sv-vc-use').querySelector('label').textContent.toLowerCase() : 'use a year') : ': how many');
+    var why = f.value.trim() === '' || !isFinite(+f.value) ? 'was empty, so it stays at ' : +f.value < +f.min ? 'can\'t be below ' + f.min + ', so it\'s set to ' : 'can\'t be above ' + n(+f.max) + ', so it\'s set to ';
+    f.value = model; var r = $('[data-for="' + id + '"]', el); if (r) r.value = model;
+    var note = $('#svCfgNote'); if (note) { note.textContent = what + ' ' + why + n(model) + '.'; note.classList.add('is-warn'); clearTimeout(note._t); note._t = setTimeout(function () { note.textContent = 'Change any figure: everything updates'; note.classList.remove('is-warn'); }, 5000); }
+  });
   /* drag the marker on either chart: it moves the same figure as the slider above it */
   var drag = null;
   function dragTo(e) {
@@ -7199,15 +7275,14 @@ VIEWS.triage = function (el, q) {
   el.innerHTML =
     '<div class="ws dx">' +
     '<header class="ws-head"><div><h1>Callout Dispatch</h1><p class="ws-ctx"><span>The 24/7 callout line. Workshop open Monday to Friday, 07:00 to 16:00</span></p>' +
+      /* the record so far, as one line under the title: the call in hand leads the screen */
+      '<p class="statline" aria-label="Callouts so far"><span><b>' + whyBtn('dx-n', String(CO.length)) + '</b> callouts since ' + dShort(D.meta.opened) + '</span>' +
+        '<span><b>' + whyBtn('dx-ooh', Math.round(ooh / Math.max(1, CO.length) * 100) + '%') + '</b> out of hours (' + ooh + ' of ' + CO.length + ')</span>' +
+        '<span>typical drive <b>' + whyBtn('dx-med', driveTxtMin(med)) + '</b> on real roads</span>' +
+        '<span><b>' + VANS.count + ' of 4</b> vans out, positions simulated</span>' +
+        '<span>on call tonight: <b>' + esc(onCall.name.split(' ')[0]) + '</b>, ' + esc((onCall.role || 'Fitter').toLowerCase()) + '</span></p>' +
       (TRI.reported && TRI.reported.asset === TRI.asset ? '<p class="dx-rep">' + statusWord('amber', 'Reported from the Fleet Portal') + '<span>' + esc(TRI.reported.by) + ', ' + esc(TRI.reported.client) + ', at ' + esc(TRI.reported.at) + '. Location given: ' + esc(TRI.reported.where) + '</span></p>' : '') + '</div>' +
       '<div class="ws-act"><a class="btn small" href="#/map">Live Operations</a></div></header>' +
-    '<section class="kpis" aria-label="Callouts so far">' +
-      '<div class="kpi"><span class="kpi-l">Callouts since opening</span><span class="kpi-v">' + whyBtn('dx-n', String(CO.length)) + '</span><span class="kpi-s">since ' + dShort(D.meta.opened) + '</span></div>' +
-      '<div class="kpi"><span class="kpi-l">Out of hours</span><span class="kpi-v">' + whyBtn('dx-ooh', Math.round(ooh / Math.max(1, CO.length) * 100) + '%') + '</span><span class="kpi-s">' + ooh + ' of ' + CO.length + ' calls</span></div>' +
-      '<div class="kpi"><span class="kpi-l">Typical drive to a callout</span><span class="kpi-v">' + whyBtn('dx-med', driveTxtMin(med)) + '</span><span class="kpi-s">from Invergordon, on real roads</span></div>' +
-      '<div class="kpi dx-k-vans"><span class="kpi-l">Vans out today</span><span class="kpi-v">' + VANS.count + '<small>of 4</small></span><span class="kpi-s">positions simulated</span></div>' +
-      '<div class="kpi"><span class="kpi-l">On call tonight</span><span class="kpi-v dx-oc">' + esc(onCall.name.split(' ')[0]) + '</span><span class="kpi-s">' + esc(onCall.role || 'Fitter') + '</span></div>' +
-    '</section>' +
     '<div class="dx-grid">' +
       '<section class="pane inset dx-in" aria-label="The call"><div class="pane-h"><h2>Incident</h2><span class="meta">What the driver tells you</span></div><div class="pane-b">' +
         '<div class="fld"><label class="lab" for="trAsset"><span class="dx-sn" aria-hidden="true">1</span>Vehicle</label><select class="input" id="trAsset">' + opts.map(function (a) { return '<option value="' + a.id + '"' + (a.id === TRI.asset ? ' selected' : '') + '>' + esc(a.ident) + ' · ' + esc(D.clientById[a.clientId].name) + '</option>'; }).join('') + '</select></div>' +
@@ -7454,22 +7529,17 @@ VIEWS.dashboard = function (el) {
   why('db-share', 'Planned share of jobs', '<p>Planned visits against emergency callouts since HTS opened. Planned work is cheaper to run and is what the forecasts aim to grow.</p><table><tr><td>Planned visits</td><td>' + planned.length + '</td></tr><tr><td>Emergency callouts</td><td>' + emerg.length + '</td></tr></table>');
   why('db-miles', 'Miles per job', '<p>Return road distance from the HTS workshop to each client\'s postcode district, routed with OSRM. Planned visits cover several vehicles in one trip.</p><table><tr><td>Per planned visit</td><td>' + n(miP / planned.length) + ' miles, ' + (perP / planned.length).toFixed(1) + ' vehicles</td></tr><tr><td>Per vehicle on planned visits</td><td>' + n(miP / perP) + ' miles</td></tr><tr><td>Per callout</td><td>' + n(miE / emerg.length) + ' miles, 1 vehicle</td></tr></table>');
   why('db-income', 'Tyre sales and fitting', '<p>Tyres fitted by HTS for fleet clients since ' + dLong(D.meta.opened) + ', at the list price and fitting charge in CAIRN for each tyre type. An estimate: real figures come from Bookar invoices.</p><table><tr><td>Tyres fitted</td><td>' + D.fittings.length + '</td></tr><tr><td>Estimated value</td><td>' + fmtGBP(income) + '</td></tr></table>');
-  var tot = planned.length + emerg.length, mP = n(miP / perP), mE = n(miE / emerg.length), mMax = Math.max(miP / perP, miE / emerg.length) || 1;
+  var mP = n(miP / perP), mE = n(miE / emerg.length);
   var UPU = { 'Laser wheel alignment': 'cars and vans', 'Laser alignment with new tyres': 'cars and vans', 'Eco tyres at the next change': 'vehicles', 'Farm tyre advice': 'farm clients' };
   function upItem(u) { return '<li><span class="up-who"><span class="reg' + (u.a.reg ? '' : ' id') + '">' + esc(u.a.ident) + '</span><span>' + esc(D.clientById[u.a.clientId].name) + '</span></span><span class="up-d">' + esc(u.d) + '</span></li>'; }
   el.innerHTML =
     '<header class="ws-head db-head"><div><h1>Performance &amp; Analytics</h1><p class="ws-ctx"><span>The ' + weeks + ' weeks since HTS opened on ' + dLong(D.meta.opened) + '</span><span class="db-watch">Jobs, callouts and sign-ups from the sample data</span></p></div></header>' +
-    '<section class="kpis db-kpis2">' +
-      '<div class="kpi db-lead" data-tone="accent"><span class="kpi-l">Planned share of jobs</span><span class="kpi-v" data-count>' + whyBtn('db-share', share + '%') + '</span><span class="kpi-s">' + planned.length + ' planned visits, ' + emerg.length + ' callouts</span>' +
-        '<div class="db-ringbox"><svg class="db-ring" viewBox="0 0 108 108" width="104" height="104" role="img" aria-label="' + share + '% planned: ' + planned.length + ' planned visits, ' + emerg.length + ' callouts"><defs><mask id="dbRingM"><circle class="db-ring-m" cx="54" cy="54" r="42" pathLength="100"/></mask></defs><g transform="rotate(-90 54 54)" mask="url(#dbRingM)"><circle class="db-ring-t" cx="54" cy="54" r="42"/>' +
-          '<circle class="db-ring-p" cx="54" cy="54" r="42" pathLength="100" stroke-dasharray="' + Math.max(0, planned.length / tot * 100 - 1.2).toFixed(2) + ' 100" stroke-dashoffset="-0.6"/>' +
-          '<circle class="db-ring-e" cx="54" cy="54" r="42" pathLength="100" stroke-dasharray="' + Math.max(0, emerg.length / tot * 100 - 1.2).toFixed(2) + ' 100" stroke-dashoffset="' + (-(planned.length / tot * 100 + 0.6)).toFixed(2) + '"/></g></svg>' +
-          '<span class="db-ring-leg"><span><i class="p"></i>Planned visits <b class="tnum">' + planned.length + '</b></span><span><i class="e"></i>Callouts <b class="tnum">' + emerg.length + '</b></span></span></div></div>' +
-      '<div class="kpi"><span class="kpi-l">Miles per vehicle served</span><span class="kpi-v">' + whyBtn('db-miles', mP) + '</span><span class="kpi-s">on planned visits, against ' + mE + ' on a callout</span>' +
-        '<div class="db-mbar" aria-hidden="true"><span>Planned visit</span><span class="db-mt"><i class="p" style="transform:scaleX(' + (miP / perP / mMax).toFixed(3) + ')"></i></span><b class="tnum">' + mP + '</b><span>Callout</span><span class="db-mt"><i class="e" style="transform:scaleX(' + (miE / emerg.length / mMax).toFixed(3) + ')"></i></span><b class="tnum">' + mE + '</b></div></div>' +
-      '<div class="kpi"><span class="kpi-l">Tyre sales and fitting</span><span class="kpi-v">' + whyBtn('db-income', fmtGBP(income)) + '</span><span class="kpi-s">' + D.fittings.length + ' tyres fitted, estimated at list prices</span></div>' +
-      '<div class="kpi"><span class="kpi-l">Fleet clients</span><span class="kpi-v">' + D.clients.length + '</span><span class="kpi-s">' + D.assets.length + ' vehicles and machines looked after</span></div>' +
-    '</section>' +
+    /* the answer leads, from the same figures the chart below breaks down by week */
+    '<section class="lead" aria-label="The answer so far"><h2 class="lead-h"><span class="lead-n" data-count>' + whyBtn('db-share', share + '%') + '</span> of jobs were planned visits, not callouts</h2>' +
+      '<p class="statline"><span><b>' + planned.length + '</b> planned visits and <b>' + emerg.length + '</b> callouts</span>' +
+        '<span><b>' + whyBtn('db-miles', mP) + '</b> miles per vehicle on a planned visit, against <b>' + mE + '</b> on a callout</span>' +
+        '<span><b>' + whyBtn('db-income', fmtGBP(income)) + '</b> tyre sales and fitting, estimated at list prices</span>' +
+        '<span><b>' + D.clients.length + '</b> fleet clients, ' + D.assets.length + ' vehicles and machines</span></p></section>' +
     '<section class="db-grid"><div class="panel db-chart"><div class="list-head db-ch"><h2 id="dbJh">Jobs by week</h2><div class="seg" role="group" aria-label="What the weekly chart shows"><button type="button" data-dbm="jobs" aria-pressed="true">Jobs</button><button type="button" data-dbm="share" aria-pressed="false">Planned share</button><button type="button" data-dbm="clients" aria-pressed="false">Clients signed</button></div></div>' +
       '<div class="db-leg" id="dbLeg"></div><div class="dbc-wrap"><div class="dbc" id="dbJobs" tabindex="0" role="group" aria-labelledby="dbJh" aria-describedby="dbJobsTip"></div><div class="dbc-tip" id="dbJobsTip" role="status" aria-live="polite"></div></div></div>' +
       '<div class="panel db-chart"><div class="list-head db-ch"><h2 id="dbCh">Fleet clients signed</h2><span class="stamp">Running total</span></div>' +
@@ -7477,7 +7547,7 @@ VIEWS.dashboard = function (el) {
     '<section class="panel db-up"><div class="list-head"><h2>Extra work spotted</h2><span class="stamp">From readings and forecasts. Values are estimates.</span></div><div class="up-cards">' +
       Object.keys(byKind).map(function (k) {
         var L = byKind[k], val = L.reduce(function (s, u) { return s + u.v; }, 0);
-        return '<article class="up-card"><div class="up-top">' + vehicleArt(L[0].a.type, null, 128) + '<div><h3>' + esc(k) + '</h3><p><b class="tnum">' + L.length + '</b> ' + (UPU[k] || 'vehicles') + (val ? ' · about <b class="tnum">' + fmtGBP(val) + '</b> of work' : ' · builds trust with farm clients') + '</p></div></div>' +
+        return '<article class="up-card"><div class="up-top">' + vehicleArt(L[0].a.type, null, 128) + '<div><h3>' + esc(k) + '</h3><p><b class="tnum">' + L.length + '</b> ' + (UPU[k] || 'vehicles') + (val ? ' · about <b class="tnum">' + aboutGBP(val) + '</b> of work' : ' · builds trust with farm clients') + '</p></div></div>' +
           '<ul class="up-list2">' + L.slice(0, 3).map(upItem).join('') + '</ul>' +
           (L.length > 3 ? '<details class="up-more2"><summary>Show the other ' + (L.length - 3) + '</summary><ul class="up-list2">' + L.slice(3).map(upItem).join('') + '</ul></details>' : '') + '</article>';
       }).join('') + '</div></section>';
@@ -7491,13 +7561,13 @@ VIEWS.dashboard = function (el) {
     clients: { leg: '<span><i class="c"></i>New fleet clients that week</span>', max: Math.max.apply(null, W.map(function (w) { return w.clients; }).concat([1])), segs: function (w) { return [['c', w.clients]]; }, lab: function (w) { return String(w.clients); },
       tip: function (w) { return w.clients + ' new ' + plural(w.clients, 'client'); } }
   };
-  function wkLab(i) { return i === W.length - 1 ? 'This week' : dShort(U.iso(W[i].start)); }
+  function wkLab(i) { return i === W.length - 1 ? 'Week so far' : dShort(U.iso(W[i].start)); }
   function cols(rows, max, last) { return rows.map(function (r, i) { return '<div class="dbc-col' + (i === last ? ' is-now' : '') + '" style="--i:' + Math.min(i, 10) + '"><span class="dbc-bar">' + r.segs.map(function (s) { return '<i class="' + s[0] + '" style="height:' + (s[1] / max * 100) + '%"></i>'; }).join('') + '</span><span class="dbc-n">' + r.lab + '</span><span class="dbc-x">' + r.x + '</span></div>'; }).join(''); }
   var mode = 'jobs';
   function drawJobs() { var M = MODES[mode]; $('#dbLeg').innerHTML = M.leg; $('#dbJobs').innerHTML = cols(W.map(function (w, i) { return { segs: M.segs(w), lab: M.lab(w), x: wkLab(i) }; }), M.max, W.length - 1); $('#dbJobs').setAttribute('data-mode', mode); hot($('#dbJobs'), -1); }
   $('#dbClients').innerHTML = cols(W.map(function (w, i) { return { segs: [['c', cumW[i]]], lab: String(cumW[i]), x: dShort(U.iso(w.start)) }; }), D.clients.length, W.length - 1);
   function tipFor(box, i) {
-    if (box.id === 'dbJobs') return '<b>' + (i === W.length - 1 ? 'This week' : 'Week of ' + dShort(U.iso(W[i].start))) + '</b>' + MODES[mode].tip(W[i]);
+    if (box.id === 'dbJobs') return '<b>' + (i === W.length - 1 ? 'Week so far' : 'Week of ' + dShort(U.iso(W[i].start))) + '</b>' + MODES[mode].tip(W[i]);
     return '<b>Week of ' + dShort(U.iso(W[i].start)) + '</b>' + cumW[i] + ' fleet ' + plural(cumW[i], 'client') + (W[i].clients ? ', ' + W[i].clients + ' new' : '');
   }
   function hot(box, i) {
@@ -7593,7 +7663,7 @@ VIEWS.pitch = function (el) {
         '<div class="pn-head"><span class="pn-live"><i aria-hidden="true"></i>Operations now</span><span class="pn-clock">Sample data · ' + hm(now) + '</span></div>' +
         '<div class="pn-body"><p class="label">Fleet status, ' + n(D.assets.length) + ' vehicles</p>' +
           '<div class="statusbar big" aria-hidden="true"><i class="r" style="flex:' + red.length + '"></i><i class="a" style="flex:' + amberN + '"></i><i class="g" style="flex:' + greenN + '"></i></div>' +
-          '<div class="pn-split"><div><span class="rs-n r">' + n(red.length) + '</span><span class="rs-l">act now</span></div><div><span class="rs-n a">' + n(amberN) + '</span><span class="rs-l">to plan</span></div><div><span class="rs-n g">' + n(greenN) + '</span><span class="rs-l">all clear</span></div></div></div>' +
+          '<div class="pn-split"><div><span class="rs-n r' + (+String(n(red.length)).replace(/,/g, '') ? '' : ' zero') + '">' + n(red.length) + '</span><span class="rs-l">act now</span></div><div><span class="rs-n a' + (+String(n(amberN)).replace(/,/g, '') ? '' : ' zero') + '">' + n(amberN) + '</span><span class="rs-l">to plan</span></div><div><span class="rs-n g' + (+String(n(greenN)).replace(/,/g, '') ? '' : ' zero') + '">' + n(greenN) + '</span><span class="rs-l">all clear</span></div></div></div>' +
         '<dl class="pn-rows"><div><dt>Vans out</dt><dd><b>' + out + '</b> of ' + O.fitters.length + ' fitters</dd></div><div><dt>Runs today</dt><dd><b>' + PL.runs.length + '</b></dd></div><div><dt>Miles saved by planned runs</dt><dd><b>' + n(saved) + '</b></dd></div></dl>' +
         (pin ? '<div class="pn-pin">' + vehicleArt(pin.type, litFor(pin.id), 92) + '<span class="pn-pin-t">' + statusWord('red', 'Caught at inspection') + plate(pin) + '<span>' + esc(D.clientById[pin.clientId].town) + ' · ' + esc(ISSUE[worstOf(pin.id).key].short.toLowerCase()) + '</span></span></div>' : '') +
         '<a class="pn-go" href="#/map">Open Live Operations<span aria-hidden="true">→</span></a>' +
@@ -7633,11 +7703,12 @@ var PRES_STEPS = [
   { h: '#/pitch', t: 'Highland Tyre Services, Invergordon', s: 'We look after 73 fleets from Unit 2b, Inverbreakie. CAIRN shows every tyre on your fleet before it becomes a problem.' },
   { h: '#/check', t: 'Start with your own vehicles', s: 'Give us your registrations. We read the public test history and show what it says about your tyres, before we have even met.', act: function () { var b = $('#ckRun'); if (b) b.click(); } },
   { h: '#/check', t: 'This is what you would log into tomorrow', s: 'Set up from your registrations in under a minute. The first inspection fills in every tyre.', act: function (live) { var b = $('#ckRun'); if (b) b.click(); setTimeout(function () { if (!live()) return; var p = $('#ckPortal'); if (p) p.click(); }, REDUCED ? 50 : 2000); } },
-  { h: '#/portal', t: 'Every tyre, counted down', s: 'What is due, when each tyre reaches the replacement point, and what doing nothing would cost this month.' },
   { h: '#/portal?report=1', t: 'Proof for your records', s: 'Your monthly compliance report. Every record is linked to the one before it, so any later change shows. Aligned with DVSA guidance.', act: function () { var b = $('#repVerify'); if (b) b.click(); } },
   { h: '#/map', t: 'Planned runs, however far out', s: 'Every client vehicle across the Highlands. Remote jobs share a planned run instead of waiting for a breakdown.', act: function (live) { var b = $('[data-tab=runs]'); if (b) setTimeout(function () { if (live() && b.isConnected) b.click(); }, 900); } },
   { h: '#/triage', t: 'Every callout, matched to the right van', s: 'Fixed safety rules come first. Then every van is timed to the vehicle on real roads, and one tap sends the job to the fitter\'s tablet.' },
-  { h: '#/savings', t: 'What it is worth to you', s: 'Put in your own fleet and figures. This is the yearly saving from planned tyre care.' }
+  { h: '#/savings', t: 'What it is worth to you', s: 'Put in your own fleet and figures. This is the yearly saving from planned tyre care.' },
+  /* the tour ends on what waiting costs: the figure a fleet manager takes away from the meeting */
+  { h: '#/portal', t: 'What waiting would cost', s: 'Every tyre counted down, and what doing nothing would cost this month against changing the same tyres on a planned visit. Every figure behind it is yours to change.' }
 ];
 function presenter(i) {
   PRES.on = true; PRES.i = Math.max(0, Math.min(PRES_STEPS.length - 1, i));

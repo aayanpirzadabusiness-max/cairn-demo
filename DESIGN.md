@@ -257,3 +257,15 @@ Brought in from the Softr build of CAIRN (screen recording, 14 Dec), on top of t
 **Clients.** Status filter (All, Act now, To plan, All clear, with counts) working with the sector and search filters; "Export list" downloads the clients on screen as a CSV file.
 
 **Command palette.** Actions as well as places: switch night and daylight, export the client list, generate a client proposal, save the savings scenario, start the walkthrough, run a fleet check.
+
+## 20. Impeccable critique fixes (19 Dec 2026)
+
+- **Headline figures** (24 px and up) use `--font-fig`: IBM Plex Sans, whose digits are already fixed-width and whose comma closes up. Plex Mono stays for tables, times, plates and small data. Never set a name in the figure font.
+- **Screens lead with an answer, not a tile row.** Savings ("A managed contract saves £1,556 a year"), Analytics ("79% of jobs were planned visits, not callouts") and Clients use `.lead-h` with the figure in `.lead-n`. Supporting figures go in a `.statline` under it: figures inline in a sentence, each still tappable for how it was worked out. Callout Dispatch puts its record in a `.statline` under the title so the call in hand leads, on phones too.
+- **No cards inside panels.** Items in a panel are rows or columns on the panel's surface, split by hairlines; clickable ones tint on hover.
+- **Plain page ground.** No decorative grid; grids only where they measure something (map, charts).
+- **Depth from offset shadows only.** No coloured halos, night mode included. A 1 px accent ring marks the selected item.
+- **Zero is quiet.** A count of zero uses `--text-3`, whatever colour it would carry.
+- **Estimates at their precision.** `aboutGBP()`: two significant figures from £10,000, three below.
+- **Inputs never feed wrong figures.** Savings boxes snap back to the figure in use on leaving the box and say why in the Fleet profile header; Assumptions blocks Save on an empty or negative figure with the error under the field; the fleet check names registrations it could not read and why.
+- **The tour ends on what waiting costs** (Fleet Portal, cost of doing nothing).
