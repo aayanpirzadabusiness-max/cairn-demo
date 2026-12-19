@@ -67,6 +67,8 @@ Before designing or restyling ANY screen, load and follow these skills with the 
 - `anthropic-skills:web-animation-3d-library`: for the 3D terrain map, camera flights and any motion.
 - `design:design-system`: build and keep the design tokens consistent.
 - `design:ux-copy`: every label, button, empty state and error message.
+- `impeccable` (installed in `.claude/skills/`): main design playbook. Use **Operate** mode for the HTS side (map, inspection, dispatch, dashboard) and **Persuade** for Pitch home and Free fleet tyre check. Use its `critique`, `audit` and `polish` commands before showing a screen. Do not install its hooks.
+- Emil Kowalski motion skills (installed in `.claude/skills/`): `animate` and `choreograph` when adding motion, `review-animations` and `interrupt-ui` before showing it, `animation-performance` for the 60 fps map, `fix-layout-shift` for the zero-layout-shift bar, `break-ui` for worst-case data, `remove-animations` to cut motion that has no purpose.
 - `design:design-critique` then `design:accessibility-review`: run both on your own screenshots after each section, fix what they find, and only then show me.
 
 Banned (signs of AI slop): generic white card grids, purple/blue gradients, emoji or stock icons, centred hero with three feature cards, everything the same size, tiny grey text, "Next" labels everywhere, Inter-only typography, random rounded corners and shadows, filler copy, numbers with no meaning.
