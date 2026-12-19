@@ -269,3 +269,32 @@ Brought in from the Softr build of CAIRN (screen recording, 14 Dec), on top of t
 - **Estimates at their precision.** `aboutGBP()`: two significant figures from £10,000, three below.
 - **Inputs never feed wrong figures.** Savings boxes snap back to the figure in use on leaving the box and say why in the Fleet profile header; Assumptions blocks Save on an empty or negative figure with the error under the field; the fleet check names registrations it could not read and why.
 - **The tour ends on what waiting costs** (Fleet Portal, cost of doing nothing).
+
+## 21. Night shift with terrain headers (19 Dec 2026)
+
+Chosen by Aayan from three mockups (`comps/`): direction A, Night shift, with direction B's map header. It replaces the cyan-on-navy look, which read as generic and spreadsheet-like. §20's figure-font rule is superseded below; the rest of §20 stands.
+
+**The idea.** The workshop at 2 am: diesel-black surfaces, number-plate yellow for the one thing to do, tall condensed figures, and every page header drawn from the real Highland ground the page is about.
+
+**Themes.** Night is the default. Day shift is the same system in daylight: warm grey ground, white panels, near-black ink. The terrain band stays dark in both themes. `cairn-theme` in local storage keeps the choice.
+
+**Colour tokens** (the override block after `.dx-sn` in `index.html`; base tokens match):
+- Night: ground `#0C0F11`, sidebar `#090B0D`, panel `#13181B`, raised `#1B2226`, text `#ECEEE9` / `#AEB6B9` / `#8B969B`.
+- Day: ground `#EEF0EC`, panel `#FFFFFF`, text `#101417` / `#3E4A50` / `#56636A`.
+- `--act` `#F7C600` (plate yellow) with `--on-act` `#111417`: primary buttons only, one per page. The next-step link stays a quiet outlined panel.
+- `--accent`: yellow at night, near-black in daylight, where yellow text would fail contrast. In daylight, `--accent-soft` is a yellow tint.
+- `--series`: `#5CB8DB` night, `#1F6E8C` day. Every chart, gauge, countdown band and sparkline, so planned work never reads as a risk colour.
+- Risk: night red `#FF6352`, amber `#FF9A2E`, green `#3ECB8A`; day `#C2312A`, `#9A5400`, `#1C7545`. The band always uses the night values.
+- No coloured shadows or halos anywhere. Lift shadows are neutral; selection is a solid 1 px ring.
+
+**Type.** Archivo condensed for titles and headline figures: h1 at width 72% and weight 800; lead lines (`.lead-h`) at 74% and 750; figures (`--font-fig`) at 70% and 800 with tabular digits. Plex Sans for reading, Plex Mono for plates, times and table data. In daylight the lead figure gets a yellow highlighter underline instead of yellow text.
+
+**Terrain band** (`terrainBand()`, called from `route()`). On Fleet Assessment, Fleet Portal, Savings Forecast, Clients, Callout Dispatch and Performance & Analytics:
+- **Ground.** Contours come from `data/terrain.json`, built by `tools/build-terrain-header.py` from the project's own 100 m contours (3,134 lines, 236 KB, 77 KB gzipped; cached offline by `sw.js`). Thin lines are 100 m contours; 500 m index contours are orange. Strokes don't scale.
+- **Place.** HTS screens centre on the workshop (66 km across, 96 km on Clients and Analytics). The portal shows the client's own town and Dispatch the caller's location (74 km).
+- **Marker.** A yellow dot sits 62% across, clear of the title and the controls. It's drawn with zero-length round-cap strokes, so it stays 10 px at any width. Phones hide it; the place line above the title names it.
+- **Sidewall strip.** Embossed wide Archivo along the bottom: "HIGHLAND TYRE SERVICES / INVERGORDON IV18 0QR / 73 FLEETS / 591 VEHICLES / 24/7 CALLOUT LINE", or the client's name, vehicles, town and sector. It's drawn with CSS `content: attr(data-w)`, so it is decoration, never text, and `aria-hidden`.
+- **Layout.** The band runs edge to edge of the main column using container units (`--bpad`). Its decorative layers are appended last as spans, so the header's own `:first-child` rules still target the title.
+- Overview (relief hero), Live Operations (the map is the stage) and Inspections (fitter tablet) keep their own openings.
+
+**Checks.** 28 UI tests pass; axe WCAG 2.2 AA is clean on all nine sections in both themes at 1440 px and 390 px; no section is wider than a 375 px phone; Impeccable's detector reports only the countdown tick stripes (they mark the time scale).

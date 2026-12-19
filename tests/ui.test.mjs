@@ -508,7 +508,7 @@ test('motion and controls: count-up ends on the exact figure, charts switch, fil
     await page.keyboard.press('Control+k'); await page.waitForSelector('#palette[open]');
     await page.fill('#paletteInput', 'night'); await page.keyboard.press('Enter');
     const th = await page.evaluate(() => document.documentElement.getAttribute('data-theme'));
-    assert.notEqual(th, 'light', label + ' theme switched from the palette');
+    assert.equal(th, 'light', label + ' night is the default, so the palette switches to daylight');
     await page.evaluate(() => document.querySelector('#themeBtn').click());
   });
 });
