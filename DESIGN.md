@@ -270,7 +270,9 @@ Brought in from the Softr build of CAIRN (screen recording, 14 Dec), on top of t
 - **Inputs never feed wrong figures.** Savings boxes snap back to the figure in use on leaving the box and say why in the Fleet profile header; Assumptions blocks Save on an empty or negative figure with the error under the field; the fleet check names registrations it could not read and why.
 - **The tour ends on what waiting costs** (Fleet Portal, cost of doing nothing).
 
-## 21. Night shift with terrain headers (19 Dec 2026)
+## 21. Night shift with terrain headers (19 Dec 2026) — tried and reverted
+
+**Reverted 20 Dec 2026 at Aayan's request:** he preferred the earlier layout and styling, so the site is back to the §20 look. This section is a record of what was tried; the code is in commit b6af966 if any part is wanted back. Kept from it: no red halos on risk marks, and a solid 1 px selection ring. Also new: the light/dark switch now shows in the phone top bar.
 
 Chosen by Aayan from three mockups (`comps/`): direction A, Night shift, with direction B's map header. It replaces the cyan-on-navy look, which read as generic and spreadsheet-like. §20's figure-font rule is superseded below; the rest of §20 stands.
 

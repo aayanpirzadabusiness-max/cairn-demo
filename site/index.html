@@ -6,11 +6,11 @@
 <link rel="expect" href="#whyBody" blocking="render">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>CAIRN · Highland Tyre Services</title>
-<meta name="claude:search" content="CAIRN, a fleet tyre management demo for a Highland tyre business. A night-shift interface (daylight option) over a real 3D relief of the Scottish Highlands, with a sales pitch home, a free fleet tyre check, a client portal with tyre countdowns and a verifiable compliance report, a savings calculator, planned runs on a live map, a field inspection screen, callout triage and a business dashboard. Like a fleet operations control room, with made-up sample data.">
+<meta name="claude:search" content="CAIRN, a fleet tyre management demo for a Highland tyre business. A daylight interface (night theme optional) over a real 3D relief of the Scottish Highlands, with a sales pitch home, a free fleet tyre check, a client portal with tyre countdowns and a verifiable compliance report, a savings calculator, planned runs on a live map, a field inspection screen, callout triage and a business dashboard. Like a fleet operations control room, with made-up sample data.">
 <meta name="description" content="CAIRN: fleet tyre forecasts, compliance and planned runs for Highland Tyre Services fleet clients. Demo with made-up data.">
-<meta name="theme-color" content="#0C0F11">
-<script>/* Night shift by default; daylight only if chosen. Set before first paint so there is no flash. */
-(function () { var d = null; try { d = localStorage.getItem('cairn-theme'); } catch { d = null; } if (d === 'light') document.documentElement.setAttribute('data-theme', 'light'); })();</script>
+<meta name="theme-color" content="#F4F5F3">
+<script>/* Daylight theme by default; night theme only if chosen. Set before first paint so there is no flash. */
+(function () { var d = null; try { d = localStorage.getItem('cairn-theme'); } catch { d = null; } if (d !== 'dark') document.documentElement.setAttribute('data-theme', 'light'); })();</script>
 <link rel="manifest" href="manifest.json">
 <style>
 /*FONTS:start*/
@@ -34,7 +34,8 @@
 :root {
   /* --- BRAND (swap these for HTS's real colours) --- */
   --brand-ink: #06090B;
-  --brand-accent: #F7C600;   --brand-accent-strong: #FFD43B;
+  --brand-accent: #3FC6E4;
+  --brand-accent-strong: #79D8EC;
   --brand-on-accent: #03141A;
 
   /* --- Semantic risk: only ever for risk, always with a word --- */
@@ -63,9 +64,9 @@
   --accent: var(--brand-accent);
   --accent-strong: var(--brand-accent-strong);
   --on-accent: var(--brand-on-accent);
-  --accent-soft: rgba(247,198,0,.12);
-  --glow: 0 0 0 1px rgba(247,198,0,.5);
-  --focus: #FFE27A;
+  --accent-soft: rgba(63,198,228,.1);
+  --glow: 0 0 0 1px rgba(63,198,228,.55);
+  --focus: #8FE2F4;
   --plate: #F2D21B;
 
   --font-display: "Archivo", "Arial Narrow", system-ui, sans-serif;
@@ -107,7 +108,7 @@
   --hair: rgba(14,24,29,.09); --hair-strong: rgba(14,24,29,.17); --grid: rgba(14,24,29,.035); --edge: inset 0 1px 0 rgba(255,255,255,.9);
   --text: #0E181D; --text-2: #3D4D53; --text-3: #536268;
   --accent: #0A6B82; --accent-strong: #075568; --on-accent: #FFFFFF; --accent-soft: rgba(10,107,130,.08);
-  --glow: 0 0 0 1px rgba(16,20,23,.4);
+  --glow: 0 0 0 1px rgba(10,107,130,.35), 0 0 12px rgba(10,107,130,.12);
   --risk-red: #C2312A; --risk-amber: #955900; --risk-green: #1C7545;
   --risk-red-soft: #FCE8E6; --risk-amber-soft: #FBF0DC; --risk-green-soft: #E2F3E9;
   --focus: #0B57D0;
@@ -220,7 +221,7 @@ main.stage .view { animation: none; transform: none; max-width: none; }
   .search-btn { min-width: 0; width: 44px; height: 44px; padding: 0; justify-content: center; border: 0; background: transparent; }
   .search-btn .lbl, .search-btn kbd, .pill.wide, .top-tour { display: none; }
   .net span { display: none; } .net { border: 0; padding: 0 10px; }
-  #themeBtn { display: none; }
+  #themeBtn { width: 44px; height: 44px; border: 0; background: transparent; }
   .dbc { gap: 4px; padding: var(--s-4) var(--s-3); }
   .dbc-col:nth-child(even) .dbc-x { visibility: hidden; }
   .dbc-n { font-size: 12px; }
@@ -302,7 +303,7 @@ main.stage .view { animation: none; transform: none; max-width: none; }
 .btn:active:not(:disabled) { transform: scale(.97); }
 .btn:disabled { opacity: .6; cursor: default; }
 .btn.primary { box-shadow: 0 0 0 1px var(--accent), 0 6px 16px -6px rgba(0,0,0,.35); }
-:root[data-theme="light"] .btn.primary { box-shadow: 0 1px 2px rgba(16,20,23,.2); }
+:root[data-theme="light"] .btn.primary { box-shadow: 0 1px 2px rgba(10,107,130,.25); }
 .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .btn.primary:hover { background: var(--accent-strong); }
 
@@ -1189,7 +1190,7 @@ svg:has(.ad-tyre:hover) .ad-tyre:not(:hover):not(.is-sel) { opacity: .62; }
 .po-go { width: 18px; height: 18px; fill: none; stroke: var(--text-3, var(--text-2)); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform var(--t-1), stroke var(--t-1); }
 .po-a b { color: var(--text); font-size: var(--fs-15); }
 .po-d { font-size: var(--fs-13); color: var(--text-2); line-height: 1.45; }
-.po-a:hover { border-color: var(--accent); background: color-mix(in oklab, var(--accent) 5%, var(--panel)); box-shadow: 0 6px 18px -12px rgba(0,0,0,.5); }
+.po-a:hover { border-color: var(--accent); background: color-mix(in oklab, var(--accent) 5%, var(--panel)); box-shadow: 0 6px 18px -12px color-mix(in oklab, var(--accent) 60%, transparent); }
 .po-a:hover .po-go, .po-a:focus-visible .po-go { stroke: var(--accent); }
 @media (hover: hover) and (pointer: fine) { .po-a:hover .po-go { transform: translate(2px, -2px); } } .po-a:focus-visible .po-go { transform: translate(2px, -2px); }
 .po-a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-color: var(--accent); }
@@ -2010,12 +2011,12 @@ body.presenting .crumb { display: none; }
 .prop-bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 12px 16px; background: var(--panel-solid); border-bottom: 1px solid var(--hair); }
 .prop-bar .subtle { flex: 1; min-width: 180px; }
 .prop-doc { background: #fff; color: #0E181D; width: 794px; max-width: calc(100% - 32px); margin: 24px auto; padding: 48px 56px; box-shadow: 0 10px 40px rgba(0,0,0,.18); display: grid; gap: 26px; font: 14px/1.5 var(--font-ui); }
-.pd-head { display: flex; justify-content: space-between; gap: 24px; padding-bottom: 18px; border-bottom: 4px solid #F7C600; }
+.pd-head { display: flex; justify-content: space-between; gap: 24px; padding-bottom: 18px; border-bottom: 2px solid #0A6B82; }
 .pd-brand, .pd-meta { display: grid; gap: 2px; font-size: 12px; color: #3D4D53; } .pd-brand b { font: 600 20px/1.2 var(--font-display); color: #0E181D; } .pd-meta { text-align: right; } .pd-meta b { font-size: 17px; color: #0E181D; }
-.pd-k { font-size: 12px; font-weight: 600; color: #101417; margin-bottom: 8px; }
+.pd-k { font-size: 12px; font-weight: 600; color: #0A6B82; margin-bottom: 8px; }
 .pd-sum h1 { font: 500 28px/1.2 var(--font-display); color: #0E181D; margin: 0 0 10px; }
 .pd-t { width: 100%; border-collapse: collapse; font-size: 13px; } .pd-t th { text-align: left; font-size: 12px; color: #536268; border-bottom: 1px solid #CDD3D1; padding: 6px 8px; } .pd-t td { padding: 8px; border-bottom: 1px solid #E3E7E5; vertical-align: top; }
-.pd-best td { background: #FFF6CC; } .pd-best span { font-size: 12px; color: #101417; font-weight: 700; }
+.pd-best td { background: #EEF6F8; } .pd-best span { font-size: 12px; color: #0A6B82; font-weight: 600; }
 .pd-two { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; } .pd-two ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: 13px; }
 .pd-foot { display: flex; justify-content: space-between; gap: 16px; padding-top: 14px; border-top: 1px solid #CDD3D1; font-size: 11px; color: #536268; }
 @media print {
@@ -2125,8 +2126,8 @@ body.ops .crumb { display: none; }
 /* ===== Interaction layer (DESIGN.md §17): anything you can press floats under a mouse pointer =====
    Lift and shadow say "this is pressable"; a press sinks it back. Only on a real pointer, so touch screens
    never stick mid-lift; movement is dropped under reduced motion, the shadow stays. */
-:root { --t-hover: 160ms; --lift-sh: 0 1px 0 rgba(255,255,255,.05) inset, 0 14px 28px -12px rgba(0,0,0,.8); --lift-sh-accent: 0 1px 0 rgba(255,255,255,.06) inset, 0 14px 28px -12px rgba(0,0,0,.85); }
-:root[data-theme="light"] { --lift-sh: 0 1px 2px rgba(14,24,29,.06), 0 12px 24px -12px rgba(14,24,29,.34); --lift-sh-accent: 0 1px 2px rgba(14,24,29,.08), 0 12px 24px -12px rgba(14,24,29,.38); }
+:root { --t-hover: 160ms; --lift-sh: 0 1px 0 rgba(255,255,255,.05) inset, 0 14px 28px -12px rgba(0,0,0,.8); --lift-sh-accent: 0 14px 30px -12px color-mix(in oklab, var(--accent) 80%, transparent); }
+:root[data-theme="light"] { --lift-sh: 0 1px 2px rgba(14,24,29,.06), 0 12px 24px -12px rgba(14,24,29,.34); --lift-sh-accent: 0 12px 26px -10px color-mix(in oklab, var(--accent) 70%, transparent); }
 .btn, .chip, .iconbtn, .assume-btn, .search-btn, .stp-b, .pres-pill,
 .po-a, .rh-card, .next-step a, .dxc, .sv-scn, .tb-veh, .cc-van, .cq-call, .rep-mini {
   transition: transform var(--t-hover) var(--ease-out), box-shadow var(--t-hover) var(--ease-out), border-color var(--t-1), background-color var(--t-1), color var(--t-1);
@@ -2140,7 +2141,7 @@ body.ops .crumb { display: none; }
   .btn.primary:not(:disabled):hover::after { opacity: 1; }
   .iconbtn:hover { background: var(--accent-soft); }
   .po-a:hover, .rh-card:hover, .next-step a:hover, .dxc:hover, .sv-scn:hover, .tb-veh:hover, .cc-van:hover, .cq-call:hover { box-shadow: var(--lift-sh); }
-  .spot .btn.primary:not(:disabled):hover { box-shadow: 0 12px 26px -10px rgba(0,0,0,.45); }
+  .spot .btn.primary:not(:disabled):hover { box-shadow: 0 12px 26px -10px color-mix(in oklab, var(--spot-accent) 75%, transparent); }
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .btn:not(:disabled):hover, .assume-btn:hover, .search-btn:hover, .chip:not(:disabled):hover, .stp-b:hover, .pres-pill:hover, .iconbtn:hover { transform: translateY(-2px); }
@@ -2515,7 +2516,7 @@ body.ops .crumb { display: none; }
 .lead-n .why { font: inherit; color: inherit; }
 
 /* The title block keeps its action on the right when a record line sits under the title */
-@media (min-width: 768px) { .ws-head:has(.statline) { flex-wrap: nowrap; align-items: flex-end; } .ws-head:has(.statline) > div:first-child { flex: 1 1 auto; min-width: 0; } }
+@media (min-width: 768px) { .ws-head:has(.statline) { flex-wrap: nowrap; align-items: flex-start; } .ws-head:has(.statline) > div:first-child { flex: 1 1 auto; min-width: 0; } }
 /* No cards inside panels: items inside a panel are rows or columns on the panel's own surface, split by hairlines */
 .sv-vcs { gap: 0; }
 .sv-vc { background: transparent; border: 0; border-radius: 0; box-shadow: none; padding: 16px 12px; margin: 0 -12px; border-top: 1px solid var(--hair); }
@@ -2534,107 +2535,6 @@ body.ops .crumb { display: none; }
 :root:not([data-theme="light"]) { --lift-sh-accent: 0 1px 0 rgba(255,255,255,.06) inset, 0 14px 28px -12px rgba(0,0,0,.85); }
 /* No one-word last lines in running text */
 p, li, dd, .kpi-s, .rs-l { text-wrap: pretty; }
-
-/* ==========================================================================
-   NIGHT SHIFT (DESIGN.md §21). The workshop at 2 am: diesel-black surfaces, number-plate yellow for
-   the one thing to do, tall condensed figures, and every page header drawn from the real Highland ground
-   the work covers, edged with a strip of raised sidewall lettering. Day shift is the same system in daylight.
-   ========================================================================== */
-:root {
-  --brand-ink: #0B0E10; --brand-accent: #F7C600; --brand-accent-strong: #FFD43B; --brand-on-accent: #111417;
-  --bg: #0C0F11; --bg-2: #090B0D; --panel: #13181B; --panel-solid: #161C20; --panel-raised: #1B2226; --glass: rgba(14,18,20,.92);
-  --hair: rgba(236,238,233,.085); --hair-strong: rgba(236,238,233,.17);
-  --text: #ECEEE9; --text-2: #AEB6B9; --text-3: #8B969B;
-  --accent: #F7C600; --accent-strong: #FFD43B; --on-accent: #111417; --accent-soft: rgba(247,198,0,.12);
-  --glow: 0 0 0 1px rgba(247,198,0,.5); --focus: #FFE27A; --plate: #F7C600;
-  --risk-red: #FF6352; --risk-amber: #FF9A2E; --risk-green: #3ECB8A;
-  --risk-red-soft: rgba(255,99,82,.13); --risk-amber-soft: rgba(255,154,46,.13); --risk-green-soft: rgba(62,203,138,.12);
-  --act: #F7C600; --act-strong: #FFD43B; --on-act: #111417;
-  --series: #5CB8DB;
-  --band-bg: #0E1316; --band-text: #ECEEE9; --band-text-2: #A9B5BA; --band-line: rgba(236,238,233,.12);
-  --contour: rgba(120,158,174,.42); --contour-idx: rgba(214,128,58,.85);
-  --font-fig: "Archivo", "Arial Narrow", system-ui, sans-serif; --fig-stretch: 70%; --fig-weight: 800;
-  --display-weight: 650; --display-stretch: 100%; --display-track: -0.01em;
-  color-scheme: dark;
-}
-:root[data-theme="light"] {
-  --brand-ink: #0B0E10;
-  --bg: #EEF0EC; --bg-2: #E4E6E1; --panel: #FFFFFF; --panel-solid: #FFFFFF; --panel-raised: #F6F7F4; --glass: rgba(255,255,255,.94);
-  --hair: rgba(16,20,23,.1); --hair-strong: rgba(16,20,23,.19);
-  --text: #101417; --text-2: #3E4A50; --text-3: #56636A;
-  --accent: #101417; --accent-strong: #000000; --on-accent: #FFFFFF; --accent-soft: rgba(247,198,0,.24);
-  --glow: 0 0 0 1px rgba(16,20,23,.4); --focus: #0B57D0;
-  --risk-red: #C2312A; --risk-amber: #9A5400; --risk-green: #1C7545;
-  --risk-red-soft: #FCE8E6; --risk-amber-soft: #FBEEDB; --risk-green-soft: #E2F3E9;
-  --series: #1F6E8C;
-  color-scheme: light;
-}
-/* the one action on a page is plate yellow in both themes */
-.btn.primary { background: var(--act); color: var(--on-act); border-color: var(--act); }
-.btn.primary:not(:disabled):hover { background: var(--act-strong); border-color: var(--act-strong); color: var(--on-act); }
-.btn.primary:not(:disabled):hover { box-shadow: 0 8px 18px -8px rgba(0,0,0,.5); }
-/* navigation: the current section is a tint, never a bar down one side */
-.navlink[aria-current="page"] { background: var(--accent-soft); box-shadow: none; color: var(--text); }
-.navlink[aria-current="page"]::before { display: none; }
-.navlink[aria-current="page"] svg { color: var(--accent); stroke: var(--accent); }
-:root[data-theme="light"] .navlink[aria-current="page"] svg { color: var(--text); stroke: var(--text); }
-/* data marks have their own colour, so planned work never reads as an amber callout */
-.gauge > i, .cvm-bars i, .db-leg .p, .dbc-bar .p, .pw-bars .p, .pw-leg .p, .ck-spark i, .db-mt .p, .dx-tl-mark,
-.sv-plan[data-best="true"] .sv-p-bar i, .sv-mx td.is-best .sv-bar i, .sv-plan.is-best .sv-bar i { background: var(--series); }
-.cd-dot { background: var(--series); } .cd-band { background: color-mix(in oklab, var(--series) 35%, transparent); }
-.sp-line { stroke: var(--series); } .sp-cur { fill: var(--series); }
-/* type: tall condensed figures and titles; Plex Sans for reading, Plex Mono for data */
-h1, .ws-head h1 { font-family: var(--font-display); font-stretch: 72%; font-weight: 800; letter-spacing: -0.005em; line-height: .98; font-size: clamp(34px, 3.6vw, 54px); }
-.hero-num, .action-item .n, .crow .vc, .rh-num, .rs-n, .rs-pct, .pl-n, .pt-big, .vs-n, .rep-tiles span, .ck-tiles span, .ckb-v, .sv-big, .sv-p-total, .fm-v, .db-n, .pv-big, .pw-big, .vc-num, .chip-stat .v, .kpi-v, .sv-tot td, .sv-plan-t, .crs-clock b, .lead-n, .statline b {
-  font-family: var(--font-fig); font-stretch: var(--fig-stretch); font-weight: var(--fig-weight); letter-spacing: -0.01em; }
-.lead-h, .rh-title { font-family: var(--font-display); font-stretch: 74%; font-weight: 750; letter-spacing: -0.005em; line-height: 1.02; font-size: clamp(30px, 3.4vw, 48px); max-width: 24ch; }
-.lead-n, .rh-num { color: var(--accent); font-size: 1.18em; }
-.rh-num { color: var(--risk-red); }
-:root[data-theme="light"] .lead-n { color: var(--text); background: linear-gradient(transparent 62%, rgba(247,198,0,.55) 62%); padding: 0 .06em; }
-.statline b { font-size: var(--fs-20); }
-/* ---------- Terrain header: the real ground the page is about, from the project's 100 m contours ---------- */
-main { container-type: inline-size; }
-.tband { --bpad: calc((100cqw - min(1320px, 100cqw)) / 2 + var(--pad-x)); position: relative; isolation: isolate; overflow: hidden; min-height: 252px; align-items: flex-end;
-  margin: calc(-1 * var(--pad-t)) calc(-1 * var(--bpad)) 6px; padding: 48px var(--bpad) 66px;
-  background: var(--band-bg); color: var(--band-text); border-bottom: 1px solid var(--band-line); }
-.tband .tb-terrain { position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  -webkit-mask-image: linear-gradient(90deg, rgba(0,0,0,.12) 0%, rgba(0,0,0,.5) 26%, #000 52%); mask-image: linear-gradient(90deg, rgba(0,0,0,.12) 0%, rgba(0,0,0,.5) 26%, #000 52%); }
-.tband .tb-terrain svg { width: 100%; height: 100%; display: block; }
-.tband .tb-terrain .tc { fill: none; stroke: var(--contour); stroke-width: 1; vector-effect: non-scaling-stroke; }
-.tband .tb-terrain .tc-i { fill: none; stroke: var(--contour-idx); stroke-width: 1.6; vector-effect: non-scaling-stroke; }
-.tband .tb-terrain .tc-r, .tband .tb-terrain .tc-m { fill: none; stroke-linecap: round; vector-effect: non-scaling-stroke; }
-.tband .tb-terrain .tc-r { stroke: var(--band-bg); stroke-width: 17px; } .tband .tb-terrain .tc-m { stroke: var(--act); stroke-width: 10px; }
-.tband .tb-ref { position: absolute; margin: 0; top: 18px; right: var(--bpad); display: flex; align-items: center; gap: 8px; font: 500 var(--fs-12)/1 var(--font-num); color: var(--band-text-2); }
-.tband .tb-ref i { width: 8px; height: 8px; border-radius: 50%; background: var(--act); }
-.tband .tb-wall { position: absolute; left: 0; right: 0; bottom: 0; height: 38px; display: flex; align-items: center; overflow: hidden; white-space: nowrap;
-  background: #0A0E10; border-top: 1px solid rgba(255,255,255,.035); padding-left: var(--bpad); }
-.tband .tb-wall > span::before { content: attr(data-w); }
-.tband .tb-wall > span { font: 800 13px/1 var(--font-display); font-stretch: 125%; letter-spacing: .26em; color: #1D2428; text-shadow: 0 1px 0 rgba(255,255,255,.075), 0 -1px 0 rgba(0,0,0,.85); margin-right: 54px; }
-.tband { --risk-red: #FF6352; --risk-amber: #FF9A2E; --risk-green: #3ECB8A; --risk-red-soft: rgba(255,99,82,.13); --risk-amber-soft: rgba(255,154,46,.13); --risk-green-soft: rgba(62,203,138,.12); --accent-soft: rgba(247,198,0,.12); --panel: #13181B; --panel-raised: #1B2226; --text: var(--band-text); --text-2: var(--band-text-2); --text-3: #8B969B; --hair: var(--band-line); --accent: #F7C600; --focus: #FFE27A; }
-.tband h1, .tband h1 * { color: var(--band-text); }
-.tband .ws-ctx, .tband .statline, .tband .pt-sub, .tband p { color: var(--band-text-2); }
-.tband .ws-ctx b, .tband .statline b, .tband .statline b .why { color: var(--band-text); }
-.tband .lab, .tband label { color: var(--band-text-2); }
-.tband .btn:not(.primary) { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.2); color: var(--band-text); }
-.tband .btn:not(.primary):hover { border-color: rgba(255,255,255,.4); }
-.tband select, .tband .input, :root[data-theme="light"] .tband .input { background-color: rgba(255,255,255,.07); border-color: rgba(255,255,255,.22); color: var(--band-text); }
-.tband select option { color: #111; }
-.tband .why { color: inherit; }
-.tband .status, .tband .spill { background: rgba(255,255,255,.07); }
-.tband :focus-visible { outline-color: #FFE27A; }
-@media (max-width: 767px) {
-  .tband { min-height: 0; padding-top: 52px; padding-bottom: 58px; }
-  .tband .tb-terrain { -webkit-mask-image: none; mask-image: none; opacity: .55; }
-  .tband .tb-terrain .tc-r, .tband .tb-terrain .tc-m { display: none; }
-  .tband .tb-ref { left: var(--bpad); right: auto; top: 18px; }
-  .tband .tb-wall { height: 32px; } .tband .tb-wall span { font-size: 11px; }
-}
-
-.dbc-bar .c { background: color-mix(in oklab, var(--series) 58%, var(--panel)); border-top: 0; }
-
-.ph-figs dd { font-family: var(--font-fig); font-stretch: var(--fig-stretch); font-weight: var(--fig-weight); letter-spacing: -0.01em; font-size: clamp(40px, 4.2vw, 56px); line-height: 1; }
-.tbs-h, .tbj-client { font-family: var(--font-display); font-stretch: 74%; font-weight: 800; letter-spacing: -0.005em; line-height: 1.02; }
-.tbs-h, .tb-job.is-big .tbj-client { font-size: clamp(30px, 3.2vw, 42px); }
 </style>
 </head>
 <body>
@@ -4220,55 +4120,6 @@ function segSoon() { if (!segQ) segQ = requestAnimationFrame(function () { segQ 
 new MutationObserver(function (ms) { if (ms.some(function (m) { return m.type === 'attributes' || [].some.call(m.addedNodes, function (n) { return n.nodeType === 1 && (n.matches('.seg, .seg *') || n.querySelector('.seg')); }); })) segSoon(); })
   .observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-pressed'] });
 window.addEventListener('resize', segSoon, { passive: true });
-
-/* ---------- Terrain header (DESIGN.md §21): contours of the ground each page is about ---------- */
-var TERRAIN = { p: null, d: null, lines: null };
-function terrainLoad() {
-  if (!TERRAIN.p) TERRAIN.p = fetch('data/terrain.json').then(function (r) { if (!r.ok) throw new Error('terrain'); return r.json(); }).then(function (d) {
-    TERRAIN.d = d;
-    TERRAIN.lines = d.l.map(function (row) {
-      var x = row[1], y = row[2], pts = [x, y], b = [x, y, x, y];
-      for (var i = 3; i < row.length; i += 2) { x += row[i]; y += row[i + 1]; pts.push(x, y); if (x < b[0]) b[0] = x; if (x > b[2]) b[2] = x; if (y < b[1]) b[1] = y; if (y > b[3]) b[3] = y; }
-      return { e: row[0], p: pts, b: b };
-    });
-    return TERRAIN;
-  }).catch(function () { TERRAIN.p = null; return null; });
-  return TERRAIN.p;
-}
-/* km across the header; the place sits right of centre, clear of the title */
-function terrainSVG(lon, lat, km) {
-  var d = TERRAIN.d, u = d.u, cx = (lon - d.o[0]) / u[0], cy = (lat - d.o[1]) / u[1];
-  var W = km * 1000 / 178, H = W / 4, x0 = cx - W * 0.62, x1 = x0 + W, y0 = cy - H * 0.55, y1 = y0 + H;
-  var thin = [], idx = [];
-  TERRAIN.lines.forEach(function (l) {
-    var b = l.b; if (b[2] < x0 || b[0] > x1 || b[3] < y0 || b[1] > y1) return;
-    var out = '';
-    for (var i = 0; i < l.p.length; i += 2) out += (i ? 'L' : 'M') + Math.round((l.p[i] - x0) * 10) / 10 + ',' + Math.round((y1 - l.p[i + 1]) * 10) / 10;
-    (l.e % 500 ? thin : idx).push(out);
-  });
-  var mx = Math.round((cx - x0) * 10) / 10, my = Math.round((y1 - cy) * 10) / 10;
-  return '<svg viewBox="0 0 ' + Math.round(W) + ' ' + Math.round(H) + '" preserveAspectRatio="xMaxYMid slice"><path class="tc" d="' + thin.join('') + '"/><path class="tc-i" d="' + idx.join('') + '"/><path class="tc-r" d="M' + mx + ',' + my + 'h0"/><path class="tc-m" d="M' + mx + ',' + my + 'h0"/></svg>';
-}
-var HTS_BASE = { lat: 57.697, lon: -4.178, place: 'Invergordon IV18' };
-function terrainPlace(id, q) {
-  var hts = ['HIGHLAND TYRE SERVICES', 'INVERGORDON IV18 0QR', D.clients.length + ' FLEETS', D.assets.length + ' VEHICLES', '24/7 CALLOUT LINE'];
-  var c = null;
-  if (id === 'portal') c = D.clientById[PORTAL.c];
-  if (id === 'triage' && TRI.asset && D.assetById[TRI.asset]) c = D.clientById[D.assetById[TRI.asset].clientId];
-  if (c) {
-      return { lat: c.lat, lon: c.lon, km: 74, place: c.town + ' ' + c.district, wall: [c.name.toUpperCase(), c.assetIds.length + ' VEHICLES', (c.town + ' ' + c.district).toUpperCase(), c.segmentLabel ? c.segmentLabel.toUpperCase() : null].filter(Boolean) };
-  }
-  return { lat: HTS_BASE.lat, lon: HTS_BASE.lon, km: id === 'register' || id === 'dashboard' ? 96 : 66, place: 'HTS workshop, ' + HTS_BASE.place, wall: hts };
-}
-function terrainBand(v, id, q) {
-  if (['check', 'portal', 'savings', 'register', 'triage', 'dashboard'].indexOf(id) < 0) return;
-  var hd = $('.ws-head, .page-head', v); if (!hd || hd.classList.contains('tband')) return;
-  var t = terrainPlace(id, q);
-  hd.classList.add('tband');
-  var wall = t.wall.map(function (w) { return '<span data-w="' + esc(w) + '"></span>'; }).join('');
-  hd.insertAdjacentHTML('beforeend', '<span class="tb-terrain" aria-hidden="true"></span><span class="tb-ref" aria-hidden="true"><i></i><span>' + esc(t.place) + ' · ' + Math.abs(t.lat).toFixed(2) + '° N ' + Math.abs(t.lon).toFixed(2) + '° W</span></span><span class="tb-wall" aria-hidden="true">' + wall + wall + '</span>');
-  terrainLoad().then(function (T) { var box = $('.tb-terrain', hd); if (T && box && box.isConnected) box.innerHTML = terrainSVG(t.lon, t.lat, t.km); });
-}
 function route() {
   var r = parseHash();
   var sec = SECTIONS.filter(function (s) { return s.id === r.view && s.built; })[0] || SECTIONS[0];
@@ -4291,7 +4142,6 @@ function route() {
   v.classList.toggle('enter', fresh); clearTimeout(route.enterT); if (fresh) route.enterT = setTimeout(function () { v.classList.remove('enter'); }, 1600);
   VIEWS[sec.id](v, r.q);
   if (sec.id !== 'map') v.insertAdjacentHTML('beforeend', nextStepHTML(sec.id));
-  terrainBand(v, sec.id, r.q);
   motionIn(v, fresh); segSoon();
   closeMore();
 }
@@ -4310,10 +4160,10 @@ $('#assumeBtn').addEventListener('click', function () { assumptionsSheet(functio
 $('#msTour').addEventListener('click', function () { closeMore(); presenter(0); });
 $('#msTheme').addEventListener('click', function () { $('#themeBtn').click(); });
 
-/* ---------- Theme (night default, daylight option) and design direction (review only) ---------- */
+/* ---------- Theme (daylight default, night option) and design direction (review only) ---------- */
 (function () {
   var meta = document.querySelector('meta[name="theme-color"]');
-  function syncMeta() { if (meta) meta.setAttribute('content', document.documentElement.getAttribute('data-theme') === 'light' ? '#EEF0EC' : '#0C0F11'); }
+  function syncMeta() { if (meta) meta.setAttribute('content', document.documentElement.getAttribute('data-theme') === 'light' ? '#F4F5F3' : '#081419'); }
   syncMeta();
   $('#themeBtn').addEventListener('click', function () {
     var light = document.documentElement.getAttribute('data-theme') === 'light';
