@@ -2669,10 +2669,10 @@ var BASE = { name: 'HTS workshop, Invergordon', district: 'IV18', lat: 57.6985, 
 var STAFF = [
   { id: 'S1', name: 'Euan Grant', role: 'Operations director' },
   { id: 'S2', name: 'Kirsty Munro', role: 'Senior administrator' },
-  { id: 'F1', name: 'Alasdair Matheson', role: 'Senior fitter', van: 'Mobile unit 1' },
-  { id: 'F2', name: 'Iain Sutherland', role: 'Senior fitter', van: 'Mobile unit 2' },
-  { id: 'F3', name: 'Callum Bain', role: 'Fitter', van: 'Mobile unit 3' },
-  { id: 'F4', name: 'Neil Urquhart', role: 'Fitter', van: 'Workshop' }
+  { id: 'F1', name: 'Alasdair Matheson', role: 'Senior technician', van: 'Mobile unit 1' },
+  { id: 'F2', name: 'Iain Sutherland', role: 'Senior technician', van: 'Mobile unit 2' },
+  { id: 'F3', name: 'Callum Bain', role: 'Technician', van: 'Mobile unit 3' },
+  { id: 'F4', name: 'Neil Urquhart', role: 'Technician', van: 'Workshop' }
 ];
 
 /* ---------- Real Highland postcode districts (approximate centres) ----------
@@ -3674,7 +3674,7 @@ var LEGS = (function () {
 function placeOf(k) { if (k === 'BASE') return { lon: D.base.lon, lat: D.base.lat, town: 'Invergordon' }; var d = D.districts.filter(function (x) { return x.key === k; })[0]; return d ? { lon: d.lon, lat: d.lat, town: d.town.replace(/ \(.*\)$/, '') } : null; }
 
 /* ======================================================================
-   TODAY'S OPERATIONS (shared by the control room and the fitters' tablets)
+   TODAY'S OPERATIONS (shared by the control room and the technicians' tablets)
    The demo clock stands at 09:42 on Monday 14 December. HTS has four fitters; each van takes one
    of the planned runs and works it from 07:00 in the planned order. A van's day is a timeline of
    drives (on the road legs, timed from the drive-time matrix) and stops (time at each vehicle).
@@ -3804,7 +3804,7 @@ var OPS = (function () {
     return best ? { pos: best.i, add: best.add, after: best.after, back: tl.back } : null;
   }
   function build() {
-    var runs = PLAN.get().runs, fitters = D.staff.filter(function (s) { return /fitter/i.test(s.role); });
+    var runs = PLAN.get().runs, fitters = D.staff.filter(function (s) { return /technician/i.test(s.role); });
     var vans = [], jobs = [], yard = yardPlan(), seq = 0, joins = addedJoins(), asg = callAssign();
     var openCall = (function () {
       var cand = D.assets.filter(function (a) { return a.cls === 'HGV' && levelOf(a.id) !== 'green' && DRIVE.districts[districtOf(a)]; })
@@ -4938,7 +4938,7 @@ VIEWS.map = function (el, q) {
     var now = crNow(), open = inHours(TODAY, Math.floor(now / 60)), out = O.vans.filter(function (v) { var p = OPS.vanAt(v, now); return p.state !== 'yard'; }).length;
     var asg = callAssign(), waitCalls = call && !asg[call.id] ? 1 : 0, sync = syncWaiting();
     return '<div class="crs-clock"><b class="tnum" id="crClock">' + hm(now) + '</b><span>Mon 14 Dec, ' + (open ? 'workshop open' : 'callout line only') + '</span></div>' +
-      '<div class="crs-k"><span class="crs-l">Vans out</span><span class="crs-v"><b class="tnum">' + out + '</b> of ' + O.fitters.length + ' fitters<span class="crs-step"><button class="iconbtn sm" data-vans="-1" aria-label="One van fewer"' + (VANS.count <= 1 ? ' disabled' : '') + '>−</button><button class="iconbtn sm" data-vans="1" aria-label="One van more"' + (VANS.count >= O.fitters.length ? ' disabled' : '') + '>+</button></span></span></div>' +
+      '<div class="crs-k"><span class="crs-l">Vans out</span><span class="crs-v"><b class="tnum">' + out + '</b> of ' + O.fitters.length + ' technicians<span class="crs-step"><button class="iconbtn sm" data-vans="-1" aria-label="One van fewer"' + (VANS.count <= 1 ? ' disabled' : '') + '>−</button><button class="iconbtn sm" data-vans="1" aria-label="One van more"' + (VANS.count >= O.fitters.length ? ' disabled' : '') + '>+</button></span></span></div>' +
       '<div class="crs-k" data-alert="' + (waitCalls ? 'red' : '') + '"><span class="crs-l">Callouts waiting</span><span class="crs-v"><b class="tnum">' + waitCalls + '</b></span></div>' +
       '<div class="crs-k" data-alert="' + (sync ? 'amber' : '') + '"><span class="crs-l">Waiting to sync</span><span class="crs-v"><b class="tnum" id="crSync">' + sync + '</b><span class="crs-u"> ' + plural(sync, 'inspection') + '</span></span></div>' +
       '<div class="crs-fleet"><div class="crs-l" id="tmLabel">' + n(D.assets.length) + ' client vehicles</div><div class="statusbar" id="tmBar" aria-hidden="true">' + seg(red, 'r') + seg(amber, 'a') + seg(green, 'g') + '</div>' +
@@ -5156,7 +5156,7 @@ VIEWS.map = function (el, q) {
     var b = e.target.closest('[data-bookar]');
     if (b) { var nt = $('.vc-note', right); nt.hidden = false; nt.textContent = 'Job ' + b.getAttribute('data-bookar') + ' drafted for Bookar with the vehicle, tyre and reading attached. Live sync to be confirmed with Bookar.'; b.textContent = 'Job drafted'; b.disabled = true; return; }
     var jn = e.target.closest('[data-join]');
-    if (jn) { var jj = addedJoins(); jj[jn.getAttribute('data-join')] = jn.getAttribute('data-van'); store('cairn-join', JSON.stringify(jj)); replan(); select(jn.getAttribute('data-join'), false); var nt2 = $('.vc-note', right); if (nt2) { nt2.hidden = false; nt2.textContent = 'Added to today\'s plan and to the fitter\'s tablet. Bookar job to follow once live sync is confirmed.'; } return; }
+    if (jn) { var jj = addedJoins(); jj[jn.getAttribute('data-join')] = jn.getAttribute('data-van'); store('cairn-join', JSON.stringify(jj)); replan(); select(jn.getAttribute('data-join'), false); var nt2 = $('.vc-note', right); if (nt2) { nt2.hidden = false; nt2.textContent = 'Added to today\'s plan and to the technician\'s tablet. Bookar job to follow once live sync is confirmed.'; } return; }
     var al = e.target.closest('[data-align]');
     if (al) { al.textContent = 'Alignment added to the job'; al.disabled = true; return; }
     var ot = e.target.closest('[data-open-tablet]');
@@ -6125,7 +6125,7 @@ function qrSvg(text, size) {
 var HOURS = { open: 7, close: 16 };
 function inHours(dayN, hh) { var w = U.dow(dayN); return w >= 1 && w <= 5 && hh >= HOURS.open && hh < HOURS.close; }
 function nextOpening(dayN, hh) { var d = dayN; if (U.dow(d) >= 1 && U.dow(d) <= 5 && hh < HOURS.open) return d; d++; while (U.dow(d) === 0 || U.dow(d) === 6) d++; return d; }
-function onCallFitter(dayN) { var f = D.staff.filter(function (s) { return /fitter/i.test(s.role); }); return f[((dayN % f.length) + f.length) % f.length]; }
+function onCallFitter(dayN) { var f = D.staff.filter(function (s) { return /technician/i.test(s.role); }); return f[((dayN % f.length) + f.length) % f.length]; }
 function fitterName(id) { var s = D.staff.filter(function (x) { return x.id === id; })[0]; return s ? s.name : id; }
 function sheet(title, sub, body, cls) {
   var dlg = $('#sheetDialog');
@@ -6144,7 +6144,7 @@ function assumptionsSheet(onSave) {
       '<p class="as-h">Other figures</p>' +
       f('asCall', 'Emergency callout', A.callout, '£', 'Extra cost of an unplanned roadside visit') + f('asMpg', 'Service van fuel use', A.mpg, 'mpg', 'For fuel saved on planned runs') + f('asFuel', 'Diesel price', A.fuel, '£ per litre', 'Pump price') + f('asWork', 'Time at each vehicle', A.workMin, 'min', 'Used to fit runs into a 9-hour day') +
       '<p class="as-h">Plans and eco tyres</p>' +
-      f('asLab', 'Fitter time', A.labour, '£ per hour', 'Charged rate, used to cost inspections in a plan') + f('asLife', 'Tyre life lost without regular checks', A.lifeLost, '%', 'Under-inflation and missed alignment wear tyres early. Use the fleet\'s own figure') + f('asMarg', 'Managed contract margin', A.managedMargin, '%', 'Example only: HTS sets the real fee') + f('asFull', 'Full outsourcing on top of managed', A.fullUplift, '%', 'Example only: HTS sets the real fee') +
+      f('asLab', 'Technician time', A.labour, '£ per hour', 'Charged rate, used to cost inspections in a plan') + f('asLife', 'Tyre life lost without regular checks', A.lifeLost, '%', 'Under-inflation and missed alignment wear tyres early. Use the fleet\'s own figure') + f('asMarg', 'Managed contract margin', A.managedMargin, '%', 'Example only: HTS sets the real fee') + f('asFull', 'Full outsourcing on top of managed', A.fullUplift, '%', 'Example only: HTS sets the real fee') +
       f('asEco', 'Fuel saved by low rolling resistance tyres', A.ecoPct, '%', 'Varies by tyre and duty: check the EU tyre label') + f('asAlign', 'Laser wheel alignment', A.alignPrice, '£', 'Example price for the extra-work list: HTS sets the real price') + f('asHmpg', 'HGV fuel use', A.vehMpg.HGV, 'mpg', 'For eco tyre savings') + f('asVmpg', 'Van fuel use', A.vehMpg.LCV, 'mpg', 'For eco tyre savings') +
       '<div class="as-actions"><button type="button" class="btn" id="asReset">Back to starting figures</button><button type="submit" class="btn primary">Save figures</button></div>' +
       '<p class="as-note">These are starting assumptions for the demo, not measured figures. They are kept on this device only.</p>' +
@@ -6436,7 +6436,7 @@ VIEWS.portal = function (el, q) {
       '<label class="label" for="drvWhere">Where is it?</label><input class="input" id="drvWhere" value="' + esc(c.town) + '" autocomplete="off">' +
       '<label class="label" for="drvName">Your name</label><input class="input" id="drvName" autocomplete="name" placeholder="Driver or yard manager">' +
       '<p class="drv-note">Get yourself and the vehicle somewhere safe first. Have the tyre size ready if you can: it is on the sidewall.</p>' +
-      '<button class="btn primary big" type="submit">Send to the HTS 24/7 line</button><p class="drv-note">Or phone 01349 793190, day or night.</p></form>';
+      '<button class="btn primary big" type="submit">Send to the HTS 24/7 line</button><p class="drv-note">Or phone the 24/7 callout line on <a href="tel:+447517278416">07517 278416</a>, day or night.</p></form>';
     var dlg = sheet('Report a tyre problem', esc(c.name), body, 'is-sheet');
     var pb = PROBLEMS[0], safe = 'safe';
     $all('[data-dpb]', dlg).forEach(function (b) { b.addEventListener('click', function () { pb = b.getAttribute('data-dpb'); $all('[data-dpb]', dlg).forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); }); });
@@ -6926,7 +6926,7 @@ VIEWS.savings = function (el) {
         '<div class="fld"><label class="lab" for="svName">Prepared for</label><input class="input" id="svName" maxlength="60" value="' + esc(SAV.name) + '"></div>' +
         '<div class="sv-vcs">' + Object.keys(SAV.mix).map(vcard).join('') + '</div>' +
         '<details class="sv-asm"><summary>HTS figures behind the plans</summary><dl>' +
-          '<div><dt>A day off the road</dt><dd>' + fmtGBP(ASSUME.dayOffRoad.HGV) + ' HGV, ' + fmtGBP(ASSUME.dayOffRoad.LCV) + ' van</dd></div><div><dt>Callout charge</dt><dd>' + fmtGBP(ASSUME.callout) + '</dd></div><div><dt>Fitter time</dt><dd>' + fmtGBP(ASSUME.labour) + ' an hour</dd></div>' +
+          '<div><dt>A day off the road</dt><dd>' + fmtGBP(ASSUME.dayOffRoad.HGV) + ' HGV, ' + fmtGBP(ASSUME.dayOffRoad.LCV) + ' van</dd></div><div><dt>Callout charge</dt><dd>' + fmtGBP(ASSUME.callout) + '</dd></div><div><dt>Technician time</dt><dd>' + fmtGBP(ASSUME.labour) + ' an hour</dd></div>' +
           '<div><dt>Tyre life lost without checks</dt><dd>' + ASSUME.lifeLost + '%</dd></div><div><dt>Managed fee on top of cost</dt><dd>' + ASSUME.managedMargin + '% <span class="sv-ex">example</span></dd></div><div><dt>Full outsourcing on top</dt><dd>' + ASSUME.fullUplift + '% <span class="sv-ex">example</span></dd></div>' +
         '</dl><button class="btn small" id="svAssume">Change these figures</button></details>' +
         '<div class="sv-scen"><p class="lab">Saved scenarios</p><ul id="svScen">' + scenHTML() + '</ul></div>' +
@@ -7025,7 +7025,7 @@ function proposal() {
       '<section><p class="pd-k">Your fleet</p><table class="pd-t"><thead><tr><th>Vehicles</th><th>Use a year, each</th><th>Inspected</th><th>Tyres a year</th></tr></thead><tbody>' + R.map(function (r) { return '<tr><td>' + r.nV + ' ' + SAV_LOWER[r.k] + '</td><td>' + n(r.use) + (r.k === 'AGRI' || r.k === 'PLANT' ? ' engine hours' : ' miles') + '</td><td>' + r.iv.label + '</td><td>' + (r.ty.tyres * r.nV).toFixed(1) + '</td></tr>'; }).join('') + '</tbody></table></section>' +
       '<section><p class="pd-k">Three ways to pay</p><table class="pd-t"><thead><tr><th>Plan</th><th>What it covers</th><th>A year</th><th>Per vehicle a month</th></tr></thead><tbody>' + plans.map(function (p) { return '<tr' + (p === best ? ' class="pd-best"' : '') + '><td><b>' + p[0] + '</b>' + (p === best ? '<br><span>Lowest total</span>' : '') + '</td><td>' + p[2] + '</td><td>' + fmtGBP(p[1]) + '</td><td>' + fmtGBP(p[1] / 12 / Math.max(1, T.veh)) + '</td></tr>'; }).join('') + '</tbody></table></section>' +
       '<section class="pd-two"><div><p class="pd-k">With a managed contract</p><ul><li>Inspections at the intervals above, aligned with DVSA guidance</li><li>Tread at three points, pressure and tyre age on every tyre</li><li>Re-torque check after every wheel fitting</li><li>A monthly compliance report with a tamper-evident record</li><li>A fleet portal showing every tyre and what is due</li></ul></div>' +
-        '<div><p class="pd-k">Figures used</p><ul><li>Failures on the road: ' + SAV.rate + ' per vehicle a year without checks (your figure)</li><li>Caught by inspections: ' + SAV.prevent + '% (your figure)</li><li>A day off the road: ' + fmtGBP(ASSUME.dayOffRoad.HGV) + ' for an HGV</li><li>Callout charge ' + fmtGBP(ASSUME.callout) + ', fitter time ' + fmtGBP(ASSUME.labour) + ' an hour</li><li>Plan fees are examples. HTS confirms the real price.</li></ul></div></section>' +
+        '<div><p class="pd-k">Figures used</p><ul><li>Failures on the road: ' + SAV.rate + ' per vehicle a year without checks (your figure)</li><li>Caught by inspections: ' + SAV.prevent + '% (your figure)</li><li>A day off the road: ' + fmtGBP(ASSUME.dayOffRoad.HGV) + ' for an HGV</li><li>Callout charge ' + fmtGBP(ASSUME.callout) + ', technician time ' + fmtGBP(ASSUME.labour) + ' an hour</li><li>Plan fees are examples. HTS confirms the real price.</li></ul></div></section>' +
       '<footer class="pd-foot"><span>Highland Tyre Services · Invergordon IV18 0QR · 24/7 callout line</span><span>Estimate from the figures above. Not a quote.</span></footer>' +
     '</article>';
   $('#propPrint').onclick = function () { document.body.classList.add('printing-prop'); window.print(); setTimeout(function () { document.body.classList.remove('printing-prop'); }, 500); };
@@ -7093,7 +7093,7 @@ VIEWS.inspect = function (el, q) {
     var net = INSP.offline ? '<span class="tb-net" data-s="off" role="status"><i></i><b>Offline' + (qd ? '<em> · ' + qd + ' stored</em>' : '') + '</b><span>' + (qd ? qd + ' ' + plural(qd, 'inspection') + ' stored on this tablet' : 'Ready: readings save on this tablet') + '</span></span>'
       : '<span class="tb-net" data-s="on" role="status"><i></i><b>Online</b><span>' + (inspQueue().length ? 'Everything synced to HTS' : 'Readings go straight to HTS') + '</span></span>';
     $('#tbBar').innerHTML =
-      '<div class="tb-who"><span class="tb-av" aria-hidden="true">' + esc(initials(f.name)) + '</span><label class="tb-pick"><span class="sr-only">Fitter</span><select id="tbFitter" class="tb-sel">' + OPS.get().fitters.map(function (x) { var vv = OPS.get().vans.filter(function (w) { return w.fitter.id === x.id; })[0]; var nm = x.name.split(' '); return '<option value="' + x.id + '"' + (x.id === f.id ? ' selected' : '') + '>' + esc(nm[0]) + ' · ' + (vv ? vv.name : 'Workshop') + '</option>'; }).join('') + '</select></label>' +
+      '<div class="tb-who"><span class="tb-av" aria-hidden="true">' + esc(initials(f.name)) + '</span><label class="tb-pick"><span class="sr-only">Technician</span><select id="tbFitter" class="tb-sel">' + OPS.get().fitters.map(function (x) { var vv = OPS.get().vans.filter(function (w) { return w.fitter.id === x.id; })[0]; var nm = x.name.split(' '); return '<option value="' + x.id + '"' + (x.id === f.id ? ' selected' : '') + '>' + esc(nm[0]) + ' · ' + (vv ? vv.name : 'Workshop') + '</option>'; }).join('') + '</select></label>' +
         '<span class="tb-run">' + (v && v.run ? esc(v.run.zoneName) + ' run' : v ? 'No run today' : 'Workshop bays') + '</span></div>' +
       '<div class="tb-right">' + net + '<button class="btn tb-sigbtn" id="tbSig" aria-pressed="' + INSP.offline + '">' + (INSP.offline ? 'Signal back' : '<span class="tb-long">Try with no signal</span><span class="tb-short">No signal</span>') + '</button>' +
         (cur && cur.kind !== 'yard' ? '<a class="btn tb-nav" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&amp;destination=' + cur.assets[0].lat.toFixed(5) + ',' + cur.assets[0].lon.toFixed(5) + '">Navigate to ' + esc(place(cur)) + '</a>' : '') + '</div>';
@@ -7362,7 +7362,7 @@ VIEWS.triage = function (el, q) {
       '</div>' +
     '</div>' +
     '<section class="pane dx-recent"><div class="pane-h dx-rh"><h2 id="dxRecH">Recent callouts</h2><div class="seg" role="group" aria-label="Which callouts to show"><button type="button" data-cof="all" aria-pressed="true">All <span class="tnum">' + CO.length + '</span></button><button type="button" data-cof="ooh" aria-pressed="false">Out of hours <span class="tnum">' + ooh + '</span></button><button type="button" data-cof="day" aria-pressed="false">Working hours <span class="tnum">' + (CO.length - ooh) + '</span></button></div><span class="meta">' + CO.length + ' since ' + dLong(D.meta.opened) + ' · from Bookar</span></div>' +
-      '<div class="dx-tl" id="dxTl"></div><div class="pane-b flush dx-scroll"><table class="dt"><thead><tr><th>When</th><th>Vehicle</th><th>Client</th><th>Problem</th><th>Hours</th><th>Fitter</th><th>Bookar</th></tr></thead><tbody id="dxRecent"></tbody></table></div></section></div>';
+      '<div class="dx-tl" id="dxTl"></div><div class="pane-b flush dx-scroll"><table class="dt"><thead><tr><th>When</th><th>Vehicle</th><th>Client</th><th>Problem</th><th>Hours</th><th>Technician</th><th>Bookar</th></tr></thead><tbody id="dxRecent"></tbody></table></div></section></div>';
   function recentRow(co) { var a = D.assetById[co.assetId], c = D.clientById[co.clientId], f = D.staff.filter(function (s) { return s.id === co.fitter; })[0]; return '<tr data-href="#/triage?v=' + a.id + '" tabindex="0"><td class="num">' + dShort(co.date) + ' ' + co.time + '</td><td>' + plate(a) + '</td><td>' + esc(c.name) + '<span class="dx-town">' + esc(c.town) + '</span></td><td>' + esc(co.problem) + (co.harvest ? ' <span class="tag">Harvest</span>' : '') + '</td><td>' + (co.outOfHours ? 'Out of hours' : 'Working hours') + '</td><td>' + esc(f ? f.name : '') + '</td><td class="num">' + esc(co.bookar) + '</td></tr>'; }
   /* the callout record as a strip: one mark a callout, rings for out of hours, the last four weeks (two on a phone) */
   var cof = 'all';
@@ -7404,7 +7404,7 @@ VIEWS.triage = function (el, q) {
         '<div><dt>Last inspection</dt><dd class="tnum">' + (lv ? dShort(lv) : 'None yet') + '<small>' + esc(a.interval.label) + '</small></dd></div>' +
         '<div><dt>' + (a.dvsa ? 'Annual test due' : 'Annual test') + '</dt><dd class="tnum">' + (a.dvsa && a.dvsa.nextDue ? dShort(a.dvsa.nextDue) : 'Not tested') + '<small>' + (a.dvsa ? 'DVSA history, sample' : 'Off-road machine') + '</small></dd></div>' +
       '</dl><p class="dxa-sizes"><span class="lab">Tyre sizes</span>' + Object.keys(sizes).map(function (s) { return '<span class="dxa-size">' + sizes[s] + ' × ' + esc(s) + '</span>'; }).join('') + '</p></article>';
-    $('#dxAxle').innerHTML = axleDiagram(a, TRI.tyre) + '<p class="subtle dx-pos" id="dxPos">' + (TRI.tyre && D.tyreById[TRI.tyre] ? 'Selected: <b>' + esc(D.tyreById[TRI.tyre].posLabel) + '</b>, ' + esc(D.tyreById[TRI.tyre].size) : 'Tap the tyre the driver reports. Optional, but it tells the fitter which size to load.') + '</p>';
+    $('#dxAxle').innerHTML = axleDiagram(a, TRI.tyre) + '<p class="subtle dx-pos" id="dxPos">' + (TRI.tyre && D.tyreById[TRI.tyre] ? 'Selected: <b>' + esc(D.tyreById[TRI.tyre].posLabel) + '</b>, ' + esc(D.tyreById[TRI.tyre].size) : 'Tap the tyre the driver reports. Optional, but it tells the technician which size to load.') + '</p>';
   }
   function decide() {
     var a = D.assetById[TRI.asset], c = D.clientById[a.clientId], dk = c.districtKey, dr = DRIVE.districts[dk], fa = FC.asset(a.id);
@@ -7412,7 +7412,7 @@ VIEWS.triage = function (el, q) {
     var hh = +TRI.time.slice(0, 2), tm = hh * 60 + +TRI.time.slice(3), night = hh >= 20 || hh < 6, dayN = U.day(TRI.date), open = inHours(dayN, hh), farm = a.cls === 'AGRI';
     var opensDay = nextOpening(dayN, hh), opensTxt = (opensDay === dayN ? 'today' : opensDay === dayN + 1 ? 'tomorrow' : DAYS[U.dow(opensDay)]) + ' at 07:00';
     $('#trCrop').innerHTML = farm ? '<div class="fld"><span class="lab" id="dxCropL">Is a harvest or silage job waiting on this machine?</span><div class="seg dx-seg" role="group" aria-labelledby="dxCropL"><button data-crop="yes" aria-pressed="' + (TRI.crop === 'yes') + '">Yes, crop waiting</button><button data-crop="no" aria-pressed="' + (TRI.crop === 'no') + '">No</button></div></div>' : '';
-    $('#trHours').textContent = open ? 'Workshop open: a van on the road can divert to it.' : 'Out of hours: the on-call fitter takes it. The workshop opens ' + opensTxt + '.';
+    $('#trHours').textContent = open ? 'Workshop open: a van on the road can divert to it.' : 'Out of hours: the on-call technician takes it. The workshop opens ' + opensTxt + '.';
     var hard = [], why2 = [], verdict;
     if (TRI.where === 'unsafe') hard.push('Stopped in a live lane or unsafe place: go now. Tell the driver to get everyone out behind the barrier and call 999 if it is a danger to traffic.');
     if (TRI.problem === 'Wheel nut concern') hard.push('Wheel nut concern: the vehicle must not move until the wheel is checked and re-torqued.');
@@ -7470,7 +7470,7 @@ VIEWS.triage = function (el, q) {
       }).join('');
     } else {
       var oc = onCallFitter(dayN), leave = verdict === 'now' ? tm : 7 * 60, arrive = leave + (dr ? dr.min : 0);
-      $('#dxMatchH').textContent = verdict === 'now' && !open ? 'On-call fitter' : verdict === 'now' ? 'Who goes' : 'First van out';
+      $('#dxMatchH').textContent = verdict === 'now' && !open ? 'On-call technician' : verdict === 'now' ? 'Who goes' : 'First van out';
       $('#dxMatchM').textContent = !open ? 'Out of hours: from Invergordon' : !today ? 'Vans for ' + dayLabel(TRI.date, U.day(TRI.date) - TODAY) + ' are planned on the day' : 'Waits for the morning';
       $('#dxVans').innerHTML = '<article class="dxc is-best spot"><div class="dxc-top"><span class="dxc-van"><i aria-hidden="true"></i>' + esc(verdict === 'now' && !open ? 'On call' : 'First van') + '</span><span class="dxc-who">' + esc(verdict === 'now' && !open ? oc.name : opensTxt.replace(/^./, function (m) { return m.toUpperCase(); })) + '</span></div>' +
         '<div class="dxc-nums"><div><span class="lab">Leaves</span><b class="tnum">' + hm(leave) + '</b></div><div><span class="lab">Drive</span><b class="tnum">' + (dr ? durShort(dr.min) : 'n/a') + '</b></div><div><span class="lab">Arrives about</span><b class="tnum">' + hm(arrive) + '</b></div><div><span class="lab">Miles there</span><b class="tnum">' + (dr ? dr.mi : 'n/a') + '</b></div></div>' +
@@ -7481,7 +7481,7 @@ VIEWS.triage = function (el, q) {
   }
   function sentCard(s) {
     var v = OPS.get().vans.filter(function (x) { return x.id === s.van; })[0], cj = v && v.jobs.filter(function (j) { return j.kind === 'callout'; })[0];
-    return '<div class="dx-sent" role="status"><b>' + esc(v ? v.name : 'Van') + ' is on its way' + (cj ? ', arriving about ' + hm(cj.start) : '') + '.</b><span>On Live Operations and on ' + esc(v ? v.fitter.name.split(' ')[0] + '\'s' : 'the fitter\'s') + ' tablet now. Live sync to Bookar to be confirmed.</span>' +
+    return '<div class="dx-sent" role="status"><b>' + esc(v ? v.name : 'Van') + ' is on its way' + (cj ? ', arriving about ' + hm(cj.start) : '') + '.</b><span>On Live Operations and on ' + esc(v ? v.fitter.name.split(' ')[0] + '\'s' : 'the technician\'s') + ' tablet now. Live sync to Bookar to be confirmed.</span>' +
       '<div class="dx-sent-a"><a class="btn small" href="#/map">Show on Live Operations</a><a class="btn small" href="#/inspect?f=' + (v ? v.fitter.id : '') + '">Open the tablet</a><button class="btn small" id="dxUndo">Undo dispatch</button></div></div>';
   }
   function drawMap() {
@@ -7720,7 +7720,7 @@ VIEWS.pitch = function (el) {
         '<div class="pn-body"><p class="label">Fleet status, ' + n(D.assets.length) + ' vehicles</p>' +
           '<div class="statusbar big" aria-hidden="true"><i class="r" style="flex:' + red.length + '"></i><i class="a" style="flex:' + amberN + '"></i><i class="g" style="flex:' + greenN + '"></i></div>' +
           '<div class="pn-split"><div><span class="rs-n r' + (+String(n(red.length)).replace(/,/g, '') ? '' : ' zero') + '">' + n(red.length) + '</span><span class="rs-l">act now</span></div><div><span class="rs-n a' + (+String(n(amberN)).replace(/,/g, '') ? '' : ' zero') + '">' + n(amberN) + '</span><span class="rs-l">to plan</span></div><div><span class="rs-n g' + (+String(n(greenN)).replace(/,/g, '') ? '' : ' zero') + '">' + n(greenN) + '</span><span class="rs-l">all clear</span></div></div></div>' +
-        '<dl class="pn-rows"><div><dt>Vans out</dt><dd><b>' + out + '</b> of ' + O.fitters.length + ' fitters</dd></div><div><dt>Runs today</dt><dd><b>' + PL.runs.length + '</b></dd></div><div><dt>Miles saved by planned runs</dt><dd><b>' + n(saved) + '</b></dd></div></dl>' +
+        '<dl class="pn-rows"><div><dt>Vans out</dt><dd><b>' + out + '</b> of ' + O.fitters.length + ' technicians</dd></div><div><dt>Runs today</dt><dd><b>' + PL.runs.length + '</b></dd></div><div><dt>Miles saved by planned runs</dt><dd><b>' + n(saved) + '</b></dd></div></dl>' +
         (pin ? '<div class="pn-pin">' + vehicleArt(pin.type, litFor(pin.id), 92) + '<span class="pn-pin-t">' + statusWord('red', 'Caught at inspection') + plate(pin) + '<span>' + esc(D.clientById[pin.clientId].town) + ' · ' + esc(ISSUE[worstOf(pin.id).key].short.toLowerCase()) + '</span></span></div>' : '') +
         '<a class="pn-go" href="#/map">Open Live Operations<span aria-hidden="true">→</span></a>' +
       '</aside>' +
@@ -7734,7 +7734,7 @@ VIEWS.pitch = function (el) {
         return '<li><span class="pj-node" aria-hidden="true">' + (i + 1) + '</span><a href="' + s[0] + '"><span class="pj-k"><span class="sr-only">Step ' + (i + 1) + ' </span>' + ['Assess', 'Monitor', 'Prove', 'Decide'][i] + '</span><b>' + s[1] + '</b><span class="pj-d">' + s[2] + '</span><span class="pj-view" aria-hidden="true">' + stepView[i] + '</span><span class="pj-f">' + esc(s[3]) + '</span></a></li>';
       }).join('') + '</ol></section>' +
     '<section class="ph-ops" aria-labelledby="poh"><p class="ph-eye">HTS operations</p><h2 id="poh" class="ph-h2">Live operations from Invergordon</h2><div class="po-row">' +
-      [['#/map', 'Live Operations', PL.runs.length + ' runs out today, ' + n(saved) + ' miles saved'], ['#/inspect', 'Inspections', 'Four fitters\' tablets, works with no signal'], ['#/triage', 'Callout Dispatch', 'Safety rules first, then distance'], ['#/dashboard', 'Performance & Analytics', share + '% of jobs planned since October']].map(function (s) {
+      [['#/map', 'Live Operations', PL.runs.length + ' runs out today, ' + n(saved) + ' miles saved'], ['#/inspect', 'Inspections', 'Four technicians\' tablets, works with no signal'], ['#/triage', 'Callout Dispatch', 'Safety rules first, then distance'], ['#/dashboard', 'Performance & Analytics', share + '% of jobs planned since October']].map(function (s) {
         var id = s[0].slice(2);
         return '<a class="po-a" href="' + s[0] + '"><span class="po-top"><span class="po-ttl"><svg class="po-i" viewBox="0 0 24 24" aria-hidden="true">' + ICON[id] + '</svg><b>' + s[1] + '</b></span><svg class="po-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></span><span class="po-view" aria-hidden="true">' + opsView[id] + '</span><span class="po-d">' + esc(s[2]) + '</span></a>';
       }).join('') + '</div></section>';
@@ -7761,7 +7761,7 @@ var PRES_STEPS = [
   { h: '#/check', t: 'This is what you would log into tomorrow', s: 'Set up from your registrations in under a minute. The first inspection fills in every tyre.', act: function (live) { var b = $('#ckRun'); if (b) b.click(); setTimeout(function () { if (!live()) return; var p = $('#ckPortal'); if (p) p.click(); }, REDUCED ? 50 : 2000); } },
   { h: '#/portal?report=1', t: 'Proof for your records', s: 'Your monthly compliance report. Every record is linked to the one before it, so any later change shows. Aligned with DVSA guidance.', act: function () { var b = $('#repVerify'); if (b) b.click(); } },
   { h: '#/map', t: 'Planned runs, however far out', s: 'Every client vehicle across the Highlands. Remote jobs share a planned run instead of waiting for a breakdown.', act: function (live) { var b = $('[data-tab=runs]'); if (b) setTimeout(function () { if (live() && b.isConnected) b.click(); }, 900); } },
-  { h: '#/triage', t: 'Every callout, matched to the right van', s: 'Fixed safety rules come first. Then every van is timed to the vehicle on real roads, and one tap sends the job to the fitter\'s tablet.' },
+  { h: '#/triage', t: 'Every callout, matched to the right van', s: 'Fixed safety rules come first. Then every van is timed to the vehicle on real roads, and one tap sends the job to the technician\'s tablet.' },
   { h: '#/savings', t: 'What it is worth to you', s: 'Put in your own fleet and figures. This is the yearly saving from planned tyre care.' },
   /* the tour ends on what waiting costs: the figure a fleet manager takes away from the meeting */
   { h: '#/portal', t: 'What waiting would cost', s: 'Every tyre counted down, and what doing nothing would cost this month against changing the same tyres on a planned visit. Every figure behind it is yours to change.' }
