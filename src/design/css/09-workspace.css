@@ -373,13 +373,10 @@ body.ops .crumb { display: none; }
 .mode-sw { margin-left: 0; }
 @media (max-width: 767px) { .mode-sw { display: none !important; } }
 /* Live Operations: three figures for the rest of the day along the bottom of the map */
-@media (min-width: 900px) { .lg-dock { min-width: min(600px, 52vw); } }
-.lg-dock { flex-basis: 100%; display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; margin-bottom: 4px; }
 .dk { display: grid; gap: 1px; padding: 8px 12px; border-radius: var(--r-2); background: color-mix(in oklab, var(--text) 5%, transparent); border: 1px solid var(--hair); min-width: 0; }
 .dk-l { font-size: var(--fs-12); color: var(--text-2); }
 .dk-v { font: 400 var(--fs-20)/1.15 var(--font-num); font-variant-numeric: tabular-nums; color: var(--text); }
 .dk-s { font-size: var(--fs-12); color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-@media (max-width: 767px) { .lg-dock { display: none; } }
 .pv-next.due { color: var(--risk-amber); font-weight: 600; }
 @media (max-width: 767px) { .sv-tot td, .sv-mx td .kpi-v { font-size: 15px; letter-spacing: -.03em; } }
 

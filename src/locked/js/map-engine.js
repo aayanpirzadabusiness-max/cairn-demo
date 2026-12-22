@@ -163,7 +163,23 @@ var DEMTILE = (function () {
   return { get: get };
 })();
 
-window.CAIRN.map = { data: MAPDATA, decode: decodeMVT, dem: DEMTILE };   /* for the automated checks */
+window.CAIRN.map = { data: MAPDATA, decode: decodeMVT, dem: DEMTILE, land: LAND };   /* for the automated checks */
+/* The lit satellite land under Live Operations (tools/land). The index says which tiles exist, so nothing is asked for that is not there:
+   open sea and quiet hills are drawn from the coarser tile above them. */
+var LAND = (function () {
+  var set = null, v = 1, p = null;
+  function load() {
+    return p || (p = fetch('data/land/index.json').then(function (r) { if (!r.ok) throw new Error('land'); return r.json(); }).then(function (j) { set = {}; v = j.v; j.t.forEach(function (k) { set[k] = 1; }); return true; }).catch(function () { p = null; return false; }));
+  }
+  function get(kind, z, x, y) {
+    var k = kind + z + '/' + x + '-' + y;
+    return load().then(function () {
+      if (!set || !set[k]) { var e = new Error('no tile'); e.status = 404; throw e; }
+      return fetch('data/land/' + k + '.webp?v=' + v).then(function (r) { if (!r.ok) { var e = new Error('land tile'); e.status = r.status; throw e; } return r.arrayBuffer(); });
+    });
+  }
+  return { load: load, get: get };
+})();
 var mapProtocols = false;
 function registerMapProtocols(ml) {
   if (mapProtocols) return; mapProtocols = true;
@@ -174,6 +190,10 @@ function registerMapProtocols(ml) {
   ml.addProtocol('cairnglyph', function (params) {
     var m = params.url.match(/cairnglyph:\/\/([^/]+)\/(\d+-\d+)/);
     return MAPDATA.glyph(decodeURIComponent(m[1]).split(',')[0], m[2]).then(function (b) { return { data: b }; }, function () { return { data: new ArrayBuffer(0) }; });
+  });
+  ml.addProtocol('cairnl', function (params) {
+    var m = params.url.match(/cairnl:\/\/(\w)\/(\d+)\/(\d+)\/(\d+)/);
+    return LAND.get(m[1], +m[2], +m[3], +m[4]).then(function (b) { return { data: b }; });
   });
   ml.addProtocol('cairnd', function (params) {
     var m = params.url.match(/(\d+)\/(\d+)\/(\d+)/);

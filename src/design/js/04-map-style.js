@@ -103,12 +103,34 @@ function cairnGeo(lvMap) {
   });
   return { type: 'FeatureCollection', features: feats };
 }
-function graticule() {
-  var f = [], lon, lat;
-  for (lon = -8; lon <= -1.5; lon += 0.5) f.push({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: [[lon, 55.8], [lon, 59.5]] } });
-  for (lat = 56; lat <= 59.5; lat += 0.25) f.push({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: [[-8.4, lat], [-1.4, lat]] } });
-  return { type: 'FeatureCollection', features: f };
+/* the light: a low winter sun by day, and the same land after dark (setDusk in Live Operations moves between them) */
+var SKY = {
+  sea: ['#0B1A28', '#03070C'],
+  day: { 'sky-color': '#23384A', 'horizon-color': '#C9A98C', 'fog-color': '#8C9AA6', 'sky-horizon-blend': 0.9, 'horizon-fog-blend': 0.75, 'fog-ground-blend': 0.3, 'atmosphere-blend': 0 },
+  night: { 'sky-color': '#04080F', 'horizon-color': '#2A2A36', 'fog-color': '#0A111A', 'sky-horizon-blend': 0.7, 'horizon-fog-blend': 0.8, 'fog-ground-blend': 0.42, 'atmosphere-blend': 0 }
+};
+var LAND_BOUNDS = [-6.6796875, 56.5594824, -2.4609375, 58.8137417];
+/* the picture gives way to the street map close in, where 20 metres a pixel would look soft */
+/* close in, the photo has less detail than the drawn roads and buildings, so it steps back behind them but never goes black */
+function landFade(k) { return ['interpolate', ['linear'], ['zoom'], 12.4, k, 14.6, k * 0.62]; }
+function way(id, k, col, w, blur, op) {
+  return { id: 'way-' + id, type: 'line', source: 'way', filter: ['==', ['get', 'k'], k], layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': col, 'line-width': ['interpolate', ['linear'], ['zoom'], 6.5, w * 0.5, 9.5, w], 'line-blur': ['interpolate', ['linear'], ['zoom'], 6.5, blur * 0.5, 9.5, blur], 'line-opacity': op } };
 }
+/* the land goes over the drawn map and under its roads; from far away only the main roads show, as fine lines */
+function onLand(list) {
+  var i = list.map(function (l) { return l.id; }).indexOf('building'), far = { 'road-t2-case': 12, 'road-t1-case': 12, 'road-t2': 9.4 };
+  list = list.filter(function (l) { return l.id !== 'road-t1-glow'; });
+  list.forEach(function (l) {
+    if (far[l.id]) l.minzoom = far[l.id];
+    if (l.id === 'road-t1') l.paint = { 'line-color': ['interpolate', ['linear'], ['zoom'], 11, 'rgba(238,242,245,.44)', 13, l.paint['line-color']], 'line-width': zw([[6, 0.7], [8, 1], [10, 1.7], [12, 3.4], [14, 6], [16, 12], [18, 28]]) };
+    if (l.id === 'road-t2') l.paint['line-opacity'] = ['interpolate', ['linear'], ['zoom'], 9.4, 0, 10.2, 0.4, 12, 1];
+  });
+  /* no fade as pictures arrive: over 3D ground the map keeps the first, still see-through frame and the land stays dark */
+  list.splice(i, 0, { id: 'land-day', type: 'raster', source: 'landd', paint: { 'raster-opacity': landFade(1), 'raster-fade-duration': 0 } },
+    { id: 'land-lights', type: 'raster', source: 'landn', paint: { 'raster-opacity': 0, 'raster-fade-duration': 0 } });
+  return list;
+}
+function quietLabels(list) { var z = { 'road-shield': 11.7, 'place-label': 10.6 }; list.forEach(function (l) { if (z[l.id]) l.minzoom = z[l.id]; }); return list; }
 var TRUNK = { A9: 1, A82: 1, A96: 1, A835: 1, A87: 1, A99: 1, A86: 1 };
 function buildStyle(geo) {
   var P = mapPalette(), light = mapLight();
@@ -118,11 +140,9 @@ function buildStyle(geo) {
   return {
     version: 8,
     glyphs: 'cairnglyph://{fontstack}/{range}',
-    sky: light ? { 'sky-color': '#E2E4E5', 'horizon-color': '#F1F1F1', 'fog-color': '#F1F1F1', 'sky-horizon-blend': 0.6, 'horizon-fog-blend': 0.6, 'fog-ground-blend': 0.7 }
-               : { 'sky-color': '#050607', 'horizon-color': '#272B2E', 'fog-color': '#0F1011', 'sky-horizon-blend': 0.55, 'horizon-fog-blend': 0.7, 'fog-ground-blend': 0.6, 'atmosphere-blend': 0.6 },
+    sky: SKY.day,
     light: { anchor: 'map', position: [1.4, 210, 40], color: light ? '#ffffff' : '#E0E3E6', intensity: light ? 0.25 : 0.38 },
     sources: {
-      grat: { type: 'geojson', data: graticule() },
       land: { type: 'geojson', data: geo.land, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' },
       roads: { type: 'geojson', data: geo.roads, attribution: 'Roads and drive times routed with OSRM' },
       towns: { type: 'geojson', data: geo.towns },
@@ -132,18 +152,19 @@ function buildStyle(geo) {
       run: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
       runstops: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
       base: { type: 'geojson', data: { type: 'FeatureCollection', features: [{ type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: [D.base.lon, D.base.lat] } }] } },
-      osm: osmSources().osm, rmask: osmSources().rmask
+      osm: osmSources().osm, rmask: osmSources().rmask,
+      /* pictures are 1024 px used at 512, so they stay sharp on a phone or a laptop screen */
+      landd: { type: 'raster', tiles: ['cairnl://d/{z}/{x}/{y}'], tileSize: 512, minzoom: 5, maxzoom: 11, bounds: LAND_BOUNDS, attribution: 'Land: contains modified Copernicus Sentinel data, ESA WorldCover' },
+      landn: { type: 'raster', tiles: ['cairnl://n/{z}/{x}/{y}'], tileSize: 512, minzoom: 6, maxzoom: 9, bounds: LAND_BOUNDS },
+      way: { type: 'geojson', lineMetrics: false, data: { type: 'FeatureCollection', features: [] } },
+      spark: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
+      callpt: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } }
     },
     layers: [
-      { id: 'sea', type: 'background', paint: { 'background-color': P.sea } },
-      { id: 'grat', type: 'line', source: 'grat', paint: { 'line-color': light ? 'rgba(47,51,53,.10)' : 'rgba(160,169,175,.07)', 'line-width': 1 } },
-      { id: 'coast-glow', type: 'line', source: 'land', paint: { 'line-color': light ? 'rgba(78,86,92,.18)' : 'rgba(138,150,158,.16)', 'line-width': ['interpolate', ['linear'], ['zoom'], 5, 6, 10, 18], 'line-blur': ['interpolate', ['linear'], ['zoom'], 5, 6, 10, 16] } },
+      { id: 'sea', type: 'background', paint: { 'background-color': SKY.sea[0] } },
       { id: 'land', type: 'fill', source: 'land', paint: { 'fill-color': P.land } },
       { id: 'coast', type: 'line', source: 'land', paint: { 'line-color': light ? '#9DA0A2' : '#4B5257', 'line-width': ['interpolate', ['linear'], ['zoom'], 6, 0.7, 10, 1.6] } },
-    ].concat(osmLayersBelow(P, light, P.sea, P.land)).concat([
-      { id: 'road-glow', type: 'line', source: 'roads', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': P.roadGlow, 'line-width': ['interpolate', ['linear'], ['zoom'], 6, ['case', ['==', ['get', 'trunk'], 1], 7, 4], 10, ['case', ['==', ['get', 'trunk'], 1], 16, 9]], 'line-blur': ['interpolate', ['linear'], ['zoom'], 6, 4, 10, 9] } },
-      { id: 'road', type: 'line', source: 'roads', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': ['case', ['==', ['get', 'trunk'], 1], light ? '#5D6063' : '#9CA5AC', P.road], 'line-width': ['interpolate', ['linear'], ['zoom'], 6, ['case', ['==', ['get', 'trunk'], 1], 1.3, 0.7], 10, ['case', ['==', ['get', 'trunk'], 1], 2.6, 1.6]] } },
-    ]).concat(osmLabels(light).slice(0, 4)).concat([
+    ].concat(onLand(osmLayersBelow(P, light, P.sea, P.land))).concat(quietLabels(osmLabels(light).slice(0, 4))).concat([
       { id: 'corridor-osm-glow', type: 'line', source: 'osm', 'source-layer': 'road', filter: ['==', ['get', 'ref'], '__none__'], layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': P.accent, 'line-width': 16, 'line-blur': 10, 'line-opacity': 0.5 } },
       { id: 'corridor-osm', type: 'line', source: 'osm', 'source-layer': 'road', filter: ['==', ['get', 'ref'], '__none__'], layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': light ? '#40474C' : '#D8DCDF', 'line-width': 3.2 } },
       { id: 'cairn-foot', type: 'circle', source: 'cairns', filter: ['==', ['get', 'level'], 'red'], paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 6, 10, 9, 26], 'circle-color': C.red, 'circle-opacity': ['interpolate', ['linear'], ['zoom'], 7.8, 0.22, 8.6, 0], 'circle-blur': 1 } },
@@ -160,13 +181,22 @@ function buildStyle(geo) {
         'circle-stroke-color': P.halo, 'circle-stroke-width': 1.2 } },
       { id: 'corridor-glow', type: 'line', source: 'roads', filter: ['==', ['get', 'ref'], '__none__'], layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': P.accent, 'line-width': 16, 'line-blur': 10, 'line-opacity': 0.5 } },
       { id: 'corridor', type: 'line', source: 'roads', filter: ['==', ['get', 'ref'], '__none__'], layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': light ? '#40474C' : '#D8DCDF', 'line-width': 3.2 } },
-      { id: 'run-glow', type: 'line', source: 'run', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': P.accent, 'line-width': 14, 'line-blur': 10, 'line-opacity': 0.45 } },
-      { id: 'run-line', type: 'line', source: 'run', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': light ? '#424A4F' : '#D8DCDF', 'line-width': 3 } },
+      /* the day's runs: thin and white, so the one road that matters can be red */
+      { id: 'run-glow', type: 'line', source: 'run', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': '#FFFFFF', 'line-width': 12, 'line-blur': 10, 'line-opacity': 0.2 } },
+      { id: 'run-line', type: 'line', source: 'run', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': '#FFFFFF', 'line-width': 2, 'line-opacity': 0.8 } },
+      /* a callout: a soft red light on the ground, the roads each van could take in white, and the chosen one in HTS red */
+      { id: 'call-pool', type: 'circle', source: 'callpt', paint: { 'circle-radius': ['interpolate', ['exponential', 1.6], ['zoom'], 6, 48, 9.5, 230, 11, 150, 13, 190], 'circle-color': '#FF1F38', 'circle-blur': 1, 'circle-opacity': 0.72, 'circle-pitch-alignment': 'map', 'circle-pitch-scale': 'map' } },
+      way('o-glow', 'o', '#FFFFFF', 15, 13, 0.24), way('o', 'o', '#FFFFFF', 2.4, 0, 0.92),
+      way('go-glow', 'go', '#FF1F38', 40, 36, 0.55), way('go', 'go', '#FF2B40', 11, 6, 0.92), way('go-core', 'go', '#FFE3E5', 2.4, 0, 1),
+      { id: 'way-link', type: 'line', source: 'way', filter: ['in', ['get', 'k'], ['literal', ['gl', 'ol']]], layout: { 'line-cap': 'butt' }, paint: { 'line-color': ['match', ['get', 'k'], 'gl', '#FF5A69', '#FFFFFF'], 'line-width': 2.2, 'line-dasharray': [2, 1.6], 'line-opacity': ['interpolate', ['linear'], ['zoom'], 9.2, 0, 10, 0.95] } },
+      { id: 'spark-glow', type: 'line', source: 'spark', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': '#FFFFFF', 'line-width': 16, 'line-blur': 12, 'line-opacity': 0.9 } },
+      { id: 'spark', type: 'line', source: 'spark', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': '#FFFFFF', 'line-width': 4 } },
       { id: 'run-stop', type: 'circle', source: 'runstops', paint: { 'circle-radius': 11, 'circle-color': P.accent, 'circle-stroke-color': P.halo, 'circle-stroke-width': 2 } },
       { id: 'run-stop-no', type: 'symbol', source: 'runstops', layout: { 'icon-image': ['get', 'img'], 'icon-allow-overlap': true } },
       { id: 'sel-ring', type: 'circle', source: 'sel', paint: { 'circle-radius': 16, 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-color': P.accent, 'circle-stroke-width': 2 } },
-    ]).concat(osmLabels(light).slice(4)).concat([
-      { id: 'towns', type: 'symbol', source: 'towns', layout: { 'icon-image': ['get', 'img'], 'icon-anchor': 'left', 'icon-offset': [5, 0], 'symbol-sort-key': ['get', 'rank'], 'icon-allow-overlap': false }, filter: ['<=', ['get', 'rank'], 2] },
+      { id: 'call-dot', type: 'circle', source: 'callpt', paint: { 'circle-radius': 8.5, 'circle-color': '#E11D33', 'circle-stroke-color': '#FFFFFF', 'circle-stroke-width': 2.4, 'circle-pitch-scale': 'viewport' } },
+    ]).concat(quietLabels(osmLabels(light).slice(4))).concat([
+      { id: 'towns', type: 'symbol', source: 'towns', layout: { 'icon-image': ['get', 'img'], 'icon-anchor': 'left', 'icon-offset': [5, 0], 'symbol-sort-key': ['get', 'rank'], 'icon-allow-overlap': false }, filter: ['<=', ['get', 'rank'], ['step', ['zoom'], 1, 9, 2]] },
       { id: 'base', type: 'symbol', source: 'base', layout: { 'icon-image': 'hts-base', 'icon-allow-overlap': true } },
       { id: 'base-label', type: 'symbol', source: 'base', layout: { 'icon-image': 'base-label', 'icon-anchor': 'left', 'icon-offset': [14, 0], 'icon-allow-overlap': true } }
     ])
@@ -340,7 +370,7 @@ function osmPalette(light) {
     contour: 'rgba(185,192,197,.09)', contourIdx: 'rgba(185,192,197,.20)', bathy: 'rgba(138,150,158,.13)', label: '#D3D6D7', labelSoft: '#9DA0A3', halo: '#0F1011', steep: '#F6B23C', estate: '#AEB6BB', coast: '#4B5257' };
 }
 
-/* 3D Highland relief: SRTM / EU-DEM elevation from the lazy packs, hillshaded from two directions */
+/* 3D Highland relief: SRTM / EU-DEM elevation from the lazy packs */
 function tryTerrain(map) {
   var ml = window.maplibregl;
   if (!ml || !map || !map.getStyle()) return;
@@ -349,20 +379,24 @@ function tryTerrain(map) {
   var dem = { type: 'raster-dem', tiles: ['cairnd://{z}/{x}/{y}'], tileSize: 256, encoding: 'terrarium', minzoom: 6, maxzoom: 11, bounds: [-8.45, 55.77, -1.40, 59.54] };
   if (!map.getSource('dem')) map.addSource('dem', Object.assign({ attribution: 'Elevation: SRTM and EU-DEM (Terrain Tiles on AWS)' }, dem));
   if (!map.getSource('dem-shade')) map.addSource('dem-shade', dem);
-  var before = map.getLayer('water') ? 'water' : 'coast';
-  if (!map.getLayer('hillshade')) map.addLayer({ id: 'hillshade', type: 'hillshade', source: 'dem-shade', paint: {
-    'hillshade-shadow-color': light ? '#7D7F81' : '#040404',
-    'hillshade-highlight-color': light ? '#FFFFFF' : 'rgba(185,192,197,.30)',
-    'hillshade-accent-color': light ? '#616365' : '#101213',
-    'hillshade-exaggeration': ['interpolate', ['linear'], ['zoom'], 6, light ? 0.5 : 0.85, 10, light ? 0.42 : 0.62, 14, light ? 0.3 : 0.45],
-    'hillshade-illumination-direction': 315, 'hillshade-illumination-anchor': 'map' } }, before);
-  /* a second, softer light from the north-east lifts slopes the main light leaves flat */
-  if (!map.getLayer('hillshade-ne')) map.addLayer({ id: 'hillshade-ne', type: 'hillshade', source: 'dem-shade', paint: {
-    'hillshade-shadow-color': light ? 'rgba(73,76,79,.35)' : 'rgba(0,0,0,.45)',
-    'hillshade-highlight-color': light ? 'rgba(255,255,255,.25)' : 'rgba(185,192,197,.10)',
-    'hillshade-accent-color': 'rgba(0,0,0,0)',
-    'hillshade-exaggeration': ['interpolate', ['linear'], ['zoom'], 6, 0.25, 14, 0.18],
-    'hillshade-illumination-direction': 45, 'hillshade-illumination-anchor': 'map' } }, before);
-  if (!REDUCED) map.setTerrain({ source: 'dem', exaggeration: ['interpolate', ['linear'], ['zoom'], 6, 1.8, 11, 1.4, 15, 1.15] });
+  /* no land pictures (a first visit with no signal): shade the drawn map from the elevation instead */
+  LAND.load().then(function (ok) {
+    if (ok || !map.getStyle || !map.getStyle() || !map.getSource('dem-shade')) return;
+    var before = map.getLayer('water') ? 'water' : 'coast';
+    if (!map.getLayer('hillshade')) map.addLayer({ id: 'hillshade', type: 'hillshade', source: 'dem-shade', paint: {
+      'hillshade-shadow-color': light ? '#7D7F81' : '#040404',
+      'hillshade-highlight-color': light ? '#FFFFFF' : 'rgba(185,192,197,.30)',
+      'hillshade-accent-color': light ? '#616365' : '#101213',
+      'hillshade-exaggeration': ['interpolate', ['linear'], ['zoom'], 6, light ? 0.5 : 0.85, 10, light ? 0.42 : 0.62, 14, light ? 0.3 : 0.45],
+      'hillshade-illumination-direction': 315, 'hillshade-illumination-anchor': 'map' } }, before);
+    /* a second, softer light from the north-east lifts slopes the main light leaves flat */
+    if (!map.getLayer('hillshade-ne')) map.addLayer({ id: 'hillshade-ne', type: 'hillshade', source: 'dem-shade', paint: {
+      'hillshade-shadow-color': light ? 'rgba(73,76,79,.35)' : 'rgba(0,0,0,.45)',
+      'hillshade-highlight-color': light ? 'rgba(255,255,255,.25)' : 'rgba(185,192,197,.10)',
+      'hillshade-accent-color': 'rgba(0,0,0,0)',
+      'hillshade-exaggeration': ['interpolate', ['linear'], ['zoom'], 6, 0.25, 14, 0.18],
+      'hillshade-illumination-direction': 45, 'hillshade-illumination-anchor': 'map' } }, before);
+  });
+  map.setTerrain({ source: 'dem', exaggeration: 1.65 });
 }
 

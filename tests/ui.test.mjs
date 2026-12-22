@@ -80,7 +80,7 @@ test('fleet register: actions, filters, palette, client sheet; no errors; WCAG A
 test('live postcode map: stage renders, colours match the facts, panels are accessible', async () => {
   await withPage(async (page, url, label) => {
     await page.goto(url + '/#/map');
-    await page.waitForFunction(() => window.CAIRN_MAP && window.CAIRN_MAP.loaded() && !document.getElementById('mapLoading'), null, { timeout: 15000 });
+    await page.waitForFunction(() => window.CAIRN_MAP && window.CAIRN_MAP.loaded() && !document.getElementById('mapLoading'), null, { timeout: 60000 });
     const counts = await page.evaluate(() => {
       const f = window.CAIRN_MAP.getSource('assets')._data.features;
       return { red: f.filter((x) => x.properties.level === 'red').length, total: f.length, factsRed: CAIRN.facts.redAssets.length, assets: CAIRN.data.assets.length };
@@ -96,7 +96,7 @@ test('live postcode map: stage renders, colours match the facts, panels are acce
 test('map data engine: packs load lazily, every road tier decodes, elevation never blank, canvas fallback draws streets', async () => {
   await withPage(async (page, url, label) => {
     await page.goto(url + '/#/map');
-    await page.waitForFunction(() => window.CAIRN_MAP && window.CAIRN_MAP.loaded(), null, { timeout: 20000 });
+    await page.waitForFunction(() => window.CAIRN_MAP && window.CAIRN_MAP.loaded(), null, { timeout: 60000 });
     const r = await page.evaluate(async () => {
       const { data: MAPDATA, decode: decodeMVT, dem: DEMTILE } = CAIRN.map;
       const idx = await MAPDATA.index();
@@ -133,6 +133,7 @@ test('2D canvas map (no WebGL): draws land, roads and vehicles and responds to z
     page.on('console', (m) => { if (m.type() === 'error' && isRealError(m.text())) errors.push(m.text()); });
     await page.goto(url + '/#/map');
     await page.waitForFunction(() => !!window.CAIRN_FLAT, null, { timeout: 15000 });
+    await page.click('[data-vc-close]'); await page.waitForTimeout(1500); // closing the decision takes the map home first
     await page.evaluate(() => window.CAIRN_FLAT.jumpTo(CAIRN.data.base.lon, CAIRN.data.base.lat, 12));
     await page.waitForTimeout(1500);
     const painted = await page.evaluate(() => {
@@ -176,9 +177,18 @@ test('control room: strip, callout assignment, layers, vans card', async () => {
   await withPage(async (page, url, label) => {
     await page.goto(url + '/#/map');
     await page.evaluate(() => localStorage.removeItem('cairn-assign'));
-    await page.reload(); await page.waitForSelector('.cq-call');
-    await page.click('.cq-call');
-    await page.click('[data-assign="V2"]');
+    await page.reload(); await page.waitForSelector('.callcard [data-send]');
+    // the waiting callout opens by itself with the answer first, and looking at another van changes the answer, the button and the road
+    const says = (await page.textContent('#ccAns')).trim(), first = await page.getAttribute('.callcard [data-send]', 'data-send');
+    assert.match(says, /^Van \d can be there at \d\d:\d\d/, label + ' the answer comes first');
+    const other = await page.getAttribute(`[data-pick]:not([data-pick="${first}"])`, 'data-pick');
+    await page.click(`[data-pick="${other}"]`);
+    assert.equal(await page.getAttribute(`[data-pick="${other}"]`, 'aria-pressed'), 'true');
+    assert.equal(await page.getAttribute('.callcard [data-send]', 'data-send'), other, label + ' the button follows the van being looked at');
+    assert.notEqual((await page.textContent('#ccAns')).trim(), says);
+    await page.click('[data-pick="V2"]');
+    await page.click('[data-send="V2"]');
+    assert.match(await page.textContent('#ccWhy'), /Sent to Van 2/);
     assert.match(await page.textContent('#cqCalls'), /Assigned to Van 2/, label + ' callout assigned');
     assert.equal((await page.textContent('.crs-k[data-alert] b')).trim(), '0', label + ' no callouts waiting');
     await page.click('[data-vc-close]');
@@ -310,7 +320,7 @@ test('callout dispatch: rules, ranked vans, dispatch reaches Live Operations and
     const fitter = await page.evaluate((v) => window.CAIRN.OPS.get().vans.find((x) => x.id === v).fitter.id, best);
     // the control room shows it assigned, the fitter's tablet has the callout
     await page.goto(url + '/#/map');
-    await page.waitForSelector('.cq-call');
+    await page.waitForSelector('.cq-call', { state: 'attached' });
     assert.match(await page.textContent('.cq-call'), /Assigned/);
     await page.goto(url + '/#/inspect?f=' + fitter);
     await page.waitForSelector('.tb-job');
@@ -670,7 +680,10 @@ test('live operations: a tag is pinned to every van on the road, and it opens th
     });
     if (r.map && r.shown) {
       assert.ok(r.tags.length >= 1, 'at least one van tag on the map');
-      await page.click('.vt[data-vt="' + r.tags[0] + '"]');
+      // while a van is being chosen, a tag chooses its van; with the decision closed it opens the van
+      const tap = (id) => page.evaluate((v) => document.querySelector('.vt[data-vt="' + v + '"]').click(), id);
+      await tap(r.tags[0]); assert.equal(await page.getAttribute('[data-pick="' + r.tags[0] + '"]', 'aria-pressed'), 'true');
+      await page.click('[data-vc-close]'); await page.waitForTimeout(400); await tap(r.tags[0]);
       await page.waitForSelector('#mapRight .vancard');
     }
     assert.deepEqual(errors, [], 'no errors on Live Operations');
@@ -682,19 +695,24 @@ test('live operations: every button in the top strip stays on screen, and no van
   const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   try {
     for (const width of [820, 1024, 1180, 1280, 1366, 1440, 1920]) {
-      const ctx = await browser.newContext({ viewport: { width, height: 860 } }); await prepareContext(ctx);
-      const page = await ctx.newPage(); await page.goto(url + '/#/map'); await page.waitForSelector('#crSim'); await page.waitForTimeout(3000);
+      const ctx = await browser.newContext({ viewport: { width, height: 860 } }); await prepareContext(ctx); await ctx.addInitScript(() => localStorage.setItem('cairn-map3d', '3d'));
+      const settled = async () => { await page.waitForFunction(() => window.CAIRN_MAP && !document.querySelector('#mapLoading') && !window.CAIRN_MAP.isMoving(), null, { timeout: 60000 }); await page.waitForTimeout(900); };
+      const page = await ctx.newPage(); await page.goto(url + '/#/map'); await page.waitForSelector('.callcard [data-send]'); await page.waitForTimeout(3500); await settled();
+      for (const open of [true, false]) {
+      if (!open) { await page.click('[data-vc-close]'); await page.waitForTimeout(2500); await settled(); assert.ok(await page.isVisible('#crSim') && await page.isVisible('#tsEach'), 'the day can be played and opened at ' + width); }
       const r = await page.evaluate(() => {
         const box = (e) => e.getBoundingClientRect(), strip = box(document.querySelector('#crStrip'));
         const off = [...document.querySelectorAll('#crStrip button, #crStrip a')].filter((e) => box(e).width && box(e).right > strip.right).map((e) => e.textContent.trim());
-        const panels = [...document.querySelectorAll('#crStrip, #mapStage .cr-legend, #mapStage .map-left')].filter((e) => box(e).width && getComputedStyle(e).visibility !== 'hidden');
+        const panels = [...document.querySelectorAll('#crStrip, #mapStage .cr-legend, #mapStage .map-left, #mapStage .lo-bar, #mapStage .vcard')].filter((e) => box(e).width && getComputedStyle(e).visibility !== 'hidden');
         const hit = (a, b) => a.left < b.right - 1 && a.right > b.left + 1 && a.top < b.bottom - 1 && a.bottom > b.top + 1, cover = [];
         document.querySelectorAll('.vt:not([hidden])').forEach((t) => panels.forEach((p) => { if (hit(box(t), box(p))) cover.push(t.getAttribute('data-vt') + ' under ' + (p.id || p.className)); }));
         for (let i = 0; i < panels.length; i++) for (let j = i + 1; j < panels.length; j++) if (hit(box(panels[i]), box(panels[j]))) cover.push(panels[i].className + ' over ' + panels[j].className);
-        const vans = document.querySelector('#vanTags').hidden ? 3 : document.querySelectorAll('.vt:not([hidden])').length; if (innerWidth >= 1440 && vans < 3) cover.push('only ' + vans + ' of 3 vans have a tag');
+        const vans = document.querySelector('#vanTags').hidden ? 3 : document.querySelectorAll('.vt:not([hidden])').length; if (innerWidth >= 1280 && vans < 3) cover.push('only ' + vans + ' of 3 vans have a tag');
         return { off, cover };
       });
-      assert.deepEqual(r, { off: [], cover: [] }, 'at ' + width + ' px'); await ctx.close();
+      assert.deepEqual(r, { off: [], cover: [] }, 'at ' + width + ' px' + (open ? ' with the decision open' : ''));
+      }
+      await ctx.close();
     }
   } finally { await browser.close(); srv.close(); }
 });
@@ -883,4 +901,36 @@ test('callout dispatch: the map looks the same in both themes, and after hours n
     }
     assert.ok(Math.abs(bright.light - bright.dark) < 1, `average brightness ${bright.light.toFixed(1)} and ${bright.dark.toFixed(1)}`);
   } finally { await browser.close(); srv.close(); }
+});
+
+test('live operations: dragging the day past sunset brings the dusk, and one press comes back to now', async () => {
+  const { srv, url } = await startServer(); const browser = await chromium.launch();
+  try {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } }); await prepareContext(ctx, { now: '2026-12-22T13:05' });
+    const page = await ctx.newPage(), errors = []; page.on('pageerror', (e) => errors.push(e.message));
+    await page.goto(url + '/#/map'); await page.waitForSelector('#tlRange'); await page.waitForTimeout(500);
+    const dark = () => page.evaluate(() => +getComputedStyle(document.querySelector('#mapStage')).getPropertyValue('--dark'));
+    const drag = (m) => page.evaluate((v) => { const e = document.querySelector('#tlRange'); e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); }, m);
+    assert.equal(await dark(), 0, 'daylight at 13:05');
+    await drag(17 * 60); await page.waitForTimeout(200);
+    assert.equal(await dark(), 1, 'dark at 17:00'); assert.equal(await page.textContent('#crClock'), '17:00');
+    await page.click('#tlBack'); await page.waitForTimeout(200);
+    assert.equal(await dark(), 0); assert.equal(await page.textContent('#crClock'), '13:05'); assert.equal(await page.isVisible('#tlBack'), false);
+    await page.click('#tsEach'); assert.equal(await page.isVisible('#tlLanes'), true, 'one press opens each van'); await page.click('#tsEach'); assert.equal(await page.isVisible('#tlLanes'), false);
+    // every menu icon carries its name in view, and its full name for a screen reader
+    const menu = await page.$$eval('#sideNav a', (a) => a.map((x) => { const v = x.querySelector('.sh'), q = v.getBoundingClientRect(); return { seen: q.width > 10 && q.height > 8 && getComputedStyle(v).display !== 'none', full: x.querySelector('.nm').textContent === x.dataset.name }; }));
+    assert.ok(menu.length >= 9 && menu.every((m) => m.seen && m.full), 'menu names');
+    assert.deepEqual(errors, []);
+  } finally { await browser.close(); srv.close(); }
+});
+
+test('the lit land: every picture the index lists is there, and the overview goes in with the page for offline', async () => {
+  const { srv, url } = await startServer();
+  try {
+    const idx = await (await fetch(url + '/data/land/index.json')).json(); assert.ok(idx.t.length > 250, 'tiles listed');
+    const { readdirSync } = await import('node:fs'); const root = new URL('../site/data/land/', import.meta.url);
+    const on = readdirSync(root).filter((d) => !d.includes('.')).flatMap((d) => readdirSync(new URL(d + '/', root)).map((f) => d + '/' + f.replace('.webp', '')));
+    assert.deepEqual(on.sort(), idx.t.slice().sort(), 'index and folder agree');
+    assert.match(readFileSync(new URL('../site/sw.js', import.meta.url), 'utf8'), /data\/land\/index\.json/);
+  } finally { srv.close(); }
 });

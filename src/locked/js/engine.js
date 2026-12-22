@@ -599,7 +599,7 @@ var OPS = (function () {
       var base = timeline(stops), dv = divertTo(base, now, call.district), withC = withCallout(stops, call, now);
       var sepMi = 2 * mMi('BASE', call.district), nextS = base.stops.filter(function (s) { return s.start > dv.leave; })[0], q = nextS ? nextS.district : 'BASE';
       var addMi = Math.max(0, mMi(dv.at, call.district) + mMi(call.district, q) - mMi(dv.at, q));
-      return { v: v, arrive: dv.leave + dv.drive, leave: dv.leave, drive: dv.drive, why: dv.why, back: withC.back, backBefore: base.back, added: withC.back - base.back, deferred: withC.deferred, alsoDue: withC.alsoDue, savedMi: Math.max(0, sepMi - addMi), sepMi: sepMi };
+      return { v: v, path: dv.path, arrive: dv.leave + dv.drive, leave: dv.leave, drive: dv.drive, why: dv.why, back: withC.back, backBefore: base.back, added: withC.back - base.back, deferred: withC.deferred, alsoDue: withC.alsoDue, savedMi: Math.max(0, sepMi - addMi), sepMi: sepMi };
     }).sort(function (a, b) { return Math.abs(a.arrive - b.arrive) <= 10 ? (a.deferred.length - b.deferred.length || a.added - b.added || a.arrive - b.arrive) : a.arrive - b.arrive; }).map(function (x, i) { x.best = i === 0; return x; });
   }
   /* can this vehicle join a van's run today for under 10 minutes of extra driving, and still be back by 16:00? */

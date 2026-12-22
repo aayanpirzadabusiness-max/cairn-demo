@@ -58,7 +58,7 @@ var ICON = {
 function navHTML() {
   return ['o', 'f', 'r', 'i'].map(function (g) {
     return '<div class="nav-grp"><span>' + GROUPS[g] + '</span></div>' + SECTIONS.filter(function (s) { return s.group === g; }).map(function (s) {
-      return '<a class="navlink" href="#/' + s.id + '" data-sec="' + s.id + '" data-name="' + esc(s.name) + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + ICON[s.id] + '</svg><span class="nm">' + esc(s.name) + '</span></a>';
+      return '<a class="navlink" href="#/' + s.id + '" data-sec="' + s.id + '" data-name="' + esc(s.name) + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + ICON[s.id] + '</svg><span class="nm">' + esc(s.name) + '</span><span class="sh" aria-hidden="true">' + esc(s.short) + '</span></a>';
     }).join('');
   }).join('');
 }
@@ -198,6 +198,8 @@ function route() {
   $('#crumbGrp').textContent = GROUPS[sec.group]; $('#crumbName').textContent = sec.name; $('#topTitle').textContent = sec.name;
   document.title = sec.name + ' · CAIRN · Highland Tyre Services';
   $('#main').classList.toggle('stage', sec.id === 'map');
+  /* the scene runs edge to edge, with the menu and the top bar floating on it */
+  $('#app').classList.toggle('is-full', sec.id === 'map');
   document.body.classList.toggle('ops', sec.id === 'map' || sec.id === 'inspect');
   var ms = $('#modeSw'); if (ms) { ms.hidden = !(sec.id === 'map' || sec.id === 'inspect'); $all('a', ms).forEach(function (a) { if (a.getAttribute('data-m') === sec.id) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }); }
   /* a fresh view element each time, so listeners from the screen just left never fire on the next one */
