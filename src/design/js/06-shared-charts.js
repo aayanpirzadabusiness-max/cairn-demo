@@ -97,7 +97,7 @@ function countdownRows(list, opts) {
   return '<div class="cd" role="table" aria-label="Tyre countdown">' +
     '<div class="cd-axis" aria-hidden="true"><span></span><span class="cd-scale">' + [0, 30, 60, 90, 120].map(function (d) { return '<i style="left:' + pct(d) + '%">' + (d ? '+' + d + ' days' : 'Today') + '</i>'; }).join('') + '</span><span></span></div>' +
     list.map(function (f) {
-      var a = f.a, lv = f.p50 <= 0 ? 'red' : f.p10 <= 30 ? 'amber' : 'teal';
+      var a = f.a, st = tyreState(f.t).lv, lv = st === 'green' || st === 'none' ? 'teal' : st;
       var unit = a.basis === 'hours' ? 'engine hours' : 'miles';
       var key = 'cd-' + f.t.id;
       countdownWhy(f, key);

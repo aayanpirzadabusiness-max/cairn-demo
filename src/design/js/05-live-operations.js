@@ -438,17 +438,26 @@ VIEWS.map = function (el, q) {
     tagQ = 0; var box = $('#vanTags'); if (!alive || !box) return;
     if (!map || !CR.layers.vans) { box.hidden = true; return; }
     box.hidden = false;
-    var now = crNow(), W = box.clientWidth, H = box.clientHeight, small = W < 768, tw = small ? 156 : 200, th = small ? 46 : 80, placed = [], lines = '', seen = {};
+    var now = crNow(), W = box.clientWidth, H = box.clientHeight, small = W < 768, tw = small ? 156 : 200, placed = [], lines = '', seen = {};
+    /* panels over the map: tags stay below the strip and clear of the dock and the map controls */
+    var bR = box.getBoundingClientRect(), stp = $('#crStrip'), top = stp ? stp.getBoundingClientRect().bottom - bR.top + 8 : 8;
+    $all('#mapStage .cr-legend, #mapStage .map-ctrls, #mapStage .map-left').forEach(function (e) { var r = e.getBoundingClientRect(); if (r.width && getComputedStyle(e).visibility !== 'hidden') placed.push({ x: r.left - bR.left, y: r.top - bR.top, w: r.width, h: r.height }); });
     /* every van's own map label is kept clear, so a tag never hides another van */
     var pts = O.vans.map(function (v) { var q = OPS.vanAt(v, now), pp = map.project([q.lon, q.lat]); return { v: v, p: q, pt: pp }; });
     pts.forEach(function (o) { placed.push({ x: o.pt.x - 40, y: o.pt.y - 40, w: 80, h: 44 }); });
-    O.vans.forEach(function (v, i) {
+    /* north to south, so one van's tag does not take the only clear space beside another */
+    O.vans.map(function (_, i) { return i; }).sort(function (a, b) { return pts[a].pt.y - pts[b].pt.y; }).forEach(function (i) {
+      var v = O.vans[i], th = (tagEls[v.id] && tagEls[v.id].offsetHeight) || (small ? 46 : v.run && v.run.savedMi >= 5 ? 108 : 74);
       var p = pts[i].p; if (p.state === 'yard') return;
-      var pt = pts[i].pt; if (pt.x < 0 || pt.x > W || pt.y < 0 || pt.y > H) return;
-      var x = pt.x + 26, y = pt.y - th - 30;
-      if (x + tw > W - 8) x = pt.x - 26 - tw;
-      if (y < 8) y = pt.y + 30;
-      for (var k = 0; k < 6; k++) { var hit = placed.filter(function (r) { return x < r.x + r.w + 6 && x + tw + 6 > r.x && y < r.y + r.h + 6 && y + th + 6 > r.y; })[0]; if (!hit) break; y = k % 2 ? hit.y + hit.h + 10 : hit.y - th - 10; if (y < 8) y = hit.y + hit.h + 10; if (y + th > H - 8) { y = Math.max(8, hit.y - th - 10); x = x > pt.x ? pt.x - 26 - tw : pt.x + 26; } }
+      var pt = pts[i].pt; if (pt.x < 0 || pt.x > W || pt.y < top || pt.y > H) return;
+      /* try the corners and sides of the van, near then further out, and take the first that is clear */
+      var x = 0, y = 0, ok = false;
+      [24, 48, 80, 120].some(function (d) { return [[26, -th - d], [26, d], [32 + d, -th / 2], [-26 - tw, -th - d], [-26 - tw, d], [-32 - d - tw, -th / 2]].some(function (c) {
+        x = pt.x + c[0]; y = pt.y + c[1];
+        ok = x >= 8 && x + tw <= W - 8 && y >= top && y + th <= H - 8 && !placed.some(function (r) { return x < r.x + r.w + 6 && x + tw + 6 > r.x && y < r.y + r.h + 6 && y + th + 6 > r.y; });
+        return ok;
+      }); });
+      if (!ok) return;
       placed.push({ x: x, y: y, w: tw, h: th }); seen[v.id] = 1;
       var done = v.jobs.filter(function (j) { return j.end <= now; }).length, nextJ = v.jobs.filter(function (j) { return j.start > now; })[0];
       var html = '<span class="vt-h"><i></i>' + esc(v.name) + '<small>' + esc(v.fitter.name) + '</small></span><span class="vt-l">' + esc(p.label) + '</span>' +
@@ -491,6 +500,8 @@ VIEWS.map = function (el, q) {
       map.on('click', 'asset', function (e) { select(e.features[0].properties.id); });
       map.on('click', 'vans', function (e) { selectVan(e.features[0].properties.id); });
       map.on('render', tagsSoon);
+      /* the panels can change size after the map has settled: place the tags again when they do */
+      if (typeof ResizeObserver !== 'undefined') { var tagRO = new ResizeObserver(tagsSoon); $all('#crStrip, #mapStage .cr-legend, #mapStage .map-ctrls, #mapStage .map-left').forEach(function (e) { tagRO.observe(e); }); }
       $('#vanTags').addEventListener('click', function (e) { var b = e.target.closest('[data-vt]'); if (b) selectVan(b.getAttribute('data-vt')); });
       map.on('click', 'cairns', function (e) {
         var key = e.features[0].properties.key, d = D.districts.filter(function (x) { return x.key === key; })[0];

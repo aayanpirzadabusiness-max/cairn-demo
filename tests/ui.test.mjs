@@ -504,7 +504,7 @@ test('motion and controls: count-up ends on the exact figure, charts switch, fil
     await page.click('[data-ckf="red"]');
     assert.equal(await page.$$eval('.ck-row:not([hidden])', (x) => x.length), hi);
     await page.click('#ckOpenAll');
-    assert.equal(await page.$$eval('.ck-row:not([hidden])[aria-expanded="true"]', (x) => x.length), hi);
+    assert.equal(await page.$$eval('.ck-row:not([hidden]) .ck-tog[aria-expanded="true"]', (x) => x.length), hi);
     await page.click('[data-ckf="all"]');
     assert.equal(await page.$$eval('.ck-row:not([hidden])', (x) => x.length), total);
     // Clients: status counts add up, the filter narrows the table, export downloads that list
@@ -674,5 +674,75 @@ test('live operations: a tag is pinned to every van on the road, and it opens th
       await page.waitForSelector('#mapRight .vancard');
     }
     assert.deepEqual(errors, [], 'no errors on Live Operations');
+  } finally { await browser.close(); srv.close(); }
+});
+
+test('live operations: every button in the top strip stays on screen, and no van tag sits under a panel', async () => {
+  const { srv, url } = await startServer();
+  const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  try {
+    for (const width of [820, 1024, 1180, 1280, 1366, 1440, 1920]) {
+      const ctx = await browser.newContext({ viewport: { width, height: 860 } }); await prepareContext(ctx);
+      const page = await ctx.newPage(); await page.goto(url + '/#/map'); await page.waitForSelector('#crSim'); await page.waitForTimeout(3000);
+      const r = await page.evaluate(() => {
+        const box = (e) => e.getBoundingClientRect(), strip = box(document.querySelector('#crStrip'));
+        const off = [...document.querySelectorAll('#crStrip button, #crStrip a')].filter((e) => box(e).width && box(e).right > strip.right).map((e) => e.textContent.trim());
+        const panels = [...document.querySelectorAll('#crStrip, #mapStage .cr-legend, #mapStage .map-left')].filter((e) => box(e).width && getComputedStyle(e).visibility !== 'hidden');
+        const hit = (a, b) => a.left < b.right - 1 && a.right > b.left + 1 && a.top < b.bottom - 1 && a.bottom > b.top + 1, cover = [];
+        document.querySelectorAll('.vt:not([hidden])').forEach((t) => panels.forEach((p) => { if (hit(box(t), box(p))) cover.push(t.getAttribute('data-vt') + ' under ' + (p.id || p.className)); }));
+        for (let i = 0; i < panels.length; i++) for (let j = i + 1; j < panels.length; j++) if (hit(box(panels[i]), box(panels[j]))) cover.push(panels[i].className + ' over ' + panels[j].className);
+        const vans = document.querySelector('#vanTags').hidden ? 3 : document.querySelectorAll('.vt:not([hidden])').length; if (innerWidth >= 1440 && vans < 3) cover.push('only ' + vans + ' of 3 vans have a tag');
+        return { off, cover };
+      });
+      assert.deepEqual(r, { off: [], cover: [] }, 'at ' + width + ' px'); await ctx.close();
+    }
+  } finally { await browser.close(); srv.close(); }
+});
+
+test('form boxes are readable in both themes', async () => {
+  const { srv, url } = await startServer(); const browser = await chromium.launch();
+  try {
+    for (const theme of ['light', 'dark']) {
+      const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } }); await prepareContext(ctx);
+      await ctx.addInitScript((t) => { try { localStorage.setItem('cairn-theme', t); } catch (e) {} }, theme);
+      const page = await ctx.newPage();
+      for (const hash of ['check', 'portal', 'savings', 'triage', 'register']) {
+        await page.goto(url + '/#/' + hash); await page.waitForTimeout(700);
+        const bad = await page.evaluate(() => {
+          const cv = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+          const over = (list) => { cv.fillStyle = '#000'; cv.fillRect(0, 0, 1, 1); list.forEach((c) => { cv.fillStyle = c; cv.fillRect(0, 0, 1, 1); }); return [...cv.getImageData(0, 0, 1, 1).data].slice(0, 3); };
+          const lum = (c) => { const v = c.map((x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+          return [...document.querySelectorAll('#view input:not([type=range]):not([type=checkbox]):not([type=radio]), #view select, #view textarea')].filter((e) => e.offsetWidth > 20).map((e) => {
+            const bgs = []; for (let x = e; x; x = x.parentElement) bgs.unshift(getComputedStyle(x).backgroundColor);
+            const a = lum(over(bgs)), b = lum(over([...bgs, getComputedStyle(e).color])), r = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+            return r < 4.5 ? (e.id || e.className) + ' ' + r.toFixed(1) : null;
+          }).filter(Boolean);
+        });
+        assert.deepEqual(bad, [], theme + ' ' + hash);
+      }
+      await ctx.close();
+    }
+  } finally { await browser.close(); srv.close(); }
+});
+
+test('callout dispatch: the guide line ends on the stranded vehicle, whichever vehicle is chosen', async () => {
+  const { srv, url } = await startServer(); const browser = await chromium.launch();
+  try {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' }); await prepareContext(ctx);
+    const page = await ctx.newPage(); await page.goto(url + '/#/triage'); await page.waitForSelector('#dxMap .flat-cv');
+    const ids = await page.$$eval('#trAsset option', (o) => o.map((x) => x.value).filter(Boolean)); let drawn = 0;
+    for (const id of [ids[0], ids[Math.floor(ids.length / 3)], ids[Math.floor(ids.length / 2)], ids[ids.length - 1]]) {
+      await page.selectOption('#trAsset', id); await page.waitForTimeout(700);
+      const r = await page.evaluate(() => {
+        const ends = document.querySelectorAll('#dxLead .td'), cv = document.querySelector('#dxMap .flat-cv'); if (!ends.length) return null;
+        const q = ends[ends.length - 1].getBoundingClientRect(), c = cv.getBoundingClientRect(), k = cv.width / c.width;
+        const d = cv.getContext('2d').getImageData((q.left + q.width / 2 - c.left - 30) * k, (q.top + q.height / 2 - c.top - 30) * k, 60 * k, 60 * k).data;
+        let red = 0; for (let i = 0; i < d.length; i += 4) if (d[i] > 150 && d[i] > d[i + 1] * 1.7 && d[i] > d[i + 2] * 1.7) red++;
+        return { red, maps: document.querySelectorAll('#dxMap .flat-cv').length };
+      });
+      if (!r) continue; drawn++;
+      assert.equal(r.maps, 1, 'one map, not a stack'); assert.ok(r.red > 40, id + ': the red vehicle marker is where the line ends (' + r.red + ' red pixels)');
+    }
+    assert.ok(drawn >= 1, 'the guide line is drawn');
   } finally { await browser.close(); srv.close(); }
 });

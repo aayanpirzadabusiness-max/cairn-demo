@@ -192,9 +192,12 @@ VIEWS.triage = function (el, q) {
       }
       return cache[x.v.id];
     }
-    if (fm) { fm.destroy(); host.textContent = ''; } /* destroy() leaves its canvas behind (FOR-OPUS.md) */
+    if (fm) fm.destroy();
     fm = FlatMap(host, { center: [a.lon, a.lat], zoom: 8, land: mapGeo().land,
+      /* road signs and place names keep clear of the stranded vehicle, the vans and the workshop */
+      reserve: function (boxes) { (state.keep || []).forEach(function (q) { boxes.push([q[0] - q[2], q[1] - q[2], q[0] + q[2], q[1] + q[2]]); }); },
       overlay: function (ctx, px) {
+        state.keep = [px(a.lon, a.lat).concat(24), px(D.base.lon, D.base.lat).concat(12)].concat(vans.map(function (v) { return px(v.p.lon, v.p.lat).concat(14); }));
         var P = mapPalette(), hx = S.filter(function (x) { return x.v.id === state.hv; })[0] || best, line = lineFor(hx);
         if (line) { ctx.lineJoin = 'round'; ctx.lineCap = 'round'; var col = hx ? vanColour(O.vans.indexOf(hx.v)) : P.accent; [[10, 0.18], [3.5, 1]].forEach(function (s2) { ctx.strokeStyle = col; ctx.globalAlpha = s2[1]; ctx.lineWidth = s2[0]; ctx.beginPath(); line.forEach(function (c2, i) { var p = px(c2[0], c2[1]); if (i) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); }); ctx.stroke(); }); ctx.globalAlpha = 1; }
         var b = px(D.base.lon, D.base.lat); ctx.fillStyle = P.accent; ctx.strokeStyle = P.halo; ctx.lineWidth = 2; ctx.beginPath(); ctx.rect(b[0] - 6, b[1] - 6, 12, 12); ctx.fill(); ctx.stroke();

@@ -1,14 +1,5 @@
-# For Opus: found during the redesign, not fixed there
+# For Opus: found during the redesign
 
-Design work only was done on `softr-parity`. These need logic, data or engine changes.
+All items from the 22 Dec 2026 redesign are fixed and have tests: the stacked maps, road signs over the vehicle marker, the assessment rows for screen readers, readable form boxes in both themes, and the Dispatch guide line.
 
-## Bugs
-| Screen | What is wrong | What is needed |
-|---|---|---|
-| Callout Dispatch, any flat map | `FlatMap(...).destroy()` in `src/locked/js/map-engine.js` leaves its canvas and buttons in the page, so each redraw stacks another. Dispatch now empties the holder itself. | Remove the canvas inside `destroy()`, then take the workaround out of `drawMap()` in `12-dispatch.js`. |
-| Callout Dispatch | Road number signs draw on top of the red vehicle marker when they fall in the same place. | Draw the callout marker after the road signs in the map engine. |
-| Fleet Assessment | Result rows use `aria-expanded` on a plain table row, which screen readers do not support there. Tests rely on the attribute. | Put a real button in the first cell, or make the table a tree grid, and update the tests. |
-
-## Tests to add
-- Light theme: nothing checked that text in form boxes is readable, and it was not (white on white in Fleet Assessment, the Fleet Portal client picker and Callout Dispatch). Fixed; needs a test.
-- Callout Dispatch: the guide line should end on the vehicle's marker for any vehicle chosen.
+Nothing open.

@@ -171,7 +171,7 @@ VIEWS.check = function (el) {
     var more = $('#ckMore');
     out.innerHTML =
       '<section class="ck-res gx">' +
-        '<div class="ck-find"><div class="ck-find-b"><p class="ck-time">Checked ' + list.length + ' of ' + regs.length + ' registrations in ' + secs.toFixed(1) + ' seconds</p>' + skipped +
+        '<div class="ck-find"><div class="ck-find-b"><p class="ck-time">Checked ' + list.length + ' of ' + regs.length + ' registrations' + (secs >= 0.1 ? ' in ' + secs.toFixed(1) + ' seconds' : '') + '</p>' + skipped +
           '<p class="sc-lab">High tyre watch</p><p class="sc-fig ck-hi"><span id="ckHi">' + F.hi + '</span><small>of ' + list.length + ' ' + plural(list.length, 'vehicle') + ' to see first</small></p>' +
           sceneSplit([[c.red, 'red'], [c.amber, 'amber'], [c.green, 'green']], { cls: 'tall' }) +
           '<p class="ck-key">' + sceneMark('red', c.red + ' high') + sceneMark('amber', c.amber + ' medium') + sceneMark('green', c.green + ' low') + '</p>' +
@@ -191,12 +191,12 @@ VIEWS.check = function (el) {
         '<section class="pane ck-vehs"><div class="pane-h"><h2>Vehicle by vehicle</h2><span class="meta">Highest tyre watch first · open a row for its test history</span></div>' + ckBar(list) + '<div class="pane-b flush"><table class="dt ck-tbl"><thead><tr><th>Vehicle</th><th>Tyre watch</th><th>What the test history shows</th><th>Next annual test</th><th>Miles a year</th><th><span class="sr-only">Open</span></th></tr></thead><tbody>' +
           list.slice().sort(function (x, y) { var o = { red: 0, amber: 1, green: 2 }; return o[x.i.watch] - o[y.i.watch] || (x.i.due === null ? 1e9 : x.i.due) - (y.i.due === null ? 1e9 : y.i.due); }).map(function (x, k) {
             var v = x.v, I = x.i, mx = Math.max.apply(null, I.miles.map(function (m) { return m.mi; }).concat([1]));
-            return '<tr class="ck-row" data-w="' + I.watch + '" tabindex="0" aria-expanded="false" aria-controls="ckd' + k + '" data-k="' + k + '"><td><span class="ck-pl">' + plate(v) + '</span><small>' + esc(v.make) + ', ' + v.year + '</small></td>' +
+            return '<tr class="ck-row" data-w="' + I.watch + '" data-k="' + k + '"><td><span class="ck-pl">' + plate(v) + '</span><small>' + esc(v.make) + ', ' + v.year + '</small></td>' +
               '<td>' + statusWord(I.watch, I.watch === 'red' ? 'High' : I.watch === 'amber' ? 'Medium' : 'Low') + '</td>' +
               '<td class="ck-note">' + esc(I.notes[0] || 'No tyre items at test') + (I.notes.length > 1 ? '<span class="ck-more">+' + (I.notes.length - 1) + ' more</span>' : '') + '</td>' +
               '<td class="tnum">' + (v.dvsa ? dShort(v.dvsa.nextDue) + ' ' + v.dvsa.nextDue.slice(0, 4) : 'Not required') + (I.due !== null ? '<small' + (I.due <= 30 ? ' class="ck-soon"' : '') + '>' + (I.due <= 0 ? 'Overdue' : 'in ' + daysTxt(I.due)) + '</small>' : '') + '</td>' +
               '<td>' + (I.miles.length > 1 ? '<span class="ck-spark" role="img" aria-label="' + I.miles.slice(-6).map(function (m) { return m.y + ': ' + n(m.mi); }).join(', ') + ' miles">' + I.miles.slice(-6).map(function (m) { return '<i style="height:' + Math.max(12, m.mi / mx * 100) + '%"></i>'; }).join('') + '</span><span class="tnum ck-mi">' + n(I.miles.slice(-1)[0].mi) + '</span>' : I.miles.length ? '<span class="tnum">' + n(I.miles[0].mi) + '</span><small>one year of tests</small>' : '<small>Not tested</small>') + '</td>' +
-              '<td class="ck-chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></td></tr>' +
+              '<td class="ck-chev"><button type="button" class="ck-tog" aria-expanded="false" aria-controls="ckd' + k + '" aria-label="Test history for ' + esc(v.ident || v.reg) + '"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button></td></tr>' +
               '<tr class="ck-detail" id="ckd' + k + '" hidden><td colspan="6"><div class="ckd">' +
                 '<div class="ckd-art">' + vehicleArt(v.type, I.axle ? { axle: I.axle, level: I.watch === 'green' ? 'amber' : I.watch } : null, 240) + '</div>' +
                 '<div><p class="lab">From the test history</p><ul class="cv-notes">' + I.notes.map(function (tx) { return '<li>' + esc(tx) + '</li>'; }).join('') + '</ul></div>' +
@@ -208,15 +208,17 @@ VIEWS.check = function (el) {
     /* the line-up folds down and the same vehicles open as the fleet's own portal */
     $('#ckPortal').addEventListener('click', function () { $('#ckScene').classList.add('is-folded'); portalPreview(list); });
     if (secs > 0.05) countUp($('#ckHi'));
-    var toggle = function (tr, force) { var d = $('#' + tr.getAttribute('aria-controls')), open = force === undefined ? tr.getAttribute('aria-expanded') !== 'true' : force; tr.setAttribute('aria-expanded', open); d.hidden = !open; syncAll(); };
-    var syncAll = function () { var vis = $all('.ck-row', more).filter(function (r) { return !r.hidden; }), all = vis.length && vis.every(function (r) { return r.getAttribute('aria-expanded') === 'true'; }), b = $('#ckOpenAll'); if (b) { b.textContent = all ? 'Close all' : 'Open all'; b.setAttribute('aria-pressed', !!all); } };
-    $('#ckOpenAll').addEventListener('click', function () { var open = this.getAttribute('aria-pressed') !== 'true'; $all('.ck-row', more).forEach(function (r) { if (!r.hidden) toggle(r, open); }); });
+    var tog = function (tr) { return $('.ck-tog', tr); }, isOpen = function (tr) { return tog(tr).getAttribute('aria-expanded') === 'true'; };
+    var setRow = function (tr, open) { tog(tr).setAttribute('aria-expanded', open); tr.classList.toggle('is-open', open); $('#' + tog(tr).getAttribute('aria-controls')).hidden = !open; };
+    var syncAll = function () { var vis = $all('.ck-row', more).filter(function (r) { return !r.hidden; }), all = vis.length && vis.every(isOpen), b = $('#ckOpenAll'); if (b) { b.textContent = all ? 'Close all' : 'Open all'; b.setAttribute('aria-pressed', !!all); } };
+    $('#ckOpenAll').addEventListener('click', function () { var open = this.getAttribute('aria-pressed') !== 'true'; $all('.ck-row', more).forEach(function (r) { if (!r.hidden) setRow(r, open); }); syncAll(); });
     $all('[data-ckf]', more).forEach(function (b) { b.addEventListener('click', function () {
       var f = b.getAttribute('data-ckf'); $all('[data-ckf]', more).forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
-      $all('.ck-row', more).forEach(function (r) { var hide = f !== 'all' && r.getAttribute('data-w') !== f, d = $('#' + r.getAttribute('aria-controls')); r.hidden = hide; if (hide) { d.hidden = true; r.setAttribute('aria-expanded', 'false'); } else d.hidden = r.getAttribute('aria-expanded') !== 'true'; });
+      $all('.ck-row', more).forEach(function (r) { r.hidden = f !== 'all' && r.getAttribute('data-w') !== f; if (r.hidden) setRow(r, false); });
       syncAll();
     }); });
-    $all('.ck-row', more).forEach(function (tr) { tr.addEventListener('click', function () { toggle(tr); }); tr.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(tr); } }); });
+    /* the whole row is a target for a mouse or a thumb; the button in it is what the keyboard and screen readers use */
+    $all('.ck-row', more).forEach(function (tr) { tr.addEventListener('click', function () { setRow(tr, !isOpen(tr)); syncAll(); }); });
     $('#ckAudit').addEventListener('click', function () { auditSheet(list, F); });
     baselineBox(list);
   }

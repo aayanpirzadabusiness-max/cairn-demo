@@ -542,7 +542,7 @@ function FlatMap(host, opt) {
       mark();
     },
     loaded: function () { var v = visibleTiles(); return Object.keys(tiles).every(function (k) { return tiles[k].state !== 'load'; }) && v.length >= 0; },
-    destroy: function () { alive = false; cancelAnimationFrame(raf); if (ro) ro.disconnect(); }
+    destroy: function () { alive = false; cancelAnimationFrame(raf); if (ro) ro.disconnect(); [cv, ui, attr].forEach(function (x) { if (x.parentNode) x.parentNode.removeChild(x); }); }
   };
 }
 

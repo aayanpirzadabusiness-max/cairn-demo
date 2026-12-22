@@ -320,9 +320,9 @@ body.presenting .crumb { display: none; }
 .ck-tbl td small.ck-soon { color: var(--risk-amber); font-weight: 600; }
 .ck-row { cursor: pointer; transition: background-color var(--t-1) var(--ease-out); }
 .ck-row:hover { background: color-mix(in oklab, var(--text) 4%, transparent); }
-.ck-row[aria-expanded="true"] { background: var(--accent-soft); }
-.ck-row[aria-expanded="true"] .ck-chev svg { transform: rotate(180deg); }
-.ck-chev { color: var(--text-2); width: 32px; } .ck-chev svg { transition: transform var(--t-2) var(--ease-out); }
+.ck-row.is-open { background: var(--accent-soft); }
+.ck-row.is-open .ck-chev svg { transform: rotate(180deg); }
+.ck-chev { width: 44px; } .ck-tog { display: grid; place-items: center; width: 36px; height: 36px; margin: -6px -8px -6px 0; padding: 0; border: 0; background: transparent; color: var(--text-2); cursor: pointer; } .ck-tog:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; } .ck-chev svg { transition: transform var(--t-2) var(--ease-out); }
 .ck-note { max-width: 360px; color: var(--text); }
 .ck-more { display: inline-block; margin-left: 6px; font-size: var(--fs-12); color: var(--text-2); }
 .ck-spark { display: inline-flex; align-items: flex-end; gap: 2px; height: 22px; width: 64px; vertical-align: middle; }
