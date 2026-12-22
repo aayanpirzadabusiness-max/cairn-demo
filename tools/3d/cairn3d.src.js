@@ -433,15 +433,15 @@ function createEngine() {
   }
   function size() {
     if (!alive) return;
-    const w = host.clientWidth || 1, h = host.clientHeight || 1; if (w === W && h === H && cur) { request(); return; } W = w; H = h; const clear = w * (1 + 2 * (opts.baseX ? opts.baseX() : 0)); zoom = Math.max(0.86, 1.42 / (clear / h)) * (w < 600 ? 0.9 : 1);
+    const w = host.clientWidth || 1, h = host.clientHeight || 1; if (w === W && h === H && cur) { request(); return; } W = w; H = h; const clear = w * (1 + 2 * (opts.baseX ? opts.baseX() : 0)); zoom = Math.max(0.86, 1.42 / (clear / h)) * (w < 600 ? 0.9 : 1) * (opts.near || 1);
     full = Math.min(window.devicePixelRatio || 1, 2); cur = 0; setRes(1); camera.aspect = w / h; camera.updateProjectionMatrix(); request();
   }
   const v3 = new Vector3();
   function project() {
     const out = {}, w = W, h = H, camDir = new Vector3().subVectors(camera.position, target);
     Object.keys(tyres).forEach(function (id) {
-      const t = tyres[id]; t.g.getWorldPosition(v3); v3.z += t.face * (t.width / 2);
-      const facing = Math.sign(camDir.z) === t.face || view.ph < 0.5;
+      const t = tyres[id]; t.g.getWorldPosition(v3); v3.z -= t.face * (t.width / 2);
+      const facing = Math.sign(camDir.z) === -t.face || view.ph < 0.5;
       const top = v3.clone(); top.y += t.R;
       v3.project(camera); top.project(camera);
       out[id] = { x: (v3.x + 1) / 2 * w, y: (1 - v3.y) / 2 * h, topY: (1 - top.y) / 2 * h, facing: facing, inner: t.slot === 'inner' };
@@ -487,9 +487,10 @@ function createEngine() {
     /* shapes are shared and kept; only each tyre's own ring and glow colours go */
     truck.traverse(function (o) { if (o.isInstancedMesh) o.dispose(); if (!keep && o.material && own.indexOf(o.material) < 0) o.material.dispose(); });
     if (keep) kept = true;
-    scene.remove(truck); truck = new Group(); scene.add(truck); tyres = {}; pickables = [];
+    scene.remove(truck); truck = new Group(); truck.scale.z = -1; scene.add(truck); tyres = {}; pickables = [];
   }
   /* build a vehicle: its type, and every tyre with axle (1-based), side (+1 nearside), slot, size and level */
+  /* the parts are drawn with the nearside at +z; the group is mirrored (clear() sets scale.z), so facing forward the nearside is on the left, as on a British road */
   function load(spec, arrive) {
     clear();
     const V = VEH[spec.type] || VEH.van, colors = spec.colors || {};
@@ -510,9 +511,9 @@ function createEngine() {
     fit = 1.23 * Math.max(L, H * 1.8, 4.2) / (2 * Math.tan(15 * Math.PI / 180));
     floor.scale.set(L * 4.8, L * 4.8, 1); floor.position.x = target.x;
     shadow.scale.set(L * 0.62, 1.9 * (L > 9 ? 1.1 : 0.82), 1); shadow.position.x = target.x;
-    VIEWS = { nearside: { th: 0.9, ph: 1.24, r: fit, sx: -0.06 }, offside: { th: -0.9, ph: 1.24, r: fit * 1.03, sx: 0.07 }, above: { th: 1.5708, ph: 0.12, r: fit * 1.06, sx: 0 }, front: { th: 0.25, ph: 1.3, r: fit * 0.94, sx: 0 } };
+    VIEWS = { nearside: { th: -0.9, ph: 1.24, r: fit, sx: 0.07 }, offside: { th: 0.9, ph: 1.24, r: fit * 1.03, sx: -0.06 }, above: { th: 1.5708, ph: 0.12, r: fit * 1.06, sx: 0 }, front: { th: 0.25, ph: 1.3, r: fit * 0.94, sx: 0 } };
     selected = spec.selected || null;
-    if (arrive && !reduced) { Object.assign(view, { th: 0.2, ph: 1.34, r: fit * 1.15, sx: 0 }); go(VIEWS[spec.view || 'nearside'], 1400); }
+    if (arrive && !reduced) { Object.assign(view, { th: spec.view === 'offside' ? 0.2 : -0.2, ph: 1.34, r: fit * 1.15, sx: 0 }); go(VIEWS[spec.view || 'nearside'], 1400); }
     else go(VIEWS[spec.view || 'nearside'], arrive === false ? 0 : 500);
     request();
   }
