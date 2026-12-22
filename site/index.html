@@ -3157,6 +3157,135 @@ button.sv-plan .sv-plan-say { margin: 0; padding-top: 12px; border-top: 1px soli
 .pv-rep .rm-page { display: grid; align-content: start; background: #F4F5F6; } .pv-rep .rm-band { background: #CD1627; }
 .pv-rep .rm-l { background: #B0B5B7; } .pv-rep .w1 { width: 72%; background: #404041; } .pv-rep .w2 { width: 90%; } .pv-rep .w3 { width: 60%; }
 .pv-rep .rm-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; margin: 3px 0; } .pv-rep .rm-tiles i { background: #D5D8DA; }
+/* ---------- Clients (DESIGN-BRIEF.md): the vehicles that cannot go out are the subject, one at a time in 3D.
+   The failed tyre is tied to the reason; the lists people work from sit below. ---------- */
+.cl-scene.scene, .db-scene.scene { position: relative; isolation: isolate; overflow: hidden; width: calc(100vw - var(--side-w)); margin: calc(var(--pad-t) * -1) 0 var(--s-6) calc((100% - 100vw + var(--side-w)) / 2); padding: 22px 40px 28px; min-height: 740px; min-height: max(740px, calc(100dvh - var(--top-h))); display: grid; column-gap: 28px; row-gap: 14px; }
+.cl-scene.scene { grid-template-columns: minmax(300px, 400px) minmax(0, 1fr) 364px; grid-template-rows: auto auto minmax(180px, 1fr); grid-template-areas: "top top top" "ans . side" "pick pick side"; background: radial-gradient(44% 26% at 44% 66%, rgba(221,225,227,.12), transparent 72%), radial-gradient(86% 70% at 44% 44%, #1A1F23 0%, transparent 74%), #07090A; }
+:is(.cl-scene, .db-scene) :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.cl-stage { position: absolute; inset: 0; z-index: 0; pointer-events: none; } .cl-stage canvas { position: absolute; inset: 0; width: 100% !important; height: 100% !important; display: block; }
+.cl-stage .pj-flat { padding: 60px 26% 60px 18%; }
+.cl-scene > :is(.cl-top, .cl-ans, .cl-side, .cl-pick), .db-scene > :is(.db-head, .lead, .db-chart) { position: relative; z-index: 2; margin: 0; }
+.cl-scene .cl-top { grid-area: top; align-items: flex-start; }
+:is(.cl-top, .db-head) h1 { font-size: clamp(30px, 3.4vw, 50px); font-weight: 800; font-stretch: 125%; letter-spacing: -.03em; line-height: .98; }
+:is(.cl-scene, .db-scene) .ws-ctx { color: var(--lab); margin-top: 8px; }
+.cl-scene .ws-act .sc-btn { min-height: 44px; }
+.cl-ans { grid-area: ans; display: grid; gap: 10px; justify-items: start; align-content: start; padding-top: 18px; }
+.cl-ans h2 { font-size: clamp(20px, 1.6vw, 25px); line-height: 1.2; max-width: 9.4em; }
+.cl-big { display: block; margin: 2px 0 14px; font-family: var(--font-big); font-weight: 800; font-stretch: var(--big-stretch); font-size: clamp(96px, 11vw, 176px); line-height: .78; letter-spacing: -.05em; color: var(--text); } .cl-big .why { font: inherit; letter-spacing: inherit; }
+.cl-side { grid-area: side; display: grid; gap: 12px; align-content: start; }
+.cl-why { display: grid; gap: 11px; } .cl-why > * { margin: 0; }
+.cl-id { display: flex; align-items: center; gap: 10px; font: 600 13px/1.3 var(--font-ui); color: var(--text); padding-right: 16px; }
+.cl-yrs { font-size: 66px; line-height: .8; padding: 6px 0 2px; } .cl-yrs small { font-size: 15px; }
+.cl-why .ladder { margin-top: -5px; }
+.cl-who { padding-top: 11px; border-top: 1px solid rgba(200,207,211,.14); }
+.cl-go { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .cl-go .sc-btn { justify-content: center; }
+.cl-stat2 { display: grid; gap: 11px; } .cl-stat2 > .sc-lab { padding-right: 16px; }
+.cl-three { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; } .cl-three > div { display: grid; gap: 6px; } .cl-three b { font-family: var(--font-big); font-weight: 800; font-stretch: var(--big-stretch); font-size: 30px; line-height: .9; letter-spacing: -.03em; } .cl-three .sc-mark { font-weight: 500; color: var(--text-2); }
+.cl-sched { display: flex; align-items: center; gap: 14px; padding-top: 9px; border-top: 1px solid rgba(200,207,211,.14); } .cl-sched .arc-w { margin: -2px 0 -12px; }
+.cl-pick { grid-area: pick; align-self: end; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: thin; }
+.cl-p { flex: none; width: 262px; padding: 10px 16px 11px 12px; display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 12px; align-items: center; }
+.cl-pt { display: grid; gap: 6px; justify-items: start; font-size: 12px; line-height: 1.3; color: var(--text-2); } .cl-pt .reg { font-size: 11px; padding: 3px 5px; } .cl-p[aria-pressed="true"] .cl-pt > span:last-child { color: var(--text); }
+.cl-pa .vehicle-art { width: 92px; height: auto; } .cl-p .vehicle-art .wheel { fill: #0A0C0E; }
+.cl-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 28px; margin: 0 0 var(--s-6); padding: 0; border: 0; } .cl-facts > div { padding-top: 12px; border-top: 1px solid var(--hair-strong); }
+.pl-bar, .pl-bar i { border-radius: 0; }
+/* ---------- Performance & Analytics: the weeks since opening stand on the ground ---------- */
+.db-scene.scene { grid-template-columns: minmax(320px, .72fr) minmax(0, 1.28fr); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "top top" "lead weeks"; background: radial-gradient(50% 28% at 66% 82%, rgba(221,225,227,.12), transparent 72%), radial-gradient(86% 70% at 62% 44%, #1A1F23 0%, transparent 74%), #07090A; }
+.db-scene .sc-ground { left: 18%; right: -30%; height: 56%; }
+.db-scene .db-head { grid-area: top; }
+.db-scene .lead { grid-area: lead; align-self: center; }
+.db-scene .lead-h { max-width: 17em; font-size: clamp(20px, 1.7vw, 26px); font-weight: 700; line-height: 1.2; }
+.db-scene .lead-n { display: block; margin: 0 0 16px; font-size: clamp(84px, 10vw, 168px); font-weight: 800; letter-spacing: -.05em; line-height: .8; } .db-scene .lead-n .why { letter-spacing: inherit; }
+.db-scene .statline { display: grid; gap: 0; margin-top: 22px; max-width: 460px; font-size: var(--fs-13); color: var(--lab); } .db-scene .statline span { padding: 8px 0; border-top: 1px solid rgba(200,207,211,.14); } .db-scene .statline b { font: 600 var(--fs-15)/1.2 var(--font-num); }
+.db-scene .db-wk { grid-area: weeks; display: grid; grid-template-rows: auto auto minmax(300px, 1fr); min-width: 0; }
+.db-scene .db-ch { padding: 6px 0 10px; border-bottom: 1px solid rgba(200,207,211,.14); } .db-scene .db-ch h2 { font-size: var(--fs-17); }
+.db-scene .db-ch .seg { background: rgba(10,12,14,.5); border-color: rgba(200,207,211,.3); } .db-scene .seg button { transition: none; } .db-scene .seg button[aria-pressed="true"] { background: var(--steel); color: var(--on-accent); box-shadow: none; }
+.db-scene .seg .seg-ind { display: none; }
+.db-scene .db-wk > .db-leg { padding: 10px 0 0; color: var(--lab); }
+.db-scene .db-leg i { border-radius: 0; width: 12px; height: 12px; }
+.db-scene .dbc-wrap { padding-top: 122px; min-height: 0; } .db-scene .dbc-tip { z-index: 5; }
+.db-scene .dbc { height: 100%; min-height: 260px; padding: 0; gap: 10px; border-radius: 0; } .db-scene .dbc::before { left: 0; right: 0; top: 0; bottom: 46px; }
+.db-scene .dbc-bar { border-bottom: 1px solid rgba(221,225,227,.6); } .db-scene .dbc-bar i { border-radius: 0; }
+.db-scene :is(.dbc-bar, .db-leg) .p { background: linear-gradient(90deg, rgba(255,255,255,.25), transparent 16%, transparent 62%, rgba(0,0,0,.42)), #DDE1E3; }
+.db-scene :is(.dbc-bar, .db-leg) .e, .pw-bars .e, .pw-leg .e { background: repeating-linear-gradient(135deg, #DDE1E3 0 2px, #23282B 2px 6px); }
+.db-scene :is(.dbc-bar, .db-leg) .c { background: linear-gradient(90deg, rgba(255,255,255,.2), transparent 16%, transparent 62%, rgba(0,0,0,.42)), #9BA2A6; border: 0; }
+.db-scene .dbc-col.is-now { background: none; } .db-scene .dbc-n { padding-top: 6px; font-weight: 600; } .db-scene .dbc-x { color: var(--lab); }
+.db-tags { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.db-tag { position: absolute; left: 0; top: 0; width: 182px; padding: 9px 14px 10px 12px; display: grid; gap: 4px; } .db-tag .sc-note { font-size: 12px; } .db-tag .sc-fig small { font-size: 12px; }
+.db-below { margin-bottom: var(--s-4); } .db-below .dbc { height: 210px; }
+@media (min-width: 1600px) { :is(.cl-scene, .db-scene).scene { padding-inline: 56px; } }
+@media (max-width: 1240px) and (min-width: 1101px) { :is(.cl-scene, .db-scene).scene { padding-inline: 28px; } .cl-scene.scene { grid-template-columns: 300px minmax(0, 1fr) 330px; } }
+@media (max-width: 1100px) {
+  :is(.cl-scene, .db-scene).scene { min-height: 0; padding: 16px var(--pad-x) 22px; grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+  .cl-scene.scene { grid-template-areas: "top" "ans" "stage" "pick" "side"; } .cl-stage { grid-area: stage; position: relative; inset: auto; height: 290px; margin: 0 calc(var(--pad-x) * -1); } .cl-stage .pj-flat { padding: 20px 12%; }
+  .cl-ans { padding-top: 4px; } .cl-ans h2 { max-width: none; } :is(.cl-scene, .db-scene) :is(.sc-vignette, .tether) { display: none; }
+  .cl-pick { align-self: auto; margin: 0 calc(var(--pad-x) * -1); padding: 0 var(--pad-x) 4px; }
+  .db-scene.scene { grid-template-areas: "top" "lead" "weeks"; } .db-scene .dbc-wrap { padding-top: 34px; } .db-scene .dbc { height: 270px; } .db-scene .sc-ground { left: -20%; right: -20%; height: 40%; }
+}
+@media (max-width: 767px) { .cl-facts { grid-template-columns: minmax(0, 1fr); gap: 12px; } .db-scene .dbc { gap: 5px; } .cl-top .ws-act > * { flex: 1 1 auto; justify-content: center; } }
+@media (prefers-reduced-motion: no-preference) { .view.enter .db-scene .dbc-bar i { animation: none; } .view.enter .db-scene .dbc-bar { animation: st-rise 900ms cubic-bezier(.16, 1, .3, 1) both; animation-delay: calc(var(--i, 0) * 40ms); } }
+.db-below .dbc-bar i { border-radius: 0; }
+/* ---------- Inspections (DESIGN-BRIEF.md): solid, never glass. Read in daylight and worked in gloves.
+   Same chamfer, type and lit edge as the scenes, on opaque panels that follow the theme. Targets are 56px or more. ---------- */
+.tb { --edge-hi: rgba(255,255,255,.5); --edge-lo: rgba(255,255,255,.1); --seg-off: rgba(200,207,211,.2); --v-green: var(--risk-green); --v-amber: var(--risk-amber); --v-red: var(--risk-red); --v-none: var(--text-3); --v-t1: var(--text); gap: 14px; }
+:root[data-theme="light"] .tb { --edge-hi: rgba(22,24,26,.55); --edge-lo: rgba(22,24,26,.2); --seg-off: rgba(22,24,26,.13); }
+.tb :is(.tb-bar, .tb-job, .tb-day, .tb-step, .tb-onjob, .fm-veh, .tb-map, .tb-empty) { background: var(--panel-solid); -webkit-backdrop-filter: none; backdrop-filter: none; border: 1px solid; border-color: var(--edge-hi) var(--edge-lo) var(--edge-lo) var(--edge-hi); border-radius: 0; box-shadow: none; }
+/* one chamfer for all of them, its cut edge drawn in the same light */
+.tb :is(.tb-bar, .tb-job, .tb-day, .tb-step, .tb-onjob, .fm-veh, .tb-map, .tb-empty) { --c2: 18px; }
+.tb :is(.tb-job, .tb-day, .tb-step, .tb-onjob, .fm-veh, .tb-map, .tb-empty) { position: relative; clip-path: polygon(0 0, calc(100% - var(--c2)) 0, 100% var(--c2), 100% 100%, 0 100%); }
+.tb :is(.tb-job, .tb-day, .tb-step, .tb-onjob, .fm-veh, .tb-map, .tb-empty)::after { content: ""; position: absolute; top: -1px; right: -1px; width: var(--c2); height: var(--c2); pointer-events: none; background: linear-gradient(to bottom left, transparent calc(50% - .5px), var(--edge-hi) calc(50% - .5px), var(--edge-hi) calc(50% + 1px), transparent calc(50% + 1px)); }
+.tb .tb-av { border-radius: 0; width: 48px; height: 48px; clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%); }
+.tb .tb-net { border-radius: 0; } .tb :is(.tb-sigbtn, .tb-nav) { min-height: 56px; }
+.tb-tabs { padding: 0; gap: 0; border-radius: 0; background: none; border: 1px solid var(--hair-strong); }
+.tb-tabs button { min-height: 56px; border-radius: 0; } .tb-tabs button b { color: inherit; }
+.tb-tabs button[aria-selected="true"] { background: var(--accent); color: var(--on-accent); box-shadow: none; }
+.tb .tb-h { color: var(--text); font-weight: 650; }
+/* the job in hand leads */
+.tb-job.is-big, .tb-job[data-kind="callout"].is-big { padding: 22px 26px 26px; gap: 14px; background: var(--panel-solid); }
+.tb-job.is-big::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--accent); } .tb-job[data-kind="callout"].is-big::before { background: var(--risk-red); }
+.tb-job.is-big .tbj-top { padding-right: 14px; } .tb-job.is-big .tbj-kind { font-size: var(--fs-15); } .tb-job.is-big .tbj-time { font-size: var(--fs-20); font-weight: 600; color: var(--text); }
+.tb-job.is-big .tbj-client { font-size: clamp(32px, 3.7vw, 56px); font-weight: 800; font-stretch: 122%; letter-spacing: -.035em; line-height: .98; }
+.tb-job.is-big .tbj-where { font-size: var(--fs-17); font-weight: 500; }
+.tb-job.is-big .tbj-regs { gap: 8px; } .tb-job.is-big .reg { font-size: 16px; padding: 7px 10px; }
+.tb-job.is-big .tbj-facts { gap: 0; padding-top: 16px; border-top-color: var(--hair-strong); } .tb-job.is-big .tbj-facts > div + div { padding-left: 18px; border-left: 1px solid var(--hair-strong); } .tb-job.is-big .tbj-facts > div { padding-right: 14px; }
+.tb-job.is-big .tbj-facts dt { font-size: var(--fs-13); color: var(--text-2); } .tb-job.is-big .tbj-facts dd { font-size: var(--fs-17); font-weight: 600; } .tb-job.is-big .tbj-facts small { font-size: var(--fs-13); color: var(--text-2); }
+.tb .tb-big { min-height: 80px; font-size: 22px; font-weight: 700; border-radius: 0; } .tb .btn.primary.tb-big:not(:disabled) { clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 0 100%); }
+/* the day's route: one line, one square a stop */
+.tb-day { padding: 20px 22px 22px; } .tbd-head { padding-right: 14px; } .tbd-head > span { color: var(--text-2); }
+.tb .tbd-prog { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin-bottom: 14px; padding-bottom: 16px; border-bottom: 1px solid var(--hair-strong); }
+.tbd-fig { font-family: var(--font-big); font-weight: 800; font-stretch: var(--big-stretch); font-size: 56px; line-height: .82; letter-spacing: -.04em; color: var(--text); font-variant-numeric: tabular-nums; } .tbd-fig small { margin-left: 10px; font: 600 var(--fs-15)/1 var(--font-ui); letter-spacing: 0; color: var(--text-2); }
+.tb .segs i { background: var(--seg-off); } .tb .segs[data-lv="green"] i.on { background: var(--risk-green); box-shadow: none; }
+.tbd-list li { grid-template-columns: 56px 18px minmax(0, 1fr) auto; padding: 10px 0 14px; } .tbd-list li::before { left: 74px; top: 30px; }
+.tbd-t { font-size: var(--fs-15); color: var(--text); } .tbd-m { border-radius: 0; width: 16px; height: 16px; background: var(--panel-solid); border-color: var(--text-3); }
+.tbd-x b { font-size: var(--fs-17); } .tbd-s { font-size: var(--fs-13); }
+/* safety check and job steps */
+.tb-rail li { border-radius: 0; min-height: 56px; background: var(--panel-solid); border-color: var(--hair-strong); } .tb-rail li[data-s="now"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); } .tb-rail li[data-s="now"] .tr-n { background: var(--on-accent); border-color: var(--on-accent); color: var(--accent); } .tb-rail .tr-n { border-radius: 0; }
+.tb .tb-check { min-height: 76px; border-radius: 0; background: var(--panel-raised); border-color: var(--hair-strong); font-size: 18px; } .tb .tbc-box { width: 36px; height: 36px; border-color: var(--text-2); }
+.tb .tb-check[aria-pressed="true"] { background: var(--risk-green-soft); border-color: var(--risk-green); }
+.tb .tb-back, .tb .tb-sign { min-height: 56px; } .tb .tbs-h { font-weight: 800; font-stretch: 122%; letter-spacing: -.03em; }
+.tb .tb-veh { border-radius: 0; min-height: 72px; background: var(--panel-solid); } .tb .tb-veh:hover { transform: none; box-shadow: none; } .tb .tb-veh[aria-selected="true"] { background: var(--accent); border-color: var(--accent); box-shadow: none; } .tb .tb-veh[aria-selected="true"] span:last-child { color: var(--on-accent); } .tb .tb-veh[aria-selected="true"] .reg.id { color: var(--on-accent); border-color: currentColor; } .tb .tb-veh span:last-child { font-size: var(--fs-13); }
+/* the tyre in hand: large readings between large buttons */
+.fm-vtop { padding-right: 14px; } .fm-vtop > div:first-child { flex: 0 1 380px; } .fm-vtop .segs { margin-top: 12px; }
+.fm-pos { font-size: clamp(28px, 2.8vw, 40px); font-weight: 800; font-stretch: 122%; letter-spacing: -.03em; line-height: 1; gap: 8px; } .fm-pos small { font-size: var(--fs-15); letter-spacing: 0; }
+.tb .fm-step { grid-template-columns: 84px 76px minmax(0, 1fr) 76px; gap: 12px; } .tb .fm-psi { grid-template-columns: 84px 76px minmax(0, 1fr) 76px; } .tb .fm-psi .fm-target { grid-column: 2 / -1; text-align: center; margin-top: -6px; font-size: var(--fs-15); }
+.tb .fm-l { font-size: var(--fs-17); }
+.tb .fm-b { width: 76px; height: 72px; font-size: 38px; font-weight: 600; line-height: 1; background: var(--panel-raised); border-color: var(--text-3); }
+.tb .fm-v { font-family: var(--font-big); font-weight: 800; font-stretch: var(--big-stretch); font-size: 54px; line-height: 1; letter-spacing: -.04em; } .tb .fm-v small { font: 600 var(--fs-15)/1 var(--font-ui); letter-spacing: 0; margin-left: 6px; }
+.fm-gauge { padding: 14px 0 2px; border-top: 1px solid var(--hair-strong); } .fm-gl { margin: 0; display: flex; justify-content: space-between; font-size: var(--fs-15); font-weight: 600; color: var(--text); } .fm-gl b { font-family: var(--font-num); }
+.tb .v3-g { margin-top: 8px; } .tb .v3-gs { height: 22px; } .tb .v3-gs i:not(.on) { background: var(--seg-off); } .tb .v3-gs i.tip { box-shadow: none; } .tb .ladder { background-image: repeating-linear-gradient(90deg, var(--text-3) 0 1px, transparent 1px 10%), repeating-linear-gradient(90deg, var(--hair-strong) 0 1px, transparent 1px 2%); border-right-color: var(--text-3); } .tb .ladder-l { font-size: var(--fs-13); color: var(--text-2); }
+.tb .chip.big { min-height: 56px; padding: 12px 18px; font-size: var(--fs-15); border-color: var(--text-3); color: var(--text); } .tb .chip.big[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.tb .fm-dot .input { height: 56px; } .tb .fm-fit { min-height: 56px; font-size: var(--fs-17); } .tb .fm-fit input { width: 32px; height: 32px; }
+.tb .fm-rules li { border-radius: 0; font-size: var(--fs-15); border-left: 5px solid currentColor; } .tb .fm-actions .btn { min-height: 68px; font-size: var(--fs-17); }
+.tb :is(.fm-tip, .fm-voice-note, .tb-padnote, .tb-padh) { font-size: var(--fs-13); color: var(--text-2); } .tb .tb-sum th { color: var(--text-2); font-size: var(--fs-13); }
+@media (max-width: 640px) {
+  .tb .tb-av { width: 40px; height: 40px; } .tb .tb-sigbtn { min-height: 48px; }
+  .tb-tabs { justify-self: stretch; } .tb-tabs button { flex: 1; justify-content: center; }
+  .tb-job.is-big, .tb-job[data-kind="callout"].is-big { padding: 18px 16px 20px 20px; } .tb-job.is-big .tbj-client { font-size: clamp(30px, 9.4vw, 42px); }
+  .tb-job.is-big .tbj-facts > div + div { padding: 12px 0 0; margin-top: 12px; border-left: 0; border-top: 1px solid var(--hair); } .tb .tb-big { min-height: 72px; font-size: 20px; }
+  .fm-veh { padding: 18px 14px; } .tb .fm-step, .tb .fm-psi { grid-template-columns: 58px 68px minmax(0, 1fr) 68px; gap: 8px; } .tb .fm-b { width: 68px; height: 68px; } .tb .fm-v { font-size: 42px; } .tb .fm-l { font-size: var(--fs-15); }
+}
+/* the row of vehicles scrolls inside its own width; it never widens the page */
+.tb, .tb-body { grid-template-columns: minmax(0, 1fr); } .tb-body, .tb-body > *, .tb-now { min-width: 0; } .tb-vehs { max-width: 100%; } .tb #fmVoice { min-height: 48px; }
+@media (max-width: 640px) { .tb-tabs button { padding: 0 10px; white-space: nowrap; } }
 /* ==========================================================================
    SCENE KIT (DESIGN-BRIEF.md quality bar). Shared by every screen.
    - .gx            thick smoked acrylic: tint, blur, one bold chamfer, directional rim light
@@ -5166,43 +5295,32 @@ VIEWS.register = function (el, q) {
   var pct = Math.round(100 * FACTS.onSchedule / D.assets.length);
   var groups = ['Hauliers', 'Fuel distributors', 'Council-type fleet', 'Farms and agri contractors', 'Plant and construction', 'Other fleets'];
 
+  var greenN = D.assets.length - red.length - FACTS.amberAssets.length;
   el.innerHTML =
-    '<header class="ws-head"><div><h1>Clients</h1><p class="ws-ctx"><span>' + n(D.clients.length) + ' fleets and ' + n(D.assets.length) + ' vehicles, readings since ' + dLong(D.meta.opened) + '</span></p></div>' +
-      '<div class="ws-act"><button type="button" class="btn" id="clExport"><span class="lbl-swap"><span>Export list</span><span>Exported</span></span></button><a class="btn" href="#/map">Live Operations</a><a class="btn primary" href="#/check">Check a new fleet</a></div><p class="sr-only" id="clExportMsg" role="status"></p></header>' +
-
-    '<section class="reg-hero" aria-label="What needs action">' +
-      '<div class="rh-main panel">' +
-        '<p class="rh-kicker">' + statusWord('red', 'Needs action now') + '</p>' +
-        '<h2 class="rh-title"><span class="rh-num">' + whyBtn('need-now', n(red.length)) + '</span> ' + plural(red.length, 'vehicle', 'vehicles') + ' cannot go out until a tyre is changed</h2>' +
-        '<div class="rh-cards">' + red.slice(0, 3).map(function (a) {
-          var f = worstOf(a.id), c = D.clientById[a.clientId], dk = districtOf(a);
-          return '<button class="rh-card" data-asset="' + a.id + '" data-c="' + a.clientId + '">' +
-            '<span class="rh-art">' + vehicleArt(a.type, litFor(a.id), 260) + '</span>' +
-            '<span class="rh-meta">' + plate(a) + '<span class="rh-client">' + esc(c.name) + '</span><span class="rh-sub">' + esc(c.town) + (DRIVE.districts[dk] ? ' · ' + driveTxt(dk) + ' from Invergordon' : '') + '</span>' +
-            '<span class="rh-why">' + esc(ISSUE[f.key].short) + (f.tyre ? ', ' + esc(f.tyre.posLabel.toLowerCase()) : '') + (f.detail ? ' · ' + esc(f.detail) : '') + '</span></span></button>';
-        }).join('') + '</div>' +
-      '</div>' +
-      '<div class="rh-side panel">' +
-        '<p class="label">Fleet status, ' + n(D.assets.length) + ' vehicles</p>' +
-        '<div class="statusbar big" aria-hidden="true"><i class="r" style="flex:' + red.length + '"></i><i class="a" style="flex:' + FACTS.amberAssets.length + '"></i><i class="g" style="flex:' + (D.assets.length - red.length - FACTS.amberAssets.length) + '"></i></div>' +
-        '<div class="rh-split">' +
-          '<div><span class="rs-n r' + (+String(n(red.length)).replace(/,/g, '') ? '' : ' zero') + '">' + n(red.length) + '</span><span class="rs-l">act now</span></div>' +
-          '<div><span class="rs-n a' + (+String(n(FACTS.amberAssets.length)).replace(/,/g, '') ? '' : ' zero') + '">' + n(FACTS.amberAssets.length) + '</span><span class="rs-l">to plan</span></div>' +
-          '<div><span class="rs-n g' + (+String(n(D.assets.length - red.length - FACTS.amberAssets.length)).replace(/,/g, '') ? '' : ' zero') + '">' + n(D.assets.length - red.length - FACTS.amberAssets.length) + '</span><span class="rs-l">all clear</span></div>' +
-        '</div>' +
-        '<div class="rh-sched"><div class="rh-sched-top"><span class="label">Inspections on schedule</span><span class="rs-pct">' + whyBtn('on-schedule', pct + '%') + '</span></div>' +
-          gauge(pct, 100, [{ v: 0, label: '0' }, { v: 100, label: '100%' }], pct + '% of vehicles on schedule') + '</div>' +
-        (function () {
-          var far = D.assets.filter(function (a) { return levelOf(a.id) !== 'green'; }).map(function (a) { return { a: a, d: DRIVE.districts[districtOf(a)] }; }).filter(function (x) { return x.d; }).sort(function (x, y) { return y.d.min - x.d.min; })[0];
-          var retq = FACTS.counts.retorque;
-          return '<dl class="rh-facts">' +
-            (far ? '<div><dt>Furthest flagged vehicle</dt><dd><b>' + driveTxt(districtOf(far.a)) + '</b> to ' + esc(D.clientById[far.a.clientId].town) + ', ' + far.d.mi + ' miles</dd></div>' : '') +
-            '<div><dt>Re-torque checks open</dt><dd><b>' + n(retq) + '</b> ' + plural(retq, 'wheel') + ' fitted, check not yet recorded</dd></div>' +
-            '<div><dt>Readings so far</dt><dd><b>' + n(D.tyres.reduce(function (s, x) { return s + x.readings.length; }, 0)) + '</b> since HTS opened on ' + dShort(D.meta.opened) + '</dd></div>' +
-          '</dl>';
-        })() +
-      '</div>' +
+    /* the scene: the vehicles that cannot go out, one at a time in 3D, its failed tyre tied to the reason */
+    '<section class="cl-scene scene" id="clScene" aria-label="What needs action">' +
+      '<div class="cl-stage" id="clStage" aria-hidden="true"></div><div class="sc-vignette" aria-hidden="true"></div><svg class="tether" id="clLead" aria-hidden="true"></svg>' +
+      '<header class="ws-head cl-top"><div><h1>Clients</h1><p class="ws-ctx"><span>' + n(D.clients.length) + ' fleets and ' + n(D.assets.length) + ' vehicles, readings since ' + dLong(D.meta.opened) + '</span></p></div>' +
+        '<div class="ws-act"><button type="button" class="sc-btn" id="clExport"><span class="lbl-swap"><span>Export list</span><span>Exported</span></span></button><a class="sc-btn" href="#/map">Live Operations</a><a class="btn primary" href="#/check">Check a new fleet</a></div><p class="sr-only" id="clExportMsg" role="status"></p></header>' +
+      '<div class="cl-ans">' + (red.length ? statusWord('red', 'Needs action now') + '<h2><span class="cl-big">' + whyBtn('need-now', n(red.length)) + '</span>' + plural(red.length, 'vehicle', 'vehicles') + ' cannot go out until a tyre is changed</h2>' : statusWord('green', 'Nothing grounded') + '<h2><span class="cl-big">' + whyBtn('need-now', '0') + '</span>vehicles are held off the road</h2>') + '</div>' +
+      (red.length > 1 ? '<div class="cl-pick" role="group" aria-label="Vehicles that cannot go out">' + red.map(function (a, i) {
+        return '<button type="button" class="gx cut-sm cl-p" data-clv="' + a.id + '" aria-pressed="' + (i === 0) + '"><span class="cl-pa" aria-hidden="true">' + vehicleArt(a.type, litFor(a.id), 92) + '</span><span class="cl-pt">' + plate(a) + '<span>' + esc(D.clientById[a.clientId].name) + '</span></span></button>';
+      }).join('') + '</div>' : '') +
+      '<div class="cl-side">' + (red.length ? '<aside class="gx gx-pad cl-why" id="clWhy" aria-live="polite" aria-label="Why this vehicle cannot go out"></aside>' : '') +
+      '<div class="gx gx-pad cl-stat2"><p class="sc-lab">Fleet status, ' + n(D.assets.length) + ' vehicles</p>' + sceneSplit([[red.length, 'red'], [FACTS.amberAssets.length, 'amber'], [greenN, 'green']], { cap: 44 }) +
+        '<div class="cl-three"><div><b>' + n(red.length) + '</b>' + sceneMark('red', 'act now') + '</div><div><b>' + n(FACTS.amberAssets.length) + '</b>' + sceneMark('amber', 'to plan') + '</div><div><b>' + n(greenN) + '</b>' + sceneMark('green', 'all clear') + '</div></div>' +
+        '<div class="cl-sched">' + sceneArc(pct, 100, { size: 84, inner: whyBtn('on-schedule', pct + '<small>%</small>') }) + '<p class="sc-note"><b>Inspections on schedule</b><br>' + n(FACTS.onSchedule) + ' of ' + n(D.assets.length) + ' vehicles</p></div></div></div>' +
     '</section>' +
+    /* three facts for the office, under the scene */
+    (function () {
+      var far = D.assets.filter(function (a) { return levelOf(a.id) !== 'green'; }).map(function (a) { return { a: a, d: DRIVE.districts[districtOf(a)] }; }).filter(function (x) { return x.d; }).sort(function (x, y) { return y.d.min - x.d.min; })[0];
+      var retq = FACTS.counts.retorque;
+      return '<dl class="rh-facts cl-facts">' +
+        (far ? '<div><dt>Furthest flagged vehicle</dt><dd><b>' + driveTxt(districtOf(far.a)) + '</b> to ' + esc(D.clientById[far.a.clientId].town) + ', ' + far.d.mi + ' miles</dd></div>' : '') +
+        '<div><dt>Re-torque checks open</dt><dd><b>' + n(retq) + '</b> ' + plural(retq, 'wheel') + ' fitted, check not yet recorded</dd></div>' +
+        '<div><dt>Readings so far</dt><dd><b>' + n(D.tyres.reduce(function (s, x) { return s + x.readings.length; }, 0)) + '</b> since HTS opened on ' + dShort(D.meta.opened) + '</dd></div>' +
+      '</dl>';
+    })() +
 
     '<section class="panel plan-list" aria-labelledby="plh">' +
       '<div class="list-head"><h2 id="plh">What to plan</h2><span class="stamp">Ranked by how many vehicles each affects</span></div>' +
@@ -5286,10 +5404,46 @@ VIEWS.register = function (el, q) {
     var so = e.target.closest('[data-sort]'); if (so) { var k = so.getAttribute('data-sort'); REG.dir = REG.sort === k ? -REG.dir : 1; REG.sort = k; rows(); return; }
     var ib = e.target.closest('[data-issue]'); if (ib) { REG.issue = ib.getAttribute('data-issue'); rows(); $('#clh').scrollIntoView({ behavior: REDUCED ? 'auto' : 'smooth' }); return; }
     if (e.target.closest('#clearIssue')) { REG.issue = null; rows(); return; }
-    var hc = e.target.closest('.rh-card'); if (hc) { openClient(hc.getAttribute('data-c'), hc.getAttribute('data-asset')); return; }
+    var hc = e.target.closest('[data-clopen]'); if (hc) { openClient(hc.getAttribute('data-c'), hc.getAttribute('data-clopen')); return; }
+    var hp = e.target.closest('[data-clv]'); if (hp) { groundPick(hp.getAttribute('data-clv')); return; }
     var tr = e.target.closest('.crow[data-c]'); if (tr) openClient(tr.getAttribute('data-c'));
   });
   $('#clientRows').addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { var tr = e.target.closest('.crow[data-c]'); if (tr) { e.preventDefault(); openClient(tr.getAttribute('data-c')); } } });
+  /* the grounded vehicle on show: a drawing until the 3D library arrives, and for good where there is no WebGL */
+  var G = { a: null, f: null }, gApi = null, gPos = null, gAlive = true;
+  function groundLead() {
+    var sc = $('#clScene'), lead = $('#clLead'), wy = $('#clWhy'), st = $('#clStage'); if (!gAlive || !sc || !wy) return;
+    var p = gPos && G.f && G.f.tyre && gPos[G.f.tyre.id];
+    if (!p || innerWidth < 1101) { lead.innerHTML = ''; return; }
+    var R = sc.getBoundingClientRect(), w = wy.getBoundingClientRect(), t = st.getBoundingClientRect();
+    sceneTether(lead, R.width, R.height, [{ a: [w.left - R.left, w.top - R.top + 58], b: [t.left - R.left + p.x, t.top - R.top + p.topY - 6], lv: G.f.level, run: 44, dim: !p.facing }]);
+  }
+  function groundSpec() {
+    var t = G.f.tyre || D.tyreById[G.a.tyreIds[0]];
+    return { type: G.a.type, colors: V3COL, selected: t.id, view: /NS/.test(t.pos) ? 'nearside' : 'offside', tyres: G.a.tyreIds.map(function (id) { var x = D.tyreById[id]; return { id: id, axle: x.axle, side: /NS/.test(x.pos) ? 1 : -1, slot: tyreSlot(x), size: x.size, level: tyreState(x).lv }; }) };
+  }
+  function groundPick(id) {
+    var a = D.assetById[id], f = worstOf(id), c = D.clientById[a.clientId], dk = districtOf(a), t = f.tyre, yrs = t && f.key === 'steer10' ? tyreAgeYears(t) : null; G.a = a; G.f = f;
+    $all('[data-clv]', el).forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-clv') === id)); });
+    $('#clWhy').innerHTML = '<p class="cl-id">' + plate(a) + '<span>' + esc(a.typeLabel) + '</span></p>' +
+      (yrs !== null ? '<p class="sc-fig cl-yrs">' + yrs.toFixed(1) + '<small>years old</small></p>' + sceneSegs(24, Math.min(24, Math.round(yrs * 2)), { lv: 'red', cls: 'tall' }) + '<div><div class="ladder"><b class="lg" style="left:' + (10 / 12 * 100).toFixed(1) + '%"></b></div><div class="ladder-l"><span>New</span><span>Banned from 10 years</span></div></div>' : '') +
+      statusWord(f.level, ISSUE[f.key].short) + '<p class="sc-note">' + (t ? '<b>' + esc(t.posLabel) + '</b>' + (f.detail ? ', ' + esc(f.detail) : '') + '. ' : '') + esc(ISSUE[f.key].d) + '</p>' +
+      '<p class="sc-note cl-who"><b>' + esc(c.name) + '</b><br>' + esc(c.town) + (DRIVE.districts[dk] ? ', ' + driveTxt(dk) + ' from Invergordon' : '') + '</p>' +
+      '<div class="cl-go"><button type="button" class="sc-btn" data-clopen="' + a.id + '" data-c="' + c.id + '">Open client</button><a class="sc-btn" href="#/portal?c=' + c.id + '">Fleet Portal</a></div>';
+    if (gApi) { gPos = null; gApi.load(groundSpec()); } else { $('#clStage').innerHTML = '<div class="pj-flat">' + vehicleArt(a.type, litFor(a.id), 640) + '</div>'; }
+    groundLead();
+  }
+  if (red.length) {
+    groundPick(red[0].id);
+    v3Lib().then(function (m) {
+      var st = $('#clStage'); if (!gAlive || !st || !m.webglOK()) return;
+      st.innerHTML = '';
+      gApi = m.mount(st, { baseX: function () { return innerWidth >= 1101 ? -0.06 : 0; }, onSelect: function () {}, onFrame: function (p) { gPos = p; groundLead(); } });
+      gApi.load(groundSpec(), true);
+    }).catch(function () {});
+    var gRO = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(groundLead) : null, gPrev = LEAVE; if (gRO) { gRO.observe($('#clScene')); gRO.observe($('#clWhy')); }
+    LEAVE = function () { gAlive = false; if (gRO) gRO.disconnect(); if (gApi) { gApi.destroy(); gApi = null; } if (gPrev) gPrev(); };
+  }
   if (q.c) openClient(q.c, q.a);
 };
 
@@ -8332,7 +8486,7 @@ VIEWS.inspect = function (el, q) {
             : '<div class="panel tb-empty"><p>' + esc(f.name.split(' ')[0]) + ', every job on your tablet is signed off.' + (inspQueue().some(function (x) { return x.pending; }) ? ' Some readings are still stored on this tablet: they sync when you are back in signal.' : '') + '</p></div>') +
           (next[0] ? '<h2 class="tb-h">Next up</h2>' + jobCard(next[0], false) : '') + '</section>' +
         '<section class="tb-day panel" aria-labelledby="tbDayH"><div class="tbd-head"><h2 class="tb-h" id="tbDayH">Today, ' + L.length + ' ' + plural(L.length, 'job') + '</h2><span>' + (v && v.run ? 'Back about ' + hm(v.back) : 'Workshop 07:00 to 16:00') + '</span></div>' +
-          (function () { var dn = L.filter(function (j) { return j.isDone; }).length; return '<div class="tbd-prog"><span class="tbd-pt"><i style="width:' + (L.length ? dn / L.length * 100 : 0).toFixed(1) + '%"></i></span><span class="tnum">' + dn + ' of ' + L.length + ' done</span></div>'; })() +
+          (function () { var dn = L.filter(function (j) { return j.isDone; }).length; return '<div class="tbd-prog"><b class="tbd-fig">' + dn + '<small>of ' + L.length + ' done</small></b>' + sceneSegs(L.length, dn, { cls: 'tall', lv: 'green' }) + '</div>'; })() +
           '<ol class="tbd-list">' + L.map(function (j) { var st = j.isDone ? 'done' : j === cur ? 'now' : 'next'; return '<li data-s="' + st + '"><span class="tbd-t">' + (j.kind === 'callout' ? 'Now' : hm(j.start)) + '</span><span class="tbd-m" aria-hidden="true"></span><span class="tbd-x"><b>' + esc(D.clientById[j.clientId].name) + '</b><small>' + esc(place(j)) + ' · ' + j.assets.length + ' ' + plural(j.assets.length, 'vehicle') + (j.kind === 'callout' ? ' · callout' : j.kind === 'yard' ? ' · bay ' + j.bay : '') + '</small></span><span class="tbd-s">' + (st === 'done' ? (FIT.records[j.id] ? 'Signed off' : 'Done') : st === 'now' ? 'Now' : '') + '</span></li>'; }).join('') + '</ol>' + (v && v.deferred && v.deferred.length ? '<p class="tbd-moved">Moved to tomorrow by the office: ' + v.deferred.map(function (s2) { return esc(D.clientById[s2.clientId].name); }).join(', ') + '</p>' : '') + '</section>' +
       '</div>');
     $all('[data-tab]', el).forEach(function (b) { b.addEventListener('click', function () { FIT.tab = b.getAttribute('data-tab'); draw(); }); });
@@ -8409,10 +8563,11 @@ VIEWS.inspect = function (el, q) {
     $('#tbBody').innerHTML = (j.extra ? '' : rail(1)) +
       '<div class="tbs-head tb-ihead"><button class="btn tb-back" id="tbBack">' + (j.extra ? 'Back to jobs' : 'Job list') + '</button><p class="tbs-k">' + esc(c.name) + ' · ' + esc(place(j)) + '</p>' + (j.extra ? '' : '<button class="btn' + (allDone ? ' primary' : '') + ' tb-sign" id="tbToSign"' + (allDone ? '' : ' disabled') + '>' + (allDone ? 'Complete and sign off' : j.assets.filter(vehDone).length + ' of ' + j.assets.length + ' vehicles done') + '</button>') + '</div>' +
       (j.assets.length > 1 ? '<div class="tb-vehs" role="tablist" aria-label="Vehicles on this job">' + j.assets.map(function (x) { var dn = vehDone(x); return '<button role="tab" class="tb-veh" data-a="' + x.id + '" aria-selected="' + (x.id === a.id) + '">' + plate(x) + '<span>' + (dn ? 'Done' : x.tyreIds.filter(function (id) { return FIT.edits[id] && FIT.edits[id].touched; }).length + ' of ' + x.tyreIds.length + ' tyres') + '</span></button>'; }).join('') + '</div>' : '') +
-      '<div class="panel fm-veh"><div class="fm-vtop"><div>' + plate(a) + '<p class="fm-client">' + esc(a.typeLabel) + '</p><p class="stamp">' + doneN + ' of ' + tyres.length + ' tyres checked · next inspection ' + a.interval.label.toLowerCase() + '</p></div>' + vehicleArt(a.type, null, 200) + '</div>' +
+      '<div class="panel fm-veh"><div class="fm-vtop"><div>' + plate(a) + '<p class="fm-client">' + esc(a.typeLabel) + '</p><p class="stamp">' + doneN + ' of ' + tyres.length + ' tyres checked · next inspection ' + a.interval.label.toLowerCase() + '</p>' + sceneSegs(tyres.length, doneN, { cls: 'tall', lv: 'green' }) + '</div>' + vehicleArt(a.type, null, 200) + '</div>' +
         '<div class="fm-body"><div class="fm-twin">' + axleDiagram(a, t.id) + '<p class="fm-tip">Tap a tyre</p></div>' +
         '<div class="fm-edit"><p class="fm-pos">' + esc(t.posLabel) + '<small>' + esc(t.size) + ' · ' + esc(t.model) + '</small></p>' +
           '<div class="fm-tread">' + tread(0, 'Inner') + tread(1, 'Centre') + tread(2, 'Outer') + '</div>' +
+          '<div class="fm-gauge"><p class="fm-gl">Lowest reading <b>' + Math.min.apply(null, e.tread).toFixed(1) + ' mm</b></p>' + treadGauge(t, Math.min(t.newMm, Math.min.apply(null, e.tread)), t.legalMm !== null && Math.min.apply(null, e.tread) < t.legalMm ? 'red' : Math.min.apply(null, e.tread) <= t.policyMm ? 'amber' : 'green') + '</div>' +
           '<div class="fm-quick" role="group" aria-label="Set all three to"><span>All three</span>' + [8, 6, 4, 3, 2].filter(function (x) { return x <= t.newMm; }).map(function (x) { return '<button class="chip big" data-all="' + x + '">' + x + ' mm</button>'; }).join('') + '</div>' +
           '<div class="fm-step fm-psi"><span class="fm-l">Pressure</span><button class="fm-b" data-psi="-1" aria-label="Pressure down">−</button><output class="fm-v" id="fmP">' + e.psi + '<small>psi</small></output><button class="fm-b" data-psi="1" aria-label="Pressure up">+</button><span class="fm-target">Target ' + t.targetPsi + '</span></div>' +
           '<div class="fm-src" role="group" aria-label="Pressure read by"><span>Pressure read by</span>' + [['gauge', 'Gauge'], ['tpms', 'TPMS sensor']].map(function (x) { return '<button class="chip big" data-src="' + x[0] + '" aria-pressed="' + (e.src === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>' +
@@ -8817,6 +8972,8 @@ VIEWS.dashboard = function (el) {
   var UPU = { 'Laser wheel alignment': 'cars and vans', 'Laser alignment with new tyres': 'cars and vans', 'Eco tyres at the next change': 'vehicles', 'Farm tyre advice': 'farm clients' };
   function upItem(u) { return '<li><span class="up-who"><span class="reg' + (u.a.reg ? '' : ' id') + '">' + esc(u.a.ident) + '</span><span>' + esc(D.clientById[u.a.clientId].name) + '</span></span><span class="up-d">' + esc(u.d) + '</span></li>'; }
   el.innerHTML =
+    /* the scene: the weeks since opening stand on the ground, planned work solid, callouts hatched as on Savings Forecast */
+    '<section class="db-scene scene" id="dbScene" aria-label="Planned work against callouts"><div class="sc-ground" aria-hidden="true"></div><div class="sc-vignette" aria-hidden="true"></div>' +
     '<header class="ws-head db-head"><div><h1>Performance &amp; Analytics</h1><p class="ws-ctx"><span>The ' + weeks + ' weeks since HTS opened on ' + dLong(D.meta.opened) + '</span><span class="db-watch">Jobs, callouts and sign-ups from the sample data</span></p></div></header>' +
     /* the answer leads, from the same figures the chart below breaks down by week */
     '<section class="lead" aria-label="The answer so far"><h2 class="lead-h"><span class="lead-n" data-count>' + whyBtn('db-share', share + '%') + '</span> of jobs were planned visits, not callouts</h2>' +
@@ -8824,9 +8981,10 @@ VIEWS.dashboard = function (el) {
         '<span><b>' + whyBtn('db-miles', mP) + '</b> miles per vehicle on a planned visit, against <b>' + mE + '</b> on a callout</span>' +
         '<span><b>' + whyBtn('db-income', fmtGBP(income)) + '</b> tyre sales and fitting, estimated at list prices</span>' +
         '<span><b>' + D.clients.length + '</b> fleet clients, ' + D.assets.length + ' vehicles and machines</span></p></section>' +
-    '<section class="db-grid"><div class="panel db-chart"><div class="list-head db-ch"><h2 id="dbJh">Jobs by week</h2><div class="seg" role="group" aria-label="What the weekly chart shows"><button type="button" data-dbm="jobs" aria-pressed="true">Jobs</button><button type="button" data-dbm="share" aria-pressed="false">Planned share</button><button type="button" data-dbm="clients" aria-pressed="false">Clients signed</button></div></div>' +
+    '<div class="db-chart db-wk"><div class="list-head db-ch"><h2 id="dbJh">Jobs by week</h2><div class="seg" role="group" aria-label="What the weekly chart shows"><button type="button" data-dbm="jobs" aria-pressed="true">Jobs</button><button type="button" data-dbm="share" aria-pressed="false">Planned share</button><button type="button" data-dbm="clients" aria-pressed="false">Clients signed</button></div></div>' +
       '<div class="db-leg" id="dbLeg"></div><div class="dbc-wrap"><div class="dbc" id="dbJobs" tabindex="0" role="group" aria-labelledby="dbJh" aria-describedby="dbJobsTip"></div><div class="dbc-tip" id="dbJobsTip" role="status" aria-live="polite"></div></div></div>' +
-      '<div class="panel db-chart"><div class="list-head db-ch"><h2 id="dbCh">Fleet clients signed</h2><span class="stamp">Running total</span></div>' +
+      '<div class="db-tags" id="dbTags" aria-hidden="true"></div><svg class="tether" id="dbLead" aria-hidden="true"></svg></section>' +
+      '<section class="db-below"><div class="panel db-chart"><div class="list-head db-ch"><h2 id="dbCh">Fleet clients signed</h2><span class="stamp">Running total</span></div>' +
       '<div class="dbc-wrap"><div class="dbc" id="dbClients" tabindex="0" role="group" aria-labelledby="dbCh" aria-describedby="dbClientsTip"></div><div class="dbc-tip" id="dbClientsTip" role="status" aria-live="polite"></div></div></div></section>' +
     '<section class="panel db-up"><div class="list-head"><h2>Extra work spotted</h2><span class="stamp">From readings and forecasts. Values are estimates.</span></div><div class="up-cards">' +
       Object.keys(byKind).map(function (k) {
@@ -8848,7 +9006,26 @@ VIEWS.dashboard = function (el) {
   function wkLab(i) { return i === W.length - 1 ? 'Week so far' : dShort(U.iso(W[i].start)); }
   function cols(rows, max, last) { return rows.map(function (r, i) { return '<div class="dbc-col' + (i === last ? ' is-now' : '') + '" style="--i:' + Math.min(i, 10) + '"><span class="dbc-bar">' + r.segs.map(function (s) { return '<i class="' + s[0] + '" style="height:' + (s[1] / max * 100) + '%"></i>'; }).join('') + '</span><span class="dbc-n">' + r.lab + '</span><span class="dbc-x">' + r.x + '</span></div>'; }).join(''); }
   var mode = 'jobs';
-  function drawJobs() { var M = MODES[mode]; $('#dbLeg').innerHTML = M.leg; $('#dbJobs').innerHTML = cols(W.map(function (w, i) { return { segs: M.segs(w), lab: M.lab(w), x: wkLab(i) }; }), M.max, W.length - 1); $('#dbJobs').setAttribute('data-mode', mode); hot($('#dbJobs'), -1); }
+  function drawJobs() { var M = MODES[mode]; $('#dbLeg').innerHTML = M.leg; $('#dbJobs').innerHTML = cols(W.map(function (w, i) { return { segs: M.segs(w), lab: M.lab(w), x: wkLab(i) }; }), M.max, W.length - 1); $('#dbJobs').setAttribute('data-mode', mode); hot($('#dbJobs'), -1); requestAnimationFrame(tags); }
+  /* two weeks are named on the columns: the one with the most callouts, and the latest full week */
+  function tags() {
+    var sc = $('#dbScene'), box = $('#dbTags'), lead = $('#dbLead'); if (!sc || !box) return;
+    if (mode !== 'jobs' || innerWidth < 1101) { box.innerHTML = ''; lead.innerHTML = ''; return; }
+    var top = 0; W.forEach(function (w, i) { if (w.emergency > W[top].emergency) top = i; });
+    var lastFull = W.length - 2, P = [];
+    if (W[top].emergency) P.push({ i: top, l: 'Most callouts in a week', v: W[top].emergency, s: 'of ' + (W[top].planned + W[top].emergency) + ' jobs' });
+    if (lastFull > 0 && lastFull !== top) P.push({ i: lastFull, l: 'Latest full week', v: W[lastFull].planned, s: 'of ' + (W[lastFull].planned + W[lastFull].emergency) + ' planned' });
+    P.sort(function (x, y) { return x.i - y.i; });
+    box.innerHTML = P.map(function (x) { return '<div class="gx cut-sm db-tag"><span class="sc-lab">' + x.l + '</span><b class="sc-fig sm">' + x.v + '<small>' + x.s + '</small></b><span class="sc-note">Week of ' + dShort(U.iso(W[x.i].start)) + '</span></div>'; }).join('');
+    var R = sc.getBoundingClientRect(), wr = $('#dbJobs').getBoundingClientRect(), cs = $all('#dbJobs .dbc-col'), prev = wr.left - R.left - 14, links = [];
+    $all('.db-tag', box).forEach(function (t, k) {
+      var c = cs[P[k].i].getBoundingClientRect(), bars = $all('.dbc-bar i', cs[P[k].i]).map(function (x) { return x.getBoundingClientRect(); }).filter(function (r) { return r.height > 1; }), cx = c.left - R.left + c.width / 2, w = t.offsetWidth, h = t.offsetHeight, y = wr.top - R.top - h - 6;
+      var x = Math.max(prev + 14, Math.min(wr.right - R.left - w - (P.length - 1 - k) * (w + 14), cx - w / 2)); prev = x + w;
+      t.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px)';
+      links.push({ a: [Math.max(x + 14, Math.min(x + w - 22, cx)), y + h], b: [cx, Math.min.apply(null, bars.map(function (r) { return r.top; })) - R.top - 5], v: true, run: 8 });
+    });
+    sceneTether(lead, R.width, R.height, links);
+  }
   $('#dbClients').innerHTML = cols(W.map(function (w, i) { return { segs: [['c', cumW[i]]], lab: String(cumW[i]), x: dShort(U.iso(w.start)) }; }), D.clients.length, W.length - 1);
   function tipFor(box, i) {
     if (box.id === 'dbJobs') return '<b>' + (i === W.length - 1 ? 'Week so far' : 'Week of ' + dShort(U.iso(W[i].start))) + '</b>' + MODES[mode].tip(W[i]);
@@ -8877,6 +9054,9 @@ VIEWS.dashboard = function (el) {
   });
   el.addEventListener('click', function (e) { var b = e.target.closest('[data-dbm]'); if (!b || b.getAttribute('data-dbm') === mode) return; mode = b.getAttribute('data-dbm'); $all('[data-dbm]', el).forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); drawJobs(); });
   drawJobs();
+  var dbRO = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(tags) : null, dbPrev = LEAVE; if (dbRO) dbRO.observe($('#dbScene'));
+  setTimeout(tags, 900); /* once the columns have risen */
+  LEAVE = function () { if (dbRO) dbRO.disconnect(); if (dbPrev) dbPrev(); };
 };
 
 

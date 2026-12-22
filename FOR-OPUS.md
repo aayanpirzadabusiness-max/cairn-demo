@@ -2,9 +2,6 @@
 
 Design work only was done on `softr-parity`. These need logic, data or engine changes.
 
-## Not redesigned yet
-- **Clients, Performance & Analytics, Inspections** (screens 7 to 9 of the design run) still have the old layout. They only pick up shared token changes.
-
 ## Bugs
 | Screen | What is wrong | What is needed |
 |---|---|---|

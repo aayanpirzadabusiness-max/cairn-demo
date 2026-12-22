@@ -43,43 +43,32 @@ VIEWS.register = function (el, q) {
   var pct = Math.round(100 * FACTS.onSchedule / D.assets.length);
   var groups = ['Hauliers', 'Fuel distributors', 'Council-type fleet', 'Farms and agri contractors', 'Plant and construction', 'Other fleets'];
 
+  var greenN = D.assets.length - red.length - FACTS.amberAssets.length;
   el.innerHTML =
-    '<header class="ws-head"><div><h1>Clients</h1><p class="ws-ctx"><span>' + n(D.clients.length) + ' fleets and ' + n(D.assets.length) + ' vehicles, readings since ' + dLong(D.meta.opened) + '</span></p></div>' +
-      '<div class="ws-act"><button type="button" class="btn" id="clExport"><span class="lbl-swap"><span>Export list</span><span>Exported</span></span></button><a class="btn" href="#/map">Live Operations</a><a class="btn primary" href="#/check">Check a new fleet</a></div><p class="sr-only" id="clExportMsg" role="status"></p></header>' +
-
-    '<section class="reg-hero" aria-label="What needs action">' +
-      '<div class="rh-main panel">' +
-        '<p class="rh-kicker">' + statusWord('red', 'Needs action now') + '</p>' +
-        '<h2 class="rh-title"><span class="rh-num">' + whyBtn('need-now', n(red.length)) + '</span> ' + plural(red.length, 'vehicle', 'vehicles') + ' cannot go out until a tyre is changed</h2>' +
-        '<div class="rh-cards">' + red.slice(0, 3).map(function (a) {
-          var f = worstOf(a.id), c = D.clientById[a.clientId], dk = districtOf(a);
-          return '<button class="rh-card" data-asset="' + a.id + '" data-c="' + a.clientId + '">' +
-            '<span class="rh-art">' + vehicleArt(a.type, litFor(a.id), 260) + '</span>' +
-            '<span class="rh-meta">' + plate(a) + '<span class="rh-client">' + esc(c.name) + '</span><span class="rh-sub">' + esc(c.town) + (DRIVE.districts[dk] ? ' · ' + driveTxt(dk) + ' from Invergordon' : '') + '</span>' +
-            '<span class="rh-why">' + esc(ISSUE[f.key].short) + (f.tyre ? ', ' + esc(f.tyre.posLabel.toLowerCase()) : '') + (f.detail ? ' · ' + esc(f.detail) : '') + '</span></span></button>';
-        }).join('') + '</div>' +
-      '</div>' +
-      '<div class="rh-side panel">' +
-        '<p class="label">Fleet status, ' + n(D.assets.length) + ' vehicles</p>' +
-        '<div class="statusbar big" aria-hidden="true"><i class="r" style="flex:' + red.length + '"></i><i class="a" style="flex:' + FACTS.amberAssets.length + '"></i><i class="g" style="flex:' + (D.assets.length - red.length - FACTS.amberAssets.length) + '"></i></div>' +
-        '<div class="rh-split">' +
-          '<div><span class="rs-n r' + (+String(n(red.length)).replace(/,/g, '') ? '' : ' zero') + '">' + n(red.length) + '</span><span class="rs-l">act now</span></div>' +
-          '<div><span class="rs-n a' + (+String(n(FACTS.amberAssets.length)).replace(/,/g, '') ? '' : ' zero') + '">' + n(FACTS.amberAssets.length) + '</span><span class="rs-l">to plan</span></div>' +
-          '<div><span class="rs-n g' + (+String(n(D.assets.length - red.length - FACTS.amberAssets.length)).replace(/,/g, '') ? '' : ' zero') + '">' + n(D.assets.length - red.length - FACTS.amberAssets.length) + '</span><span class="rs-l">all clear</span></div>' +
-        '</div>' +
-        '<div class="rh-sched"><div class="rh-sched-top"><span class="label">Inspections on schedule</span><span class="rs-pct">' + whyBtn('on-schedule', pct + '%') + '</span></div>' +
-          gauge(pct, 100, [{ v: 0, label: '0' }, { v: 100, label: '100%' }], pct + '% of vehicles on schedule') + '</div>' +
-        (function () {
-          var far = D.assets.filter(function (a) { return levelOf(a.id) !== 'green'; }).map(function (a) { return { a: a, d: DRIVE.districts[districtOf(a)] }; }).filter(function (x) { return x.d; }).sort(function (x, y) { return y.d.min - x.d.min; })[0];
-          var retq = FACTS.counts.retorque;
-          return '<dl class="rh-facts">' +
-            (far ? '<div><dt>Furthest flagged vehicle</dt><dd><b>' + driveTxt(districtOf(far.a)) + '</b> to ' + esc(D.clientById[far.a.clientId].town) + ', ' + far.d.mi + ' miles</dd></div>' : '') +
-            '<div><dt>Re-torque checks open</dt><dd><b>' + n(retq) + '</b> ' + plural(retq, 'wheel') + ' fitted, check not yet recorded</dd></div>' +
-            '<div><dt>Readings so far</dt><dd><b>' + n(D.tyres.reduce(function (s, x) { return s + x.readings.length; }, 0)) + '</b> since HTS opened on ' + dShort(D.meta.opened) + '</dd></div>' +
-          '</dl>';
-        })() +
-      '</div>' +
+    /* the scene: the vehicles that cannot go out, one at a time in 3D, its failed tyre tied to the reason */
+    '<section class="cl-scene scene" id="clScene" aria-label="What needs action">' +
+      '<div class="cl-stage" id="clStage" aria-hidden="true"></div><div class="sc-vignette" aria-hidden="true"></div><svg class="tether" id="clLead" aria-hidden="true"></svg>' +
+      '<header class="ws-head cl-top"><div><h1>Clients</h1><p class="ws-ctx"><span>' + n(D.clients.length) + ' fleets and ' + n(D.assets.length) + ' vehicles, readings since ' + dLong(D.meta.opened) + '</span></p></div>' +
+        '<div class="ws-act"><button type="button" class="sc-btn" id="clExport"><span class="lbl-swap"><span>Export list</span><span>Exported</span></span></button><a class="sc-btn" href="#/map">Live Operations</a><a class="btn primary" href="#/check">Check a new fleet</a></div><p class="sr-only" id="clExportMsg" role="status"></p></header>' +
+      '<div class="cl-ans">' + (red.length ? statusWord('red', 'Needs action now') + '<h2><span class="cl-big">' + whyBtn('need-now', n(red.length)) + '</span>' + plural(red.length, 'vehicle', 'vehicles') + ' cannot go out until a tyre is changed</h2>' : statusWord('green', 'Nothing grounded') + '<h2><span class="cl-big">' + whyBtn('need-now', '0') + '</span>vehicles are held off the road</h2>') + '</div>' +
+      (red.length > 1 ? '<div class="cl-pick" role="group" aria-label="Vehicles that cannot go out">' + red.map(function (a, i) {
+        return '<button type="button" class="gx cut-sm cl-p" data-clv="' + a.id + '" aria-pressed="' + (i === 0) + '"><span class="cl-pa" aria-hidden="true">' + vehicleArt(a.type, litFor(a.id), 92) + '</span><span class="cl-pt">' + plate(a) + '<span>' + esc(D.clientById[a.clientId].name) + '</span></span></button>';
+      }).join('') + '</div>' : '') +
+      '<div class="cl-side">' + (red.length ? '<aside class="gx gx-pad cl-why" id="clWhy" aria-live="polite" aria-label="Why this vehicle cannot go out"></aside>' : '') +
+      '<div class="gx gx-pad cl-stat2"><p class="sc-lab">Fleet status, ' + n(D.assets.length) + ' vehicles</p>' + sceneSplit([[red.length, 'red'], [FACTS.amberAssets.length, 'amber'], [greenN, 'green']], { cap: 44 }) +
+        '<div class="cl-three"><div><b>' + n(red.length) + '</b>' + sceneMark('red', 'act now') + '</div><div><b>' + n(FACTS.amberAssets.length) + '</b>' + sceneMark('amber', 'to plan') + '</div><div><b>' + n(greenN) + '</b>' + sceneMark('green', 'all clear') + '</div></div>' +
+        '<div class="cl-sched">' + sceneArc(pct, 100, { size: 84, inner: whyBtn('on-schedule', pct + '<small>%</small>') }) + '<p class="sc-note"><b>Inspections on schedule</b><br>' + n(FACTS.onSchedule) + ' of ' + n(D.assets.length) + ' vehicles</p></div></div></div>' +
     '</section>' +
+    /* three facts for the office, under the scene */
+    (function () {
+      var far = D.assets.filter(function (a) { return levelOf(a.id) !== 'green'; }).map(function (a) { return { a: a, d: DRIVE.districts[districtOf(a)] }; }).filter(function (x) { return x.d; }).sort(function (x, y) { return y.d.min - x.d.min; })[0];
+      var retq = FACTS.counts.retorque;
+      return '<dl class="rh-facts cl-facts">' +
+        (far ? '<div><dt>Furthest flagged vehicle</dt><dd><b>' + driveTxt(districtOf(far.a)) + '</b> to ' + esc(D.clientById[far.a.clientId].town) + ', ' + far.d.mi + ' miles</dd></div>' : '') +
+        '<div><dt>Re-torque checks open</dt><dd><b>' + n(retq) + '</b> ' + plural(retq, 'wheel') + ' fitted, check not yet recorded</dd></div>' +
+        '<div><dt>Readings so far</dt><dd><b>' + n(D.tyres.reduce(function (s, x) { return s + x.readings.length; }, 0)) + '</b> since HTS opened on ' + dShort(D.meta.opened) + '</dd></div>' +
+      '</dl>';
+    })() +
 
     '<section class="panel plan-list" aria-labelledby="plh">' +
       '<div class="list-head"><h2 id="plh">What to plan</h2><span class="stamp">Ranked by how many vehicles each affects</span></div>' +
@@ -163,10 +152,46 @@ VIEWS.register = function (el, q) {
     var so = e.target.closest('[data-sort]'); if (so) { var k = so.getAttribute('data-sort'); REG.dir = REG.sort === k ? -REG.dir : 1; REG.sort = k; rows(); return; }
     var ib = e.target.closest('[data-issue]'); if (ib) { REG.issue = ib.getAttribute('data-issue'); rows(); $('#clh').scrollIntoView({ behavior: REDUCED ? 'auto' : 'smooth' }); return; }
     if (e.target.closest('#clearIssue')) { REG.issue = null; rows(); return; }
-    var hc = e.target.closest('.rh-card'); if (hc) { openClient(hc.getAttribute('data-c'), hc.getAttribute('data-asset')); return; }
+    var hc = e.target.closest('[data-clopen]'); if (hc) { openClient(hc.getAttribute('data-c'), hc.getAttribute('data-clopen')); return; }
+    var hp = e.target.closest('[data-clv]'); if (hp) { groundPick(hp.getAttribute('data-clv')); return; }
     var tr = e.target.closest('.crow[data-c]'); if (tr) openClient(tr.getAttribute('data-c'));
   });
   $('#clientRows').addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { var tr = e.target.closest('.crow[data-c]'); if (tr) { e.preventDefault(); openClient(tr.getAttribute('data-c')); } } });
+  /* the grounded vehicle on show: a drawing until the 3D library arrives, and for good where there is no WebGL */
+  var G = { a: null, f: null }, gApi = null, gPos = null, gAlive = true;
+  function groundLead() {
+    var sc = $('#clScene'), lead = $('#clLead'), wy = $('#clWhy'), st = $('#clStage'); if (!gAlive || !sc || !wy) return;
+    var p = gPos && G.f && G.f.tyre && gPos[G.f.tyre.id];
+    if (!p || innerWidth < 1101) { lead.innerHTML = ''; return; }
+    var R = sc.getBoundingClientRect(), w = wy.getBoundingClientRect(), t = st.getBoundingClientRect();
+    sceneTether(lead, R.width, R.height, [{ a: [w.left - R.left, w.top - R.top + 58], b: [t.left - R.left + p.x, t.top - R.top + p.topY - 6], lv: G.f.level, run: 44, dim: !p.facing }]);
+  }
+  function groundSpec() {
+    var t = G.f.tyre || D.tyreById[G.a.tyreIds[0]];
+    return { type: G.a.type, colors: V3COL, selected: t.id, view: /NS/.test(t.pos) ? 'nearside' : 'offside', tyres: G.a.tyreIds.map(function (id) { var x = D.tyreById[id]; return { id: id, axle: x.axle, side: /NS/.test(x.pos) ? 1 : -1, slot: tyreSlot(x), size: x.size, level: tyreState(x).lv }; }) };
+  }
+  function groundPick(id) {
+    var a = D.assetById[id], f = worstOf(id), c = D.clientById[a.clientId], dk = districtOf(a), t = f.tyre, yrs = t && f.key === 'steer10' ? tyreAgeYears(t) : null; G.a = a; G.f = f;
+    $all('[data-clv]', el).forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-clv') === id)); });
+    $('#clWhy').innerHTML = '<p class="cl-id">' + plate(a) + '<span>' + esc(a.typeLabel) + '</span></p>' +
+      (yrs !== null ? '<p class="sc-fig cl-yrs">' + yrs.toFixed(1) + '<small>years old</small></p>' + sceneSegs(24, Math.min(24, Math.round(yrs * 2)), { lv: 'red', cls: 'tall' }) + '<div><div class="ladder"><b class="lg" style="left:' + (10 / 12 * 100).toFixed(1) + '%"></b></div><div class="ladder-l"><span>New</span><span>Banned from 10 years</span></div></div>' : '') +
+      statusWord(f.level, ISSUE[f.key].short) + '<p class="sc-note">' + (t ? '<b>' + esc(t.posLabel) + '</b>' + (f.detail ? ', ' + esc(f.detail) : '') + '. ' : '') + esc(ISSUE[f.key].d) + '</p>' +
+      '<p class="sc-note cl-who"><b>' + esc(c.name) + '</b><br>' + esc(c.town) + (DRIVE.districts[dk] ? ', ' + driveTxt(dk) + ' from Invergordon' : '') + '</p>' +
+      '<div class="cl-go"><button type="button" class="sc-btn" data-clopen="' + a.id + '" data-c="' + c.id + '">Open client</button><a class="sc-btn" href="#/portal?c=' + c.id + '">Fleet Portal</a></div>';
+    if (gApi) { gPos = null; gApi.load(groundSpec()); } else { $('#clStage').innerHTML = '<div class="pj-flat">' + vehicleArt(a.type, litFor(a.id), 640) + '</div>'; }
+    groundLead();
+  }
+  if (red.length) {
+    groundPick(red[0].id);
+    v3Lib().then(function (m) {
+      var st = $('#clStage'); if (!gAlive || !st || !m.webglOK()) return;
+      st.innerHTML = '';
+      gApi = m.mount(st, { baseX: function () { return innerWidth >= 1101 ? -0.06 : 0; }, onSelect: function () {}, onFrame: function (p) { gPos = p; groundLead(); } });
+      gApi.load(groundSpec(), true);
+    }).catch(function () {});
+    var gRO = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(groundLead) : null, gPrev = LEAVE; if (gRO) { gRO.observe($('#clScene')); gRO.observe($('#clWhy')); }
+    LEAVE = function () { gAlive = false; if (gRO) gRO.disconnect(); if (gApi) { gApi.destroy(); gApi = null; } if (gPrev) gPrev(); };
+  }
   if (q.c) openClient(q.c, q.a);
 };
 
