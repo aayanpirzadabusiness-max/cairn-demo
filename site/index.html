@@ -3018,6 +3018,59 @@ button.sv-plan .sv-plan-say { margin: 0; padding-top: 12px; border-top: 1px soli
   .map-left.is-folded .ml-top { border-bottom: 0; }
   .cr-legend { max-width: 700px; padding: 12px 22px 12px 16px; gap: 6px 16px; }
 }
+/* ---------- Callout Dispatch (DESIGN-BRIEF.md): the map is the scene, centred on the stranded vehicle.
+   The call floats on the left, the verdict and the vans on the right, and one line ties the verdict to the vehicle. ---------- */
+.dx-grid.scene { --inset: #0C0D0D; --inset-hair: rgba(222,224,226,.1); --spot-text: #F4F5F6; --spot-text-2: #B0B5B7; --spot-hair: rgba(200,207,211,.24); --spot-accent: #DDE1E3; --spot-on-accent: #0B0D0F;
+  position: relative; isolation: isolate; overflow: hidden; width: calc(100vw - var(--side-w)); margin: calc(var(--pad-t) * -1) 0 0 calc((100% - 100vw + var(--side-w)) / 2); padding: 0 40px 28px;
+  display: grid; grid-template-columns: 348px minmax(0, 1fr) 372px; grid-template-rows: auto auto auto auto auto minmax(0, 1fr); column-gap: 20px; row-gap: 12px; align-items: start;
+  min-height: 760px; min-height: max(760px, calc(100dvh - var(--top-h))); background: #07090A; }
+.dx-grid.scene :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.dx-grid.scene .dx-top { grid-column: 1 / -1; grid-row: 1; position: relative; z-index: 2; padding: 22px 0 6px; align-items: flex-start; }
+.dx-grid.scene .dx-top h1 { font-size: clamp(30px, 3.4vw, 50px); font-weight: 800; font-stretch: 125%; letter-spacing: -.03em; line-height: .98; }
+.dx-grid.scene .ws-ctx, .dx-grid.scene .statline { color: var(--lab); }
+.dx-grid.scene .dx-out, .dx-grid.scene .dx-match, .dx-grid.scene .dx-mbody { display: contents; }
+/* the map runs under everything below the title */
+.dx-grid.scene .dx-map { grid-column: 1 / -1; grid-row: 2 / 7; align-self: stretch; position: relative; z-index: 0; min-height: 0; margin: 0 -40px -28px; border: 0; background: #0B0D0F; }
+.dx-grid.scene .dx-map::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(120% 90% at 50% 45%, transparent 55%, rgba(5,6,7,.66) 100%); }
+.dx-grid.scene .tether { z-index: 1; }
+/* the call */
+.dx-grid.scene .dx-in { grid-column: 1; grid-row: 2 / 7; z-index: 2; background: var(--gx-tint); border: 0; box-shadow: inset 0 -30px 38px -30px rgba(0,0,0,.62), inset -30px 0 38px -32px rgba(0,0,0,.5); }
+.dx-grid.scene .dx-in .pane-h { padding-right: 28px; border-bottom-color: rgba(200,207,211,.14); }
+.dx-grid.scene .dx-asset { background: rgba(10,12,14,.5); border: 1px solid; border-color: rgba(255,255,255,.22) rgba(255,255,255,.06) rgba(0,0,0,.4) rgba(255,255,255,.14); }
+.dx-grid.scene .dxa-size { background: rgba(10,12,14,.5); }
+.dx-grid.scene .chip { background: rgba(10,12,14,.4); border-color: rgba(200,207,211,.3); }
+.dx-grid.scene .chip[aria-pressed="true"] { background: var(--steel); border-color: var(--steel); color: var(--on-accent); }
+/* the verdict: one oversized answer */
+.dx-grid.scene .dx-verdict { grid-column: 3; grid-row: 2; z-index: 2; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 16px 22px 18px 20px; overflow: visible; border: 0; background: radial-gradient(120% 60% at 0% 0%, color-mix(in oklab, var(--sev) 22%, transparent), transparent 60%), var(--gx-tint); box-shadow: inset 0 -30px 38px -30px rgba(0,0,0,.62), inset -30px 0 38px -32px rgba(0,0,0,.5); }
+.dx-grid.scene .dx-verdict[data-sev="red"], .dx-grid.scene .dx-verdict[data-sev="amber"] { background: radial-gradient(120% 60% at 0% 0%, color-mix(in oklab, var(--sev) 22%, transparent), transparent 60%), var(--gx-tint); }
+.dx-grid.scene .dxv-k { font: 600 12px/1.3 var(--font-ui); letter-spacing: .01em; }
+.dx-grid.scene .dxv-v { font-family: var(--font-big); font-weight: 800; font-stretch: var(--big-stretch); font-size: clamp(44px, 4vw, 64px); line-height: .88; letter-spacing: -.035em; }
+.dx-grid.scene .dxv-art { display: none; }
+.dx-grid.scene .dxv-side { justify-items: stretch; padding-top: 12px; border-top: 1px solid rgba(200,207,211,.14); }
+.dx-grid.scene .dxv-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px 14px; }
+.dx-grid.scene .dxv-facts dt { color: var(--lab); }
+.dx-grid.scene .tr-hard li { border-radius: 0; background: rgba(255,107,94,.16); border-left: 2px solid var(--risk-red); }
+/* the vans */
+.dx-grid.scene .dx-match > .pane-h { grid-column: 3; grid-row: 3; z-index: 2; padding: 6px 0 0; border: 0; min-height: 0; align-items: baseline; }
+.dx-grid.scene .dx-match > .pane-h h2 { font: var(--display-weight) var(--fs-17)/1.2 var(--font-display); font-stretch: var(--display-stretch); letter-spacing: var(--display-track); }
+.dx-grid.scene .dx-match > .pane-h .meta { color: var(--lab); }
+.dx-grid.scene .dx-vans { grid-column: 3; grid-row: 4; z-index: 2; padding: 0; gap: 8px; max-height: none; overflow: visible; }
+.dx-grid.scene .dxc { border-radius: 0; background: linear-gradient(158deg, rgba(34,39,43,.86), rgba(10,12,14,.92) 70%); border: 1px solid; border-color: rgba(255,255,255,.3) rgba(255,255,255,.06) rgba(0,0,0,.5) rgba(255,255,255,.18); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+.dx-grid.scene .dxc.spot { background: radial-gradient(120% 70% at 50% 120%, rgba(221,225,227,.26), rgba(221,225,227,0) 62%), linear-gradient(158deg, rgba(44,50,54,.9), rgba(14,16,18,.94) 70%) !important; border-color: rgba(255,255,255,.7) rgba(255,255,255,.12) rgba(0,0,0,.5) rgba(255,255,255,.4) !important; box-shadow: none !important; }
+.dx-grid.scene .dxc.is-sent { background: linear-gradient(158deg, rgba(34,48,42,.9), rgba(10,14,12,.94) 70%) !important; }
+.dx-grid.scene .dxc-nums b { font-size: var(--fs-17); }
+.dx-grid.scene .dxc.is-best .dxc-nums div:first-child b { font-family: var(--font-big); font-weight: 800; font-stretch: var(--big-stretch); font-size: 30px; line-height: .9; letter-spacing: -.03em; }
+.dx-grid.scene .dx-match > .pane-f { grid-column: 3; grid-row: 5; z-index: 2; margin: 0; padding: 12px 14px; border: 1px solid; border-color: rgba(255,255,255,.22) rgba(255,255,255,.06) rgba(0,0,0,.5) rgba(255,255,255,.14); background: rgba(10,12,14,.82); }
+.dx > .dx-recent { margin-top: var(--s-2); }
+@media (min-width: 1600px) { .dx-grid.scene { padding-inline: 56px; grid-template-columns: 380px minmax(0, 1fr) 410px; } .dx-grid.scene .dx-map { margin-inline: -56px; } }
+@media (max-width: 1240px) and (min-width: 1101px) { .dx-grid.scene { padding-inline: 28px; grid-template-columns: 320px minmax(0, 1fr) 336px; column-gap: 16px; } .dx-grid.scene .dx-map { margin-inline: -28px; } }
+@media (max-width: 1100px) {
+  .dx-grid.scene { min-height: 0; grid-template-columns: minmax(0, 1fr); grid-template-rows: none; padding: 0 var(--pad-x) 20px; }
+  .dx-grid.scene > *, .dx-grid.scene .dx-verdict, .dx-grid.scene .dx-map, .dx-grid.scene .dx-vans, .dx-grid.scene .dx-match > .pane-h, .dx-grid.scene .dx-match > .pane-f, .dx-grid.scene .dx-in { grid-column: 1; grid-row: auto; }
+  .dx-grid.scene .dx-map { height: 320px; margin: 0 calc(var(--pad-x) * -1); }
+  .dx-grid.scene .tether { display: none; }
+  .dx-grid.scene .dx-top { padding-top: 16px; }
+}
 /* ==========================================================================
    SCENE KIT (DESIGN-BRIEF.md quality bar). Shared by every screen.
    - .gx            thick smoked acrylic: tint, blur, one bold chamfer, directional rim light
@@ -3035,11 +3088,11 @@ button.sv-plan .sv-plan-say { margin: 0; padding-top: 12px; border-top: 1px soli
 }
 /* --- glass ------------------------------------------------------------- */
 .gx, .v3-card, .v3-glass, .v3-dock, .vt, .map-stage .panel {
-  --c: var(--gx-cut);
+  --gc: var(--gx-cut);
   isolation: isolate; border: 0; border-radius: 0; color: var(--text);
   background: var(--gx-tint);
   -webkit-backdrop-filter: blur(var(--gx-blur)) saturate(118%); backdrop-filter: blur(var(--gx-blur)) saturate(118%);
-  clip-path: polygon(0 0, calc(100% - var(--c)) 0, 100% var(--c), 100% 100%, 0 100%);
+  clip-path: polygon(0 0, calc(100% - var(--gc)) 0, 100% var(--gc), 100% 100%, 0 100%);
   box-shadow: inset 0 -30px 38px -30px rgba(0,0,0,.62), inset -30px 0 38px -32px rgba(0,0,0,.5), inset 5px 5px 0 -4px rgba(255,255,255,.045);
 }
 :where(.gx, .v3-card, .v3-glass, .v3-dock, .vt) { position: relative; }
@@ -3047,13 +3100,13 @@ button.sv-plan .sv-plan-say { margin: 0; padding-top: 12px; border-top: 1px soli
 /* the rim: a 1px ring that follows the chamfer, lit from the top left; the chamfer itself catches a glint */
 .gx::before, .v3-card::before, .v3-glass::before, .v3-dock::before, .vt::before, .map-stage .panel::before {
   content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none;
-  background: radial-gradient(calc(var(--c) * 2.2) calc(var(--c) * 2.2) at 100% 0, rgba(255,255,255,.7), rgba(255,255,255,0) 72%), var(--rim);
-  clip-path: polygon(evenodd, 0 0, calc(100% - var(--c)) 0, 100% var(--c), 100% 100%, 0 100%, 0 0,
-    1px 1px, 1px calc(100% - 1px), calc(100% - 1px) calc(100% - 1px), calc(100% - 1px) calc(var(--c) + .42px), calc(100% - var(--c) - .42px) 1px, 1px 1px);
+  background: radial-gradient(calc(var(--gc) * 2.2) calc(var(--gc) * 2.2) at 100% 0, rgba(255,255,255,.7), rgba(255,255,255,0) 72%), var(--rim);
+  clip-path: polygon(evenodd, 0 0, calc(100% - var(--gc)) 0, 100% var(--gc), 100% 100%, 0 100%, 0 0,
+    1px 1px, 1px calc(100% - 1px), calc(100% - 1px) calc(100% - 1px), calc(100% - 1px) calc(var(--gc) + .42px), calc(100% - var(--gc) - .42px) 1px, 1px 1px);
 }
-.gx.cut-sm, .vt, .map-stage .cr-legend, .map-stage .cr-lyrpop { --c: 12px; }
-.gx.cut-bl { clip-path: polygon(0 0, 100% 0, 100% 100%, var(--c) 100%, 0 calc(100% - var(--c))); }
-.gx.cut-bl::before { background: var(--rim); clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, var(--c) 100%, 0 calc(100% - var(--c)), 0 0, 1px 1px, 1px calc(100% - var(--c) - .42px), calc(var(--c) + .42px) calc(100% - 1px), calc(100% - 1px) calc(100% - 1px), calc(100% - 1px) 1px, 1px 1px); }
+.gx.cut-sm, .vt, .map-stage .cr-legend, .map-stage .cr-lyrpop { --gc: 12px; }
+.gx.cut-bl { clip-path: polygon(0 0, 100% 0, 100% 100%, var(--gc) 100%, 0 calc(100% - var(--gc))); }
+.gx.cut-bl::before { background: var(--rim); clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, var(--gc) 100%, 0 calc(100% - var(--gc)), 0 0, 1px 1px, 1px calc(100% - var(--gc) - .42px), calc(var(--gc) + .42px) calc(100% - 1px), calc(100% - 1px) calc(100% - 1px), calc(100% - 1px) 1px, 1px 1px); }
 /* soft light under whatever is active: it sits inside the glass, because clip-path would cut an outer glow */
 .gx.is-live, .gx[aria-pressed="true"], .gx[aria-current="true"] { background: radial-gradient(120% 70% at 50% 118%, rgba(221,225,227,.26), rgba(221,225,227,0) 62%), var(--gx-tint); }
 .gx-pad { padding: 16px 18px 18px; }
@@ -8350,8 +8403,8 @@ VIEWS.triage = function (el, q) {
   why('dx-ooh', 'Out of hours', '<p>' + ooh + ' of ' + CO.length + ' callouts came in outside 07:00 to 16:00, Monday to Friday.</p>');
   why('dx-med', 'Typical drive to a callout', '<p>The middle value of the drive time from Invergordon to each callout, on real roads: ' + driveTxtMin(med) + '.</p>');
   el.innerHTML =
-    '<div class="ws dx">' +
-    '<header class="ws-head"><div><h1>Callout Dispatch</h1><p class="ws-ctx"><span>The 24/7 callout line. Workshop open Monday to Friday, 07:00 to 16:00</span></p>' +
+    '<div class="ws dx"><div class="dx-grid scene">' +
+    '<header class="ws-head dx-top"><div><h1>Callout Dispatch</h1><p class="ws-ctx"><span>The 24/7 callout line. Workshop open Monday to Friday, 07:00 to 16:00</span></p>' +
       /* the record so far, as one line under the title: the call in hand leads the screen */
       '<p class="statline" aria-label="Callouts so far"><span><b>' + whyBtn('dx-n', String(CO.length)) + '</b> callouts since ' + dShort(D.meta.opened) + '</span>' +
         '<span><b>' + whyBtn('dx-ooh', Math.round(ooh / Math.max(1, CO.length) * 100) + '%') + '</b> out of hours (' + ooh + ' of ' + CO.length + ')</span>' +
@@ -8360,8 +8413,7 @@ VIEWS.triage = function (el, q) {
         '<span>on call tonight: <b>' + esc(onCall.name.split(' ')[0]) + '</b>, ' + esc((onCall.role || 'Fitter').toLowerCase()) + '</span></p>' +
       (TRI.reported && TRI.reported.asset === TRI.asset ? '<p class="dx-rep">' + statusWord('amber', 'Reported from the Fleet Portal') + '<span>' + esc(TRI.reported.by) + ', ' + esc(TRI.reported.client) + ', at ' + esc(TRI.reported.at) + '. Location given: ' + esc(TRI.reported.where) + '</span></p>' : '') + '</div>' +
       '<div class="ws-act"><a class="btn small" href="#/map">Live Operations</a></div></header>' +
-    '<div class="dx-grid">' +
-      '<section class="pane inset dx-in" aria-label="The call"><div class="pane-h"><h2>Incident</h2><span class="meta">What the driver tells you</span></div><div class="pane-b">' +
+      '<section class="pane inset dx-in gx" aria-label="The call"><div class="pane-h"><h2>Incident</h2><span class="meta">What the driver tells you</span></div><div class="pane-b">' +
         '<div class="fld"><label class="lab" for="trAsset"><span class="dx-sn" aria-hidden="true">1</span>Vehicle</label><select class="input" id="trAsset">' + opts.map(function (a) { return '<option value="' + a.id + '"' + (a.id === TRI.asset ? ' selected' : '') + '>' + esc(a.ident) + ' · ' + esc(D.clientById[a.clientId].name) + '</option>'; }).join('') + '</select></div>' +
         '<div id="dxAsset"></div>' +
         '<div class="fld"><span class="lab" id="dxPosL"><span class="dx-sn" aria-hidden="true">2</span>Which tyre?</span><div class="dx-axle" id="dxAxle"></div></div>' +
@@ -8375,7 +8427,8 @@ VIEWS.triage = function (el, q) {
           '<p class="subtle" id="trHours"></p></div>' +
       '</div></section>' +
       '<div class="dx-out">' +
-        '<section class="pane dx-verdict" id="dxVerdict" aria-live="polite"></section>' +
+        '<svg class="tether" id="dxLead" aria-hidden="true"></svg>' +
+        '<section class="pane dx-verdict gx" id="dxVerdict" aria-live="polite"></section>' +
         '<section class="pane dx-match" aria-label="Who goes"><div class="pane-h"><h2 id="dxMatchH">Van matching</h2><span class="meta" id="dxMatchM"></span></div>' +
           '<div class="dx-mbody"><div class="dx-map" id="dxMap" role="region" aria-label="Map of the vehicle, the workshop and each van. The van list beside it has the same details."></div><div class="dx-vans" id="dxVans"></div></div>' +
           '<div class="pane-f"><span class="subtle" id="dxFoot">Live van tracking is not connected: positions come from today\'s planned runs.</span><button class="btn small" id="trBook">Create job in Bookar</button></div>' +
@@ -8506,7 +8559,7 @@ VIEWS.triage = function (el, q) {
       '<div class="dx-sent-a"><a class="btn small" href="#/map">Show on Live Operations</a><a class="btn small" href="#/inspect?f=' + (v ? v.fitter.id : '') + '">Open the tablet</a><button class="btn small" id="dxUndo">Undo dispatch</button></div></div>';
   }
   function drawMap() {
-    var host = $('#dxMap'); if (!host) return; state.hv = null;
+    var host = $('#dxMap'); if (!host) return; state.hv = null; dxMoved = false; setTimeout(dxLead, 0);
     var a = state.a, O = OPS.get(), S = state.S, best = S[0];
     var pts = [[D.base.lon, D.base.lat], [a.lon, a.lat]];
     var vans = S.map(function (x) { var p = OPS.vanAt(x.v, state.tm); pts.push([p.lon, p.lat]); return { x: x, p: p, i: O.vans.indexOf(x.v) }; });
@@ -8574,7 +8627,21 @@ VIEWS.triage = function (el, q) {
   });
   if (!LEGS.ready) LEGS.load().then(function () { if ($('#dxMap')) drawMap(); }).catch(function () {});
   if (!SIGNAL.data) SIGNAL.load().then(function () { if ($('#dxVerdict')) decide(); }).catch(function () {});
-  LEAVE = function () { if (fm) { fm.destroy(); fm = null; } };
+  LEAVE = function () { if (fm) { fm.destroy(); fm = null; } if (dxRO) dxRO.disconnect(); };
+  /* one guide line, from the verdict to the stranded vehicle. The map is centred on the vehicle,
+     so the line is exact until someone moves the map; then it is taken away. */
+  var dxMoved = false;
+  function dxLead() {
+    var sc = $('.dx-grid', el), lead = $('#dxLead', el), vd = $('#dxVerdict', el), mp = $('#dxMap', el); if (!sc || !lead || !vd || !mp) return;
+    if (dxMoved || innerWidth < 1101 || !vd.firstChild) { lead.innerHTML = ''; return; }
+    var R = sc.getBoundingClientRect(), v = vd.getBoundingClientRect(), m = mp.getBoundingClientRect();
+    var bx = m.left - R.left + m.width / 2, by = m.top - R.top + m.height / 2, ax = v.left - R.left, ay = Math.min(v.bottom - R.top - 24, v.top - R.top + 62);
+    if (bx > ax - 30) { lead.innerHTML = ''; return; }
+    var sev = vd.getAttribute('data-sev');
+    sceneTether(lead, R.width, R.height, [{ a: [ax, ay], b: [bx + 12, by - 8], lv: sev === 'red' ? 'red' : sev === 'amber' ? 'amber' : '', run: 28 }]);
+  }
+  ['pointerdown', 'wheel'].forEach(function (t) { $('#dxMap').addEventListener(t, function () { if (!dxMoved) { dxMoved = true; dxLead(); } }, { passive: true }); });
+  var dxRO = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(dxLead) : null; if (dxRO) { dxRO.observe($('.dx-grid', el)); dxRO.observe($('#dxVerdict')); }
   el.addEventListener('click', function (e) { var b = e.target.closest('[data-cof]'); if (!b) return; cof = b.getAttribute('data-cof'); $all('[data-cof]', el).forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); drawRecent(); });
   drawRecent();
   rerender();

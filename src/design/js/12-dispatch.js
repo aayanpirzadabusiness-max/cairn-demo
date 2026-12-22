@@ -21,8 +21,8 @@ VIEWS.triage = function (el, q) {
   why('dx-ooh', 'Out of hours', '<p>' + ooh + ' of ' + CO.length + ' callouts came in outside 07:00 to 16:00, Monday to Friday.</p>');
   why('dx-med', 'Typical drive to a callout', '<p>The middle value of the drive time from Invergordon to each callout, on real roads: ' + driveTxtMin(med) + '.</p>');
   el.innerHTML =
-    '<div class="ws dx">' +
-    '<header class="ws-head"><div><h1>Callout Dispatch</h1><p class="ws-ctx"><span>The 24/7 callout line. Workshop open Monday to Friday, 07:00 to 16:00</span></p>' +
+    '<div class="ws dx"><div class="dx-grid scene">' +
+    '<header class="ws-head dx-top"><div><h1>Callout Dispatch</h1><p class="ws-ctx"><span>The 24/7 callout line. Workshop open Monday to Friday, 07:00 to 16:00</span></p>' +
       /* the record so far, as one line under the title: the call in hand leads the screen */
       '<p class="statline" aria-label="Callouts so far"><span><b>' + whyBtn('dx-n', String(CO.length)) + '</b> callouts since ' + dShort(D.meta.opened) + '</span>' +
         '<span><b>' + whyBtn('dx-ooh', Math.round(ooh / Math.max(1, CO.length) * 100) + '%') + '</b> out of hours (' + ooh + ' of ' + CO.length + ')</span>' +
@@ -31,8 +31,7 @@ VIEWS.triage = function (el, q) {
         '<span>on call tonight: <b>' + esc(onCall.name.split(' ')[0]) + '</b>, ' + esc((onCall.role || 'Fitter').toLowerCase()) + '</span></p>' +
       (TRI.reported && TRI.reported.asset === TRI.asset ? '<p class="dx-rep">' + statusWord('amber', 'Reported from the Fleet Portal') + '<span>' + esc(TRI.reported.by) + ', ' + esc(TRI.reported.client) + ', at ' + esc(TRI.reported.at) + '. Location given: ' + esc(TRI.reported.where) + '</span></p>' : '') + '</div>' +
       '<div class="ws-act"><a class="btn small" href="#/map">Live Operations</a></div></header>' +
-    '<div class="dx-grid">' +
-      '<section class="pane inset dx-in" aria-label="The call"><div class="pane-h"><h2>Incident</h2><span class="meta">What the driver tells you</span></div><div class="pane-b">' +
+      '<section class="pane inset dx-in gx" aria-label="The call"><div class="pane-h"><h2>Incident</h2><span class="meta">What the driver tells you</span></div><div class="pane-b">' +
         '<div class="fld"><label class="lab" for="trAsset"><span class="dx-sn" aria-hidden="true">1</span>Vehicle</label><select class="input" id="trAsset">' + opts.map(function (a) { return '<option value="' + a.id + '"' + (a.id === TRI.asset ? ' selected' : '') + '>' + esc(a.ident) + ' · ' + esc(D.clientById[a.clientId].name) + '</option>'; }).join('') + '</select></div>' +
         '<div id="dxAsset"></div>' +
         '<div class="fld"><span class="lab" id="dxPosL"><span class="dx-sn" aria-hidden="true">2</span>Which tyre?</span><div class="dx-axle" id="dxAxle"></div></div>' +
@@ -46,7 +45,8 @@ VIEWS.triage = function (el, q) {
           '<p class="subtle" id="trHours"></p></div>' +
       '</div></section>' +
       '<div class="dx-out">' +
-        '<section class="pane dx-verdict" id="dxVerdict" aria-live="polite"></section>' +
+        '<svg class="tether" id="dxLead" aria-hidden="true"></svg>' +
+        '<section class="pane dx-verdict gx" id="dxVerdict" aria-live="polite"></section>' +
         '<section class="pane dx-match" aria-label="Who goes"><div class="pane-h"><h2 id="dxMatchH">Van matching</h2><span class="meta" id="dxMatchM"></span></div>' +
           '<div class="dx-mbody"><div class="dx-map" id="dxMap" role="region" aria-label="Map of the vehicle, the workshop and each van. The van list beside it has the same details."></div><div class="dx-vans" id="dxVans"></div></div>' +
           '<div class="pane-f"><span class="subtle" id="dxFoot">Live van tracking is not connected: positions come from today\'s planned runs.</span><button class="btn small" id="trBook">Create job in Bookar</button></div>' +
@@ -177,7 +177,7 @@ VIEWS.triage = function (el, q) {
       '<div class="dx-sent-a"><a class="btn small" href="#/map">Show on Live Operations</a><a class="btn small" href="#/inspect?f=' + (v ? v.fitter.id : '') + '">Open the tablet</a><button class="btn small" id="dxUndo">Undo dispatch</button></div></div>';
   }
   function drawMap() {
-    var host = $('#dxMap'); if (!host) return; state.hv = null;
+    var host = $('#dxMap'); if (!host) return; state.hv = null; dxMoved = false; setTimeout(dxLead, 0);
     var a = state.a, O = OPS.get(), S = state.S, best = S[0];
     var pts = [[D.base.lon, D.base.lat], [a.lon, a.lat]];
     var vans = S.map(function (x) { var p = OPS.vanAt(x.v, state.tm); pts.push([p.lon, p.lat]); return { x: x, p: p, i: O.vans.indexOf(x.v) }; });
@@ -245,7 +245,21 @@ VIEWS.triage = function (el, q) {
   });
   if (!LEGS.ready) LEGS.load().then(function () { if ($('#dxMap')) drawMap(); }).catch(function () {});
   if (!SIGNAL.data) SIGNAL.load().then(function () { if ($('#dxVerdict')) decide(); }).catch(function () {});
-  LEAVE = function () { if (fm) { fm.destroy(); fm = null; } };
+  LEAVE = function () { if (fm) { fm.destroy(); fm = null; } if (dxRO) dxRO.disconnect(); };
+  /* one guide line, from the verdict to the stranded vehicle. The map is centred on the vehicle,
+     so the line is exact until someone moves the map; then it is taken away. */
+  var dxMoved = false;
+  function dxLead() {
+    var sc = $('.dx-grid', el), lead = $('#dxLead', el), vd = $('#dxVerdict', el), mp = $('#dxMap', el); if (!sc || !lead || !vd || !mp) return;
+    if (dxMoved || innerWidth < 1101 || !vd.firstChild) { lead.innerHTML = ''; return; }
+    var R = sc.getBoundingClientRect(), v = vd.getBoundingClientRect(), m = mp.getBoundingClientRect();
+    var bx = m.left - R.left + m.width / 2, by = m.top - R.top + m.height / 2, ax = v.left - R.left, ay = Math.min(v.bottom - R.top - 24, v.top - R.top + 62);
+    if (bx > ax - 30) { lead.innerHTML = ''; return; }
+    var sev = vd.getAttribute('data-sev');
+    sceneTether(lead, R.width, R.height, [{ a: [ax, ay], b: [bx + 12, by - 8], lv: sev === 'red' ? 'red' : sev === 'amber' ? 'amber' : '', run: 28 }]);
+  }
+  ['pointerdown', 'wheel'].forEach(function (t) { $('#dxMap').addEventListener(t, function () { if (!dxMoved) { dxMoved = true; dxLead(); } }, { passive: true }); });
+  var dxRO = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(dxLead) : null; if (dxRO) { dxRO.observe($('.dx-grid', el)); dxRO.observe($('#dxVerdict')); }
   el.addEventListener('click', function (e) { var b = e.target.closest('[data-cof]'); if (!b) return; cof = b.getAttribute('data-cof'); $all('[data-cof]', el).forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); drawRecent(); });
   drawRecent();
   rerender();
