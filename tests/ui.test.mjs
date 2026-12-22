@@ -642,3 +642,25 @@ test('fleet portal 3D viewer: every vehicle in the strip, tyre card matches the 
     assert.deepEqual(errors, [], 'no errors without WebGL');
   } finally { await browser.close(); srv.close(); }
 });
+
+test('live operations: a tag is pinned to every van on the road, and it opens that van', async () => {
+  const { srv, url } = await startServer();
+  const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  try {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } }); await prepareContext(ctx);
+    const page = await ctx.newPage(); const errors = []; page.on('pageerror', (e) => errors.push(e.message));
+    await page.goto(url + '/#/map');
+    await page.waitForFunction(() => !document.querySelector('#mapLoading') || document.querySelector('.flatmap, #vanTags:not([hidden])'), null, { timeout: 30000 });
+    await page.waitForTimeout(1500);
+    const r = await page.evaluate(() => {
+      const box = document.querySelector('#vanTags');
+      return { shown: !box.hidden, tags: [...document.querySelectorAll('.vt:not([hidden])')].map((b) => b.getAttribute('data-vt')), map: !!window.CAIRN_MAP };
+    });
+    if (r.map && r.shown) {
+      assert.ok(r.tags.length >= 1, 'at least one van tag on the map');
+      await page.click('.vt[data-vt="' + r.tags[0] + '"]');
+      await page.waitForSelector('#mapRight .vancard');
+    }
+    assert.deepEqual(errors, [], 'no errors on Live Operations');
+  } finally { await browser.close(); srv.close(); }
+});

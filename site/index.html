@@ -2714,6 +2714,23 @@ button.sv-plan .sv-plan-say { margin: 0; padding-top: 12px; border-top: 1px soli
   .v3-lead { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .v3-card, .v3-lead, .v3-tb, .v3-v, .v3-views button { transition: none; } }
+/* ---------- Live Operations: telemetry tags pinned to the vans (DESIGN.md §25) ---------- */
+.van-tags { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.van-tags[hidden] { display: none; }
+.van-tags svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.van-tags path { fill: none; stroke: var(--text); stroke-width: 1.4; stroke-dasharray: 2 4; stroke-linecap: round; opacity: .75; }
+.van-tags .nd { fill: var(--panel-solid); stroke: var(--text); stroke-width: 1.2; }
+.vt { position: absolute; left: 0; top: 0; width: 200px; pointer-events: auto; text-align: left; padding: 9px 11px 10px; display: grid; gap: 3px; color: var(--text); font: 500 12px/1.35 var(--font-ui);
+  background: color-mix(in oklab, var(--panel-solid) 88%, transparent); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border: 1px solid var(--hair-strong); box-shadow: inset 0 1px 0 rgba(255,255,255,.08);
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%); cursor: pointer; transition: border-color var(--t-ctl, 150ms) var(--ease-ctl, ease); }
+.vt:hover { border-color: var(--text-3); }
+.vt-h { display: flex; align-items: center; gap: 7px; font: 700 13px/1.1 var(--font-display); font-stretch: 118%; }
+.vt-h i { width: 9px; height: 9px; flex: none; background: var(--c); }
+.vt-h small { font: 500 11px/1 var(--font-ui); color: var(--text-2); }
+.vt-l { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text-2); }
+.vt-n { color: var(--text-2); }
+.vt-n b { font: 600 12px/1 var(--font-num); color: var(--text); }
+@media (max-width: 767px) { .vt { width: 156px; padding: 7px 9px 8px; } .vt-n { display: none; } }
 </style>
 </head>
 <body>
@@ -5167,6 +5184,7 @@ VIEWS.map = function (el, q) {
   var calls = call ? 1 : 0, dueN = DUE.overdue.length + DUE.week.length;
   el.innerHTML =
     '<div class="map-stage cr" id="mapStage"><div id="map" role="region" aria-label="Map of HTS vans, client vehicles and runs across the Highlands"></div><div class="map-veil"></div>' +
+    '<div class="van-tags" id="vanTags" hidden><svg aria-hidden="true"></svg></div>' +
     '<div class="map-loading" id="mapLoading"><span class="ml-spin" aria-hidden="true"></span>Loading the Highland map</div>' +
     '<div class="map-ui">' +
       '<h1 class="sr-only">Live Operations</h1>' +
@@ -5425,6 +5443,7 @@ VIEWS.map = function (el, q) {
   }
   /* Flat fallback: a 2D canvas map drawing every road tier from the same packs, with vans, vehicles, runs and signal. */
   function renderFlat(reason) {
+    var vtb = $('#vanTags'); if (vtb) vtb.hidden = true;
     /* the 3D map can report a lost context after the screen has been left: nothing to draw then */
     if (!alive || !$('#map')) return;
     if (map) { try { map.remove(); } catch {} map = null; }
@@ -5498,6 +5517,39 @@ VIEWS.map = function (el, q) {
   }
   function light2() { return document.documentElement.getAttribute('data-theme') === 'light'; }
   function flatDraw() { if (flat) flat.redraw(); }
+  /* telemetry tags pinned to each van on the road: where it is, its jobs, what its run saves (DESIGN.md §25) */
+  var tagQ = 0, tagEls = {};
+  function tagsSoon() { if (!tagQ && alive) tagQ = requestAnimationFrame(drawTags); }
+  function drawTags() {
+    tagQ = 0; var box = $('#vanTags'); if (!alive || !box) return;
+    if (!map || !CR.layers.vans) { box.hidden = true; return; }
+    box.hidden = false;
+    var now = crNow(), W = box.clientWidth, H = box.clientHeight, small = W < 768, tw = small ? 156 : 200, th = small ? 46 : 80, placed = [], lines = '', seen = {};
+    /* every van's own map label is kept clear, so a tag never hides another van */
+    var pts = O.vans.map(function (v) { var q = OPS.vanAt(v, now), pp = map.project([q.lon, q.lat]); return { v: v, p: q, pt: pp }; });
+    pts.forEach(function (o) { placed.push({ x: o.pt.x - 40, y: o.pt.y - 40, w: 80, h: 44 }); });
+    O.vans.forEach(function (v, i) {
+      var p = pts[i].p; if (p.state === 'yard') return;
+      var pt = pts[i].pt; if (pt.x < 0 || pt.x > W || pt.y < 0 || pt.y > H) return;
+      var x = pt.x + 26, y = pt.y - th - 30;
+      if (x + tw > W - 8) x = pt.x - 26 - tw;
+      if (y < 8) y = pt.y + 30;
+      for (var k = 0; k < 6; k++) { var hit = placed.filter(function (r) { return x < r.x + r.w + 6 && x + tw + 6 > r.x && y < r.y + r.h + 6 && y + th + 6 > r.y; })[0]; if (!hit) break; y = k % 2 ? hit.y + hit.h + 10 : hit.y - th - 10; if (y < 8) y = hit.y + hit.h + 10; if (y + th > H - 8) { y = Math.max(8, hit.y - th - 10); x = x > pt.x ? pt.x - 26 - tw : pt.x + 26; } }
+      placed.push({ x: x, y: y, w: tw, h: th }); seen[v.id] = 1;
+      var done = v.jobs.filter(function (j) { return j.end <= now; }).length, nextJ = v.jobs.filter(function (j) { return j.start > now; })[0];
+      var html = '<span class="vt-h"><i></i>' + esc(v.name) + '<small>' + esc(v.fitter.name) + '</small></span><span class="vt-l">' + esc(p.label) + '</span>' +
+        '<span class="vt-n"><b>' + done + '</b> of <b>' + v.jobs.length + '</b> jobs done' + (nextJ ? ', next <b>' + hm(nextJ.start) + '</b>' : '') + '</span>' +
+        (v.run && v.run.savedMi >= 5 ? '<span class="vt-n"><b>' + n(v.run.savedMi) + '</b> ' + plural(Math.round(v.run.savedMi), 'mile') + ' saved on the ' + esc(v.run.zoneName) + ' run</span>' : '');
+      var b = tagEls[v.id];
+      if (!b) { b = tagEls[v.id] = document.createElement('button'); b.type = 'button'; b.className = 'vt'; b.setAttribute('data-vt', v.id); b.style.setProperty('--c', vanColour(i)); box.appendChild(b); }
+      if (b._h !== html) { b._h = html; b.innerHTML = html; b.setAttribute('aria-label', v.name + ', ' + p.label + '. Open the van'); }
+      b.hidden = false; b.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px)';
+      var ex = x > pt.x ? x : x + tw, ey = y > pt.y ? y : y + th;
+      lines += '<path d="M' + ex + ' ' + ey + 'L' + pt.x + ' ' + (pt.y - 10) + '"/><circle class="nd" cx="' + pt.x + '" cy="' + (pt.y - 10) + '" r="3"/>';
+    });
+    Object.keys(tagEls).forEach(function (id) { if (!seen[id]) tagEls[id].hidden = true; });
+    box.querySelector('svg').innerHTML = lines;
+  }
 
   function start() {
     if (!webglOK() || store('cairn-mapengine') === 'canvas') { renderFlat('3D needs graphics this device does not offer. Showing the flat map, with every road and vehicle.'); return; }
@@ -5524,6 +5576,8 @@ VIEWS.map = function (el, q) {
       });
       map.on('click', 'asset', function (e) { select(e.features[0].properties.id); });
       map.on('click', 'vans', function (e) { selectVan(e.features[0].properties.id); });
+      map.on('render', tagsSoon);
+      $('#vanTags').addEventListener('click', function (e) { var b = e.target.closest('[data-vt]'); if (b) selectVan(b.getAttribute('data-vt')); });
       map.on('click', 'cairns', function (e) {
         var key = e.features[0].properties.key, d = D.districts.filter(function (x) { return x.key === key; })[0];
         map.flyTo({ center: [d.lon, d.lat], zoom: 10, pitch: REDUCED || mode === '2d' ? 0 : 55, duration: REDUCED ? 0 : 1800 });
