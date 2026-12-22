@@ -2730,7 +2730,8 @@ button.sv-plan .sv-plan-say { margin: 0; padding-top: 12px; border-top: 1px soli
 .vt-l { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text-2); }
 .vt-n { color: var(--text-2); }
 .vt-n b { font: 600 12px/1 var(--font-num); color: var(--text); }
-@media (max-width: 767px) { .vt { width: 156px; padding: 7px 9px 8px; } .vt-n { display: none; } }
+/* phones: the map is too small for tags over the van chips; the van card has the same facts */
+@media (max-width: 767px) { .van-tags { display: none; } }
 </style>
 </head>
 <body>

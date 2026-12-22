@@ -338,5 +338,5 @@ On a first visit to a section, motion follows the scroll instead of all playing 
 - **What was already there:** the map tilts into real Highland terrain (SRTM and EU-DEM from Terrain Tiles on AWS, credited on the map), runs glow along the roads, and it falls back to a flat map on weak devices.
 - **New:** a glass tag pinned to every van on the road, with a dotted guide line to the van: van and technician, where it is now, jobs done of today's total and the next job time, and the miles its run saves against separate trips (the same figure as the Runs tab).
 - **Placement:** tags keep clear of every van's own label and of each other, flip sideways at the screen edge, and follow the map as it moves, tilts or runs the simulated day. Vans in the yard get no tag. Tapping a tag opens the van card.
-- **Phones:** a smaller tag with the van, technician and where it is.
+- **Phones:** no tags. The map is too small for them over the van chips; tapping a van opens the same facts.
 - Tags hide with the Vans layer and on the flat (no WebGL) map.
