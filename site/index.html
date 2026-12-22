@@ -8099,7 +8099,8 @@ VIEWS.savings = function (el) {
       rows.push(['Total a year', fmtGBP(p.total)]);
       why('sv-' + p.id, p.name + ': a year for this fleet', '<p>' + esc(p.say) + '</p>' + tbl(rows) + (p.fee ? '<p>The monthly fee is an example built from the planned tyre spend and inspection time, plus ' + (p.id === 'managed' ? ASSUME.managedMargin + '%' : ASSUME.fullUplift + '% on top of the managed fee') + '. HTS sets the real price.</p>' : ''));
     });
-    var pct = T.payg ? Math.round(T.saved / T.payg * 100) : 0;
+    /* the line under the headline speaks for the plan that is chosen, against the plan it is compared with */
+    var pct = vsP.total ? Math.round(Math.abs(sel.total - vsP.total) / vsP.total * 100) : 0, onPayg = sel.id === 'payg';
     /* the answer leads: one sentence from the plan comparison, the supporting figures in the line under it */
     var dif = sel.total - vsP.total, savedBtn = whyBtn('sv-saved', fmtGBP(Math.abs(T.saved)));
     var lead = sel.id === 'managed' ? (T.saved >= 0 ? 'A managed contract saves <span class="lead-n">' + savedBtn + '</span> a year' : 'A managed contract costs <span class="lead-n">' + savedBtn + '</span> more a year than pay as you go')
@@ -8108,9 +8109,9 @@ VIEWS.savings = function (el) {
     $('#svKpis').innerHTML = T.veh ?
       '<h2 class="lead-h">' + lead + '</h2>' +
       '<p class="statline"><span>' + esc(sel.name.toLowerCase()) + ' <b>' + fmtGBP(sel.total) + '</b> a year, ' + fmtGBP(sel.total / 12 / Math.max(1, T.veh)) + ' a vehicle a month</span>' + (sel.id !== best.id ? '<span>lowest is ' + esc(best.name.toLowerCase()) + ' at <b>' + fmtGBP(best.total) + '</b></span>' : '') +
-        '<span><b>' + Math.abs(pct) + '%</b> ' + (T.saved >= 0 ? 'less' : 'more') + ' than pay as you go</span>' +
-        '<span><b>' + whyBtn('sv-avoid', (T.fails - T.after).toFixed(1)) + '</b> roadside failures avoided a year, at your failure rate</span>' +
-        '<span><b>' + whyBtn('sv-visits', n(T.visits)) + '</b> planned inspections a year across ' + T.veh + ' vehicles</span></p>'
+        '<span>' + (pct ? '<b>' + pct + '%</b> ' + (sel.total <= vsP.total ? 'less' : 'more') + ' than ' : 'about the same as ') + (vsP.id === 'managed' ? 'a managed contract' : esc(vsP.name.toLowerCase())) + '</span>' +
+        '<span><b>' + whyBtn('sv-avoid', (T.fails - T.after).toFixed(1)) + '</b> ' + (onPayg ? 'roadside failures a year that planned inspections would avoid' : 'roadside failures avoided a year') + ', at your failure rate</span>' +
+        '<span><b>' + whyBtn('sv-visits', n(T.visits)) + '</b> planned inspections a year ' + (onPayg ? 'on a contract, none on pay as you go' : 'across ' + T.veh + ' vehicles') + '</span></p>'
       : '<h2 class="lead-h">Add vehicles to the fleet to see the three ways to pay</h2>';
     $all('[data-int]', el).forEach(function (c) { var k = c.getAttribute('data-int'), r = R.filter(function (x) { return x.k === k; })[0]; c.textContent = SAV.mix[k] ? (r ? r.iv.label : '') : 'None'; });
     $all('[data-vc]', el).forEach(function (c) {

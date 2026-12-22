@@ -338,6 +338,18 @@ test('savings forecast: live figures, plan matrix, scenarios, client proposal', 
     const tot = await page.$$eval('.sv-tot td .why', (b) => b.map((x) => x.textContent));
     const bar = await page.$$eval('.sv-sv', (b) => b.map((x) => x.textContent));
     assert.deepEqual(tot, bar, label + ' matrix and bars agree');
+    // the percentage under the headline belongs to the plan that is chosen, worked out again here from the totals on the cards
+    const cardGBP = await page.$$eval('[data-plan]', (b) => Object.fromEntries(b.map((x) => [x.dataset.plan, +x.querySelector('.sv-sv').textContent.replace(/[^\d]/g, '')])));
+    for (const plan of ['payg', 'managed', 'full']) {
+      await page.click(`[data-plan="${plan}"]`);
+      const text = (await page.$$eval('#svKpis .statline > span', (x) => x.map((e) => e.textContent))).join(' | '), m = text.match(/(\d+)% (less|more) than (pay as you go|a managed contract|full outsourcing)/);
+      const other = m && { 'pay as you go': 'payg', 'a managed contract': 'managed', 'full outsourcing': 'full' }[m[3]];
+      if (!m) { assert.match(text, /about the same as/, label + ' ' + plan); continue; }
+      assert.notEqual(other, plan, label + ' never compares a plan with itself');
+      assert.equal(m[2], cardGBP[plan] <= cardGBP[other] ? 'less' : 'more', `${label} ${plan} direction`);
+      assert.ok(Math.abs(+m[1] - Math.abs(cardGBP[plan] - cardGBP[other]) / cardGBP[other] * 100) <= 0.51, `${label} ${plan} percentage`);
+    }
+    await page.click('[data-plan="managed"]');
     await page.fill('#svName', 'Test Haulage'); await page.dispatchEvent('#svName', 'input');
     await page.click('#svSave');
     assert.match(await page.textContent('#svScen'), /Test Haulage/);
