@@ -340,3 +340,8 @@ On a first visit to a section, motion follows the scroll instead of all playing 
 - **Placement:** tags keep clear of every van's own label and of each other, flip sideways at the screen edge, and follow the map as it moves, tilts or runs the simulated day. Vans in the yard get no tag. Tapping a tag opens the van card.
 - **Phones:** no tags. The map is too small for them over the van chips; tapping a van opens the same facts.
 - Tags hide with the Vans layer and on the flat (no WebGL) map.
+
+## 26. Overview opening camera and presenter camera (22 Dec 2026, CAIRN Spatial step 5)
+- **Opening camera:** the first time the Overview opens in a session, the relief starts low and tilted over the workshop at Invergordon and pulls back to the whole Highland patch in 2.6 s, while the headline and figures arrive as before. It runs behind the content, so nothing waits for it; any tap, key, scroll or wheel ends it at once. It never plays on a revisit or with reduced motion.
+- **Why not a 3D map or the lorry on the Overview:** the first screen has to show its content in under 1.5 s on a phone. Loading the map library or the 3D library there would cost that, so the camera works on the relief image already on the page, and the lorry's arrival is the Fleet Portal step of the walkthrough.
+- **Presenter camera:** in the walkthrough each step moves in from the last (forward from below, back from above) in 340 ms, opacity and transform only. Nothing moves with reduced motion.

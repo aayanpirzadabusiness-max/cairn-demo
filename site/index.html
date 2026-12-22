@@ -2732,6 +2732,15 @@ button.sv-plan .sv-plan-say { margin: 0; padding-top: 12px; border-top: 1px soli
 .vt-n b { font: 600 12px/1 var(--font-num); color: var(--text); }
 /* phones: the map is too small for tags over the van chips; the van card has the same facts */
 @media (max-width: 767px) { .van-tags { display: none; } }
+/* ---------- Opening camera on the Overview, and the presenter camera (DESIGN.md §26) ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .ph-stage.ph-fly img, .ph-stage.ph-fly svg { animation: ph-fly 2600ms cubic-bezier(.16, 1, .3, 1) both; transform-origin: var(--fly-o, 57% 48%); }
+  @keyframes ph-fly { from { transform: perspective(1100px) rotateX(52deg) scale(2.6); opacity: 0; } 14% { opacity: 1; } to { transform: none; } }
+  #view.cam-fwd { animation: cam-fwd 340ms var(--ease-settle, ease-out) both; transform-origin: 50% 0; }
+  #view.cam-back { animation: cam-back 340ms var(--ease-settle, ease-out) both; transform-origin: 50% 0; }
+  @keyframes cam-fwd { from { opacity: 0; transform: perspective(1600px) translate3d(0, 26px, -110px) rotateX(4deg); } }
+  @keyframes cam-back { from { opacity: 0; transform: perspective(1600px) translate3d(0, -18px, -110px) rotateX(-3deg); } }
+}
 </style>
 </head>
 <body>
@@ -4433,6 +4442,9 @@ function route() {
   var fresh = !SEEN[sec.id] && !NAV_KEY; SEEN[sec.id] = true; NAV_KEY = false;
   v.classList.toggle('enter', fresh); clearTimeout(route.enterT); if (fresh) route.enterT = setTimeout(function () { v.classList.remove('enter'); }, 1600);
   VIEWS[sec.id](v, r.q);
+  /* the presenter camera: each step moves in from the last, forward or back */
+  if (PRES.on && PRES.cam && !REDUCED) { v.classList.add('cam-' + PRES.cam); setTimeout(function () { v.classList.remove('cam-fwd', 'cam-back'); }, 420); }
+  PRES.cam = null;
   if (sec.id !== 'map') v.insertAdjacentHTML('beforeend', nextStepHTML(sec.id));
   scrollMotion(v, fresh); motionIn(v, fresh); segSoon();
   closeMore();
@@ -8234,6 +8246,18 @@ VIEWS.pitch = function (el) {
         return '<a class="po-a" href="' + s[0] + '"><span class="po-top"><span class="po-ttl"><svg class="po-i" viewBox="0 0 24 24" aria-hidden="true">' + ICON[id] + '</svg><b>' + s[1] + '</b></span><svg class="po-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></span><span class="po-view" aria-hidden="true">' + opsView[id] + '</span><span class="po-d">' + esc(s[2]) + '</span></a>';
       }).join('') + '</div></section>';
   $('#phTour').addEventListener('click', function () { presenter(0); });
+  /* opening camera, first visit only: from low over the workshop at Invergordon out to the whole patch. Any input ends it. */
+  (function () {
+    var stg = $('.ph-stage', el), hb = $('.hd-base', el); if (!stg || !hb || !el.classList.contains('enter') || REDUCED) return;
+    var sr = stg.getBoundingClientRect(), br = hb.getBoundingClientRect(); if (!sr.width || !sr.height) return;
+    stg.style.setProperty('--fly-o', ((br.left + br.width / 2 - sr.left) / sr.width * 100).toFixed(1) + '% ' + ((br.top + br.height / 2 - sr.top) / sr.height * 100).toFixed(1) + '%');
+    stg.classList.add('ph-fly');
+    var ev = ['pointerdown', 'keydown', 'wheel', 'touchstart'];
+    var stop = function () { stg.getAnimations({ subtree: true }).forEach(function (a) { if (a.animationName === 'ph-fly') a.finish(); }); off(); };
+    var off = function () { ev.forEach(function (t) { removeEventListener(t, stop, true); }); };
+    ev.forEach(function (t) { addEventListener(t, stop, { capture: true, passive: true }); });
+    setTimeout(function () { off(); stg.classList.remove('ph-fly'); }, 2800);
+  })();
   if (!LEGS.ready) LEGS.load().then(function () { var g = $('.hd-routes', el); if (g) g.innerHTML = heroRoutes(); }).catch(function () {});
   heroRelief();
   /* the map stays full; only dots that would sit behind the headline, text, buttons or figures are hidden */
@@ -8262,7 +8286,8 @@ var PRES_STEPS = [
   { h: '#/portal', t: 'What waiting would cost', s: 'Every tyre counted down, and what doing nothing would cost this month against changing the same tyres on a planned visit. Every figure behind it is yours to change.' }
 ];
 function presenter(i) {
-  PRES.on = true; PRES.i = Math.max(0, Math.min(PRES_STEPS.length - 1, i));
+  var to = Math.max(0, Math.min(PRES_STEPS.length - 1, i)); PRES.cam = PRES.on && to !== PRES.i ? (to > PRES.i ? 'fwd' : 'back') : null;
+  PRES.on = true; PRES.i = to;
   if (PRES.open === undefined) PRES.open = true;
   var st = PRES_STEPS[PRES.i], last = PRES.i === PRES_STEPS.length - 1;
   var dlg = $('#sheetDialog'); if (dlg && dlg.open) dlg.close();
