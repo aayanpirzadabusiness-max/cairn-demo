@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B0D0F">
+<title>CAIRN Fleet Portal: 3D mock-up</title>
+<link rel="stylesheet" href="fonts.css">
+<style>
+:root {
+  --ground: #0B0D0F; --panel: rgba(19, 22, 25, .86); --line: rgba(176, 181, 183, .14); --line-2: rgba(176, 181, 183, .30); --rim: rgba(255, 255, 255, .10);
+  --text: #F4F5F6; --text-2: #B0B5B7; --text-3: #8C9297; --steel: #B0B5B7; --hts-red: #CD1627; --hts-red-hi: #DE2234;
+  --act: #FF5A4F; --plan: #FFB020; --clear: #3DD68C;
+  --display: "Archivo", "Arial Black", sans-serif; --ui: "IBM Plex Sans", system-ui, sans-serif; --mono: "IBM Plex Mono", ui-monospace, monospace;
+  --cut: 14px; --ease: cubic-bezier(.23, 1, .32, 1);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--ground); color: var(--text); font: 400 15px/1.5 var(--ui); -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid #9FD4F5; outline-offset: 2px; }
+.fig { font-family: var(--display); font-stretch: 125%; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -.02em; line-height: .95; }
+.fig small { font-size: .42em; font-weight: 600; letter-spacing: 0; margin-left: .12em; color: var(--text-2); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.app { position: relative; min-height: 100vh; min-height: 100dvh; overflow: hidden; background: radial-gradient(70% 62% at 64% 56%, #1A1E22 0%, #0E1114 55%, #0A0C0E 100%); }
+.stage { position: absolute; inset: 68px 0 0 0; }
+.stage canvas { display: block; width: 100%; height: 100%; }
+.fallback { position: absolute; left: 46%; top: 34%; width: 46%; transform: scaleX(-1); }
+.fallback svg { width: 100%; height: auto; overflow: visible; }
+.fallback .body { fill: rgba(255,255,255,.035); stroke: rgba(236,239,240,.95); stroke-width: 1.4; vector-effect: non-scaling-stroke; }
+.fallback .detail, .fallback .guard { fill: none; stroke: rgba(196,201,203,.7); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.fallback .fine, .fallback .ground { display: none; } .fallback .glass { fill: rgba(176,200,214,.14); }
+.fallback .wheel { fill: #0D1013; stroke: rgba(222,226,228,.7); stroke-width: .8; vector-effect: non-scaling-stroke; }
+.fallback .rim, .fallback .tread { fill: none; stroke: rgba(176,181,183,.45); stroke-width: .6; } .fallback .nut, .fallback .hub { fill: rgba(176,181,183,.6); }
+.fallback .lit-amber .wheel { stroke: var(--plan); stroke-width: 1.4; }
+
+.top { position: absolute; z-index: 5; inset: 0 0 auto 0; height: 68px; display: flex; align-items: center; gap: 18px; padding: 0 32px; border-bottom: 1px solid var(--line); background: rgba(11,13,15,.6); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+.top img { height: 30px; display: block; }
+.top .prod { padding-left: 18px; border-left: 1px solid var(--line-2); font: 600 13px/1.2 var(--ui); color: var(--text-2); }
+.top .prod b { display: block; color: var(--text); font: 800 15px/1.1 var(--display); font-stretch: 125%; letter-spacing: .02em; }
+.top .sp { flex: 1; }
+.pill { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 14px; border: 1px solid var(--line-2); font: 500 13px var(--ui); color: var(--text-2); background: rgba(21,24,27,.7); white-space: nowrap; }
+.pill i { width: 7px; height: 7px; border-radius: 50%; background: var(--clear); }
+.pill.sel { color: var(--text); }
+
+.card { position: absolute; z-index: 3; padding: 1px; background: linear-gradient(180deg, var(--line-2), var(--line)); clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%); }
+.card > .in { position: relative; background: var(--panel); backdrop-filter: blur(16px) saturate(120%); -webkit-backdrop-filter: blur(16px) saturate(120%); padding: 18px 20px; clip-path: polygon(0 0, calc(100% - var(--cut) + .5px) 0, 100% calc(var(--cut) - .5px), 100% 100%, 0 100%); }
+.card > .in::before { content: ""; position: absolute; left: 0; right: var(--cut); top: 0; height: 1px; background: var(--rim); }
+.lab { font: 500 12.5px/1.35 var(--ui); color: var(--text-2); }
+.lab b { color: var(--text); font-weight: 600; }
+.note { margin: 8px 0 0; font-size: 13px; color: var(--text-2); line-height: 1.45; }
+.note b { color: var(--text); font-weight: 500; }
+.st { display: inline-flex; align-items: center; gap: 6px; font: 600 12px/1 var(--ui); padding: 5px 8px; }
+.st svg { width: 12px; height: 12px; }
+.st.plan { color: var(--plan); background: rgba(255,176,32,.12); } .st.act { color: var(--act); background: rgba(255,90,79,.12); } .st.clear { color: var(--clear); background: rgba(61,214,140,.12); }
+
+.lead { position: absolute; z-index: 3; left: 40px; top: 104px; width: 440px; }
+.lead h1 { margin: 0; font: 800 34px/1.02 var(--display); font-stretch: 125%; letter-spacing: -.01em; }
+.lead p.sub { margin: 10px 0 0; color: var(--text-2); font-size: 14px; }
+.veh { margin-top: 26px; padding-top: 16px; border-top: 1px solid var(--line); }
+.reg { display: inline-block; font: 600 15px/1 var(--mono); letter-spacing: .04em; color: #111; background: #F2D21B; padding: 6px 9px 5px; }
+.veh h2 { margin: 12px 0 4px; font: 600 18px/1.25 var(--ui); }
+.veh p { margin: 0; color: var(--text-2); font-size: 13.5px; }
+.veh p.mockn { margin-top: 10px; font-size: 12px; color: var(--text-3); }
+
+.rcol { position: absolute; z-index: 3; right: 40px; top: 96px; width: 360px; display: grid; gap: 14px; }
+.rcol .card { position: relative; }
+.money .fig { font-size: 40px; margin: 8px 0 2px; }
+.money .note { margin-top: 6px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 44px; padding: 0 18px; font: 600 14px var(--ui); border: 0; cursor: pointer; transition: transform 120ms var(--ease), background-color 160ms var(--ease); }
+.btn:active { transform: scale(.97); }
+.btn.primary { background: var(--hts-red); color: #fff; clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%); }
+@media (hover: hover) { .btn.primary:hover { background: var(--hts-red-hi); } .btn.ghost:hover { box-shadow: inset 0 0 0 1px var(--steel); } }
+.btn.ghost { background: transparent; color: var(--text); box-shadow: inset 0 0 0 1px var(--line-2); }
+.acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.money .acts { flex-wrap: nowrap; gap: 8px; }
+.money .btn { padding: 0 14px; }
+
+.tyre { transition: opacity 160ms var(--ease), transform 200ms var(--ease); }
+.tyre.swap { opacity: 0; transform: translateY(6px); }
+.tyre .row { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-top: 10px; }
+.tyre .fig { font-size: 56px; }
+.tyre dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--line); }
+.tyre dt { font-size: 11.5px; color: var(--text-3); }
+.tyre dd { margin: 2px 0 0; font: 500 14px var(--mono); color: var(--text); font-variant-numeric: tabular-nums; }
+.t3 { text-align: right; }
+.t3v { display: flex; gap: 12px; margin-top: 6px; }
+.t3v span { display: grid; justify-items: end; }
+.t3v b { font: 500 15px var(--mono); font-variant-numeric: tabular-nums; }
+.t3v small { font-size: 10.5px; color: var(--text-3); }
+.range { position: relative; height: 22px; margin: 14px 0 2px; }
+.range .track { position: absolute; left: 0; right: 0; top: 10px; height: 2px; background: var(--line-2); }
+.range .band { position: absolute; top: 6px; height: 10px; background: rgba(176,181,183,.28); }
+.range .dot { position: absolute; top: 5px; width: 12px; height: 12px; margin-left: -6px; transform: rotate(45deg); background: var(--text); }
+.range-l { display: flex; justify-content: space-between; font: 500 11px var(--mono); color: var(--text-3); }
+
+.views { position: absolute; z-index: 4; left: 50%; transform: translateX(-50%); top: 92px; display: flex; gap: 6px; }
+.views button, .rail button, .strip button { cursor: pointer; }
+.chip { min-height: 36px; padding: 0 14px; display: inline-flex; align-items: center; gap: 8px; font: 500 13px var(--ui); border: 1px solid var(--line-2); color: var(--text-2); background: rgba(19,22,25,.75); transition: color 140ms var(--ease), border-color 140ms var(--ease), background-color 140ms var(--ease); }
+.chip[aria-pressed="true"] { color: var(--text); border-color: var(--steel); background: rgba(176,181,183,.10); }
+@media (hover: hover) { .chip:hover { color: var(--text); } }
+
+.rail { position: absolute; z-index: 4; left: 40px; right: 40px; bottom: 26px; display: flex; gap: 18px; align-items: flex-end; }
+.axle { display: grid; gap: 6px; }
+.axle > span { font: 500 11.5px var(--ui); color: var(--text-3); }
+.axle > div { display: flex; gap: 4px; }
+.tb { width: 74px; padding: 7px 8px 8px; text-align: left; border: 1px solid var(--line); background: rgba(19,22,25,.78); transition: border-color 140ms var(--ease), background-color 140ms var(--ease); }
+.tb b { display: block; font: 700 15px/1 var(--display); font-stretch: 125%; font-variant-numeric: tabular-nums; }
+.tb small { display: block; margin-top: 4px; font: 500 10.5px/1.2 var(--ui); color: var(--text-3); }
+.tb i { display: block; height: 3px; margin-top: 7px; }
+.tb[aria-pressed="true"] { border-color: var(--steel); background: rgba(176,181,183,.12); }
+.tb.hot { border-color: var(--line-2); }
+.rail .sp { flex: 1; }
+.health { display: flex; padding-bottom: 2px; }
+.health div { padding: 0 20px; border-left: 1px solid var(--line); }
+.health .fig { font-size: 26px; }
+.health span { display: block; margin-top: 5px; font-size: 12px; color: var(--text-2); }
+
+.leaders { position: absolute; z-index: 2; inset: 0; pointer-events: none; width: 100%; height: 100%; transition: opacity 160ms var(--ease); }
+.leaders path { fill: none; stroke: rgba(176,181,183,.6); stroke-width: 1; stroke-dasharray: 3 4; }
+.leaders .node { fill: var(--ground); stroke: var(--text); stroke-width: 1.2; }
+.leaders .hot { stroke: var(--plan); } .leaders .hot-clear { stroke: var(--clear); } .leaders .hot-act { stroke: var(--act); }
+.hint { position: absolute; z-index: 4; left: 50%; transform: translateX(-50%); top: 140px; font-size: 12.5px; color: var(--text-3); }
+.mock { position: absolute; z-index: 5; right: 40px; bottom: 132px; font: 500 11.5px var(--ui); color: var(--text-3); }
+
+@media (max-width: 1180px) and (min-width: 768px) { .lead { width: 380px; } .rcol { width: 330px; } .health { display: none; } }
+@media (max-width: 767px) {
+  .app { overflow: visible; display: flex; flex-direction: column; }
+  .top { position: sticky; top: 0; height: 56px; padding: 0 14px; gap: 10px; }
+  .top img { height: 24px; } .top .pill:not(.keep) { display: none; } .top .prod { padding-left: 10px; font-size: 12px; } .top .prod b { font-size: 13px; }
+  .lead { position: relative; left: auto; top: auto; width: auto; padding: 18px 16px 0; order: 1; }
+  .lead h1 { font-size: 26px; } .veh { margin-top: 14px; padding-top: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; } .veh h2 { margin: 0; font-size: 15px; } .veh p { width: 100%; }
+  .stage { position: relative; inset: auto; height: 46vh; min-height: 300px; order: 2; }
+  .views { top: auto; position: relative; left: auto; transform: none; order: 3; padding: 0 16px; margin-top: -6px; }
+  .hint { display: none; }
+  .rcol { display: contents; }
+  .tyre { position: relative; margin: 12px 16px 0; order: 4; }
+  .rail { position: relative; left: auto; right: auto; bottom: auto; order: 5; margin: 12px 0 0; padding: 0 16px 4px; overflow-x: auto; scrollbar-width: none; }
+  .rail .sp, .health { display: none; }
+  .money { position: relative; margin: 14px 16px 28px; order: 6; }
+  .fallback { position: absolute; left: 6%; top: 18%; width: 88%; }
+}
+@media (prefers-reduced-motion: reduce) { .tyre, .btn, .chip, .tb { transition: none; } }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header class="top">
+    <img src="hts-logo-dark.png" alt="Highland Tyre Services">
+    <span class="prod"><b>CAIRN</b>Fleet Portal</span>
+    <span class="sp"></span>
+    <span class="pill keep"><i></i>Sample data</span>
+    <span class="pill sel">Ardvane Haulage Ltd</span>
+    <span class="pill">Mon 14 Dec 09:42</span>
+  </header>
+
+  <section class="lead" aria-label="Client and vehicle">
+    <h1>Ardvane Haulage</h1>
+    <p class="sub">Haulier, Invergordon · HTS client since 19 Oct 2026 · 17 vehicles</p>
+    <div class="veh"><span class="reg">SY73 ABT</span><h2>HGV tractor unit 6x2</h2><p>MAN TGX 26.470 · fleet no. U01 · 8 tyres · next HTS visit 15 Dec</p><p class="mockn">Mock-up for review, figures from the sample data</p></div>
+  </section>
+
+  <div class="stage" id="stage" aria-label="3D view of SY73 ABT. Choose a tyre from the list below the view." role="img"></div>
+  <svg class="leaders" id="leaders" aria-hidden="true"></svg>
+
+  <div class="views" role="group" aria-label="View">
+    <button class="chip" data-view="nearside" aria-pressed="true">Nearside</button>
+    <button class="chip" data-view="offside" aria-pressed="false">Offside</button>
+    <button class="chip" data-view="above" aria-pressed="false">From above</button>
+  </div>
+  <p class="hint" id="hint">Drag to turn · tap a tyre</p>
+
+  <div class="rcol">
+  <section class="card tyre" id="tyreCard" aria-live="polite" aria-label="Selected tyre"><div class="in" id="tyreIn"></div></section>
+
+  <div class="card money"><div class="in">
+    <span class="lab"><b>Cost of doing nothing</b>, next 30 days, whole fleet</span>
+    <div class="fig">£8,970</div>
+    <p class="note">8 tyres on 7 vehicles could fail on the road. Changed on a planned HTS visit instead: <b>£3,460</b>.</p>
+    <div class="acts"><button class="btn primary">Approve 8 tyre changes</button><button class="btn ghost">See the figures</button></div>
+  </div></div>
+  </div>
+
+  <nav class="rail" aria-label="Tyres on SY73 ABT">
+    <div id="axles" style="display:flex;gap:18px"></div>
+    <span class="sp"></span>
+    <div class="health" aria-label="Fleet health">
+      <div><span class="fig" style="color:var(--text-2)">0</span><span>act now</span></div>
+      <div><span class="fig" style="color:var(--plan)">6</span><span>to plan</span></div>
+      <div><span class="fig" style="color:var(--clear)">11</span><span>all clear</span></div>
+    </div>
+  </nav>
+  
+</div>
+
+<script src="vehicle-art.js"></script>
+<script>
+/* SY73 ABT, Ardvane Haulage: every figure below is the demo's own sample data (forecast as of 14 Dec 2026) */
+var DAY0 = 20801;
+var TYRES = [
+  { id: '1NS', label: 'Axle 1 nearside', role: 'steer', size: '315/80 R22.5', model: 'Michelin X Multi Z2', mm: 2.9, newMm: 16, p: [0, 0, 0], legal: 97, psi: 122, target: 125, dot: '4823', t3: [4.2, 4.0, 4.3], x: 1.9, z: 1.02, slot: 'single' },
+  { id: '1OS', label: 'Axle 1 offside', role: 'steer', size: '315/80 R22.5', model: 'Michelin X Multi Z2', mm: 12.2, newMm: 16, p: [416, 462, 520], legal: 562, psi: 118, target: 125, dot: '2625', t3: [13.3, 13.5, 13.5], x: 1.9, z: -1.02, slot: 'single' },
+  { id: '2NSO', label: 'Axle 2 nearside outer', role: 'drive', size: '315/80 R22.5', model: 'Michelin X Multi D2', mm: 8.7, newMm: 20, p: [191, 210, 235], legal: 284, psi: 110, target: 110, dot: '0224', t3: [10.1, 10.2, 10.3], x: -1.72, z: 1.085, slot: 'outer' },
+  { id: '2NSI', label: 'Axle 2 nearside inner', role: 'drive', size: '315/80 R22.5', model: 'Michelin X Multi D2', mm: 7.5, newMm: 20, p: [150, 166, 185], legal: 240, psi: 104, target: 110, dot: '3824', t3: [9.1, 9.0, 8.9], x: -1.72, z: 0.745, slot: 'inner' },
+  { id: '2OSI', label: 'Axle 2 offside inner', role: 'drive', size: '315/80 R22.5', model: 'Bridgestone Duravis R-Drive 002', mm: 9.0, newMm: 20, p: [201, 221, 247], legal: 296, psi: 108, target: 110, dot: '0624', t3: [10.5, 10.4, 10.5], x: -1.72, z: -0.745, slot: 'inner' },
+  { id: '2OSO', label: 'Axle 2 offside outer', role: 'drive', size: '315/80 R22.5', model: 'Michelin X Multi D2', mm: 10.6, newMm: 20, p: [254, 281, 313], legal: 355, psi: 112, target: 110, dot: '2425', t3: [12.1, 12.1, 12.0], x: -1.72, z: -1.085, slot: 'outer' },
+  { id: '3NS', label: 'Axle 3 nearside', role: 'lift', size: '385/55 R22.5', model: 'Michelin X Multi T2', mm: 7.2, newMm: 14, p: [300, 341, 395], legal: 505, psi: 114, target: 120, dot: '2423', t3: [8.1, 7.8, 7.8], x: -3.06, z: 1.0, slot: 'single', width: 0.385 },
+  { id: '3OS', label: 'Axle 3 offside', role: 'lift', size: '385/55 R22.5', model: 'Michelin X Multi T2', mm: 6.7, newMm: 14, p: [264, 300, 348], legal: 464, psi: 114, target: 120, dot: '0525', t3: [7.3, 7.3, 7.3], x: -3.06, z: -1.0, slot: 'single', width: 0.385 }
+];
+var LAST = 'Last checked 22 Oct 2026 by HTS';
+TYRES.forEach(function (t) { t.level = t.p[1] < 30 ? 'plan' : 'clear'; });
+function months(d) { if (d < 1) return 'now'; if (d < 70) return 'about ' + Math.round(d / 7) + ' weeks'; var m = Math.round(d / 30.4); return 'about ' + m + ' month' + (m === 1 ? '' : 's'); }
+function ageY(dot) { var w = +dot.slice(0, 2), y = 2000 + +dot.slice(2); var made = Date.UTC(y, 0, 1) + (w - 1) * 7 * 864e5; return ((DAY0 * 864e5 - made) / (365.25 * 864e5)); }
+var ICON = { plan: '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 1.5 11 10.5H1z"/><path d="M6 5v2.4"/><circle cx="6" cy="8.9" r=".5" fill="currentColor"/></svg>', clear: '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2.5 6.4l2.3 2.3 4.7-5"/></svg>' };
+var SEL = '1NS';
+function card(t) {
+  var lowP = (t.target - t.psi) / t.target;
+  var status = t.level === 'plan' ? '<span class="st plan">' + ICON.plan + 'Replace on the next visit</span>' : '<span class="st clear">' + ICON.clear + 'All clear</span>';
+  var when = t.level === 'plan'
+    ? 'At HTS\'s 3 mm replacement point. About <b>' + Math.round(t.legal / 7) + ' weeks</b> to the 1 mm legal limit, based on 1 reading and similar tyres.'
+    : 'Reaches HTS\'s 3 mm point in <b>' + months(t.p[1]) + '</b>, likely between ' + months(t.p[0]).replace('about ', '') + ' and ' + months(t.p[2]).replace('about ', '') + '. Based on 1 reading and similar tyres.';
+  var span = 540, l = Math.min(100, t.p[0] / span * 100), r = Math.min(100, t.p[2] / span * 100), mid = Math.min(100, t.p[1] / span * 100);
+  return '<span class="lab"><b>' + t.label + '</b> · ' + t.role + ' · ' + t.model + '</span>' +
+    '<div class="row"><div><div class="fig">' + t.mm.toFixed(1) + '<small>mm</small></div><span class="lab" style="display:block;margin-top:6px">estimated today</span></div>' +
+      '<div class="t3"><span class="lab">Measured 22 Oct</span><div class="t3v">' + t.t3.map(function (v, i) { return '<span><b>' + v.toFixed(1) + '</b><small>' + ['inner', 'centre', 'outer'][i] + '</small></span>'; }).join('') + '</div></div></div>' +
+    '<p class="note" style="margin-top:12px">' + status + '</p>' +
+    '<p class="note">' + when + '</p>' +
+    (t.level === 'plan' ? '' : '<div class="range" aria-hidden="true"><div class="track"></div><div class="band" style="left:' + l + '%;width:' + Math.max(1, r - l) + '%"></div><div class="dot" style="left:' + mid + '%"></div></div><div class="range-l" aria-hidden="true"><span>Today</span><span>6 months</span><span>12 months</span><span>18 months</span></div>') +
+    '<dl><div><dt>Pressure</dt><dd>' + t.psi + ' psi</dd></div><div><dt>Target</dt><dd>' + t.target + (lowP >= 0.05 ? ' · ' + Math.round(lowP * 100) + '% low' : '') + '</dd></div><div><dt>Tyre age</dt><dd>' + ageY(t.dot).toFixed(1) + ' yrs</dd></div></dl>' +
+    '<p class="note" style="margin-top:10px;font-size:12px">' + t.size + ' · DOT ' + t.dot + ' · last checked by HTS on 22 Oct 2026</p>';
+}
+function rail() {
+  var groups = [['Axle 1 · steer', ['1NS', '1OS']], ['Axle 2 · drive, twin', ['2NSO', '2NSI', '2OSI', '2OSO']], ['Axle 3 · lift', ['3NS', '3OS']]];
+  document.getElementById('axles').innerHTML = groups.map(function (g) {
+    return '<div class="axle"><span>' + g[0] + '</span><div>' + g[1].map(function (id) {
+      var t = TYRES.filter(function (x) { return x.id === id; })[0];
+      return '<button class="tb" data-tyre="' + id + '" aria-pressed="' + (id === SEL) + '" aria-label="' + t.label + ', ' + t.mm.toFixed(1) + ' millimetres, ' + (t.level === 'plan' ? 'replace on the next visit' : 'all clear') + '"><b>' + t.mm.toFixed(1) + '</b><small>' + id.replace(/^\d/, '').replace('NS', 'Near').replace('OS', 'Off').replace(/O$/, ' out').replace(/I$/, ' in') + '</small><i style="background:var(--' + t.level + ')"></i></button>';
+    }).join('') + '</div></div>';
+  }).join('');
+}
+</script>
+<script type="module">
+import { mountLorry, webglOK } from './lorry3d.min.js';
+var stage = document.getElementById('stage'), lead = document.getElementById('leaders'), cardEl = document.getElementById('tyreCard'), inEl = document.getElementById('tyreIn');
+var LAST3D = null, api = null;
+function byId(id) { return TYRES.filter(function (t) { return t.id === id; })[0]; }
+function show(id, fromScene) {
+  if (id === SEL && inEl.innerHTML) return;
+  SEL = id; var t = byId(id);
+  var paint = function () { inEl.innerHTML = card(t); cardEl.classList.remove('swap'); drawLeader(); };
+  if (inEl.innerHTML && !matchMedia('(prefers-reduced-motion: reduce)').matches) { cardEl.classList.add('swap'); setTimeout(paint, 120); } else paint();
+  document.querySelectorAll('[data-tyre]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-tyre') === id)); });
+  if (api) api.select(id);
+}
+function drawLeader() {
+  var t = byId(SEL), p = LAST3D && LAST3D[SEL];
+  var appR = document.getElementById('app').getBoundingClientRect(), sr = stage.getBoundingClientRect(), cr = cardEl.getBoundingClientRect();
+  lead.setAttribute('viewBox', '0 0 ' + appR.width + ' ' + Math.max(appR.height, document.getElementById('app').scrollHeight));
+  if (!p) { lead.innerHTML = ''; return; }
+  var tx = sr.left - appR.left + p.x, ty = sr.top - appR.top + p.topY - 8, cls = t.level === 'plan' ? 'hot' : 'hot-clear';
+  lead.style.opacity = p.facing ? 1 : 0.35;
+  var phone = innerWidth < 768, o = '';
+  if (phone) {
+    var sy = cr.top - appR.top, sx = Math.max(cr.left - appR.left + 30, Math.min(cr.right - appR.left - 30, tx));
+    o = '<path class="' + cls + '" d="M' + sx + ' ' + sy + 'V' + (ty + 4 + (sy - ty) * 0.35) + 'L' + tx + ' ' + (p.y - appR.top + sr.top - appR.top < 0 ? ty : sr.top - appR.top + p.y) + '"/>';
+    o = '<path class="' + cls + '" d="M' + sx + ' ' + sy + 'L' + tx + ' ' + (sr.top - appR.top + p.y) + '"/><circle class="node ' + cls + '" cx="' + tx + '" cy="' + (sr.top - appR.top + p.y) + '" r="3.5"/>';
+  } else {
+    var sx2 = cr.left - appR.left, sy2 = cr.top - appR.top + 72, mx = sx2 - 46;
+    o = '<path class="' + cls + '" d="M' + sx2 + ' ' + sy2 + 'H' + mx + 'L' + tx + ' ' + ty + '"/>' +
+      '<rect class="node ' + cls + '" x="' + (mx - 4) + '" y="' + (sy2 - 4) + '" width="8" height="8" transform="rotate(45 ' + mx + ' ' + sy2 + ')"/>' +
+      '<circle class="node ' + cls + '" cx="' + tx + '" cy="' + ty + '" r="3.5"/>';
+  }
+  lead.innerHTML = o;
+}
+rail(); show(SEL);
+document.addEventListener('click', function (e) {
+  var b = e.target.closest('[data-tyre]'); if (b) { show(b.getAttribute('data-tyre')); var t = byId(SEL); if (api) api.view(t.z > 0 ? 'nearside' : 'offside'); }
+  var v = e.target.closest('[data-view]'); if (v) { document.querySelectorAll('[data-view]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === v)); }); if (api) api.view(v.getAttribute('data-view')); }
+});
+document.addEventListener('pointerover', function (e) { var b = e.target.closest && e.target.closest('[data-tyre]'); if (api) api.hover(b ? b.getAttribute('data-tyre') : null); });
+if (webglOK()) {
+  try {
+    api = mountLorry(stage, {
+      tyres: TYRES,
+      onSelect: function (id) { show(id, true); },
+      onFrame: function (pos) { LAST3D = pos; drawLeader(); }
+    });
+    api.select(SEL);
+  } catch (err) { api = null; }
+}
+if (!api) {
+  /* no 3D on this device: the same vehicle as a clean drawing, the tyre list still drives the card */
+  stage.innerHTML = '<div class="fallback">' + vehicleArt('unit', { axle: 1, level: 'amber' }, 640) + '</div>';
+  document.getElementById('hint').textContent = 'Choose a tyre from the list';
+}
+addEventListener('resize', drawLeader);
+addEventListener('scroll', drawLeader, { passive: true });
+</script>
+</body>
+</html>
