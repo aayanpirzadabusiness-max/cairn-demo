@@ -36,6 +36,15 @@ function inHours(dayN, hh) { return U.workday(dayN) && hh >= HOURS.open && hh < 
 function nextOpening(dayN, hh) { return U.workday(dayN) && hh < HOURS.open ? dayN : U.nextWorkday(dayN + 1); }
 function onCallFitter(dayN) { var f = D.staff.filter(function (s) { return /technician/i.test(s.role); }); return f[((dayN % f.length) + f.length) % f.length]; }
 function fitterName(id) { var s = D.staff.filter(function (x) { return x.id === id; })[0]; return s ? s.name : id; }
+/* printing (the buttons, or Ctrl+P): with a document open, the document prints and nothing else */
+function printPrep() {
+  var d = $('dialog[open] .rep, dialog[open] .prop-doc'); if (!d || $('#printRoot')) return;
+  /* a plain copy on the page itself: browsers print a pop-up badly over more than one sheet of paper */
+  var r = document.createElement('div'); r.id = 'printRoot'; r.innerHTML = d.outerHTML; $all('[id]', r).forEach(function (n) { n.removeAttribute('id'); }); document.body.appendChild(r); document.body.classList.add('printing-doc');
+}
+function printDone() { document.body.classList.remove('printing-doc'); var r = $('#printRoot'); if (r) r.remove(); }
+addEventListener('beforeprint', printPrep); addEventListener('afterprint', printDone);
+function printDoc() { printPrep(); try { window.print(); } catch {} setTimeout(printDone, 500); }
 function sheet(title, sub, body, cls) {
   var dlg = $('#sheetDialog');
   if (!dlg) { dlg = document.createElement('dialog'); dlg.id = 'sheetDialog'; document.body.appendChild(dlg); dlg.addEventListener('click', function (e) { if (e.target === dlg || e.target.closest('[data-close]')) dlg.close(); }); dlg.addEventListener('close', function () { if (dlg._opener) dlg._opener.focus(); }); }
@@ -231,7 +240,7 @@ function reportSheet(c, month) {
   var recycled = fits.filter(function (f) { return D.tyreById[f.tyreId].replaces; }).length;
   var tiles = [['Vehicles covered', assets.length], ['Inspections', insp.length], ['Tyres checked', tyresChecked], ['Defects recorded', defects], ['Wheels fitted', fits.length], ['Re-torque checks recorded', fits.filter(function (f) { return f.retorque; }).length + ' of ' + fits.length], ['Steer tyres over 10 years', steerOld], ['Old tyres sent for recycling', recycled]];
   var body = '<article class="rep" id="repDoc">' +
-    '<header class="rep-head"><div class="rep-brand"><span class="rep-mark" aria-hidden="true"></span><span><b>Highland Tyre Services</b><small>Unit 2b Inverbreakie Industrial Estate, Invergordon</small></span></div><div class="rep-title"><b>Monthly tyre compliance report</b><small>' + esc(c.name) + ' · ' + mLabel + '</small></div></header>' +
+    '<header class="rep-head"><div class="rep-brand"><span><i class="doc-logo" aria-hidden="true"></i><b>Highland Tyre Services</b><small>Unit 2b Inverbreakie Industrial Estate, Invergordon</small></span></div><div class="rep-title"><b>Monthly tyre compliance report</b><small>' + esc(c.name) + ' · ' + mLabel + '</small></div></header>' +
     '<p class="rep-lede">Tread, pressure, tyre age, wheel torque and defects for every ' + esc(c.name) + ' vehicle inspected by HTS in ' + mLabel + '. Records are kept for at least 15 months, are time-stamped and each one is linked to the one before it, so any later change shows. Aligned with DVSA guidance on tyre checks in the Guide to Maintaining Roadworthiness.</p>' +
     '<div class="rep-tiles">' + tiles.map(function (x) { return '<div><span>' + x[1] + '</span><small>' + x[0] + '</small></div>'; }).join('') + '</div>' +
     '<table class="rep-table stack"><thead><tr><th>Date</th><th>Vehicle</th><th>Record</th><th>By</th><th>Result</th></tr></thead><tbody>' +
@@ -244,9 +253,10 @@ function reportSheet(c, month) {
     '<footer class="rep-foot">' + qrSvg(code, 112) + '<div><b>Record fingerprint</b><code>' + fpShort(R.fingerprint) + '</code><small>Issued ' + dLong(issued) + ' for ' + R.recs.length + ' records. Scan the code, or press Verify, to check that no record has been changed since this report was issued.</small></div></footer>' +
     '<p class="rep-sample">Made-up sample data for the CAIRN demo.</p>' +
   '</article>' +
-  '<div class="rep-actions"><button class="btn primary" id="repVerify">Verify this report</button><button class="btn" id="repCopy">Copy summary</button></div>' +
+  '<div class="rep-actions"><button class="btn primary" id="repVerify">Verify this report</button><button class="btn" id="repPrint">Print or save as PDF</button><button class="btn" id="repCopy">Copy summary</button></div>' +
   '<section class="verify" id="verifyBox" hidden></section>';
   var dlg = sheet('Compliance report', esc(c.name) + ' · ' + mLabel, body, 'is-sheet wide');
+  $('#repPrint', dlg).addEventListener('click', printDoc);
   $('#repCopy', dlg).addEventListener('click', function () {
     var txt = 'HTS monthly tyre compliance report, ' + c.name + ', ' + mLabel + '\n' + tiles.map(function (x) { return x[0] + ': ' + x[1]; }).join('\n') + '\nRecord fingerprint: ' + fpShort(R.fingerprint);
     try { navigator.clipboard.writeText(txt).then(function () { $('#repCopy', dlg).textContent = 'Copied'; }, function () { $('#repCopy', dlg).textContent = 'Copy not allowed here'; }); } catch { $('#repCopy', dlg).textContent = 'Copy not allowed here'; }

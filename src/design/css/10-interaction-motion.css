@@ -410,7 +410,7 @@ p, li, dd, .kpi-s, .rs-l { text-wrap: pretty; }
 
 /* ---------- Scroll motion (DESIGN.md §22) ---------- */
 .topbar { transition: box-shadow 200ms var(--ease-out), background-color 200ms var(--ease-out); }
-.topbar.is-scrolled { background: color-mix(in oklab, var(--bg) 93%, transparent); box-shadow: 0 10px 24px -20px rgba(0,0,0,.55); }
+.topbar.is-scrolled { background: var(--bg); box-shadow: 0 10px 24px -20px rgba(0,0,0,.55); }
 @media (prefers-reduced-motion: no-preference) {
   .sr { opacity: 0; transform: translateY(22px) scale(.985); }
   .sr-r { opacity: 0; transform: translateY(10px); }
@@ -432,3 +432,10 @@ p, li, dd, .kpi-s, .rs-l { text-wrap: pretty; }
   }
 }
 
+
+/* fingers: the tappable figures and text links keep their look but answer to a touch around them */
+@media (pointer: coarse) {
+  .why, .btn-link { position: relative; }
+  .why::after, .btn-link::after { content: ""; position: absolute; inset: -11px -8px; }
+  details > summary { padding-block: 12px; }
+}

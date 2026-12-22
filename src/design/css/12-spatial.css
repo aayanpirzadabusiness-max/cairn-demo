@@ -518,7 +518,7 @@
 /* the answer: one sentence, its figure oversized */
 .sv-scene .sv-lead { grid-area: lead; align-self: center; }
 .sv-scene .lead-h { max-width: none; font-size: clamp(20px, 1.7vw, 26px); font-weight: 700; line-height: 1.2; text-wrap: pretty; }
-.sv-scene .lead-n { display: block; margin: 12px 0 10px; font-size: clamp(60px, 6.6vw, 112px); font-weight: 800; letter-spacing: -.045em; line-height: .84; }
+.sv-scene .lead-n { display: block; margin: 12px 0 10px; font-size: calc(clamp(60px, 6.6vw, 112px) * var(--fit, 1)); font-weight: 800; letter-spacing: -.045em; line-height: .84; }
 .sv-scene .lead-n .why { letter-spacing: inherit; }
 .sv-scene .statline { display: grid; gap: 0; margin-top: 20px; max-width: 460px; font-size: var(--fs-13); color: var(--lab); }
 .sv-scene .statline span { padding: 7px 0; border-top: 1px solid rgba(200,207,211,.14); }
@@ -568,7 +568,7 @@
   .sv-scene .st-tag { grid-column: 1 / -1; justify-self: start; min-width: 200px; margin: 0; }
   .st-l { min-height: 2.6em; }
 }
-@media (max-width: 767px) { .sv-scene .chip { min-height: 44px; } .sv-scene .sv-from-n { display: none; } .st-n { font-size: 16px; } .sv-scene .lead-n { font-size: clamp(54px, 17vw, 84px); } }
+@media (max-width: 767px) { .sv-scene .chip { min-height: 44px; } .sv-scene .sv-from-n { display: none; } .st-n { font-size: 16px; } .sv-scene .lead-n { font-size: calc(clamp(54px, 17vw, 84px) * var(--fit, 1)); } }
 /* the report on the Overview's third step is a page with lines on it, not an empty box */
 .pv-rep .rm-page { display: grid; align-content: start; background: #F4F5F6; } .pv-rep .rm-band { background: #CD1627; }
 .pv-rep .rm-l { background: #B0B5B7; } .pv-rep .w1 { width: 72%; background: #404041; } .pv-rep .w2 { width: 90%; } .pv-rep .w3 { width: 60%; }
@@ -702,3 +702,7 @@
 /* the row of vehicles scrolls inside its own width; it never widens the page */
 .tb, .tb-body { grid-template-columns: minmax(0, 1fr); } .tb-body, .tb-body > *, .tb-now { min-width: 0; } .tb-vehs { max-width: 100%; } .tb #fmVoice { min-height: 48px; }
 @media (max-width: 640px) { .tb-tabs button { padding: 0 10px; white-space: nowrap; } }
+
+.st-tag .sc-fig.md { font-size: calc(23px * var(--fit, 1)); }
+.sv-scn b { overflow-wrap: anywhere; }
+@media (max-width: 767px) { #svMatrix, .pane-b:has(> .sv-rows) { overflow-x: auto; } }

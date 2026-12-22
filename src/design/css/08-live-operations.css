@@ -99,10 +99,11 @@
 .rc-stops { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 10px; font-size: var(--fs-13); color: var(--text-2); }
 .rc-stops li { display: inline-flex; align-items: center; gap: 6px; }
 .rc-stops li span { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--accent); color: var(--on-accent); font: 700 11px/1 var(--font-display); }
-.rc-nums { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; }
+/* each figure takes the room it needs, so a long drive time never runs off the card */
+.rc-nums { display: grid; grid-template-columns: auto auto auto; justify-content: space-between; gap: 8px 12px; }
 .rc-nums > div { display: grid; gap: 2px; }
 .rc-nums > .rc-near { grid-column: span 2; align-content: center; }
-.rc-v { font-family: var(--font-num); font-weight: var(--num-weight); font-size: var(--fs-20); line-height: 1.05; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rc-v { font-family: var(--font-num); font-weight: var(--num-weight); font-size: 18px; line-height: 1.05; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .rc-l { font-size: 12px; color: var(--text-2); }
 .rc-note, .rc-done { font-size: var(--fs-13); color: var(--text-2); line-height: 1.45; }
 .rc-done { color: var(--accent); }

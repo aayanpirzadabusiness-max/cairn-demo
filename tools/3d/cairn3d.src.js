@@ -47,14 +47,25 @@ const VEH = {
 };
 
 const pool = [];
-/* build the engine ahead of time, while the page is quiet: the first 3D screen then opens at once */
-export function warm() {
-  if (pool.length || !webglOK()) return Promise.resolve();
-  const e = createEngine(); e.load({ type: 'unit', tyres: [{ id: 'w', axle: 1, side: 1, slot: 'single', size: '315/80 R22.5', level: 'red' }] }, false);
-  return e.compile().then(function () { e.park(); }, function () { e.park(); });
+/* build the engine ahead of time, a small step in each quiet moment the page offers (quiet(fn) runs fn then), so the first
+   3D screen opens at once and nobody feels the work. A screen that opens halfway through simply takes over the engine. */
+let warming = null;
+export function warm(quiet) {
+  const q = quiet || function (f) { f(); };
+  return new Promise(function (done) {
+    if (pool.length || warming || !webglOK()) { done(); return; }
+    let e; const step = function (list) { if (!list.length) { done(); return; } q(function () { if (e && warming !== e) { done(); return; } Promise.resolve(list[0]()).catch(function () {}).then(function () { step(list.slice(1)); }); }); };
+    step([
+      function () { e = warming = createEngine(); },
+      function () { e.light(); },
+      function () { e.load({ type: 'unit', tyres: [{ id: 'w', axle: 1, side: 1, slot: 'single', size: '315/80 R22.5', level: 'red' }] }, false); },
+      function () { return e.compile(); },
+      function () { if (warming === e) { warming = null; e.park(); } }
+    ]);
+  });
 }
 export function mount(host, opts) {
-  let e = pool.pop(); if (!e) e = createEngine();
+  let e = pool.pop(); if (!e && warming) { e = warming; warming = null; } if (!e) e = createEngine();
   return e.attach(host, opts);
 }
 
@@ -70,7 +81,7 @@ function createEngine() {
   const scene = new Scene();
   const camera = new PerspectiveCamera(30, 1, 0.1, 400);
   const pmrem = new PMREMGenerator(renderer);
-  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  function light() { if (!scene.environment) scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture; }
   scene.add(new HemisphereLight(0xd6dde1, 0x0b0d0f, 0.45));
   const key = new DirectionalLight(0xffffff, 1.5); key.position.set(6, 9, 7); scene.add(key);
   const rim = new DirectionalLight(0x9fb6c4, 1.1); rim.position.set(-8, 5, -6); scene.add(rim);
@@ -549,9 +560,9 @@ function createEngine() {
     if (lost || pool.length) { renderer.dispose(); pmrem.dispose(); if (!lost) renderer.forceContextLoss(); } else pool.push(engine);
   }
   const engine = {
-    load: load, compile: compile, park: park,
+    load: load, compile: compile, park: park, light: light,
     attach: function (h, o) {
-      host = h; opts = o || {}; alive = true; ready = false; el.style.cursor = 'grab'; host.appendChild(el);
+      light(); host = h; opts = o || {}; alive = true; ready = false; el.style.cursor = 'grab'; host.appendChild(el);
       ro = new ResizeObserver(size); ro.observe(host); size();
       const mine = {}; engine.owner = mine;
       const live = function () { return alive && engine.owner === mine; };

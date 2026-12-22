@@ -206,6 +206,8 @@ function route() {
   v.setAttribute('data-sec', sec.id);
   /* entrances play the first time a section opens this session: never on a re-render, a revisit or a keyboard jump */
   var fresh = !SEEN[sec.id] && !NAV_KEY; SEEN[sec.id] = true; NAV_KEY = false;
+  /* the very first screen is simply there: nothing fades in from blank while the page is still loading */
+  v.classList.toggle('first', !route.n); route.n = 1;
   v.classList.toggle('enter', fresh); clearTimeout(route.enterT); if (fresh) route.enterT = setTimeout(function () { v.classList.remove('enter'); }, 1600);
   VIEWS[sec.id](v, r.q);
   /* the presenter camera: each step moves in from the last, forward or back */

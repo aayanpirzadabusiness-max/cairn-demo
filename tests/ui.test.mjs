@@ -746,3 +746,127 @@ test('callout dispatch: the guide line ends on the stranded vehicle, whichever v
     assert.ok(drawn >= 1, 'the guide line is drawn');
   } finally { await browser.close(); srv.close(); }
 });
+
+test('clock: real Highland time on every screen; vans follow it while they are out, and are shown at 09:42 otherwise', async () => {
+  const { srv, url } = await startServer(); const browser = await chromium.launch();
+  const cases = [
+    ['2026-12-22T15:20', { day: 'Tue 22 Dec, workshop open', shown: '', call: '15:09', report: 'November 2026', vans: true }],
+    ['2026-12-22T19:24', { day: 'Tue 22 Dec, callout line only', shown: 'Vans out 09:42', call: '09:31', report: 'November 2026', vans: false }],
+    ['2026-12-25T10:00', { day: 'Fri 25 Dec, callout line only', shown: 'Vans out, Mon 09:42', call: '09:31', report: 'November 2026', vans: false }],
+    ['2027-01-04T10:30', { day: 'Mon 4 Jan, workshop open', shown: '', call: '10:19', report: 'December 2026', vans: true }]
+  ];
+  try {
+    for (const [now, want] of cases) {
+      const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, timezoneId: 'America/New_York' }); await prepareContext(ctx, { now });
+      const page = await ctx.newPage(), errors = []; page.on('pageerror', (e) => errors.push(e.message));
+      const at = now.slice(11);
+      await page.goto(url + '/#/pitch'); assert.equal(await page.textContent('#pnClock'), at, now + ' Overview clock');
+      await page.evaluate(() => { location.hash = '#/map'; }); await page.waitForSelector('#crClock');
+      assert.equal(await page.textContent('#crClock'), at, now + ' Live Operations clock'); assert.equal(await page.textContent('#crDay'), want.day);
+      const lab = (await page.textContent('.crs-k .crs-l')).trim(); assert.equal(lab, want.shown || 'Vans out', now);
+      assert.ok((await page.textContent('.cq-call')).includes(want.call), now + ' callout time');
+      await page.evaluate(() => { location.hash = '#/triage'; }); await page.waitForSelector('.dxc');
+      assert.equal(await page.inputValue('#trTime'), at, now + ' Callout Dispatch time');
+      assert.equal(await page.$$eval('.dxc', (x) => x.length), want.vans ? 3 : 1, now + ': three vans to choose from in working hours, the on-call technician outside them');
+      if (!want.vans) { await page.click('[data-qt="09:42"]'); await page.waitForTimeout(150); assert.equal(await page.$$eval('.dxc', (x) => x.length), 3, now + ': the working-hours button shows the vans'); }
+      await page.evaluate(() => { location.hash = '#/portal'; }); await page.waitForSelector('#ptReport');
+      assert.ok((await page.textContent('#ptReport')).includes(want.report), now + ' report month');
+      assert.deepEqual(errors, [], now); await ctx.close();
+    }
+    /* the real clock, ticking, with the laptop set to another time zone; a new day starts when someone comes back to the page */
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, timezoneId: 'America/New_York' }); await prepareContext(ctx, { now: null });
+    const page = await ctx.newPage(); await page.clock.setFixedTime(new Date('2027-06-15T22:50:00Z')); await page.goto(url + '/#/pitch');
+    assert.equal(await page.textContent('#pnClock'), '23:50', 'British Summer Time');
+    await page.clock.setFixedTime(new Date('2027-06-16T07:10:00Z')); await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await page.waitForTimeout(1500);
+    assert.match(await page.textContent('.pn-clock'), /^08:10Wed 16 Jun/); await ctx.close();
+  } finally { await browser.close(); srv.close(); }
+});
+
+test('top bar: the search box keeps to one line and nothing overlaps or is cut off, 320 to 1920 wide', async () => {
+  const { srv, url } = await startServer(); const browser = await chromium.launch();
+  try {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 800 }, reducedMotion: 'reduce' }); await prepareContext(ctx); const page = await ctx.newPage(); await page.goto(url + '/#/pitch');
+    for (const w of [320, 375, 430, 767, 768, 900, 1024, 1099, 1100, 1181, 1220, 1280, 1366, 1400, 1440, 1920]) {
+      await page.setViewportSize({ width: w, height: 800 });
+      for (const h of ['pitch', 'map', 'dashboard']) {
+        await page.evaluate((x) => { location.hash = '#/' + x; }, h); await page.waitForTimeout(120);
+        const bad = await page.evaluate(() => {
+          const T = document.querySelector('.topbar'), t = T.getBoundingClientRect(), out = [], sb = document.querySelector('.search-btn'), l = sb.querySelector('.lbl').getBoundingClientRect(), q = sb.getBoundingClientRect();
+          T.querySelectorAll('*').forEach((e) => { const r = e.getBoundingClientRect(); if (r.width && (r.right > innerWidth + 0.5 || r.top < t.top - 0.5 || r.bottom > t.bottom + 0.5)) out.push('outside the bar: ' + (e.id || e.className || e.tagName)); });
+          const s = [...T.children].filter((e) => !e.classList.contains('spacer') && e.getBoundingClientRect().width).map((e) => e.getBoundingClientRect()); for (let i = 1; i < s.length; i++) if (s[i].left < s[i - 1].right - 0.5) out.push('overlap at item ' + i);
+          if (l.width && (l.top < q.top || l.bottom > q.bottom || l.height > 26)) out.push('search text leaves its box');
+          const tt = document.querySelector('#topTitle'); if (tt.offsetWidth && (tt.scrollWidth > tt.clientWidth + 1 || tt.scrollHeight > tt.clientHeight + 2)) out.push('title cut: ' + tt.textContent);
+          return out;
+        });
+        assert.deepEqual(bad, [], w + 'px ' + h);
+      }
+    }
+  } finally { await browser.close(); srv.close(); }
+});
+
+test('speed: one 3D engine is reused across screens, and a dragged slider ends on the same figures as typing them', async () => {
+  const { srv, url } = await startServer(); const browser = await chromium.launch();
+  try {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } }); await prepareContext(ctx);
+    await ctx.addInitScript(() => { const g = HTMLCanvasElement.prototype.getContext, made = new Set(); window.__gl = made; HTMLCanvasElement.prototype.getContext = function (t, ...a) { const c = g.call(this, t, ...a); if (c && /webgl/.test(t) && this.getAttribute('aria-hidden') === null) made.add(this); return c; }; });
+    const page = await ctx.newPage(), errors = []; page.on('pageerror', (e) => errors.push(e.message)); await page.goto(url + '/#/portal'); await page.waitForSelector('#v3Stage.is-3d canvas', { timeout: 20000 });
+    await page.evaluate(() => { document.querySelector('#v3Stage canvas').dataset.first = '1'; });
+    await page.evaluate(() => { location.hash = '#/register'; }); await page.waitForSelector('#clStage.is-3d canvas', { timeout: 20000 });
+    assert.equal(await page.getAttribute('#clStage canvas', 'data-first'), '1', 'Clients shows the engine the Fleet Portal built');
+    await page.evaluate(() => { location.hash = '#/portal'; }); await page.waitForSelector('#v3Stage.is-3d canvas', { timeout: 20000 }); assert.equal(await page.getAttribute('#v3Stage canvas', 'data-first'), '1');
+    await page.evaluate(() => { location.hash = '#/savings'; }); await page.waitForSelector('#svMatrix .sv-mx');
+    const read = () => page.evaluate(() => ['svKpis', 'svMatrix', 'svStacks', 'svPlans', 'svMonth', 'svSpRate', 'svRows'].map((id) => document.getElementById(id).textContent));
+    await page.evaluate(async () => { const s = document.querySelector('#sr-UNIT') || document.querySelector('#view .rng'); for (let i = 0; i < 25; i++) { s.value = +s.min + (+s.max - +s.min) * i / 40; s.dispatchEvent(new Event('input', { bubbles: true })); await new Promise((k) => requestAnimationFrame(k)); } });
+    await page.waitForTimeout(500); const dragged = await read(); await page.reload(); await page.waitForSelector('#svMatrix .sv-mx'); assert.deepEqual(await read(), dragged, 'every part of the page caught up after the drag');
+    assert.deepEqual(errors, []);
+  } finally { await browser.close(); srv.close(); }
+});
+
+test('documents: the proposal, compliance report and audit report print as real pages with the HTS logo, and fit a phone', async () => {
+  const { srv, url } = await startServer(); const browser = await chromium.launch();
+  try {
+    for (const size of [{ width: 1280, height: 900 }, { width: 375, height: 812 }]) {
+      const ctx = await browser.newContext({ viewport: size, reducedMotion: 'reduce' }); await prepareContext(ctx); await ctx.addInitScript(() => { window.print = () => { window.__printed = [document.body.className, document.querySelector('#printRoot .doc-logo') ? 'logo' : 'no logo', document.querySelector('#printRoot').textContent.length]; }; });
+      const page = await ctx.newPage();
+      const open = { proposal: async () => { await page.goto(url + '/#/savings'); await page.click('#svProp'); return '#propPrint'; }, report: async () => { await page.goto(url + '/#/portal?report=1'); await page.waitForSelector('#repPrint'); return '#repPrint'; }, audit: async () => { await page.goto(url + '/#/check'); await page.click('#ckRun'); await page.click('#ckAudit'); return '#auPrint'; } };
+      for (const [name, go] of Object.entries(open)) {
+        await page.goto('about:blank'); const btn = await go(); await page.waitForTimeout(250);
+        const spill = await page.evaluate(() => { const d = document.querySelector('dialog[open] .rep, dialog[open] .prop-doc'), r = d.getBoundingClientRect(); return [...d.querySelectorAll('p,h1,b,small,td,th,span')].filter((e) => { const q = e.getBoundingClientRect(); return q.width && q.right > r.right + 1 && !e.closest('section, table'); }).length; });
+        assert.equal(spill, 0, `${size.width}px ${name}: text stays on its page`);
+        await page.click(btn); const p = await page.evaluate(() => window.__printed); assert.equal(p[0], 'printing-doc'); assert.equal(p[1], 'logo'); assert.ok(p[2] > 300, name + ' has its text');
+        await page.waitForTimeout(600); assert.equal(await page.$('#printRoot'), null, 'nothing is left behind after printing');
+        const pages = (await page.pdf({ format: 'A4' })).toString('latin1').match(/\/Type\s*\/Page\b/g).length; assert.ok(pages >= 1 && pages <= 3, `${name}: ${pages} pages`);
+      }
+      await ctx.close();
+    }
+  } finally { await browser.close(); srv.close(); }
+});
+
+test('worst case: a huge fleet, a very long name and junk registrations never make a page wider than the screen', async () => {
+  const { srv, url } = await startServer(); const browser = await chromium.launch();
+  try {
+    for (const width of [375, 1440]) {
+      const ctx = await browser.newContext({ viewport: { width, height: 812 }, reducedMotion: 'reduce' }); await prepareContext(ctx); const page = await ctx.newPage(), errors = []; page.on('pageerror', (e) => errors.push(e.message));
+      const wide = () => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      await page.goto(url + '/#/savings'); await page.fill('#svName', 'Donaudampfschifffahrtsgesellschaft'.repeat(4));
+      for (const k of ['HGV', 'TRL', 'LCV', 'AGRI', 'PLANT']) await page.fill('#sv-' + k, '500');
+      await page.click('#svSave'); assert.ok(await wide() <= 0, width + 'px Savings');
+      const spill = await page.evaluate(() => { const n = document.querySelector('.lead-n .why').getBoundingClientRect(); return n.right - innerWidth; }); assert.ok(spill <= 0, width + 'px headline figure');
+      await page.evaluate(() => { location.hash = '#/check'; }); await page.waitForSelector('#ckRegs'); await page.fill('#ckName', 'Donaudampfschifffahrtsgesellschaft'.repeat(4)); await page.fill('#ckRegs', Array.from({ length: 60 }, (_, i) => 'SY' + (10 + i) + ' ABC').join('\n') + '\n<b>x</b>\n!!!!'); await page.click('#ckRun'); await page.waitForTimeout(500);
+      assert.ok(await wide() <= 0, width + 'px Fleet Assessment'); assert.deepEqual(errors, []); await ctx.close();
+    }
+  } finally { await browser.close(); srv.close(); }
+});
+
+test('walkthrough: Next is always within reach, on a phone and a laptop, also while the compliance report is open', async () => {
+  const { srv, url } = await startServer(); const browser = await chromium.launch();
+  try {
+    for (const s of SIZES) {
+      const ctx = await browser.newContext({ ...s, reducedMotion: 'reduce' }); await prepareContext(ctx, { now: '2026-12-22T19:30' }); const page = await ctx.newPage(), errors = []; page.on('pageerror', (e) => errors.push(e.message));
+      await page.goto(url + '/#/pitch'); await page.click('#phTour'); const seen = [];
+      for (let i = 0; i < 8; i++) { await page.waitForTimeout(700); seen.push(await page.evaluate(() => document.querySelector('#view').dataset.sec + (document.querySelector('dialog[open]') ? '+report' : ''))); await page.click('#pbNext', { timeout: 4000 }); }
+      assert.deepEqual(seen, ['pitch', 'check', 'check', 'portal+report', 'map', 'triage', 'savings', 'portal'], s.name);
+      assert.equal(await page.$('#presBar'), null, 'the last step ends the walkthrough'); assert.deepEqual(errors, []); await ctx.close();
+    }
+  } finally { await browser.close(); srv.close(); }
+});

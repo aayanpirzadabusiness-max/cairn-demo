@@ -17,7 +17,7 @@
   /* --- Surfaces: graphite, then glass --- */
   --bg: #0B0D0F; --bg-2: #0F1214;
   --panel: #14181A; --panel-solid: #171B1E; --panel-raised: #1E2326;
-  --glass: rgba(17,20,23,.95);
+  --glass: rgba(17,20,23,.99);
   --hair: rgba(200,207,211,.1); --hair-strong: rgba(200,207,211,.24); --grid: rgba(200,207,211,.03);
   --edge: inset 0 1px 0 rgba(255,255,255,.07);
   --text: #F4F5F6; --text-2: #B0B5B7; --text-3: #959BA0;
@@ -127,7 +127,7 @@ button { font: inherit; color: inherit; }
 .side-foot { flex: none; padding: 14px 16px 18px; border-top: 1px solid var(--hair); display: grid; gap: 12px; }
 .side-foot .btn { width: 100%; }
 .side-foot p { font-size: 12px; color: var(--text-3); line-height: 1.45; }
-.topbar { position: fixed; z-index: 35; top: 0; right: 0; left: var(--side-w); height: var(--top-h); display: flex; align-items: center; gap: 10px; padding: 0 40px 0 32px; background: color-mix(in oklab, var(--bg) 97%, transparent); border-bottom: 1px solid var(--hair); }
+.topbar { position: fixed; z-index: 35; top: 0; right: 0; left: var(--side-w); height: var(--top-h); display: flex; align-items: center; gap: 10px; padding: 0 40px 0 32px; background: var(--bg); border-bottom: 1px solid var(--hair); }
 .crumb { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: var(--fs-14); color: var(--text-3); }
 .crumb b { color: var(--text); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .crumb .sep { opacity: .5; }
@@ -153,7 +153,7 @@ main { --pad-t: 28px; --pad-x: 40px; padding: calc(var(--top-h) + var(--pad-t)) 
 main.stage { padding: 0; }
 main.stage .view { animation: none; transform: none; max-width: none; }
 .view { max-width: 1320px; margin: 0 auto; }
-.view.enter { animation: view-in 200ms var(--ease-out) both; }
+.view.enter:not(.first) { animation: view-in 200ms var(--ease-out) both; }
 @keyframes view-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 .tabbar, .more-sheet, .sheet-backdrop { display: none; }
 /* Tablet: icon rail */
@@ -201,7 +201,7 @@ main.stage .view { animation: none; transform: none; max-width: none; }
   .svb-t { grid-column: 1 / -1; grid-row: 2; }
   .sv-hero, .sv-grid > * { min-width: 0; }
   main { --pad-t: 18px; --pad-x: 16px; padding: calc(var(--top-h) + var(--pad-t)) var(--pad-x) calc(var(--tab-h) + 32px + env(safe-area-inset-bottom, 0px)); }
-  .tabbar { display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; z-index: 45; left: 0; right: 0; bottom: 0; height: calc(var(--tab-h) + env(safe-area-inset-bottom, 0px)); padding-bottom: env(safe-area-inset-bottom, 0px); background: color-mix(in oklab, var(--bg-2) 98%, transparent); border-top: 1px solid var(--hair); }
+  .tabbar { display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; z-index: 45; left: 0; right: 0; bottom: 0; height: calc(var(--tab-h) + env(safe-area-inset-bottom, 0px)); padding-bottom: env(safe-area-inset-bottom, 0px); background: var(--bg-2); border-top: 1px solid var(--hair); }
   .tab { display: grid; place-items: center; align-content: center; gap: 4px; color: var(--text-3); text-decoration: none; font-size: 12px; font-weight: 560; border: 0; background: none; cursor: pointer; min-height: 48px; }
   .tab svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
   .tab[aria-current="page"], .tab[aria-expanded="true"] { color: var(--accent); }

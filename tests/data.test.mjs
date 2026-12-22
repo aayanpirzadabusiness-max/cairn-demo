@@ -77,3 +77,15 @@ test('only services HTS offers: no retreads, regrooving or casing trade; old tyr
   const page = html.replace(/<style[\s\S]*?<\/style>/g, '');
   assert.ok(!/retread|regroov/i.test(page), 'retread or regroove in the page');
 });
+
+test('the made-up records hold together on any day the demo is opened', () => {
+  for (const day of ['2026-12-22', '2026-12-26', '2027-01-01', '2027-02-28', '2027-06-14', '2027-12-06']) {
+    const D = loadCairn(day + 'T10:00').CAIRN.data, U = D.util;
+    assert.equal(D.meta.today, day); assert.equal(D.clients.length, 73);
+    D.visits.forEach((v) => assert.ok(v.date < day && v.date >= D.meta.opened, day + ': visit on ' + v.date));
+    D.callouts.forEach((c) => assert.ok(c.date < day, day + ': callout on ' + c.date));
+    D.visits.forEach((v) => assert.ok(U.workday(U.day(v.date)), day + ': no planned visit on a day the workshop is shut (' + v.date + ')'));
+    D.tyres.forEach((t) => t.readings.forEach((r) => assert.ok(Math.min(...r.tread) >= 0, 'tread is never below zero')));
+  }
+  assert.equal(loadCairn('2026-11-02T10:00').CAIRN.data.meta.today, '2026-12-14', 'never earlier than the first day the demo has records for');
+});

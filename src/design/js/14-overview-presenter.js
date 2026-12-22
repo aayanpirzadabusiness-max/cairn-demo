@@ -42,9 +42,9 @@ VIEWS.pitch = function (el) {
     dashboard: '<span class="pw-top"><span class="pw-big">' + share + '%</span><span class="pw-cap">planned</span></span><span class="pw-bars">' + WK.map(function (w) { return '<span><i class="e" style="height:' + (w.e / wkMax * 100).toFixed(1) + '%"></i><i class="p" style="height:' + (w.p / wkMax * 100).toFixed(1) + '%"></i></span>'; }).join('') + '</span><span class="pw-leg"><span><i class="p"></i>Planned</span><span><i class="e"></i>Callouts</span></span>'
   };
   var jv = c1.assetIds.map(function (id) { return D.assetById[id]; }).sort(function (x, y) { return FC.asset(y.id).score - FC.asset(x.id).score; })[0];
-  var dots = D.assets.map(function (a) { var p = heroXY(a.lon, a.lat), lv = levelOf(a.id); return '<circle cx="' + p[0].toFixed(0) + '" cy="' + p[1].toFixed(0) + '" r="' + (lv === 'green' ? 4 : 6) + '" class="hd-' + lv + '"/>'; }).join('');
+  var dots = D.assets.map(function (a) { var p = heroXY(a.lon, a.lat), lv = levelOf(a.id); var at = '<circle cx="' + p[0].toFixed(0) + '" cy="' + p[1].toFixed(0) + '" r="'; return (lv === 'red' ? at + '15" class="hd-gl"/>' : '') + at + (lv === 'green' ? 4 : 6) + '" class="hd-' + lv + '"/>'; }).join('');
   /* today's van routes on the real roads once the road legs have loaded */
-  var heroRoutes = function () { return OPS.get().vans.map(function (v) { var line = OPS.path(v); if (!line) return ''; return '<polyline points="' + line.map(function (c) { var p = heroXY(c[0], c[1]); return p[0].toFixed(0) + ',' + p[1].toFixed(0); }).join(' ') + '"/>'; }).join(''); };
+  var heroRoutes = function () { return OPS.get().vans.map(function (v) { var line = OPS.path(v); if (!line) return ''; var pts = line.map(function (c) { var p = heroXY(c[0], c[1]); return p[0].toFixed(0) + ',' + p[1].toFixed(0); }).join(' '); return '<polyline class="gl" points="' + pts + '"/><polyline points="' + pts + '"/>'; }).join(''); };
   var routes = LEGS.ready ? heroRoutes() : '';
   var base = heroXY(D.base.lon, D.base.lat), pin = red[0], pp = pin ? heroXY(pin.lon, pin.lat) : null;
   el.innerHTML =
@@ -101,18 +101,23 @@ VIEWS.pitch = function (el) {
     ev.forEach(function (t) { addEventListener(t, stop, { capture: true, passive: true }); });
     setTimeout(function () { off(); stg.classList.remove('ph-fly'); }, 2800);
   })();
-  if (!LEGS.ready) LEGS.load().then(function () { var g = $('.hd-routes', el); if (g) g.innerHTML = heroRoutes(); }).catch(function () {});
+  /* the van routes are drawn on once the page has settled: their road data is large, and a phone hides them behind the text anyway */
+  if (!LEGS.ready && innerWidth >= 768) setTimeout(function () { if (el.isConnected) LEGS.load().then(function () { var g = $('.hd-routes', el); if (g) g.innerHTML = heroRoutes(); }).catch(function () {}); }, 2900);
   /* the two pulsing rings are their own small layers, so the drawing under them is painted once and never again */
   function placePulses() {
     var stg = $('.ph-stage', el), S = stg.getBoundingClientRect(), k = stg.offsetWidth / (S.width || 1);
     [['.hb-in', '.ph-pulse.base'], ['.hp-dot', '.ph-pulse.pin']].forEach(function (q) { var c = $(q[0], stg), i = $(q[1], stg); if (!i) return; if (!c || c.classList.contains('hd-off')) { i.hidden = true; return; } var r = c.getBoundingClientRect(); i.hidden = false; i.style.left = ((r.left + r.width / 2 - S.left) * k).toFixed(1) + 'px'; i.style.top = ((r.top + r.height / 2 - S.top) * k).toFixed(1) + 'px'; });
   }
   /* the map stays full; only dots that would sit behind the headline, text, buttons or figures are hidden */
+  var dotEls = null;
   function clearCopy() {
-    var boxes = $all('.ph-pre, .ph-h, .ph-sub, .ph-cta, .ph-figs, .ph-mix, .ph-now', el).map(function (n) { return n.getBoundingClientRect(); });
-    $all('.hd-dots circle, .ph-stage g[transform] circle', el).forEach(function (c) {
-      var r = c.getBoundingClientRect(), hit = boxes.some(function (b) { return r.right > b.left - 10 && r.left < b.right + 10 && r.bottom > b.top - 8 && r.top < b.bottom + 8; });
-      c.classList.toggle('hd-off', hit);
+    var boxes = $all('.ph-pre, .ph-h, .ph-sub, .ph-cta, .ph-figs, .ph-mix, .ph-now', el).map(function (n) { return n.getBoundingClientRect(); }), sv = $('.ph-stage svg', el); if (!sv) return;
+    /* where each dot lands is worked out from the drawing's own scale, not measured one by one: there are hundreds */
+    var S = sv.getBoundingClientRect(), k = Math.max(S.width / H.w, S.height / H.h), ox = S.left + (S.width - H.w * k) / 2, oy = S.top + (S.height - H.h * k) / 2;
+    if (!dotEls) dotEls = $all('.hd-dots circle, g[transform] circle', sv).map(function (c) { var g = c.parentNode.getAttribute('transform'), t = g ? g.match(/-?[\d.]+/g) : [c.getAttribute('cx'), c.getAttribute('cy')]; return { c: c, x: +t[0], y: +t[1], r: +c.getAttribute('r'), off: false }; });
+    dotEls.forEach(function (d) {
+      var x = ox + d.x * k, y = oy + d.y * k, r = d.r * k, hit = boxes.some(function (b) { return x + r > b.left - 10 && x - r < b.right + 10 && y + r > b.top - 8 && y - r < b.bottom + 8; });
+      if (hit !== d.off) { d.off = hit; d.c.classList.toggle('hd-off', hit); }
     });
   }
   /* two guide lines on the terrain: the vehicle caught at inspection to its card, the workshop to its own tag */
@@ -195,7 +200,8 @@ function presenter(i) {
   if (location.hash !== st.h) location.hash = st.h; else route();
   /* the tour sits in the top bar as a pill, with the talking point in a small popover under it */
   var bar = $('#presBar');
-  if (!bar) { bar = document.createElement('div'); bar.id = 'presBar'; bar.className = 'pres'; bar.setAttribute('role', 'region'); bar.setAttribute('aria-label', 'Guided tour'); var tb = $('.topbar'), sp = $('.topbar .spacer'); tb.insertBefore(bar, sp); }
+  if (!bar) { bar = document.createElement('div'); bar.id = 'presBar'; bar.className = 'pres'; bar.setAttribute('role', 'region'); bar.setAttribute('aria-label', 'Guided tour'); var tb = $('.topbar'), sp = $('.topbar .spacer'); tb.insertBefore(bar, sp); PRES.bar = bar; }
+  presPlace();
   var chev = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
   bar.innerHTML = '<button class="pres-pill" id="pbPill" aria-expanded="' + PRES.open + '" aria-controls="presPop"><span class="pres-dots" aria-hidden="true">' + PRES_STEPS.map(function (_, k) { return '<i' + (k === PRES.i ? ' class="on"' : k < PRES.i ? ' class="done"' : '') + '></i>'; }).join('') + '</span><span class="pres-n">' + (PRES.i + 1) + '/' + PRES_STEPS.length + '</span><b>' + esc(st.t) + '</b>' + chev + '</button>' +
     '<button class="iconbtn" id="pbPrev" aria-label="Previous step"' + (PRES.i ? '' : ' disabled') + '><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 6-6 6 6 6"/></svg></button>' +
@@ -212,11 +218,21 @@ function presenter(i) {
   clearTimeout(PRES.t); var gen = PRES.gen = (PRES.gen || 0) + 1, live = function () { return PRES.on && PRES.gen === gen; };
   if (st.act) PRES.t = setTimeout(function () { if (live()) st.act(live); }, REDUCED ? 30 : 450);
 }
-function endPresenter() { PRES.on = false; clearTimeout(PRES.t); var b = $('#presBar'); if (b) b.remove(); document.body.classList.remove('presenting'); }
+/* a document open over the page covers the top bar, so the walkthrough's controls come forward with it: Next is never out of reach */
+function presPlace() {
+  var bar = PRES.bar; if (!PRES.on || !bar) return;
+  var d = $('dialog[open]'), tb = $('.topbar');
+  if (d) { if (bar.parentNode !== d) d.appendChild(bar); bar.classList.add('over'); }
+  else { if (bar.parentNode !== tb) tb.insertBefore(bar, $('.topbar .spacer')); bar.classList.remove('over'); }
+}
+document.addEventListener('close', function () { setTimeout(presPlace, 0); }, true);
+document.addEventListener('click', function () { if (PRES.on) setTimeout(function () { if (PRES.bar && !PRES.bar.isConnected) presPlace(); }, 0); });
+new MutationObserver(function () { if (PRES.on) presPlace(); }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['open'] });
+function endPresenter() { PRES.on = false; clearTimeout(PRES.t); var b = $('#presBar'); if (b) b.remove(); PRES.bar = null; document.body.classList.remove('presenting'); }
 document.addEventListener('keydown', function (e) {
   if (!PRES.on || e.target.closest('input, textarea, select')) return;
   if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); presenter(PRES.i + 1); }
   if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); presenter(PRES.i - 1); }
-  if (e.key === 'Escape') endPresenter();
+  if (e.key === 'Escape' && !$('dialog[open]')) endPresenter();
 });
 

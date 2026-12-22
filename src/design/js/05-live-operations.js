@@ -16,6 +16,8 @@ function dueSoon() {
   out.overdue.sort(by); out.week.sort(by);
   return out;
 }
+/* on a laptop the map is kept between visits, so coming back to it is instant. Phones build it again: holding on to it costs them memory. */
+var MAPKEEP = { map: null, node: null };
 function crNow() { return CR.sim ? CR.sim.now : DEMO_NOW; }
 /* the clock face: the real time, or the simulated time while a day is being simulated */
 function faceNow() { return CR.sim ? CR.sim.now : CLOCK.min; }
@@ -127,8 +129,10 @@ VIEWS.map = function (el, q) {
   /* the queue folds away to a title bar, so the map is one tap from clear */
   $('#mlFold').addEventListener('click', function () { var open = this.getAttribute('aria-expanded') === 'true'; this.setAttribute('aria-expanded', String(!open)); this.textContent = open ? 'Show' : 'Hide'; $('.map-left', el).classList.toggle('is-folded', open); });
 
-  var map = null, alive = true, raf = 0, flat = null, mode = (store('cairn-map3d') || store('cairn-map3dauto')) === '2d' ? '2d' : '3d', curRun = -1, lvNow = null, corr = null, curSel = null, lookOff = 0, tmQ = 0;
-  LEAVE = function () { alive = false; cancelAnimationFrame(raf); stopSim(); window.CAIRN_MAP_RESTYLE = null; if (map) { try { map.remove(); } catch {} map = null; } if (flat) { try { flat.destroy(); } catch {} flat = null; } };
+  var map = null, alive = true, raf = 0, flat = null, mode = (store('cairn-map3d') || store('cairn-map3dauto')) === '2d' ? '2d' : '3d', curRun = -1, lvNow = null, corr = null, curSel = null, lookOff = 0, tmQ = 0, mapReady = false, offs = [];
+  LEAVE = function () { alive = false; cancelAnimationFrame(raf); stopSim(); window.CAIRN_MAP_RESTYLE = null;
+    if (map && mapReady && !small && !flat) { offs.forEach(function (f) { f(); }); offs = []; map.stop(); MAPKEEP.map = map; MAPKEEP.node = $('#map'); MAPKEEP.node.remove(); window.CAIRN_MAP = null; map = null; }
+    if (map) { try { map.remove(); } catch {} map = null; } if (flat) { try { flat.destroy(); } catch {} flat = null; } };
   var geo = mapGeo(); geo.cairns = cairnGeo();
   var right = $('#mapRight');
   var small = window.innerWidth < 768;
@@ -361,12 +365,12 @@ VIEWS.map = function (el, q) {
      and the answer is remembered so the next visit opens smoothly straight away. Pressing 3D always overrides it. */
   function guardFPS(again) {
     if (store('cairn-map3d') === '3d' || mode === '2d' || !map) return;
-    var times = [], last = 0, done = false;
+    var times = [], last = 0, done = false, M = map;
     function onRender() { var t = performance.now(); if (last) times.push(t - last); last = t; }
-    map.on('render', onRender);
+    M.on('render', onRender); offs.push(function () { M.off('render', onRender); });
     map.easeTo({ bearing: home.bearing + (again ? 0 : 6), duration: 1600 });
     setTimeout(function () {
-      if (!map || done) return; done = true; map.off('render', onRender);
+      if (map !== M || done) return; done = true; M.off('render', onRender);
       times.sort(function (x, y) { return x - y; });
       var med = times.length ? times[Math.floor(times.length / 2)] : 0;
       if (times.length >= 6 && med <= 26) return;
@@ -494,7 +498,42 @@ VIEWS.map = function (el, q) {
     box.querySelector('svg').innerHTML = lines;
   }
 
+  /* first visit: pictures, street packs and live layers. A kept map only needs today's data, the opening view and a clean slate. */
+  function ready(kept) {
+    if (!map) return;
+    if (!kept) { addImages(map, geo); addShields(map); useStreetPacks(map); }
+    else {
+      map.getSource('assets').setData(geo.assets); map.getSource('cairns').setData(geo.cairns); selPoint(null);
+      ['corridor-osm', 'corridor-osm-glow', 'corridor', 'corridor-glow'].forEach(function (id) { if (map.getLayer(id)) map.setFilter(id, ['==', ['get', 'ref'], '__none__']); });
+      if (mode === '2d') { try { map.setTerrain(null); } catch {} } map.getCanvas().style.cursor = '';
+      map.jumpTo({ center: home.center, zoom: home.zoom, pitch: home.pitch, bearing: home.bearing });
+    }
+    addLive(); mapReady = true;
+    var l = $('#mapLoading'); if (l) l.remove();
+    var at = $('.maplibregl-ctrl-attrib', el); if (at && small) at.classList.remove('maplibregl-compact-show');
+    if (mode === '3d') { tryTerrain(map); if (!kept) setTimeout(guardFPS, 400); } else if (!kept) note('');
+    tagsSoon();
+  }
+  function wire() {
+    var on = function (t, l, f) { if (f) { map.on(t, l, f); offs.push(function () { map.off(t, l, f); }); } else { map.on(t, l); offs.push(function () { map.off(t, l); }); } };
+    on('click', 'asset', function (e) { select(e.features[0].properties.id); });
+    on('click', 'vans', function (e) { selectVan(e.features[0].properties.id); });
+    on('render', tagsSoon);
+      /* the panels can change size after the map has settled: place the tags again when they do */
+      if (typeof ResizeObserver !== 'undefined') { var tagRO = new ResizeObserver(tagsSoon); $all('#crStrip, #mapStage .cr-legend, #mapStage .map-ctrls, #mapStage .map-left').forEach(function (e) { tagRO.observe(e); }); offs.push(function () { tagRO.disconnect(); }); }
+      $('#vanTags').addEventListener('click', function (e) { var b = e.target.closest('[data-vt]'); if (b) selectVan(b.getAttribute('data-vt')); });
+    on('click', 'cairns', function (e) {
+        var key = e.features[0].properties.key, d = D.districts.filter(function (x) { return x.key === key; })[0];
+        map.flyTo({ center: [d.lon, d.lat], zoom: 10, pitch: REDUCED || mode === '2d' ? 0 : 55, duration: REDUCED ? 0 : 1800 });
+      });
+      ['asset', 'cairns', 'vans'].forEach(function (lr) {
+      on('mouseenter', lr, function () { map.getCanvas().style.cursor = 'pointer'; });
+      on('mouseleave', lr, function () { map.getCanvas().style.cursor = ''; });
+      });
+      window.CAIRN_MAP_RESTYLE = function () { if (!map) return; map.setStyle(buildStyle(geo)); map.once('styledata', function () { addImages(map, geo); addShields(map); useStreetPacks(map); addLive(); if (curRun >= 0) showRun(curRun); else if (CR.layers.runs) showRunsAll(); if (mode === '3d') tryTerrain(map); }); };
+  }
   function start() {
+    if (MAPKEEP.map && !small) { var kept = MAPKEEP.map; $('#map').replaceWith(MAPKEEP.node); MAPKEEP.map = MAPKEEP.node = null; map = kept; map.resize(); window.CAIRN_MAP = map; wire(); ready(true); return; }
     if (!webglOK() || store('cairn-mapengine') === 'canvas') { renderFlat('3D needs graphics this device does not offer. Showing the flat map, with every road and vehicle.'); return; }
     loadMapLibre().then(function (ml) {
       if (!alive) return;
@@ -510,28 +549,10 @@ VIEWS.map = function (el, q) {
       } catch { renderFlat('3D could not start on this device. Showing the flat map.'); return; }
       window.CAIRN_MAP = map;
       map.on('styleimagemissing', function () {});
-      map.getCanvas().addEventListener('webglcontextlost', function () { renderFlat('The 3D map stopped on this device. Showing the flat map.'); });
-      map.on('load', function () {
-        addImages(map, geo); addShields(map); useStreetPacks(map); addLive();
-        var l = $('#mapLoading'); if (l) l.remove();
-        var at = $('.maplibregl-ctrl-attrib', el); if (at && small) at.classList.remove('maplibregl-compact-show');
-        if (mode === '3d') { tryTerrain(map); setTimeout(guardFPS, 400); } else note('');
-      });
-      map.on('click', 'asset', function (e) { select(e.features[0].properties.id); });
-      map.on('click', 'vans', function (e) { selectVan(e.features[0].properties.id); });
-      map.on('render', tagsSoon);
-      /* the panels can change size after the map has settled: place the tags again when they do */
-      if (typeof ResizeObserver !== 'undefined') { var tagRO = new ResizeObserver(tagsSoon); $all('#crStrip, #mapStage .cr-legend, #mapStage .map-ctrls, #mapStage .map-left').forEach(function (e) { tagRO.observe(e); }); }
-      $('#vanTags').addEventListener('click', function (e) { var b = e.target.closest('[data-vt]'); if (b) selectVan(b.getAttribute('data-vt')); });
-      map.on('click', 'cairns', function (e) {
-        var key = e.features[0].properties.key, d = D.districts.filter(function (x) { return x.key === key; })[0];
-        map.flyTo({ center: [d.lon, d.lat], zoom: 10, pitch: REDUCED || mode === '2d' ? 0 : 55, duration: REDUCED ? 0 : 1800 });
-      });
-      ['asset', 'cairns', 'vans'].forEach(function (lr) {
-        map.on('mouseenter', lr, function () { map.getCanvas().style.cursor = 'pointer'; });
-        map.on('mouseleave', lr, function () { map.getCanvas().style.cursor = ''; });
-      });
-      window.CAIRN_MAP_RESTYLE = function () { if (!map) return; map.setStyle(buildStyle(geo)); map.once('styledata', function () { addImages(map, geo); addShields(map); useStreetPacks(map); addLive(); if (curRun >= 0) showRun(curRun); else if (CR.layers.runs) showRunsAll(); if (mode === '3d') tryTerrain(map); }); };
+      var mine = map;
+      map.getCanvas().addEventListener('webglcontextlost', function () { if (MAPKEEP.map === mine) { MAPKEEP.map = MAPKEEP.node = null; try { mine.remove(); } catch {} } else renderFlat('The 3D map stopped on this device. Showing the flat map.'); });
+      map.on('load', function () { ready(false); });
+      wire();
     }).catch(function () { renderFlat('Offline: showing the flat map. The 3D map needs one visit with signal.'); });
   }
   setModeButtons(); start();

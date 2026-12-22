@@ -92,7 +92,7 @@ body.presenting .crumb { display: none; }
 @media (max-width: 1399px) { .topbar .search-btn { min-width: 0; } .search-btn .lbl-x { display: none; } }
 @media (max-width: 1099px) { .topbar .search-btn { width: 40px; padding: 0; justify-content: center; } .topbar .search-btn .lbl, .topbar .search-btn kbd { display: none; } }
 @media (max-width: 899px) { .topbar .assume-btn { width: 40px; padding: 0; justify-content: center; } .topbar .assume-btn span { display: none; } }
-@media (max-width: 767px) { .topbar .search-btn, .topbar .assume-btn { width: 44px; } }
+@media (max-width: 767px) { .topbar .search-btn, .topbar .assume-btn { width: 44px; box-shadow: none; } }
 @media (max-width: 767px) {
   .pres { position: static; } .pres-dots, .pres .iconbtn.full { display: none; } .pres-pill { max-width: 46vw; padding: 0 10px; gap: 8px; }
   .pres-pop { position: fixed; top: calc(var(--top-h) + 8px); left: 12px; right: 12px; width: auto; }
@@ -272,13 +272,17 @@ body.presenting .crumb { display: none; }
 .pd-best td { background: #F2F3F4; } .pd-best span { font-size: 12px; color: #40474C; font-weight: 600; }
 .pd-two { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; } .pd-two ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: 13px; }
 .pd-foot { display: flex; justify-content: space-between; gap: 16px; padding-top: 14px; border-top: 1px solid #D0D0D0; font-size: 11px; color: #5C5E5F; }
+#printRoot { display: none; }
 @media print {
-  body.printing-prop > *:not(#propDlg) { display: none !important; }
-  body.printing-prop { background: #fff !important; }
-  body.printing-prop #propDlg { position: static; width: auto; max-height: none; overflow: visible; border: 0; background: #fff; }
-  body.printing-prop #propDlg::backdrop { background: none; }
-  body.printing-prop .prop-bar { display: none; }
-  body.printing-prop .prop-doc { box-shadow: none; margin: 0; width: auto; max-width: none; padding: 0; }
+  /* only the open document prints: the proposal, the compliance report or the audit report */
+  html:has(body.printing-doc) { background: #fff !important; }
+  body.printing-doc { background: #fff !important; min-height: 0; }
+  body.printing-doc > *:not(#printRoot) { display: none !important; }
+  #printRoot { display: block; }
+  #printRoot .prop-doc, #printRoot .rep { box-shadow: none; margin: 0; width: auto; max-width: none; padding: 0; background: #fff; border: 0; } #printRoot .prop-doc { gap: 17px; }
+  #printRoot .rep-tiles div, #printRoot .pd-best td { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  #printRoot tr, #printRoot .rep-foot, #printRoot .rep-recs, #printRoot .rep-base { break-inside: avoid; }
+  #printRoot thead { display: table-header-group; }
   @page { size: A4; margin: 16mm; }
 }
 @media (max-width: 1300px) { .sv-sens { grid-template-columns: minmax(0,1fr); } }
@@ -287,7 +291,8 @@ body.presenting .crumb { display: none; }
   .sv-mx { table-layout: auto; font-size: var(--fs-13); } .sv-mx th, .sv-mx td { padding: 10px 8px; } .sv-tot td { font-size: var(--fs-17); }
   .sv-stack { grid-template-columns: minmax(0,1fr) 72px; } .sv-sl { grid-column: 1 / -1; } .sv-st { grid-column: 1; }
   .sv-rows th:nth-child(2), .sv-rows td:nth-child(2), .sv-rows th:nth-child(5), .sv-rows td:nth-child(5) { display: none; }
-  .prop-doc { padding: 24px 20px; } .pd-two { grid-template-columns: 1fr; } .pd-head { flex-direction: column; } .pd-meta { text-align: left; }
+  .prop-doc { padding: 24px 18px; grid-template-columns: minmax(0, 1fr); } .pd-two { grid-template-columns: minmax(0, 1fr); } .pd-head { flex-direction: column; } .pd-meta { text-align: left; } .pd-meta b { overflow-wrap: anywhere; }
+  .pd-t { font-size: 12px; } .pd-t th, .pd-t td { padding: 7px 4px; } .prop-doc section { overflow-x: auto; } .pd-t th:first-child, .pd-t td:first-child { padding-left: 0; } .pd-foot { flex-direction: column; }
 }
 /* Fleet Assessment workspace */
 .ck-grid { display: grid; grid-template-columns: minmax(300px, 360px) minmax(0, 1fr); gap: var(--s-4); align-items: start; }
@@ -377,3 +382,15 @@ body.ops .crumb { display: none; }
 @media (max-width: 767px) { .lg-dock { display: none; } }
 .pv-next.due { color: var(--risk-amber); font-weight: 600; }
 @media (max-width: 767px) { .sv-tot td, .sv-mx td .kpi-v { font-size: 15px; letter-spacing: -.03em; } }
+
+/* the HTS logo heads every document that leaves the page, on screen and in print */
+.doc-logo { display: block; width: 142px; height: 30px; margin-bottom: 8px; background: var(--hts-logo-on-light) left center / auto 100% no-repeat; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+.topbar .pres { flex-shrink: 1; }
+/* the walkthrough's controls while a document is open: a bar along the bottom of the screen */
+.pres.over { position: fixed; z-index: 60; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); translate: -50% 0; margin: 0; padding: 6px; max-width: calc(100vw - 24px); background: var(--panel-solid); color: var(--text); border: 1px solid var(--hair-strong); box-shadow: 0 14px 40px rgba(0,0,0,.35); }
+.pres.over .pres-pop { position: absolute; top: auto; bottom: calc(100% + 10px); left: 0; right: 0; width: auto; }
+.pres.over .iconbtn { width: 44px; height: 44px; }
+@media print { .pres { display: none !important; } }
+@media (min-width: 1000px) { .pres.over { left: 24px; bottom: 24px; translate: none; } .pres.over .pres-pop { right: auto; width: min(400px, 60vw); } }
+@media (max-width: 1360px) { .topbar .pres-dots { display: none; } }

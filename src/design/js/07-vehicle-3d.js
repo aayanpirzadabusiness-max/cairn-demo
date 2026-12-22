@@ -32,7 +32,10 @@ function v3Mount(m, stage, opts) {
   ['scroll', 'pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart'].forEach(function (t) { addEventListener(t, function () { last = performance.now(); }, { passive: true, capture: true }); });
   var idle = window.requestIdleCallback || function (f) { return setTimeout(f, 50); };
   function quiet(f) { idle(function () { if (performance.now() - last < 900 || document.hidden) setTimeout(function () { quiet(f); }, 700); else f(); }, { timeout: 4000 }); }
-  addEventListener('load', function () { setTimeout(function () { quiet(function () { v3Lib().then(function (m) { quiet(function () { if (m.warm) m.warm().catch(function () {}); }); }).catch(function () {}); }); }, 2200); });
+  /* it waits for the first tap, key or scroll: a page nobody is using has nothing to get ready for */
+  var begun = false, ev = ['pointerdown', 'keydown', 'wheel', 'touchstart', 'scroll'];
+  function begin() { if (begun) return; begun = true; ev.forEach(function (t) { removeEventListener(t, begin, true); }); quiet(function () { v3Lib().then(function (m) { if (m.warm) m.warm(quiet).catch(function () {}); }).catch(function () {}); }); }
+  ev.forEach(function (t) { addEventListener(t, begin, { passive: true, capture: true }); });
 })();
 function tyreSlot(t) { return t.pos.length > 3 ? (/I$/.test(t.pos) ? 'inner' : 'outer') : 'single'; }
 function tyreShort(t) { return (/NS/.test(t.pos) ? 'Near' : 'Off') + (t.pos.length > 3 ? (/I$/.test(t.pos) ? ' in' : ' out') : ''); }

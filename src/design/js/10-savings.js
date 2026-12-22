@@ -129,10 +129,12 @@ VIEWS.savings = function (el) {
     /* the line under the headline speaks for the plan that is chosen, against the plan it is compared with */
     var pct = vsP.total ? Math.round(Math.abs(sel.total - vsP.total) / vsP.total * 100) : 0, onPayg = sel.id === 'payg';
     /* the answer leads: one sentence from the plan comparison, the supporting figures in the line under it */
+    /* a figure of six digits or more is set a little smaller, so it always fits its column */
+    var fitN = function (v) { var len = fmtGBP(Math.abs(v)).length; return len > 7 ? ' style="--fit:' + (7 / len).toFixed(2) + '"' : ''; }, brief = function (v) { return v >= 1e6 ? '£' + (v / 1e6).toFixed(2) + 'm' : fmtGBP(v); };
     var dif = sel.total - vsP.total, savedBtn = whyBtn('sv-saved', fmtGBP(Math.abs(T.saved)));
-    var lead = sel.id === 'managed' ? (T.saved >= 0 ? 'A managed contract saves <span class="lead-n">' + savedBtn + '</span> a year' : 'A managed contract costs <span class="lead-n">' + savedBtn + '</span> more a year than pay as you go')
-      : sel.id === 'payg' ? (T.saved >= 0 ? 'Pay as you go costs <span class="lead-n">' + savedBtn + '</span> more a year than a managed contract' : 'Pay as you go is cheapest at these figures, by <span class="lead-n">' + savedBtn + '</span> a year')
-      : 'Full outsourcing ' + (dif <= 0 ? 'saves <span class="lead-n">' + fmtGBP(-dif) + '</span> a year on pay as you go' : 'costs <span class="lead-n">' + fmtGBP(dif) + '</span> more a year than pay as you go, with callouts included') + '<span class="sr-only"> (managed contract against pay as you go: ' + savedBtn + ')</span>';
+    var lead = sel.id === 'managed' ? (T.saved >= 0 ? 'A managed contract saves <span class="lead-n"' + fitN(T.saved) + '>' + savedBtn + '</span> a year' : 'A managed contract costs <span class="lead-n"' + fitN(T.saved) + '>' + savedBtn + '</span> more a year than pay as you go')
+      : sel.id === 'payg' ? (T.saved >= 0 ? 'Pay as you go costs <span class="lead-n"' + fitN(T.saved) + '>' + savedBtn + '</span> more a year than a managed contract' : 'Pay as you go is cheapest at these figures, by <span class="lead-n"' + fitN(T.saved) + '>' + savedBtn + '</span> a year')
+      : 'Full outsourcing ' + (dif <= 0 ? 'saves <span class="lead-n"' + fitN(dif) + '>' + fmtGBP(-dif) + '</span> a year on pay as you go' : 'costs <span class="lead-n"' + fitN(dif) + '>' + fmtGBP(dif) + '</span> more a year than pay as you go, with callouts included') + '<span class="sr-only"> (managed contract against pay as you go: ' + savedBtn + ')</span>';
     put('svKpis', T.veh ?
       '<h2 class="lead-h">' + lead + '</h2>' +
       '<p class="statline"><span>' + esc(sel.name.toLowerCase()) + ' <b>' + fmtGBP(sel.total) + '</b> a year, ' + fmtGBP(sel.total / 12 / Math.max(1, T.veh)) + ' a vehicle a month</span>' + (sel.id !== best.id ? '<span>lowest is ' + esc(best.name.toLowerCase()) + ' at <b>' + fmtGBP(best.total) + '</b></span>' : '') +
@@ -171,13 +173,13 @@ VIEWS.savings = function (el) {
     (function () {
       var other = sel.id === 'payg' ? plans[1] : payg, hi = sel.total >= other.total ? sel : other, lo = hi === sel ? other : sel, gap = hi.total - lo.total;
       var WORD = { payg: 'Waiting', managed: 'Planning', full: 'Planning, callouts included' };
-      if (shown('svStacks')) put('svStacks', !T.veh ? '' : '<div class="st-tag gx cut-sm" id="svGapTag"><span class="sc-lab">The gap, a year</span><b class="sc-fig md">' + fmtGBP(gap) + '</b><span class="sc-note">' + esc(lo.name) + ' under ' + esc(hi.name.toLowerCase()) + '</span></div>' +
+      if (shown('svStacks')) put('svStacks', !T.veh ? '' : '<div class="st-tag gx cut-sm" id="svGapTag"><span class="sc-lab">The gap, a year</span><b class="sc-fig md"' + fitN(gap) + '>' + fmtGBP(gap) + '</b><span class="sc-note">' + esc(lo.name) + ' under ' + esc(hi.name.toLowerCase()) + '</span></div>' +
         plans.map(function (p) {
           var b = B[p.id];
           return '<div class="st-col' + (p.id === sel.id ? ' is-on' : '') + '"><div class="st-barw"><div class="st-bar" style="height:' + (p.total / mx * 100).toFixed(2) + '%">' +
             SEG.map(function (sg, i) { return b[sg.k] > 0 ? '<i class="c' + (i + 1) + '" style="flex:' + Math.max(1, Math.round(b[sg.k])) + '" title="' + esc(sg.name + ': ' + fmtGBP(b[sg.k])) + '"></i>' : ''; }).join('') +
             (p === hi && gap > 0 ? '<b class="st-gap" id="svGap" style="bottom:' + (lo.total / hi.total * 100).toFixed(2) + '%;height:' + (gap / hi.total * 100).toFixed(2) + '%"></b>' : '') +
-            '</div></div><span class="st-n">' + fmtGBP(p.total) + '</span><span class="st-l">' + esc(p.name) + '</span><span class="st-w">' + WORD[p.id] + '</span></div>';
+            '</div></div><span class="st-n" title="' + fmtGBP(p.total) + '">' + brief(p.total) + '</span><span class="st-l">' + esc(p.name) + '</span><span class="st-w">' + WORD[p.id] + '</span></div>';
         }).join(''));
       if (innerWidth >= 1101) requestAnimationFrame(svTether);
     })();
@@ -318,14 +320,15 @@ VIEWS.savings = function (el) {
   if (svIO) ['svMatrix', 'svStacks', 'svPlans', 'svMonth', 'svSpRate', 'svSpPrev', 'svRows'].forEach(function (id) { var b = $('#' + id); if (b) svIO.observe(b); });
   var svWide = function () { var w = $('#svMonth').clientWidth; if (w !== monthW) { monthW = w; render(); } };
   addEventListener('resize', svWide);
-  function read() {
+  /* a typed figure or a button press shows at once; a slider or a dragged marker (moving) draws once a frame */
+  function read(moving) {
     var num = function (id, prev, lo, hi, round) { var f = $('#' + id); if (!f || f.value.trim() === '' || !isFinite(+f.value)) return prev; var v = Math.max(lo, Math.min(hi, +f.value)); return round ? Math.round(v) : v; };
     Object.keys(SAV.mix).forEach(function (k) { var f = $('#su-' + k); SAV.mix[k] = num('sv-' + k, SAV.mix[k], 0, 500, true); SAV.use[k] = num('su-' + k, SAV.use[k], 0, f ? +f.max : 200000, true); });
     SAV.rate = num('sv-rate', SAV.rate, 0, 5); SAV.prevent = num('sv-prev', SAV.prevent, 0, 100, true);
-    renderSoon();
+    if (moving) renderSoon(); else { cancelAnimationFrame(frameQ); frameQ = 0; clearTimeout(restQ); render(); }
   }
   el.addEventListener('input', function (e) {
-    if (e.target.matches('.rng[data-for]')) { $('#' + e.target.getAttribute('data-for')).value = e.target.value; read(); return; }
+    if (e.target.matches('.rng[data-for]')) { $('#' + e.target.getAttribute('data-for')).value = e.target.value; read(true); return; }
     if (e.target.matches('.sv .num-in')) read(); if (e.target.id === 'svName') { SAV.name = e.target.value.trim() || 'Sample fleet'; store('cairn-sav', JSON.stringify(SAV)); } });
   el.addEventListener('change', function (e) {
     var f = e.target; if (!f.matches || !f.matches('.sv .num-in')) return;
@@ -342,7 +345,7 @@ VIEWS.savings = function (el) {
     var r = $('.sp-hit', drag); if (!r) return;
     var svg = r.ownerSVGElement, box = svg.getBoundingClientRect(), x = (e.clientX - box.left) / box.width * svg.viewBox.baseVal.width;
     var p = JSON.parse(r.getAttribute('data-pts')).reduce(function (a, c) { return Math.abs(c[2] - x) < Math.abs(a[2] - x) ? c : a; }), inp = $('.num-in', drag);
-    if (+inp.value !== p[0]) { inp.value = p[0]; read(); }
+    if (+inp.value !== p[0]) { inp.value = p[0]; read(true); }
   }
   el.addEventListener('pointerdown', function (e) { var r = e.target.closest('.sv-lever .sp-hit'); if (!r) return; drag = r.closest('.sv-lever'); try { drag.setPointerCapture(e.pointerId); } catch {} dragTo(e); e.preventDefault(); });
   el.addEventListener('pointermove', function (e) { if (drag) dragTo(e); });
@@ -407,7 +410,7 @@ function proposal() {
   if (!dlg) { dlg = document.createElement('dialog'); dlg.id = 'propDlg'; dlg.className = 'prop-dlg'; dlg.setAttribute('aria-label', 'Client proposal'); document.body.appendChild(dlg); }
   dlg.innerHTML = '<div class="prop-bar"><b>Client proposal</b><span class="subtle">Print it, or choose Save as PDF in the print window.</span><button class="btn small primary" id="propPrint">Print or save as PDF</button><button class="btn small" id="propClose">Close</button></div>' +
     '<article class="prop-doc" id="propDoc">' +
-      '<header class="pd-head"><div class="pd-brand"><b>Highland Tyre Services</b><span>Unit 2b, Inverbreakie Industrial Estate, Invergordon IV18 0QR</span><span>Confidence in every journey</span></div><div class="pd-meta"><span>Tyre care proposal</span><b>' + esc(SAV.name) + '</b><span>' + today + '</span></div></header>' +
+      '<header class="pd-head"><div class="pd-brand"><i class="doc-logo" aria-hidden="true"></i><b>Highland Tyre Services</b><span>Unit 2b, Inverbreakie Industrial Estate, Invergordon IV18 0QR</span><span>Confidence in every journey</span></div><div class="pd-meta"><span>Tyre care proposal</span><b>' + esc(SAV.name) + '</b><span>' + today + '</span></div></header>' +
       '<section class="pd-sum"><p class="pd-k">Summary</p><h1>' + (T.saved >= 0 ? 'A managed contract would save about ' + fmtGBP(T.saved) + ' a year' : 'Pay as you go is cheapest at these figures') + '</h1>' +
         '<p>For ' + T.veh + ' vehicles, planned inspections catch about ' + (T.fails - T.after).toFixed(1) + ' of ' + T.fails.toFixed(1) + ' expected roadside tyre failures a year, each with its callout and time off the road. The lowest total is <b>' + best[0].toLowerCase() + '</b> at ' + fmtGBP(best[1]) + ' a year.</p></section>' +
       '<section><p class="pd-k">Your fleet</p><table class="pd-t"><thead><tr><th>Vehicles</th><th>Use a year, each</th><th>Inspected</th><th>Tyres a year</th></tr></thead><tbody>' + R.map(function (r) { return '<tr><td>' + r.nV + ' ' + SAV_LOWER[r.k] + '</td><td>' + n(r.use) + (r.k === 'AGRI' || r.k === 'PLANT' ? ' engine hours' : ' miles') + '</td><td>' + r.iv.label + '</td><td>' + (r.ty.tyres * r.nV).toFixed(1) + '</td></tr>'; }).join('') + '</tbody></table></section>' +
@@ -416,7 +419,7 @@ function proposal() {
         '<div><p class="pd-k">Figures used</p><ul><li>Failures on the road: ' + SAV.rate + ' per vehicle a year without checks (your figure)</li><li>Caught by inspections: ' + SAV.prevent + '% (your figure)</li><li>A day off the road: ' + fmtGBP(ASSUME.dayOffRoad.HGV) + ' for an HGV</li><li>Callout charge ' + fmtGBP(ASSUME.callout) + ', technician time ' + fmtGBP(ASSUME.labour) + ' an hour</li><li>Plan fees are examples. HTS confirms the real price.</li></ul></div></section>' +
       '<footer class="pd-foot"><span>Highland Tyre Services · Invergordon IV18 0QR · 24/7 callout line</span><span>Estimate from the figures above. Not a quote.</span></footer>' +
     '</article>';
-  $('#propPrint').onclick = function () { document.body.classList.add('printing-prop'); window.print(); setTimeout(function () { document.body.classList.remove('printing-prop'); }, 500); };
+  $('#propPrint').onclick = function () { printDoc(); };
   $('#propClose').onclick = function () { dlg.close(); };
   openDialog(dlg, $('#svProp'));
 }
