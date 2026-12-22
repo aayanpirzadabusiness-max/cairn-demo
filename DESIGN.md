@@ -310,3 +310,16 @@ On a first visit to a section, motion follows the scroll instead of all playing 
 - **Overview:** the relief drifts and fades over the first screen of scroll (CSS scroll timeline, where supported).
 - **When motion is off:** nothing is hidden on a revisit, a keyboard jump or with reduced motion. Only transforms and opacity move.
 - **Code:** `scrollMotion()` and `srIn()` in the app; CSS under "Scroll motion".
+
+## 23. Savings Forecast: choose a way to pay (22 Dec 2026)
+- **Plan cards:** the three plans are a radio group (`[data-plan]`, arrow keys move the choice) under the answer, and the choice is kept in `SAV.plan`; the default is the lowest total. Each card shows:
+  - the yearly total
+  - a stacked bar of what it is made of, on one scale for all three: tyres and fitting, planned inspections, plan fee, callouts, days off the road
+  - per vehicle a month and roadside failures left
+  - a one-line description
+  - a "Lowest total" tag on the cheapest, and a tick on the chosen one
+- **Following the choice:** the headline, statline, month chart and the highlighted matrix column all follow the chosen plan.
+- **Month by month in 2027:**
+  - **What it shows:** the chosen plan (filled) against pay as you go, or against the cheaper contract when pay as you go is chosen (outline). It is labelled an illustration: the same yearly totals spread across the year. A contract's planned part is one monthly charge; pay as you go tyres arrive in uneven months, and failures (callouts and days off the road) land in seeded months. The seed comes from the fleet, so the chart holds still while other figures change.
+  - **Interaction:** hover or tap a month for both figures. The chart is drawn at its box width, so labels stay 11 px on phones.
+- "Where the money goes" is folded into the cards' bars.

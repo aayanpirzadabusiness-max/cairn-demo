@@ -2567,6 +2567,60 @@ p, li, dd, .kpi-s, .rs-l { text-wrap: pretty; }
     .view.enter .ph-now { animation: ph-rise 620ms var(--ease-out) 340ms backwards; }
   }
 }
+
+/* ---------- Savings: choose a way to pay, month by month (DESIGN.md §23) ---------- */
+.sv-choose { margin: 0 0 var(--s-5); }
+.sv-choose-h { display: flex; align-items: baseline; justify-content: space-between; gap: 10px 24px; flex-wrap: wrap; margin-bottom: 12px; }
+.sv-choose-h h2 { margin: 0; font: 600 var(--fs-15)/1.2 var(--font-ui); color: var(--text); }
+.sv-choose .sv-plans { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: var(--s-3); }
+button.sv-plan, button.sv-plan.is-best { appearance: none; font: inherit; text-align: left; color: var(--text); cursor: pointer; display: grid; gap: 14px; align-content: start; padding: 18px 18px 16px; border-radius: var(--r-3); background: var(--panel); border: 1px solid var(--hair); box-shadow: var(--e-1); min-width: 0;
+  transition: border-color 160ms var(--ease-out), box-shadow 200ms var(--ease-out), transform 160ms var(--ease-out), background-color 200ms var(--ease-out); }
+@media (hover: hover) and (pointer: fine) { button.sv-plan:hover { border-color: var(--hair-strong); box-shadow: var(--e-2); transform: translateY(-2px); } }
+button.sv-plan:active { transform: scale(.985); transition-duration: 100ms; }
+button.sv-plan.is-sel { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), var(--e-2); background: color-mix(in oklab, var(--accent) 6%, var(--panel)); }
+button.sv-plan:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+.sv-p-top { display: flex; align-items: center; gap: 8px; min-height: 24px; }
+.sv-p-name { font: 600 var(--fs-15)/1.2 var(--font-ui); }
+button.sv-plan .sv-lowest { margin: 0; }
+.sv-p-tick { margin-left: auto; flex: none; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--hair-strong); display: grid; place-items: center; transition: background-color 160ms var(--ease-out), border-color 160ms var(--ease-out); }
+.sv-p-tick svg { width: 12px; height: 12px; fill: none; stroke: var(--on-accent); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; opacity: 0; transform: scale(.6); transition: opacity 140ms var(--ease-out), transform 220ms var(--ease-settle); }
+.is-sel .sv-p-tick { background: var(--accent); border-color: var(--accent); }
+.is-sel .sv-p-tick svg { opacity: 1; transform: none; }
+button.sv-plan .sv-plan-t { display: grid; gap: 4px; margin: 0; font: var(--num-weight, 400) 32px/1.05 var(--font-fig, var(--font-num)); font-variant-numeric: tabular-nums; letter-spacing: -.015em; }
+button.sv-plan .sv-sv { font: inherit; text-align: left; }
+button.sv-plan .sv-st { display: flex; gap: 2px; height: 10px; }
+.sv-p-facts { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: var(--fs-13); color: var(--text-2); }
+.sv-p-facts b { font: 500 var(--fs-14) var(--font-num); font-variant-numeric: tabular-nums; color: var(--text); }
+button.sv-plan .sv-plan-say { margin: 0; padding-top: 12px; border-top: 1px solid var(--hair); font-size: var(--fs-13); line-height: 1.45; color: var(--text-2); }
+.sv-x::before { content: "–"; content: "–" / ""; margin-right: 6px; color: var(--text-3); font-weight: 700; }
+@media (max-width: 767px) { .sv-choose .sv-plans { grid-template-columns: minmax(0,1fr); } button.sv-plan .sv-plan-t { font-size: 28px; } }
+.mo-key { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-bottom: 6px; font-size: var(--fs-12); color: var(--text-2); }
+.mo-key span { display: inline-flex; align-items: center; gap: 6px; }
+.mo-ks, .mo-kv { display: inline-block; width: 10px; height: 10px; border-radius: 3px; flex: none; }
+.mo-ks { background: var(--accent); } .mo-kv { border: 1.5px solid var(--text-3); }
+.mo-fig { position: relative; margin: 0; }
+.mo-fig svg { display: block; width: 100%; height: auto; overflow: visible; touch-action: pan-y; }
+.mo-g { stroke: var(--hair); } .mo-base { stroke: var(--hair-strong); }
+.mo-y, .mo-x { font: 11px var(--font-num); fill: var(--text-2); }
+.mo-hit { fill: transparent; cursor: crosshair; }
+.mo-s { fill: var(--accent); transition: opacity 140ms var(--ease-out); }
+.mo-v { fill: none; stroke: var(--text-3); stroke-width: 1.5px; vector-effect: non-scaling-stroke; transition: opacity 140ms var(--ease-out); }
+.mo-s, .mo-v { transform-box: fill-box; transform-origin: 50% 100%; pointer-events: none; }
+.has-on .mo-m:not(.is-on) .mo-s, .has-on .mo-m:not(.is-on) .mo-v { opacity: .3; }
+.mo-m.is-on .mo-x { fill: var(--text); font-weight: 600; }
+.mo-tip { position: absolute; top: 18px; transform: none; z-index: 3; display: grid; gap: 3px; padding: 8px 12px; border-radius: 10px; background: var(--panel-raised, var(--panel)); border: 1px solid var(--hair-strong); box-shadow: var(--e-3); font-size: var(--fs-12); white-space: nowrap; pointer-events: none; }
+.mo-tip[hidden] { display: none; }
+.mo-tip.to-left { transform: translateX(-100%); }
+.mo-tip span { display: flex; align-items: center; gap: 6px; color: var(--text-2); }
+.mo-tip b { color: var(--text); font-weight: 600; }
+.mo-tip span b { font: 500 var(--fs-12) var(--font-num); }
+.mo-sum { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 10px 0 0; font-size: var(--fs-13); color: var(--text-2); }
+.mo-sum b { color: var(--text); font-weight: 600; }
+@media (prefers-reduced-motion: no-preference) {
+  .view.enter .mo-s, .view.enter .mo-v { animation: grow-y 520ms var(--ease-settle) both; animation-delay: calc(var(--i, 0) * 28ms + 180ms); }
+  .sr .mo-s, .sr .mo-v { animation: none !important; transform: scaleY(0); }
+  .sr.sr-in .mo-s, .sr.sr-in .mo-v { transform: none; transition: transform 560ms var(--ease-settle) calc(var(--sr-d, 0ms) + 120ms + var(--i, 0) * 26ms); }
+}
 </style>
 </head>
 <body>
@@ -6885,6 +6939,8 @@ VIEWS.savings = function (el) {
       { id: 'full', name: 'Full outsourcing', say: 'HTS runs the whole tyre programme, emergency callouts included. Least admin for you, highest monthly cost.', total: T.full, fee: T.fullFee }
     ];
     var best = plans.slice().sort(function (x, y) { return x.total - y.total; })[0], mx = Math.max.apply(null, plans.map(function (p) { return p.total; })) || 1;
+    if (!plans.some(function (p) { return p.id === SAV.plan; })) SAV.plan = best.id;
+    var sel = plans.filter(function (p) { return p.id === SAV.plan; })[0], payg = plans[0], vsP = sel.id === 'payg' ? plans.filter(function (p) { return p.id !== 'payg'; }).sort(function (x, y) { return x.total - y.total; })[0] : payg;
     var tbl = function (rows) { return '<table>' + rows.map(function (r) { return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>'; }).join('') + '</table>'; };
     why('sv-saved', 'Saved a year on a managed contract', '<p>Pay as you go against the managed contract, a year, for this fleet. Planned inspections catch ' + SAV.prevent + '% of tyre failures before they happen at the roadside (your figure).</p>' + tbl([['Pay as you go', fmtGBP(T.payg)], ['Managed contract', fmtGBP(T.managed)], ['Difference', fmtGBP(T.saved)]]));
     why('sv-avoid', 'Roadside failures avoided', '<p>' + T.veh + ' vehicles × ' + SAV.rate + ' failures each a year without planned checks = ' + T.fails.toFixed(1) + '. Inspections catch ' + SAV.prevent + '%, leaving ' + T.after.toFixed(1) + '.</p>');
@@ -6896,10 +6952,13 @@ VIEWS.savings = function (el) {
     });
     var pct = T.payg ? Math.round(T.saved / T.payg * 100) : 0;
     /* the answer leads: one sentence from the plan comparison, the supporting figures in the line under it */
-    var lead = T.saved >= 0 ? 'A managed contract saves <span class="lead-n">' + whyBtn('sv-saved', fmtGBP(Math.abs(T.saved))) + '</span> a year' : 'Pay as you go is cheapest at these figures, by <span class="lead-n">' + whyBtn('sv-saved', fmtGBP(Math.abs(T.saved))) + '</span> a year';
+    var dif = sel.total - vsP.total, savedBtn = whyBtn('sv-saved', fmtGBP(Math.abs(T.saved)));
+    var lead = sel.id === 'managed' ? (T.saved >= 0 ? 'A managed contract saves <span class="lead-n">' + savedBtn + '</span> a year' : 'A managed contract costs <span class="lead-n">' + savedBtn + '</span> more a year than pay as you go')
+      : sel.id === 'payg' ? (T.saved >= 0 ? 'Pay as you go costs <span class="lead-n">' + savedBtn + '</span> more a year than a managed contract' : 'Pay as you go is cheapest at these figures, by <span class="lead-n">' + savedBtn + '</span> a year')
+      : 'Full outsourcing ' + (dif <= 0 ? 'saves <span class="lead-n">' + fmtGBP(-dif) + '</span> a year on pay as you go' : 'costs <span class="lead-n">' + fmtGBP(dif) + '</span> more a year than pay as you go, with callouts included') + '<span class="sr-only"> (managed contract against pay as you go: ' + savedBtn + ')</span>';
     $('#svKpis').innerHTML = T.veh ?
       '<h2 class="lead-h">' + lead + '</h2>' +
-      '<p class="statline"><span>lowest total <b>' + fmtGBP(best.total) + '</b> a year, ' + esc(best.name.toLowerCase()) + '</span>' +
+      '<p class="statline"><span>' + esc(sel.name.toLowerCase()) + ' <b>' + fmtGBP(sel.total) + '</b> a year, ' + fmtGBP(sel.total / 12 / Math.max(1, T.veh)) + ' a vehicle a month</span>' + (sel.id !== best.id ? '<span>lowest is ' + esc(best.name.toLowerCase()) + ' at <b>' + fmtGBP(best.total) + '</b></span>' : '') +
         '<span><b>' + Math.abs(pct) + '%</b> ' + (T.saved >= 0 ? 'less' : 'more') + ' than pay as you go</span>' +
         '<span><b>' + whyBtn('sv-avoid', (T.fails - T.after).toFixed(1)) + '</b> roadside failures avoided a year, at your failure rate</span>' +
         '<span><b>' + whyBtn('sv-visits', n(T.visits)) + '</b> planned inspections a year across ' + T.veh + ' vehicles</span></p>'
@@ -6912,10 +6971,10 @@ VIEWS.savings = function (el) {
       $('[data-fc]', c).innerHTML = r ? fmtGBP(r.failCost) + '<small>vs ' + fmtGBP(r.tyre) + ' planned</small>' : 'None';
     });
     syncRanges();
-    if (!T.veh) { $('#svMatrix').innerHTML = '<p class="sv-empty">Add the vehicles in the fleet on the left to compare the three plans.</p>'; $('#svBars').innerHTML = ''; $('#svSpRate').innerHTML = ''; $('#svSpPrev').innerHTML = ''; $('#svPlans').innerHTML = ''; $('#svRows').innerHTML = ''; store('cairn-sav', JSON.stringify(SAV)); return; }
-    var col = function (p) { return p.id === best.id ? ' class="is-best"' : ''; };
+    if (!T.veh) { $('#svMatrix').innerHTML = '<p class="sv-empty">Add the vehicles in the fleet on the left to compare the three plans.</p>'; $('#svMonth').innerHTML = '<p class="sv-empty">Add vehicles to see the year month by month.</p>'; $('#svLegend').innerHTML = ''; $('#svSpRate').innerHTML = ''; $('#svSpPrev').innerHTML = ''; $('#svPlans').innerHTML = ''; $('#svRows').innerHTML = ''; store('cairn-sav', JSON.stringify(SAV)); return; }
+    var col = function (p) { return p.id === sel.id ? ' class="is-best"' : ''; };
     var row = function (label, f) { return '<tr><th scope="row">' + label + '</th>' + plans.map(function (p) { return '<td' + col(p) + '>' + f(p) + '</td>'; }).join('') + '</tr>'; };
-    var yes = '<span class="sv-y">Included</span>', no = '<span class="sv-n">Not included</span>';
+    var yes = '<span class="sv-y">Included</span>', no = '<span class="sv-n sv-x">Not included</span>';
     $('#svMatrix').innerHTML = '<table class="sv-mx"><thead><tr><th scope="col"><span class="sr-only">Compare</span></th>' + plans.map(function (p) { return '<th scope="col"' + col(p) + '><span class="sv-pn">' + p.name + '</span>' + (p.id === best.id ? '<span class="sv-lowest">Lowest total</span>' : '') + '</th>'; }).join('') + '</tr></thead><tbody>' +
       '<tr class="sv-tot"><th scope="row">Total a year</th>' + plans.map(function (p) { return '<td' + col(p) + '>' + whyBtn('sv-' + p.id, fmtGBP(p.total)) + '<span class="sv-bar" aria-hidden="true"><i style="width:' + (p.total / mx * 100).toFixed(1) + '%"></i></span></td>'; }).join('') + '</tr>' +
       row('Per vehicle a month', function (p) { return '<span class="tnum">' + fmtGBP(p.total / 12 / T.veh) + '</span>' + (p.fee ? '<small>fee ' + fmtGBP(p.fee / 12 / T.veh) + ' <span class="sv-ex">example</span></small>' : '<small>varies month to month</small>'); }) +
@@ -6928,22 +6987,47 @@ VIEWS.savings = function (el) {
       row('Old tyres collected for recycling', function () { return yes; }) +
       row('Monthly report and re-torque checks', function (p) { return p.id === 'payg' ? no : yes; }) +
       '</tbody></table>';
-    var mi = R.reduce(function (s, r) { return s + (r.k === 'AGRI' || r.k === 'PLANT' ? 0 : r.nV * r.use); }, 0);
+    var segsOf = function (p) { var bb = B[p.id]; return SEG.map(function (sg, i) { return { s: sg, i: i, v: bb[sg.k] }; }).filter(function (x) { return x.v > 0; }); };
+    $('#svLegend').innerHTML = SEG.map(function (sg, i) { return '<span><i class="c' + (i + 1) + '" aria-hidden="true"></i>' + sg.name + '</span>'; }).join('');
     $('#svPlans').innerHTML = plans.map(function (p) {
-      return '<article class="sv-plan' + (p.id === best.id ? ' is-best' : '') + '"><header><h3>' + p.name + '</h3>' + (p.id === best.id ? '<span class="sv-lowest">Lowest total</span>' : '') + '</header>' +
-        '<p class="sv-plan-t">' + fmtGBP(p.total) + '<small>a year, all in</small></p><span class="sv-bar" aria-hidden="true"><i style="width:' + (p.total / mx * 100).toFixed(1) + '%"></i></span>' +
-        '<dl><div><dt>Per vehicle a month</dt><dd>' + fmtGBP(p.total / 12 / T.veh) + '</dd></div>' + (mi ? '<div><dt>Per road mile</dt><dd>' + (p.total / mi * 100).toFixed(1) + 'p</dd></div>' : '') +
-        '<div><dt>Roadside failures left</dt><dd>' + (p.id === 'payg' ? T.fails : T.after).toFixed(1) + '</dd></div></dl>' +
-        '<p class="sv-plan-say">' + esc(p.say) + '</p></article>';
+      var on = p.id === sel.id;
+      return '<button type="button" class="sv-plan' + (on ? ' is-sel' : '') + (p.id === best.id ? ' is-best' : '') + '" role="radio" aria-checked="' + on + '" tabindex="' + (on ? 0 : -1) + '" data-plan="' + p.id + '">' +
+        '<span class="sv-p-top"><span class="sv-p-name">' + p.name + '</span>' + (p.id === best.id ? '<span class="sv-lowest">Lowest total</span>' : '') + '<span class="sv-p-tick" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7"/></svg></span></span>' +
+        '<span class="sv-plan-t"><span class="sv-sv">' + fmtGBP(p.total) + '</span><small>a year, all in</small></span>' +
+        '<span class="sv-st" aria-hidden="true">' + segsOf(p).map(function (x) { return '<i class="sv-seg c' + (x.i + 1) + '" style="width:' + (x.v / mx * 100).toFixed(2) + '%" title="' + esc(x.s.name + ': ' + fmtGBP(x.v)) + '"></i>'; }).join('') + '</span>' +
+        '<span class="sv-p-facts"><span><b>' + fmtGBP(p.total / 12 / T.veh) + '</b> a vehicle a month</span><span><b>' + (p.id === 'payg' ? T.fails : T.after).toFixed(1) + '</b> roadside failures left</span></span>' +
+        '<span class="sv-plan-say">' + esc(p.say) + '</span>' +
+        '<span class="sr-only">' + segsOf(p).map(function (x) { return x.s.name + ' ' + fmtGBP(x.v); }).join(', ') + '</span>' +
+      '</button>';
     }).join('');
     if (painted) $('#svPlans').classList.add('is-live'); painted = true;
-    var bars = plans.map(function (p) {
-      var b = B[p.id];
-      return '<div class="sv-stack"><span class="sv-sl">' + p.name + '</span><span class="sv-st" role="img" aria-label="' + esc(p.name + ': ' + SEG.filter(function (s) { return b[s.k] > 0; }).map(function (s) { return s.name + ' ' + fmtGBP(b[s.k]); }).join(', ')) + '">' +
-        SEG.map(function (s, i) { var w = b[s.k] / mx * 100; return w > 0.05 ? '<i class="sv-seg c' + (i + 1) + '" style="width:' + w.toFixed(2) + '%" data-tip="' + esc(s.name + ': ' + fmtGBP(b[s.k])) + '"></i>' : ''; }).join('') +
-        '</span><span class="sv-sv tnum">' + fmtGBP(p.total) + '</span></div>';
+    /* month by month: the same yearly totals spread across 2027. A contract is one monthly charge;
+       pay as you go arrives as tyres wear out and failures happen. Seeded from the fleet, so it holds still while you edit other figures */
+    var seed = 7; Object.keys(SAV.mix).forEach(function (k) { seed = (seed * 31 + SAV.mix[k] * 7 + Math.round(SAV.use[k] / 1000)) % 2147483647 || 11; });
+    var rnd = function () { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    var w = [], fw = []; for (var mi0 = 0; mi0 < 12; mi0++) { w.push(0.35 + rnd() * 1.65); fw.push(0); }
+    var ws = w.reduce(function (x, y) { return x + y; }, 0), ev = Math.max(1, Math.round(T.fails));
+    for (var e0 = 0; e0 < ev; e0++) fw[Math.floor(rnd() * 12)] += 1 / ev;
+    var monthly = function (id) { var bb = B[id]; return w.map(function (wi, m) {
+      return id === 'payg' ? bb.tyres * wi / ws + (bb.callouts + bb.down) * fw[m] : (bb.tyres + bb.insp + bb.margin) / 12 + (bb.callouts + bb.down) * fw[m]; }); };
+    var mS = monthly(sel.id), mV = monthly(vsP.id), MN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    var top = Math.max.apply(null, mS.concat(mV)) || 1, step = top > 20000 ? 5000 : top > 8000 ? 2000 : top > 4000 ? 1000 : 500, yTop = Math.ceil(top / step) * step;
+    var W = Math.round(Math.max(300, Math.min(760, ($('#svMonth') && $('#svMonth').clientWidth) || 640))), H = W < 480 ? 200 : 236, pl = W < 480 ? 40 : 52, pr = 8, pt = 12, pb = 28, gw = (W - pl - pr) / 12, bw = Math.min(18, gw * 0.3);
+    var Y = function (v) { return pt + (1 - v / yTop) * (H - pt - pb); };
+    var grid = ''; for (var gv = 0; gv <= yTop + 1; gv += step) grid += '<line class="mo-g" x1="' + pl + '" x2="' + (W - pr) + '" y1="' + Y(gv).toFixed(1) + '" y2="' + Y(gv).toFixed(1) + '"/><text class="mo-y" x="' + (pl - 8) + '" y="' + (Y(gv) + 4).toFixed(1) + '" text-anchor="end">' + (gv >= 1000 ? '£' + (gv / 1000) + 'k' : '£' + gv) + '</text>';
+    var bars2 = MN.map(function (lab, m) {
+      var cx = pl + gw * m + gw / 2, hS = Math.max(1, Y(0) - Y(mS[m])), hV = Math.max(1, Y(0) - Y(mV[m]));
+      return '<g class="mo-m" data-m="' + m + '"><rect class="mo-hit" x="' + (pl + gw * m).toFixed(1) + '" y="' + pt + '" width="' + gw.toFixed(1) + '" height="' + (H - pt) + '"/>' +
+        '<path class="mo-v" d="M' + (cx + 1).toFixed(1) + ' ' + Y(0).toFixed(1) + 'v-' + (hV - 3).toFixed(1) + 'q0 -3 3 -3h' + (bw - 6).toFixed(1) + 'q3 0 3 3v' + (hV - 3).toFixed(1) + '" style="--i:' + m + '"/>' +
+        '<path class="mo-s" d="M' + (cx - bw - 1).toFixed(1) + ' ' + Y(0).toFixed(1) + 'v-' + (hS - 3).toFixed(1) + 'q0 -3 3 -3h' + (bw - 6).toFixed(1) + 'q3 0 3 3v' + (hS - 3).toFixed(1) + 'z" style="--i:' + m + '"/>' +
+        '<text class="mo-x" x="' + cx.toFixed(1) + '" y="' + (H - 9) + '" text-anchor="middle">' + lab + '</text></g>';
     }).join('');
-    $('#svBars').innerHTML = '<div class="sv-legend">' + SEG.map(function (s, i) { return '<span><i class="c' + (i + 1) + '" aria-hidden="true"></i>' + s.name + '</span>'; }).join('') + '</div>' + bars + '<p class="sv-bartip subtle" id="svBarTip" aria-live="polite">Point at a segment to see its value.</p>';
+    var lo = function (a) { return fmtGBP(Math.min.apply(null, a)); }, hi = function (a) { return fmtGBP(Math.max.apply(null, a)); };
+    $('#svMonth').innerHTML = '<div class="mo-key"><span><i class="mo-ks" aria-hidden="true"></i>' + esc(sel.name) + '</span><span><i class="mo-kv" aria-hidden="true"></i>' + esc(vsP.name) + '</span></div>' +
+      '<figure class="mo-fig"><svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(sel.name + ' by month in 2027, ' + lo(mS) + ' to ' + hi(mS) + '; ' + vsP.name + ', ' + lo(mV) + ' to ' + hi(mV)) + '">' + grid + '<line class="mo-base" x1="' + pl + '" x2="' + (W - pr) + '" y1="' + Y(0) + '" y2="' + Y(0) + '"/>' + bars2 + '</svg>' +
+      '<p class="mo-tip" hidden></p></figure>' +
+      '<p class="mo-sum"><span><b>' + esc(sel.name) + '</b> ' + (lo(mS) === hi(mS) ? lo(mS) + ' every month' : lo(mS) + ' to ' + hi(mS) + ' a month') + '</span><span><b>' + esc(vsP.name) + '</b> ' + lo(mV) + ' to ' + hi(mV) + ' a month</span></p>' +
+      '<script type="application/json" id="svMonthData">' + JSON.stringify({ s: mS.map(Math.round), v: mV.map(Math.round), sn: sel.name, vn: vsP.name }).replace(/</g, '\\u003c') + '<\/script>';
     $('#svSpRate').innerHTML = spark('rate', sweep('rate', 0, 1, 0.05), SAV.rate, '', 'Saving as the failure rate changes');
     $('#svSpPrev').innerHTML = spark('prevent', sweep('prevent', 0, 100, 5), SAV.prevent, '%', 'Saving as more failures are caught');
     $('#svRows').innerHTML = R.map(function (r) { return '<tr data-row="' + r.k + '"><td>' + r.nV + ' ' + SAV_LOWER[r.k] + '<small>' + n(r.use) + (r.k === 'AGRI' || r.k === 'PLANT' ? ' engine hours' : ' miles') + ' a year each</small></td><td>' + r.iv.label + '</td><td class="num">' + (r.ty.tyres * r.nV).toFixed(1) + '</td><td class="num">' + r.fails.toFixed(1) + '</td><td class="num">' + (r.fails - r.after).toFixed(1) + '</td><td class="num">' + fmtGBP(r.failCost) + '<small>vs ' + fmtGBP(r.tyre) + ' planned</small></td></tr>'; }).join('');
@@ -6992,6 +7076,8 @@ VIEWS.savings = function (el) {
       D.prospects.map(function (p) { var m = fleetMixOf(p.vehicles, SAV_DEFAULT.use); return '<button class="chip" data-from="' + p.id + '" aria-pressed="' + (same(SAV.mix, m.mix) && same(SAV.use, m.use)) + '">' + esc(p.name) + ' <b>' + p.vehicles.length + '</b></button>'; }).join('') +
       '<span class="subtle sv-from-n">Sample prospects from Fleet Assessment</span></div>' +
     '<section class="sv-lead" id="svKpis" aria-label="The answer for this fleet" aria-live="polite"></section>' +
+    '<section class="sv-choose" aria-label="Choose a way to pay"><div class="sv-choose-h"><h2>Choose a way to pay</h2><div class="sv-legend" id="svLegend"></div></div>' +
+      '<div class="sv-plans" id="svPlans" role="radiogroup" aria-label="Three ways to pay, a year, for this fleet"></div></section>' +
     '<div class="sv-grid2">' +
       '<section class="pane inset sv-cfg" aria-label="The fleet"><div class="pane-h"><h2>Fleet profile</h2><span class="meta" id="svCfgNote" role="status">Change any figure: everything updates</span></div><div class="pane-b">' +
         '<div class="fld"><label class="lab" for="svName">Prepared for</label><input class="input" id="svName" maxlength="60" value="' + esc(SAV.name) + '"></div>' +
@@ -7003,14 +7089,13 @@ VIEWS.savings = function (el) {
         '<div class="sv-scen"><p class="lab">Saved scenarios</p><ul id="svScen">' + scenHTML() + '</ul></div>' +
       '</div></section>' +
       '<div class="sv-res">' +
-        '<section class="sv-plans" id="svPlans" aria-label="Three ways to pay, a year, for this fleet"></section>' +
+        '<section class="pane sv-month"><div class="pane-h"><h2>Month by month in 2027</h2><span class="meta">Illustration: the same yearly totals, spread across the year</span></div><div class="pane-b" id="svMonth"></div></section>' +
         '<section class="pane"><div class="pane-h"><h2>What moves the answer</h2><span class="meta">Your figures, from the fleet manager. Drag either one.</span></div><div class="pane-b sv-sens" id="svSens">' +
           '<div class="sv-lever"><div class="sv-lv-h"><label for="svr-rate">Tyre failures on the road<small>per vehicle a year, without planned checks</small></label><input class="num-in" id="sv-rate" type="number" inputmode="decimal" min="0" max="5" step="0.05" value="' + SAV.rate + '" aria-label="Tyre failures on the road, per vehicle a year"></div>' +
             '<div id="svSpRate"></div><input class="rng" id="svr-rate" data-for="sv-rate" type="range" min="0" max="1" step="0.05" value="' + SAV.rate + '"></div>' +
           '<div class="sv-lever"><div class="sv-lv-h"><label for="svr-prev">Caught by planned inspections<small>per cent of those failures</small></label><input class="num-in" id="sv-prev" type="number" inputmode="numeric" min="0" max="100" step="5" value="' + SAV.prevent + '" aria-label="Caught by planned inspections, per cent"></div>' +
             '<div id="svSpPrev"></div><input class="rng" id="svr-prev" data-for="sv-prev" type="range" min="0" max="100" step="5" value="' + SAV.prevent + '"></div>' +
         '</div></section>' +
-        '<section class="pane"><div class="pane-h"><h2>Where the money goes</h2><span class="meta">Same scale for all three</span></div><div class="pane-b" id="svBars"></div></section>' +
       '</div>' +
     '</div>' +
     '<section class="pane"><div class="pane-h"><h2>Three ways to pay</h2><span class="meta">A year, all in, for this fleet</span></div><div class="pane-b flush" id="svMatrix"></div></section>' +
@@ -7066,10 +7151,26 @@ VIEWS.savings = function (el) {
       var L2 = scenarios().filter(function (x) { return x.name !== SAV.name; }); L2.unshift(JSON.parse(JSON.stringify(SAV))); store('cairn-sav-scen', JSON.stringify(L2.slice(0, 6))); $('#svScen').innerHTML = scenHTML();
       var sb = $('#svSave'); sb.classList.add('is-done'); clearTimeout(SAV_RESET); SAV_RESET = setTimeout(function () { sb.classList.remove('is-done'); }, 1600);
     }
+    if ((b = e.target.closest('[data-plan]'))) { SAV.plan = b.getAttribute('data-plan'); render(); var nb2 = $('[data-plan="' + SAV.plan + '"]', el); if (nb2) nb2.focus({ preventScroll: true }); }
     if (e.target.closest('#svProp')) proposal();
     if (e.target.closest('#svAssume')) assumptionsSheet(function () { route(); });
   });
-  el.addEventListener('pointerover', function (e) { var s = e.target.closest('.sv-seg'); if (s) $('#svBarTip').textContent = s.getAttribute('data-tip'); });
+  el.addEventListener('keydown', function (e) {
+    var b = e.target.closest('[data-plan]'); if (!b || ['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp'].indexOf(e.key) < 0) return;
+    var ids = ['payg', 'managed', 'full'], i = ids.indexOf(b.getAttribute('data-plan')), d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : -1;
+    SAV.plan = ids[(i + d + 3) % 3]; render(); $('[data-plan="' + SAV.plan + '"]', el).focus(); e.preventDefault();
+  });
+  el.addEventListener('pointerover', function (e) {
+    var g = e.target.closest('.mo-m'), fig = e.target.closest('.mo-fig'); if (!fig) return;
+    var tip = $('.mo-tip', fig); $all('.mo-m', fig).forEach(function (x) { x.classList.toggle('is-on', x === g); });
+    fig.classList.toggle('has-on', !!g);
+    if (!g) { tip.hidden = true; return; }
+    var dd = JSON.parse($('#svMonthData').textContent), m = +g.getAttribute('data-m'), MN2 = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    tip.innerHTML = '<b>' + MN2[m] + ' 2027</b><span><i class="mo-ks"></i>' + esc(dd.sn) + ' <b>' + fmtGBP(dd.s[m]) + '</b></span><span><i class="mo-kv"></i>' + esc(dd.vn) + ' <b>' + fmtGBP(dd.v[m]) + '</b></span>';
+    tip.hidden = false; var gb = g.getBoundingClientRect(), fb = fig.getBoundingClientRect(), right = gb.left - fb.left + gb.width / 2 < fb.width * 0.58;
+    tip.classList.toggle('to-left', !right); tip.style.left = (right ? gb.right - fb.left + 4 : gb.left - fb.left - 4) + 'px';
+  });
+  el.addEventListener('pointerleave', function () { var fig = $('.mo-fig', el); if (fig) { fig.classList.remove('has-on'); $all('.mo-m', fig).forEach(function (x) { x.classList.remove('is-on'); }); $('.mo-tip', fig).hidden = true; } }, true);
   el.addEventListener('pointermove', function (e) {
     var r = e.target.closest('.sp-hit'); if (!r) return;
     var svg = r.ownerSVGElement, fig = svg.closest('.sv-spark'), box = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal, x = (e.clientX - box.left) / box.width * vb.width;
