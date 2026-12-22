@@ -101,6 +101,7 @@ VIEWS.map = function (el, q) {
       '<h1 class="sr-only">Live Operations</h1>' +
       '<header class="cr-strip panel" id="crStrip" aria-label="Today at a glance">' + stripHTML() + '</header>' +
       '<aside class="map-left panel" aria-label="Dispatch queue">' +
+        '<div class="ml-top"><span class="sc-lab">Dispatch queue</span><button type="button" class="ml-fold" id="mlFold" aria-expanded="true">Hide</button></div>' +
         '<div class="ml-tabs" role="tablist" aria-label="Dispatch queue">' +
           '<button role="tab" aria-selected="' + (CR.tab === 'calls') + '" data-tab="calls">Callouts <b>' + calls + '</b></button>' +
           '<button role="tab" aria-selected="' + (CR.tab === 'due') + '" data-tab="due">Due this week <b>' + n(dueN) + '</b></button>' +
@@ -119,6 +120,8 @@ VIEWS.map = function (el, q) {
       '<div class="cr-legend panel" id="crLegend" aria-label="Map key"></div>' +
       '<div class="map-mode" id="mapMode" role="status" hidden></div>' +
     '</div></div>';
+  /* the queue folds away to a title bar, so the map is one tap from clear */
+  $('#mlFold').addEventListener('click', function () { var open = this.getAttribute('aria-expanded') === 'true'; this.setAttribute('aria-expanded', String(!open)); this.textContent = open ? 'Show' : 'Hide'; $('.map-left', el).classList.toggle('is-folded', open); });
 
   var map = null, alive = true, raf = 0, flat = null, mode = store('cairn-map3d') === '2d' ? '2d' : '3d', curRun = -1, lvNow = null, corr = null, curSel = null, lookOff = 0, tmQ = 0;
   LEAVE = function () { alive = false; cancelAnimationFrame(raf); stopSim(); window.CAIRN_MAP_RESTYLE = null; if (map) { try { map.remove(); } catch {} map = null; } if (flat) { try { flat.destroy(); } catch {} flat = null; } };

@@ -30,7 +30,7 @@
    with a cut corner, one big wide figure per panel. Archivo wide for headings
    and big figures, IBM Plex Sans to read, IBM Plex Mono for data.
    ========================================================================== */
-:root, .scene {
+:root, .scene, .map-stage .panel, .vt {
   /* --- HTS brand: red #CD1627, charcoal #404041, steel #B0B5B7 (highlandtyreservices.com) ---
      Red is for the brand and the one main action on a screen. Selection, links, charts and focus are steel. */
   --brand-ink: #0B0D0F;
@@ -2959,7 +2959,7 @@ button.sv-plan .sv-plan-say { margin: 0; padding-top: 12px; border-top: 1px soli
 .ph-journey.scene .pj-view .pv-big { font-size: 44px; font-weight: 800; line-height: .86; letter-spacing: -.03em; }
 .ph-journey.scene .pj-f { margin-top: 6px; color: var(--text); font-weight: 500; font-size: var(--fs-13); }
 /* operations instruments */
-.ph-ops.scene { position: relative; isolation: isolate; overflow: hidden; margin: 0 calc(var(--pad-x) * -1) calc(var(--s-8) * -1); padding: 44px var(--pad-x) 56px; border-top: 1px solid rgba(200,207,211,.12); background: radial-gradient(70% 80% at 50% 110%, #1A1F23 0%, transparent 70%), #07090A; }
+.ph-ops.scene { position: relative; isolation: isolate; overflow: hidden; margin: 0 calc(var(--pad-x) * -1); padding: 44px var(--pad-x) 56px; border-top: 1px solid rgba(200,207,211,.12); background: radial-gradient(70% 80% at 50% 110%, #1A1F23 0%, transparent 70%), #07090A; }
 .ph-ops.scene .sc-ground { height: 70%; }
 .ph-ops.scene > :not(.sc-ground) { position: relative; z-index: 1; }
 .ph-ops.scene .ph-eye { color: var(--lab); }
@@ -2978,6 +2978,46 @@ button.sv-plan .sv-plan-say { margin: 0; padding-top: 12px; border-top: 1px soli
   .ph-now.gx { width: auto; }
 }
 @media (max-width: 640px) { .ph-journey.scene .pj-steps { grid-template-columns: minmax(0, 1fr); } .pj-stage { height: 230px; } }
+/* ---------- Live Operations (DESIGN-BRIEF.md): the Highlands are the subject. Every panel over the map is
+   smoked glass with the shared rim (13-scene.css), slimmer than before, and the queue folds to a title bar. ---------- */
+.van-tags path { stroke: #DDE1E3; stroke-width: 1; stroke-dasharray: none; opacity: .82; }
+.van-tags .nd { fill: #0B0D0F; stroke: #DDE1E3; stroke-width: 1.1; }
+.vt { border: 0; padding: 9px 16px 10px 12px; }
+.vt:hover { background: radial-gradient(120% 70% at 50% 118%, rgba(221,225,227,.2), rgba(221,225,227,0) 62%), var(--gx-tint); }
+.map-stage .panel { border: 0; }
+.ml-top { display: none; }
+.cr-strip .crs-clock b { font-weight: 800; letter-spacing: -.03em; }
+.cr-strip > * { border-left-color: rgba(200,207,211,.14); }
+.cr-strip .crs-l, .cr-strip .crs-clock span { color: var(--lab); font-weight: 600; }
+.map-stage .ml-tabs { border-bottom-color: rgba(200,207,211,.14); }
+.map-stage .ml-tabs button { border-radius: 0; }
+.map-stage .ml-tabs button[aria-selected="true"] { background: var(--steel); color: var(--on-accent); box-shadow: none; }
+.map-stage .ml-tabs button[aria-selected="true"] b { color: #2A2F32; }
+.map-stage .map-item { border-top-color: rgba(200,207,211,.1); }
+.map-stage .map-item:hover, .map-stage .map-item[aria-pressed="true"] { background: linear-gradient(90deg, rgba(221,225,227,.16), rgba(221,225,227,0) 80%); }
+.map-stage .map-item[aria-pressed="true"]::before { top: 0; bottom: 0; width: 2px; border-radius: 0; background: #fff; box-shadow: 0 0 12px rgba(255,255,255,.7); }
+.map-stage .dk { border: 0; border-radius: 0; background: none; padding: 2px 14px 2px 0; border-right: 1px solid rgba(200,207,211,.14); gap: 3px; }
+.map-stage .dk:last-child { border-right: 0; }
+.map-stage .dk-l { color: var(--lab); font-weight: 600; }
+.map-stage .dk-v { font-family: var(--font-big); font-weight: 800; font-stretch: var(--big-stretch); font-size: 26px; line-height: .95; letter-spacing: -.03em; }
+.map-stage .lg-dock { gap: 14px; margin-bottom: 8px; padding-bottom: 10px; border-bottom: 1px solid rgba(200,207,211,.14); }
+.map-stage .map-ctrls .seg { border-radius: 0; background: rgba(12,14,16,.72); border: 1px solid; border-color: rgba(255,255,255,.34) rgba(255,255,255,.07) rgba(0,0,0,.5) rgba(255,255,255,.2); }
+.map-stage .map-ctrls .seg button { border-radius: 0; color: #B0B5B7; }
+.map-stage .map-ctrls .seg button[aria-pressed="true"] { background: #DDE1E3; color: #0B0D0F; }
+@media (min-width: 1200px) {
+  .cr .map-ui { grid-template-columns: 328px minmax(0, 1fr) 372px; padding: 18px 20px 20px; gap: 12px 16px; }
+  .cr-strip { min-height: 56px; padding: 6px 24px 6px 18px; }
+  .cr-strip .crs-clock b { font-size: 30px; }
+  /* the queue no longer runs the full height of the screen: the map shows under it, and it folds away */
+  .cr .map-left { align-self: start; max-height: min(100%, 580px); }
+  .ml-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 26px 10px 16px; border-bottom: 1px solid rgba(200,207,211,.14); }
+  .ml-fold { height: 30px; padding: 0 12px; border: 1px solid rgba(200,207,211,.34); background: rgba(10,12,14,.4); color: var(--text); font: 600 12px/1 var(--font-ui); cursor: pointer; }
+  .ml-fold:hover { border-color: var(--text-2); background: rgba(244,245,246,.08); }
+  .ml-fold:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .map-left.is-folded > .ml-tabs, .map-left.is-folded > .ml-list { display: none; }
+  .map-left.is-folded .ml-top { border-bottom: 0; }
+  .cr-legend { max-width: 700px; padding: 12px 22px 12px 16px; gap: 6px 16px; }
+}
 /* ==========================================================================
    SCENE KIT (DESIGN-BRIEF.md quality bar). Shared by every screen.
    - .gx            thick smoked acrylic: tint, blur, one bold chamfer, directional rim light
@@ -2986,7 +3026,7 @@ button.sv-plan .sv-plan-say { margin: 0; padding-top: 12px; border-top: 1px soli
    - .scene         the dark stage, in both themes
    Light comes from the top left. Edges facing it are bright, edges facing away fall into shadow.
    ========================================================================== */
-.scene {
+:root, .scene {
   --steel: #DDE1E3; --steel-dim: rgba(221,225,227,.42);
   --gx-cut: 20px; --gx-blur: 22px;
   --gx-tint: linear-gradient(180deg, rgba(255,255,255,.06) 0, rgba(255,255,255,0) 34%), linear-gradient(158deg, rgba(40,46,50,.82) 0%, rgba(19,22,25,.88) 46%, rgba(9,11,13,.92) 100%);
@@ -2994,7 +3034,7 @@ button.sv-plan .sv-plan-say { margin: 0; padding-top: 12px; border-top: 1px soli
   --lab: #C3C8CB;
 }
 /* --- glass ------------------------------------------------------------- */
-.gx, .v3-card, .v3-glass, .v3-dock, .vt, .scene .panel.gx {
+.gx, .v3-card, .v3-glass, .v3-dock, .vt, .map-stage .panel {
   --c: var(--gx-cut);
   isolation: isolate; border: 0; border-radius: 0; color: var(--text);
   background: var(--gx-tint);
@@ -3003,14 +3043,15 @@ button.sv-plan .sv-plan-say { margin: 0; padding-top: 12px; border-top: 1px soli
   box-shadow: inset 0 -30px 38px -30px rgba(0,0,0,.62), inset -30px 0 38px -32px rgba(0,0,0,.5), inset 5px 5px 0 -4px rgba(255,255,255,.045);
 }
 :where(.gx, .v3-card, .v3-glass, .v3-dock, .vt) { position: relative; }
+.map-stage .panel { box-shadow: inset 0 -30px 38px -30px rgba(0,0,0,.62), inset -30px 0 38px -32px rgba(0,0,0,.5); }
 /* the rim: a 1px ring that follows the chamfer, lit from the top left; the chamfer itself catches a glint */
-.gx::before, .v3-card::before, .v3-glass::before, .v3-dock::before, .vt::before {
+.gx::before, .v3-card::before, .v3-glass::before, .v3-dock::before, .vt::before, .map-stage .panel::before {
   content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none;
   background: radial-gradient(calc(var(--c) * 2.2) calc(var(--c) * 2.2) at 100% 0, rgba(255,255,255,.7), rgba(255,255,255,0) 72%), var(--rim);
   clip-path: polygon(evenodd, 0 0, calc(100% - var(--c)) 0, 100% var(--c), 100% 100%, 0 100%, 0 0,
     1px 1px, 1px calc(100% - 1px), calc(100% - 1px) calc(100% - 1px), calc(100% - 1px) calc(var(--c) + .42px), calc(100% - var(--c) - .42px) 1px, 1px 1px);
 }
-.gx.cut-sm, .vt { --c: 12px; }
+.gx.cut-sm, .vt, .map-stage .cr-legend, .map-stage .cr-lyrpop { --c: 12px; }
 .gx.cut-bl { clip-path: polygon(0 0, 100% 0, 100% 100%, var(--c) 100%, 0 calc(100% - var(--c))); }
 .gx.cut-bl::before { background: var(--rim); clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, var(--c) 100%, 0 calc(100% - var(--c)), 0 0, 1px 1px, 1px calc(100% - var(--c) - .42px), calc(var(--c) + .42px) calc(100% - 1px), calc(100% - 1px) calc(100% - 1px), calc(100% - 1px) 1px, 1px 1px); }
 /* soft light under whatever is active: it sits inside the glass, because clip-path would cut an outer glow */
@@ -5607,6 +5648,7 @@ VIEWS.map = function (el, q) {
       '<h1 class="sr-only">Live Operations</h1>' +
       '<header class="cr-strip panel" id="crStrip" aria-label="Today at a glance">' + stripHTML() + '</header>' +
       '<aside class="map-left panel" aria-label="Dispatch queue">' +
+        '<div class="ml-top"><span class="sc-lab">Dispatch queue</span><button type="button" class="ml-fold" id="mlFold" aria-expanded="true">Hide</button></div>' +
         '<div class="ml-tabs" role="tablist" aria-label="Dispatch queue">' +
           '<button role="tab" aria-selected="' + (CR.tab === 'calls') + '" data-tab="calls">Callouts <b>' + calls + '</b></button>' +
           '<button role="tab" aria-selected="' + (CR.tab === 'due') + '" data-tab="due">Due this week <b>' + n(dueN) + '</b></button>' +
@@ -5625,6 +5667,8 @@ VIEWS.map = function (el, q) {
       '<div class="cr-legend panel" id="crLegend" aria-label="Map key"></div>' +
       '<div class="map-mode" id="mapMode" role="status" hidden></div>' +
     '</div></div>';
+  /* the queue folds away to a title bar, so the map is one tap from clear */
+  $('#mlFold').addEventListener('click', function () { var open = this.getAttribute('aria-expanded') === 'true'; this.setAttribute('aria-expanded', String(!open)); this.textContent = open ? 'Show' : 'Hide'; $('.map-left', el).classList.toggle('is-folded', open); });
 
   var map = null, alive = true, raf = 0, flat = null, mode = store('cairn-map3d') === '2d' ? '2d' : '3d', curRun = -1, lvNow = null, corr = null, curSel = null, lookOff = 0, tmQ = 0;
   LEAVE = function () { alive = false; cancelAnimationFrame(raf); stopSim(); window.CAIRN_MAP_RESTYLE = null; if (map) { try { map.remove(); } catch {} map = null; } if (flat) { try { flat.destroy(); } catch {} flat = null; } };

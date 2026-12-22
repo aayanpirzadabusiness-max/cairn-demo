@@ -6,7 +6,7 @@
    - .scene         the dark stage, in both themes
    Light comes from the top left. Edges facing it are bright, edges facing away fall into shadow.
    ========================================================================== */
-.scene {
+:root, .scene {
   --steel: #DDE1E3; --steel-dim: rgba(221,225,227,.42);
   --gx-cut: 20px; --gx-blur: 22px;
   --gx-tint: linear-gradient(180deg, rgba(255,255,255,.06) 0, rgba(255,255,255,0) 34%), linear-gradient(158deg, rgba(40,46,50,.82) 0%, rgba(19,22,25,.88) 46%, rgba(9,11,13,.92) 100%);
@@ -14,7 +14,7 @@
   --lab: #C3C8CB;
 }
 /* --- glass ------------------------------------------------------------- */
-.gx, .v3-card, .v3-glass, .v3-dock, .vt, .scene .panel.gx {
+.gx, .v3-card, .v3-glass, .v3-dock, .vt, .map-stage .panel {
   --c: var(--gx-cut);
   isolation: isolate; border: 0; border-radius: 0; color: var(--text);
   background: var(--gx-tint);
@@ -23,14 +23,15 @@
   box-shadow: inset 0 -30px 38px -30px rgba(0,0,0,.62), inset -30px 0 38px -32px rgba(0,0,0,.5), inset 5px 5px 0 -4px rgba(255,255,255,.045);
 }
 :where(.gx, .v3-card, .v3-glass, .v3-dock, .vt) { position: relative; }
+.map-stage .panel { box-shadow: inset 0 -30px 38px -30px rgba(0,0,0,.62), inset -30px 0 38px -32px rgba(0,0,0,.5); }
 /* the rim: a 1px ring that follows the chamfer, lit from the top left; the chamfer itself catches a glint */
-.gx::before, .v3-card::before, .v3-glass::before, .v3-dock::before, .vt::before {
+.gx::before, .v3-card::before, .v3-glass::before, .v3-dock::before, .vt::before, .map-stage .panel::before {
   content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none;
   background: radial-gradient(calc(var(--c) * 2.2) calc(var(--c) * 2.2) at 100% 0, rgba(255,255,255,.7), rgba(255,255,255,0) 72%), var(--rim);
   clip-path: polygon(evenodd, 0 0, calc(100% - var(--c)) 0, 100% var(--c), 100% 100%, 0 100%, 0 0,
     1px 1px, 1px calc(100% - 1px), calc(100% - 1px) calc(100% - 1px), calc(100% - 1px) calc(var(--c) + .42px), calc(100% - var(--c) - .42px) 1px, 1px 1px);
 }
-.gx.cut-sm, .vt { --c: 12px; }
+.gx.cut-sm, .vt, .map-stage .cr-legend, .map-stage .cr-lyrpop { --c: 12px; }
 .gx.cut-bl { clip-path: polygon(0 0, 100% 0, 100% 100%, var(--c) 100%, 0 calc(100% - var(--c))); }
 .gx.cut-bl::before { background: var(--rim); clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, var(--c) 100%, 0 calc(100% - var(--c)), 0 0, 1px 1px, 1px calc(100% - var(--c) - .42px), calc(var(--c) + .42px) calc(100% - 1px), calc(100% - 1px) calc(100% - 1px), calc(100% - 1px) 1px, 1px 1px); }
 /* soft light under whatever is active: it sits inside the glass, because clip-path would cut an outer glow */
