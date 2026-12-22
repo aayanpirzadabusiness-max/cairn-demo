@@ -1,0 +1,77 @@
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="app" id="app">
+  <aside class="side" aria-label="Highland Tyre Services">
+    <a class="side-brand" href="#/pitch" aria-label="Highland Tyre Services, CAIRN, home"><svg class="hts-mark" viewBox="0 0 34 34" aria-hidden="true"><rect x=".5" y=".5" width="33" height="33" rx="9" fill="var(--brand-ink)" stroke="var(--hair-strong)"/><path d="M6 21.5 11.5 13.5 15 18 20.5 9.5 28 21.5" fill="none" stroke="#ECF3F5" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><g fill="#ECF3F5" opacity=".9"><rect x="6" y="24.5" width="4.4" height="3" rx=".8"/><rect x="11.9" y="24.5" width="4.4" height="3" rx=".8"/><rect x="17.8" y="24.5" width="4.4" height="3" rx=".8"/><rect x="23.7" y="24.5" width="4.4" height="3" rx=".8"/></g><circle cx="20.5" cy="9.5" r="2.1" fill="var(--brand-accent)"/></svg><span class="bt"><b>Highland Tyre Services</b><small>CAIRN fleet tyre platform</small></span></a>
+    <nav class="side-nav" id="sideNav" aria-label="Sections"></nav>
+    <div class="side-foot"><p>Unit 2b, Inverbreakie Industrial Estate, Invergordon IV18 0QR</p><p>Every client, vehicle and reading here is made up.</p></div>
+  </aside>
+  <header class="topbar">
+    <a class="top-brand" href="#/pitch" aria-label="Highland Tyre Services, home"><svg class="hts-mark" viewBox="0 0 34 34" aria-hidden="true"><rect x=".5" y=".5" width="33" height="33" rx="9" fill="var(--brand-ink)" stroke="var(--hair-strong)"/><path d="M6 21.5 11.5 13.5 15 18 20.5 9.5 28 21.5" fill="none" stroke="#ECF3F5" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><g fill="#ECF3F5" opacity=".9"><rect x="6" y="24.5" width="4.4" height="3" rx=".8"/><rect x="11.9" y="24.5" width="4.4" height="3" rx=".8"/><rect x="17.8" y="24.5" width="4.4" height="3" rx=".8"/><rect x="23.7" y="24.5" width="4.4" height="3" rx=".8"/></g><circle cx="20.5" cy="9.5" r="2.1" fill="var(--brand-accent)"/></svg><b id="topTitle">Overview</b></a>
+    <div class="crumb" aria-hidden="true"><span id="crumbGrp">Command</span><span class="sep">/</span><b id="crumbName">Overview</b></div>
+    <nav class="mode-sw" id="modeSw" aria-label="Operations view" hidden><a href="#/map" data-m="map">Control room</a><a href="#/inspect" data-m="inspect">Fitter tablet</a></nav>
+    <div class="spacer"></div>
+    <span class="status-grp"><span class="pill wide" title="Every client, vehicle and reading in this demo is made up">Sample data</span><span class="pill net" id="netState" data-state="online" role="status"><span>Online</span></span></span>
+    <button class="search-btn" id="searchBtn" aria-label="Search clients, vehicles and sections (Ctrl K)">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <span class="lbl">Search clients, vehicles, sections</span>
+      <kbd id="kbdHint">Ctrl K</kbd>
+    </button>
+    <button class="assume-btn" id="assumeBtn" aria-label="Assumptions: change the figures behind every projection"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg><span>Assumptions</span></button>
+    <button class="iconbtn" id="themeBtn" aria-label="Switch between night and daylight display">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>
+    </button>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <div class="view" id="view"></div>
+  </main>
+
+  <nav class="tabbar" id="tabbar" aria-label="Main sections">
+    <a class="tab" href="#/pitch" data-sec="pitch"><svg viewBox="0 0 24 24"><path d="M3 19 9 10l4 5.5L16.5 9 21 19z"/></svg>Overview</a>
+    <a class="tab" href="#/check" data-sec="check"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8M8 10.5h5M10.5 8v5"/></svg>Assess</a>
+    <a class="tab" href="#/portal" data-sec="portal"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18M8 13.5h8M8 16.5h5"/></svg>Portal</a>
+    <a class="tab" href="#/map" data-sec="map"><svg viewBox="0 0 24 24"><path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6z"/><path d="M9 4v14M15 6v14"/></svg>Live Ops</a>
+    <button class="tab" id="moreBtn" aria-expanded="false" aria-controls="moreSheet"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>More</button>
+  </nav>
+  <div class="sheet-backdrop" id="backdrop"></div>
+  <div class="more-sheet" id="moreSheet" role="dialog" aria-modal="true" aria-label="All sections">
+    <div class="ms-grip" aria-hidden="true"></div>
+    <nav id="moreNav" aria-label="All sections"></nav>
+    <div class="ms-actions"><button class="btn primary" id="msTour">Start walkthrough</button><button class="btn" id="msTheme">Night or daylight</button></div>
+  </div>
+</div>
+
+<dialog id="palette" aria-label="Search">
+  <div class="palette" role="combobox" aria-expanded="true" aria-haspopup="listbox" aria-owns="paletteList">
+    <div class="palette-input">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="paletteInput" type="text" autocomplete="off" spellcheck="false" placeholder="Client, registration, town or section" aria-label="Search" aria-controls="paletteList" aria-autocomplete="list">
+      <kbd>Esc</kbd>
+    </div>
+    <ul class="palette-list" id="paletteList" role="listbox"></ul>
+    <div class="palette-foot"><span>↑ ↓ to move</span><span>Enter to open</span><span>Esc to close</span></div>
+  </div>
+</dialog>
+
+<dialog id="whyDialog" aria-labelledby="whyTitle">
+  <div class="why-sheet">
+    <header>
+      <div>
+        <div class="eyebrow">How this was worked out</div>
+        <h3 id="whyTitle" tabindex="-1" autofocus></h3>
+      </div>
+      <button class="iconbtn" data-close aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </header>
+    <div class="why-body" id="whyBody"></div>
+  </div>
+</dialog>
+
+<!-- ======================================================================
+     DATA: seeded made-up data generator. Everything on every screen reads
+     from CAIRN.data, so the same seed gives the same numbers everywhere.
+     ====================================================================== -->

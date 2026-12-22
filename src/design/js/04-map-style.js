@@ -1,0 +1,326 @@
+/* ======================================================================
+   VIEW: Live postcode map (first look: stage, basemap, status colours)
+   ====================================================================== */
+var MAPLIBRE_JS = 'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js';
+var MAPLIBRE_CSS = 'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css';
+var mapLibLoading = null;
+function loadMapLibre() {
+  if (window.maplibregl) return Promise.resolve(window.maplibregl);
+  if (mapLibLoading) return mapLibLoading;
+  mapLibLoading = new Promise(function (res, rej) {
+    var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = MAPLIBRE_CSS; document.head.appendChild(l);
+    var s = document.createElement('script'); s.src = MAPLIBRE_JS; s.async = true; s.crossOrigin = 'anonymous';
+    s.onload = function () { res(window.maplibregl); }; s.onerror = function () { mapLibLoading = null; rej(new Error('MapLibre could not load')); };
+    document.head.appendChild(s);
+  });
+  return mapLibLoading;
+}
+function cssVar(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+function mapPalette() {
+  var granite = document.documentElement.getAttribute('data-direction') === 'granite';
+  var light = document.documentElement.getAttribute('data-theme') === 'light';
+  if (light) return { sea: '#C9D6DA', land: '#EEF1EE', landLine: '#AFC0C4', road: '#7D8F94', roadGlow: 'rgba(0,0,0,0)', label: '#22343A', halo: '#EEF1EE', accent: cssVar('--accent') };
+  if (granite) return { sea: '#08090A', land: '#17181A', landLine: '#34373A', road: '#8F8B83', roadGlow: 'rgba(242,239,233,.16)', label: '#CFCBC3', halo: '#0D0E0E', accent: '#F2EFE9' };
+  return { sea: '#050E12', land: '#0D1F26', landLine: '#1E3E49', road: '#3E8FA3', roadGlow: 'rgba(70,200,226,.22)', label: '#BBD3D9', halo: '#081419', accent: '#46C8E2' };
+}
+function addImg(map, id, img) { if (map.hasImage(id)) map.removeImage(id); map.addImage(id, { width: img.width, height: img.height, data: img.data }, { pixelRatio: img.pixelRatio }); }
+function textImage(text, opts) {
+  var dpr = 2, font = (opts.weight || 500) + ' ' + (opts.size || 12) + 'px ' + (opts.family || 'Archivo, sans-serif');
+  var c = document.createElement('canvas'), x = c.getContext('2d');
+  x.font = font; var w = Math.ceil(x.measureText(text).width) + 8, h = (opts.size || 12) + 10;
+  c.width = w * dpr; c.height = h * dpr; x = c.getContext('2d'); x.scale(dpr, dpr); x.font = font; x.textBaseline = 'middle';
+  if (opts.letter) x.letterSpacing = opts.letter;
+  x.lineWidth = 3.5; x.strokeStyle = opts.halo; x.lineJoin = 'round'; x.strokeText(text, 4, h / 2);
+  x.fillStyle = opts.color; x.fillText(text, 4, h / 2);
+  return { width: c.width, height: c.height, data: x.getImageData(0, 0, c.width, c.height).data, pixelRatio: dpr };
+}
+function baseImage(accent) {
+  var dpr = 2, s = 34, c = document.createElement('canvas'); c.width = c.height = s * dpr;
+  var x = c.getContext('2d'); x.scale(dpr, dpr);
+  x.strokeStyle = accent; x.lineWidth = 1.5; x.globalAlpha = .45; x.beginPath(); x.arc(17, 17, 15, 0, Math.PI * 2); x.stroke();
+  x.globalAlpha = 1; x.lineWidth = 2; x.beginPath(); x.arc(17, 17, 9, 0, Math.PI * 2); x.stroke();
+  x.fillStyle = accent; x.beginPath(); x.arc(17, 17, 4, 0, Math.PI * 2); x.fill();
+  return { width: s * dpr, height: s * dpr, data: x.getImageData(0, 0, s * dpr, s * dpr).data, pixelRatio: dpr };
+}
+function numImage(txt, color) {
+  var dpr = 2, s = 22, c = document.createElement('canvas'); c.width = c.height = s * dpr;
+  var x = c.getContext('2d'); x.scale(dpr, dpr); x.fillStyle = color; x.font = '700 12px Archivo, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(txt, s / 2, s / 2 + 0.5);
+  return { width: s * dpr, height: s * dpr, data: x.getImageData(0, 0, s * dpr, s * dpr).data, pixelRatio: dpr };
+}
+var TOWN_RANK = { 'Inverness': 1, 'Thurso': 1, 'Wick': 1, 'Fort William': 1, 'Ullapool': 1, 'Portree': 1, 'Aviemore': 1, 'Invergordon': 1, 'Dingwall': 2, 'Tain': 2, 'Lairg': 2, 'Tongue': 2, 'Nairn': 2, 'Elgin': 2, 'Gairloch': 2, 'Kyle of Lochalsh': 2, 'Mallaig': 2, 'Dornoch': 2, 'Helmsdale': 2, 'Brora': 3, 'Golspie': 3, 'Forres': 3, 'Kingussie': 3, 'Grantown-on-Spey': 3, 'Fort Augustus': 2, 'Lochcarron': 3, 'Achnasheen': 3, 'Garve': 3, 'Kinbrace': 3, 'Halkirk': 3, 'Drumnadrochit': 3, 'Beauly': 3, 'Alness': 3 };
+
+function mapGeo() {
+  var B = window.CAIRN_BASEMAP;
+  var land = { type: 'FeatureCollection', features: B.land.map(function (rings) { return { type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: rings } }; }) };
+  var roads = { type: 'FeatureCollection', features: B.roads.map(function (r) { return { type: 'Feature', properties: { ref: r.ref }, geometry: { type: 'LineString', coordinates: r.c } }; }) };
+  var seen = {}, towns = { type: 'FeatureCollection', features: [] };
+  D.districts.forEach(function (d) {
+    var name = d.town.replace(/ \(.*\)$/, '');
+    if (seen[name] || !TOWN_RANK[name]) return; seen[name] = 1;
+    towns.features.push({ type: 'Feature', properties: { name: name, img: 'town-' + name, rank: TOWN_RANK[name] }, geometry: { type: 'Point', coordinates: [d.lon, d.lat] } });
+  });
+  var order = { red: 3, amber: 2, green: 1 };
+  var assets = { type: 'FeatureCollection', features: D.assets.map(function (a) {
+    var lv = levelOf(a.id);
+    return { type: 'Feature', properties: { id: a.id, level: lv, o: order[lv] }, geometry: { type: 'Point', coordinates: [a.lon, a.lat] } };
+  }) };
+  assets.features.sort(function (x, y) { return x.properties.o - y.properties.o; });
+  return { land: land, roads: roads, towns: towns, assets: assets };
+}
+/* Real drive times from the HTS workshop (IV18) to each postcode district.
+   Routed once with OSRM (car profile) and embedded; never called live. HGVs are slower. */
+var DRIVE = {"source":"OSRM public demo server, 2026-12-12, car profile from HTS workshop IV18","districts":{"IV1":{"min":34,"mi":24},"IV2":{"min":35,"mi":26},"IV3":{"min":39,"mi":26},"IV4":{"min":29,"mi":22},"IV5":{"min":39,"mi":29},"IV6":{"min":28,"mi":21},"IV7":{"min":25,"mi":17},"IV8":{"min":26,"mi":20},"IV9":{"min":32,"mi":24},"IV10":{"min":34,"mi":26},"IV11":{"min":34,"mi":26},"IV12":{"min":49,"mi":39},"IV13":{"min":54,"mi":39},"IV14":{"min":28,"mi":18},"IV15":{"min":20,"mi":14},"IV16":{"min":12,"mi":8},"IV17":{"min":8,"mi":4},"IV18":{"min":2,"mi":1},"IV19":{"min":17,"mi":12},"IV20":{"min":19,"mi":12},"IV21":{"min":99,"mi":73},"IV22":{"min":60,"mi":44},"IV23":{"min":40,"mi":28},"IV24":{"min":27,"mi":21},"IV25":{"min":28,"mi":21},"IV26":{"min":81,"mi":59},"IV27L":{"min":43,"mi":32},"IV27T":{"min":95,"mi":70},"IV28":{"min":39,"mi":29},"IV30":{"min":83,"mi":61},"IV36":{"min":67,"mi":50},"IV40":{"min":109,"mi":82},"IV51":{"min":158,"mi":116},"IV54":{"min":88,"mi":65},"IV63":{"min":52,"mi":36},"KW1":{"min":109,"mi":81},"KW8":{"min":64,"mi":46},"KW9":{"min":50,"mi":35},"KW10":{"min":37,"mi":28},"KW11":{"min":92,"mi":63},"KW12":{"min":111,"mi":82},"KW14":{"min":116,"mi":88},"PH20":{"min":90,"mi":68},"PH21":{"min":84,"mi":65},"PH22":{"min":71,"mi":53},"PH23":{"min":61,"mi":47},"PH26":{"min":77,"mi":57},"PH32":{"min":77,"mi":54},"PH33":{"min":124,"mi":86},"PH34":{"min":110,"mi":77},"PH41":{"min":176,"mi":125}}};
+function driveTxt(key) { var d = DRIVE.districts[key]; if (!d) return null; var h = Math.floor(d.min / 60), m = d.min % 60; return (h ? h + ' h ' : '') + m + ' min'; }
+/* compact duration for tight number cells: 2h 20m */
+function durShort(min) { min = Math.round(min); var h = Math.floor(min / 60), m = min % 60; return h ? h + 'h ' + (m < 10 ? '0' : '') + m + 'm' : m + 'm'; }
+function driveTxtMin(min) { min = Math.round(min); var h = Math.floor(min / 60), m = min % 60; return (h ? h + ' h ' : '') + (m || !h ? m + ' min' : ''); }
+function districtOf(a) { var c = D.clientById[a.clientId]; return c && c.districtKey ? c.districtKey : null; }
+
+function hexagon(lon, lat, rKm) {
+  var pts = [], k = Math.cos(lat * Math.PI / 180);
+  for (var i = 0; i <= 6; i++) { var t = (i % 6) * Math.PI / 3 + Math.PI / 6; pts.push([lon + (rKm / (111.32 * k)) * Math.cos(t), lat + (rKm / 110.57) * Math.sin(t)]); }
+  return [pts];
+}
+function cairnGeo(lvMap) {
+  var by = {};
+  D.assets.forEach(function (a) {
+    var key = districtOf(a); if (!key) return;
+    var b = by[key] || (by[key] = { red: 0, amber: 0, green: 0 }); b[lvMap ? lvMap[a.id] : levelOf(a.id)]++;
+  });
+  var feats = [], H = 620; /* metres of column per vehicle */
+  D.districts.forEach(function (d) {
+    var b = by[d.key]; if (!b) return;
+    var total = b.red + b.amber + b.green, r = 1.7 + Math.min(1.9, total / 16);
+    var poly = hexagon(d.lon, d.lat, r), base = 0, gap = 260;
+    [['green', b.green], ['amber', b.amber], ['red', b.red]].forEach(function (s) {
+      if (!s[1]) return;
+      var h = s[1] * H;
+      feats.push({ type: 'Feature', properties: { key: d.key, level: s[0], base: base, top: base + h - (s[0] === 'red' ? 0 : gap) }, geometry: { type: 'Polygon', coordinates: poly } });
+      base += h;
+    });
+  });
+  return { type: 'FeatureCollection', features: feats };
+}
+function graticule() {
+  var f = [], lon, lat;
+  for (lon = -8; lon <= -1.5; lon += 0.5) f.push({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: [[lon, 55.8], [lon, 59.5]] } });
+  for (lat = 56; lat <= 59.5; lat += 0.25) f.push({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: [[-8.4, lat], [-1.4, lat]] } });
+  return { type: 'FeatureCollection', features: f };
+}
+var TRUNK = { A9: 1, A82: 1, A96: 1, A835: 1, A87: 1, A99: 1, A86: 1 };
+function buildStyle(geo) {
+  var P = mapPalette(), light = document.documentElement.getAttribute('data-theme') === 'light';
+  var C = { red: '#FF6E61', amber: '#F6B23C', green: '#45D18C', greenCol: '#1D5A52' };
+  if (light) C = { red: '#D63B30', amber: '#C98500', green: '#2E9A5E', greenCol: '#A9D3C1' };
+  geo.roads.features.forEach(function (f) { f.properties.trunk = TRUNK[f.properties.ref] ? 1 : 0; });
+  return {
+    version: 8,
+    glyphs: 'cairnglyph://{fontstack}/{range}',
+    sky: light ? { 'sky-color': '#DDE7EA', 'horizon-color': '#EEF3F4', 'fog-color': '#EEF3F4', 'sky-horizon-blend': 0.6, 'horizon-fog-blend': 0.6, 'fog-ground-blend': 0.7 }
+               : { 'sky-color': '#02070A', 'horizon-color': '#0E3A47', 'fog-color': '#06141A', 'sky-horizon-blend': 0.55, 'horizon-fog-blend': 0.7, 'fog-ground-blend': 0.6, 'atmosphere-blend': 0.6 },
+    light: { anchor: 'map', position: [1.4, 210, 40], color: light ? '#ffffff' : '#CFEFF7', intensity: light ? 0.25 : 0.38 },
+    sources: {
+      grat: { type: 'geojson', data: graticule() },
+      land: { type: 'geojson', data: geo.land, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' },
+      roads: { type: 'geojson', data: geo.roads, attribution: 'Roads and drive times routed with OSRM' },
+      towns: { type: 'geojson', data: geo.towns },
+      cairns: { type: 'geojson', data: geo.cairns },
+      assets: { type: 'geojson', data: geo.assets },
+      sel: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
+      run: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
+      runstops: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
+      base: { type: 'geojson', data: { type: 'FeatureCollection', features: [{ type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: [D.base.lon, D.base.lat] } }] } },
+      osm: osmSources().osm, rmask: osmSources().rmask
+    },
+    layers: [
+      { id: 'sea', type: 'background', paint: { 'background-color': P.sea } },
+      { id: 'grat', type: 'line', source: 'grat', paint: { 'line-color': light ? 'rgba(30,60,70,.10)' : 'rgba(110,200,225,.07)', 'line-width': 1 } },
+      { id: 'coast-glow', type: 'line', source: 'land', paint: { 'line-color': light ? 'rgba(40,110,130,.18)' : 'rgba(70,200,226,.16)', 'line-width': ['interpolate', ['linear'], ['zoom'], 5, 6, 10, 18], 'line-blur': ['interpolate', ['linear'], ['zoom'], 5, 6, 10, 16] } },
+      { id: 'land', type: 'fill', source: 'land', paint: { 'fill-color': P.land } },
+      { id: 'coast', type: 'line', source: 'land', paint: { 'line-color': light ? '#8FA9B0' : '#2C6676', 'line-width': ['interpolate', ['linear'], ['zoom'], 6, 0.7, 10, 1.6] } },
+    ].concat(osmLayersBelow(P, light, P.sea, P.land)).concat([
+      { id: 'road-glow', type: 'line', source: 'roads', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': P.roadGlow, 'line-width': ['interpolate', ['linear'], ['zoom'], 6, ['case', ['==', ['get', 'trunk'], 1], 7, 4], 10, ['case', ['==', ['get', 'trunk'], 1], 16, 9]], 'line-blur': ['interpolate', ['linear'], ['zoom'], 6, 4, 10, 9] } },
+      { id: 'road', type: 'line', source: 'roads', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': ['case', ['==', ['get', 'trunk'], 1], light ? '#4E6A72' : '#6CC7DC', P.road], 'line-width': ['interpolate', ['linear'], ['zoom'], 6, ['case', ['==', ['get', 'trunk'], 1], 1.3, 0.7], 10, ['case', ['==', ['get', 'trunk'], 1], 2.6, 1.6]] } },
+    ]).concat(osmLabels(light).slice(0, 4)).concat([
+      { id: 'corridor-osm-glow', type: 'line', source: 'osm', 'source-layer': 'road', filter: ['==', ['get', 'ref'], '__none__'], layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': P.accent, 'line-width': 16, 'line-blur': 10, 'line-opacity': 0.5 } },
+      { id: 'corridor-osm', type: 'line', source: 'osm', 'source-layer': 'road', filter: ['==', ['get', 'ref'], '__none__'], layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': light ? '#0A6B82' : '#B8F1FF', 'line-width': 3.2 } },
+      { id: 'cairn-foot', type: 'circle', source: 'cairns', filter: ['==', ['get', 'level'], 'red'], paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 6, 10, 9, 26], 'circle-color': C.red, 'circle-opacity': ['interpolate', ['linear'], ['zoom'], 7.8, 0.22, 8.6, 0], 'circle-blur': 1 } },
+      { id: 'cairns', type: 'fill-extrusion', source: 'cairns', paint: {
+        'fill-extrusion-color': ['match', ['get', 'level'], 'red', C.red, 'amber', C.amber, C.greenCol],
+        'fill-extrusion-base': ['get', 'base'], 'fill-extrusion-height': ['get', 'top'],
+        'fill-extrusion-opacity': ['interpolate', ['linear'], ['zoom'], 7.9, 0.92, 8.7, 0],
+        'fill-extrusion-vertical-gradient': true } },
+      { id: 'asset-halo', type: 'circle', source: 'assets', filter: ['!=', ['get', 'level'], 'green'], paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 8, 8, 12, 18], 'circle-color': ['match', ['get', 'level'], 'red', C.red, C.amber], 'circle-opacity': ['interpolate', ['linear'], ['zoom'], 7.8, 0, 8.6, 0.18], 'circle-blur': 0.9 } },
+      { id: 'asset', type: 'circle', source: 'assets', paint: {
+        'circle-radius': ['interpolate', ['linear'], ['zoom'], 8, ['match', ['get', 'level'], 'green', 2.4, 3.6], 12, ['match', ['get', 'level'], 'green', 5, 8]],
+        'circle-color': ['match', ['get', 'level'], 'red', C.red, 'amber', C.amber, C.green],
+        'circle-opacity': ['interpolate', ['linear'], ['zoom'], 7.8, 0, 8.6, 1], 'circle-stroke-opacity': ['interpolate', ['linear'], ['zoom'], 7.8, 0, 8.6, 1],
+        'circle-stroke-color': P.halo, 'circle-stroke-width': 1.2 } },
+      { id: 'corridor-glow', type: 'line', source: 'roads', filter: ['==', ['get', 'ref'], '__none__'], layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': P.accent, 'line-width': 16, 'line-blur': 10, 'line-opacity': 0.5 } },
+      { id: 'corridor', type: 'line', source: 'roads', filter: ['==', ['get', 'ref'], '__none__'], layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': light ? '#0A6B82' : '#B8F1FF', 'line-width': 3.2 } },
+      { id: 'run-glow', type: 'line', source: 'run', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': P.accent, 'line-width': 14, 'line-blur': 10, 'line-opacity': 0.45 } },
+      { id: 'run-line', type: 'line', source: 'run', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': light ? '#0B6F86' : '#B8F1FF', 'line-width': 3 } },
+      { id: 'run-stop', type: 'circle', source: 'runstops', paint: { 'circle-radius': 11, 'circle-color': P.accent, 'circle-stroke-color': P.halo, 'circle-stroke-width': 2 } },
+      { id: 'run-stop-no', type: 'symbol', source: 'runstops', layout: { 'icon-image': ['get', 'img'], 'icon-allow-overlap': true } },
+      { id: 'sel-ring', type: 'circle', source: 'sel', paint: { 'circle-radius': 16, 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-color': P.accent, 'circle-stroke-width': 2 } },
+    ]).concat(osmLabels(light).slice(4)).concat([
+      { id: 'towns', type: 'symbol', source: 'towns', layout: { 'icon-image': ['get', 'img'], 'icon-anchor': 'left', 'icon-offset': [5, 0], 'symbol-sort-key': ['get', 'rank'], 'icon-allow-overlap': false }, filter: ['<=', ['get', 'rank'], 2] },
+      { id: 'base', type: 'symbol', source: 'base', layout: { 'icon-image': 'hts-base', 'icon-allow-overlap': true } },
+      { id: 'base-label', type: 'symbol', source: 'base', layout: { 'icon-image': 'base-label', 'icon-anchor': 'left', 'icon-offset': [14, 0], 'icon-allow-overlap': true } }
+    ])
+  };
+}
+function addImages(map, geo) {
+  var P = mapPalette();
+  geo.towns.features.forEach(function (f) {
+    addImg(map, f.properties.img, textImage(f.properties.name, { size: f.properties.rank === 1 ? 13 : 12, weight: f.properties.rank === 1 ? 600 : 500, color: P.label, halo: P.halo }));
+  });
+  addImg(map, 'hts-base', baseImage(P.accent));
+  for (var i = 1; i <= 12; i++) addImg(map, 'stop-' + i, numImage(String(i), P.halo));
+  addImg(map, 'base-label', textImage('HTS workshop', { size: 13, weight: 650, color: P.accent, halo: P.halo }));
+}
+
+/* Worst tyre on a vehicle, with its lowest tread reading */
+function worstTyre(a) {
+  var w = worstOf(a.id), t = w && w.tyre;
+  if (!t) { t = a.tyreIds.map(function (id) { return D.tyreById[id]; }).filter(lastReading).sort(function (x, y) { return Math.min.apply(null, lastReading(x).tread) - Math.min.apply(null, lastReading(y).tread); })[0]; }
+  if (!t) return null;
+  var r = lastReading(t);
+  return { t: t, mm: r ? Math.min.apply(null, r.tread) : null, date: r ? r.date : null };
+}
+function gauge(val, max, marks, aria, fillFrom) {
+  var pct = function (v) { return Math.max(0, Math.min(100, v / max * 100)); };
+  var fill = fillFrom === 'right' ? 'left:' + pct(val) + '%;right:0' : 'left:0;width:' + pct(val) + '%';
+  return '<div class="tgauge" role="img" aria-label="' + esc(aria) + '"><div class="tg-track"><i style="' + fill + '"></i>' +
+    marks.map(function (m) { return '<b class="' + (m.cls || '') + '" style="left:' + pct(m.v) + '%"></b>'; }).join('') + '</div>' +
+    '<div class="tg-scale">' + marks.map(function (m) { return '<span' + (m.cls ? ' class="' + m.cls + '"' : '') + '>' + esc(m.label) + '</span>'; }).join('') + '</div></div>';
+}
+/* The hero number fits the problem: tyre age for an age rule, pressure for under-inflation, otherwise tread */
+function heroFor(a, w, wt) {
+  var t = (w && w.tyre) || (wt && wt.t);
+  if (!t) return null;
+  var r = lastReading(t), key = w ? w.key : '';
+  if (key === 'steer10' || key === 'steer9') {
+    var age = tyreAgeYears(t);
+    why('vc-hero', 'Age of the steer tyre', '<p>Worked out from the DOT date code on the sidewall: week ' + t.dotWeek + ' of ' + t.dotYear + '. Tyres over 10 years old are banned on the front steered axles of HGVs, buses and coaches.</p><table><tr><td>DOT code</td><td>' + esc(t.dot) + '</td></tr><tr><td>Age today</td><td>' + age.toFixed(1) + ' years</td></tr><tr><td>Limit on a steer axle</td><td>10 years</td></tr></table>');
+    return { num: age.toFixed(1), unit: 'years', lab: 'old, on a steer axle', g: gauge(age, 12, [{ v: 10, label: 'Limit 10', cls: 'tg-legal' }, { v: 12, label: '12' }], 'Tyre age ' + age.toFixed(1) + ' years; limit 10 years on a steer axle') };
+  }
+  if (key === 'pressure' && r) {
+    why('vc-hero', 'Pressure at the latest reading', '<p>Recorded on ' + dLong(r.date) + '. Low at two visits in a row, which opens an investigation: valve, puncture or rim.</p><table><tr><td>Reading</td><td>' + r.psi + ' psi</td></tr><tr><td>Target</td><td>' + t.targetPsi + ' psi</td></tr></table>');
+    return { num: String(r.psi), unit: 'psi', lab: 'against ' + t.targetPsi + ' psi target', g: gauge(r.psi, t.targetPsi * 1.15, [{ v: t.targetPsi * 0.9, label: '−10%', cls: 'tg-legal' }, { v: t.targetPsi, label: 'Target ' + t.targetPsi }], 'Pressure ' + r.psi + ' psi against target ' + t.targetPsi) };
+  }
+  if (r) {
+    var mm = Math.min.apply(null, r.tread);
+    why('vc-hero', 'Tread on the worst tyre', '<p>Lowest of the three tread readings (inner, centre, outer) on ' + esc(t.posLabel.toLowerCase()) + ', taken ' + dLong(r.date) + '.</p><table><tr><td>Readings</td><td>' + r.tread.map(function (x) { return x.toFixed(1); }).join(' / ') + ' mm</td></tr><tr><td>Legal limit</td><td>' + t.legalMm + ' mm</td></tr><tr><td>Replacement point</td><td>' + t.policyMm + ' mm</td></tr><tr><td>New</td><td>' + t.newMm + ' mm</td></tr></table>');
+    return { num: mm.toFixed(1), unit: 'mm', lab: 'tread left on the worst tyre', g: gauge(mm, t.newMm, (t.legalMm === null ? [] : [{ v: t.legalMm, label: 'Legal ' + t.legalMm, cls: 'tg-legal' }]).concat([{ v: t.policyMm, label: 'Replace ' + t.policyMm }, { v: t.newMm, label: 'New ' + t.newMm }]), 'Tread ' + mm.toFixed(1) + ' mm') };
+  }
+  return null;
+}
+function intervalWhy(a, key) {
+  var iv = a.interval;
+  why(key, 'Next inspection', '<p>' + (iv.source === 'hts' ? 'From HTS\'s fleet tyre plan: vans are checked monthly; HGVs and trailers every 4 to 13 weeks depending on mileage, set by mileage band rather than the calendar alone.' : 'Tractors and telehandlers are not in HTS\'s fleet tyre plan yet. CAIRN starts them on engine-hour bands for HTS to confirm.') + '</p><table><tr><td>Interval</td><td>' + iv.label + '</td></tr>' + (iv.monthly ? '' : '<tr><td>Band</td><td>' + esc(iv.why) + '</td></tr>') + '<tr><td>This vehicle</td><td>' + n(a.annualUse) + (a.basis === 'hours' ? ' engine hours' : ' miles') + ' a year</td></tr><tr><td>Last inspected</td><td>' + (a.lastInspection ? dLong(a.lastInspection) : 'Not yet') + '</td></tr><tr><td>Next due</td><td>' + dLong(a.inspectionDue) + '</td></tr></table>');
+  return key;
+}
+/* A vehicle that is due can ride along on a van already out today when it adds under about 10 minutes */
+function joinOffer(a) {
+  if (typeof OPS === 'undefined' || U.day(a.inspectionDue) > TODAY + 6 && levelOf(a.id) === 'green') return '';
+  var jo = OPS.joinOption(a); if (!jo) return '';
+  if (jo.on) { var j = jo.v.jobs.filter(function (x) { return x.assets.indexOf(a) >= 0; })[0]; return '<div class="vc-offer vc-join"><p class="vco-h">On today\'s plan</p><p>' + esc(jo.v.name) + ', ' + esc(jo.v.fitter.name) + ': about ' + hm(j.start) + (j.added ? ' (added to the run)' : '') + '.</p></div>'; }
+  why('vc-join', 'Add to ' + jo.v.name + '\'s run', '<p>CAIRN tries this vehicle\'s postcode district at every point of the van\'s remaining stops and keeps the cheapest. It joins a run when the extra driving is under about ' + DETOUR_MAX + ' minutes and the van is back no more than ' + OVERTIME_MAX + ' minutes after the workshop closes at 16:00.</p><table><tr><td>Extra driving</td><td>' + Math.round(jo.add) + ' min</td></tr><tr><td>Time at the vehicle</td><td>' + ASSUME.workMin + ' min</td></tr><tr><td>Goes in after</td><td>' + esc(placeOf(jo.after).town) + '</td></tr><tr><td>Van back in the yard</td><td>about ' + hm(jo.back) + (jo.late ? ' (' + Math.round(jo.late) + ' min after closing; the limit is ' + OVERTIME_MAX + ')' : '') + '</td></tr></table>');
+  return '<div class="vc-offer vc-join"><p class="vco-h">' + whyBtn('vc-join', Math.round(jo.add) ? 'Fits ' + esc(jo.v.name) + '\'s run today: +' + Math.round(jo.add) + ' min driving' : esc(jo.v.name) + ' is in this area today: no extra driving') + '</p><p>' + esc(jo.v.fitter.name) + ' is out on the ' + esc(jo.v.run.zoneName) + ' run. With this vehicle the van is back about ' + hm(jo.back) + (jo.late ? ', ' + Math.round(jo.late) + ' min after the workshop closes' : '') + '.</p><button class="btn small" data-join="' + a.id + '" data-van="' + jo.v.id + '">Add to ' + esc(jo.v.name) + '\'s run</button></div>';
+}
+/* front and rear tyres on a car or van wearing at different rates: swap them to even the wear */
+function rotationFor(a) {
+  if (!a || a.cls !== 'LCV') return null;
+  var fr = [], rr = [];
+  a.tyreIds.forEach(function (id) { var t = D.tyreById[id], r = lastReading(t); if (!r) return; var m = Math.min.apply(null, r.tread); (/front/.test(t.role) ? fr : rr).push({ m: m, p: t.policyMm }); });
+  if (!fr.length || !rr.length) return null;
+  var av = function (L) { return L.reduce(function (s, x) { return s + x.m; }, 0) / L.length; }, f = av(fr), r = av(rr), lo = Math.min.apply(null, fr.concat(rr).map(function (x) { return x.m - x.p; }));
+  return Math.abs(f - r) >= 2 && lo >= 1 ? { front: f, rear: r } : null;
+}
+function rotationOffer(a) {
+  var R = rotationFor(a); if (!R) return '';
+  return '<div class="vc-offer"><p class="vco-h">Rotate front and rear tyres</p><p>Front tyres average ' + R.front.toFixed(1) + ' mm, rear ' + R.rear.toFixed(1) + ' mm. Swapping them at the next visit evens the wear so the set lasts longer.</p></div>';
+}
+/* HTS lasers cars and vans: 2 wheel for most, 4 wheel for all-wheel drive (their alignment page) */
+function laserFor(a) { return a && a.cls === 'LCV' ? (a.type === 'pickup' ? '4 wheel' : '2 wheel') : null; }
+/* Uneven shoulder wear points to the alignment: offer HTS's laser wheel alignment on cars and vans */
+function alignOffer(a) {
+  var s = (FACTS.byAsset[a.id] || []).filter(function (x) { return x.key === 'shoulder'; })[0];
+  if (!s && laserFor(a)) {
+    /* new tyres due soon on a car or van: the alignment goes on the same visit */
+    var due = a.tyreIds.map(function (id) { return FC.tyre(id); }).filter(function (f) { return f && !f.none && f.p50 <= 60; });
+    if (!due.length) return '';
+    return '<div class="vc-offer"><p class="vco-h">Laser wheel alignment with the new tyres, ' + laserFor(a) + '</p><p>' + due.length + ' ' + plural(due.length, 'tyre is', 'tyres are') + (Math.max.apply(null, due.map(function (f) { return f.p50; })) <= 0 ? ' due now' : ' due within ' + daysTxt(Math.max.apply(null, due.map(function (f) { return f.p50; })))) + '. Aligning the wheels when they go on helps the new set wear evenly and last longer.</p><button class="btn small" data-align="' + a.id + '">Add alignment to the Bookar job</button></div>';
+  }
+  if (!s) return '';
+  if (!laserFor(a)) return '<div class="vc-offer"><p class="vco-h">Alignment check needed</p><p>' + esc(s.tyre.posLabel) + ': ' + esc(s.detail.toLowerCase()) + '. Tell the operator the axle alignment needs checking before it wears the next tyre.</p></div>';
+  var inner = /^Inner/.test(s.detail);
+  return '<div class="vc-offer"><p class="vco-h">Laser wheel alignment, ' + laserFor(a) + '</p><p>' + esc(s.tyre.posLabel) + ': ' + esc(s.detail.toLowerCase()) + '. ' + (inner ? 'Inner-shoulder wear usually means toe-out.' : 'Outer-shoulder feathering usually means toe-in.') + ' A laser alignment at the Invergordon workshop stops it eating the next tyre too.</p><button class="btn small" data-align="' + a.id + '">Add alignment to the Bookar job</button></div>';
+}
+function vehicleCard(a) {
+  var c = D.clientById[a.clientId], w = worstOf(a.id), wt = worstTyre(a), dk = districtOf(a), dr = DRIVE.districts[dk];
+  var lvl = w ? w.level : 'green';
+  var issue = w ? ISSUE[w.key].short : 'All clear at the latest reading';
+  var tt = (w && w.tyre) || (wt && wt.t); var where = tt ? tt.posLabel + ' · ' + tt.size + (w && w.detail ? ' · ' + w.detail : '') : '';
+  var hero = heroFor(a, w, wt);
+  intervalWhy(a, 'vc-int');
+  why('vc-drive', 'Drive time from the HTS workshop', dr ? '<p>Road route from the HTS workshop in Invergordon to the centre of postcode district ' + esc(dk) + ', routed once with OSRM at car speeds. A loaded HGV or service van takes longer.</p><table><tr><td>Drive time</td><td>' + driveTxt(dk) + '</td></tr><tr><td>Road distance</td><td>' + dr.mi + ' miles</td></tr></table>' : '<p>Not routed.</p>');
+  var bk = 'BK-' + (24500 + (parseInt(a.id.replace(/\D/g, ''), 10) % 400));
+  return '<div class="vcard panel" data-level="' + lvl + '">' +
+    '<div class="vc-head"><div class="vc-id">' + plate(a) + '<span class="vc-type">' + esc(a.typeLabel) + '</span></div>' +
+      '<button class="iconbtn" data-vc-close aria-label="Close vehicle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>' +
+    '<p class="vc-client">' + esc(c.name) + '<span>' + esc(c.town) + '</span></p>' +
+    '<div class="vc-art">' + vehicleArt(a.type, litFor(a.id), 300) + '</div>' +
+    '<div class="vc-status"><span class="vc-pills">' + sPill(lvl) + statusWord(lvl, issue) + '</span>' + '<span class="vc-where">' + esc(where) + '</span></div>' +
+    (hero ? '<div class="vc-hero"><span class="vc-num">' + whyBtn('vc-hero', hero.num) + '<small>' + hero.unit + '</small></span><span class="vc-lab">' + esc(hero.lab) + '</span></div>' + hero.g : '<p class="vc-lab">Awaiting first HTS inspection</p>') +
+    '<dl class="vc-facts">' +
+      '<div><dt>From Invergordon</dt><dd>' + (dr ? whyBtn('vc-drive', driveTxt(dk)) : '–') + '</dd></div>' +
+      '<div><dt>' + (a.basis === 'hours' ? 'Engine hours a year' : 'Miles a year') + '</dt><dd>' + n(a.annualUse) + '</dd></div>' +
+      '<div><dt>Last reading</dt><dd>' + (wt && wt.date ? dShort(wt.date) : 'None yet') + '</dd></div>' +
+      (U.day(a.inspectionDue) < TODAY ? '<div><dt>Inspection overdue</dt><dd>' + whyBtn('vc-int', 'Since ' + dShort(a.inspectionDue)) + '</dd></div>' : '<div><dt>Next inspection</dt><dd>' + whyBtn('vc-int', dShort(a.inspectionDue)) + '</dd></div>') +
+    '</dl>' + alignOffer(a) + joinOffer(a) +
+    '<div class="vc-actions"><button class="btn primary" data-bookar="' + bk + '">Create job in Bookar</button></div>' +
+    '<nav class="vc-links" aria-label="Open this vehicle in"><a href="#/inspect?v=' + a.id + '">Inspect</a><a href="#/triage?v=' + a.id + '">Callout</a><a href="#/portal?c=' + a.clientId + '&v=' + a.id + '">Tyre passport</a></nav>' +
+    '<p class="vc-note" hidden></p>' +
+  '</div>';
+}
+
+/* Highland corridors served from the yard at Unit 2b, Inverbreakie (IV18 0QR) */
+var CORRIDORS = {
+  A9: { name: 'A9 Invergordon–Inverness–Tain', refs: ['A9', 'A99'], keys: ['IV1', 'IV2', 'IV3', 'IV5', 'IV13', 'IV16', 'IV17', 'IV18', 'IV19', 'IV20', 'IV24', 'IV25', 'IV28', 'KW8', 'KW9', 'KW10', 'KW1', 'KW12', 'KW14', 'PH20', 'PH21', 'PH22', 'PH23'] },
+  A835: { name: 'A835 Dingwall–Ullapool', refs: ['A835', 'A832'], keys: ['IV6', 'IV7', 'IV14', 'IV15', 'IV21', 'IV22', 'IV23', 'IV26'] },
+  A96: { name: 'A96 Nairn–Forres', refs: ['A96'], keys: ['IV12', 'IV30', 'IV36'] }
+};
+function corridorOf(key) { for (var c in CORRIDORS) if (CORRIDORS[c].keys.indexOf(key) >= 0) return c; return null; }
+/* Fleet profiles HTS works with, grouped from the vehicle types */
+var PROFILES = [
+  { id: 'artic', name: 'Articulated HGVs', types: ['unit', 'trailer'] },
+  { id: 'rigid', name: 'Rigid and timber hauliers', types: ['rigid', 'tanker', 'tipper'] },
+  { id: 'lcv', name: 'Vans and cars', types: ['van', 'pickup', 'car'] },
+  { id: 'agri', name: 'Agricultural tractors and trailers', types: ['tractor'] },
+  { id: 'plant', name: 'Telehandlers and plant', types: ['tele'] }
+];
+/* Compliance readiness: no fixed-rule breach and inspection within its interval */
+function readiness(assets) {
+  var ok = assets.filter(function (a) { return levelOf(a.id) !== 'red' && U.day(a.inspectionDue) >= TODAY; }).length;
+  return { ok: ok, total: assets.length, pct: assets.length ? Math.round(ok / assets.length * 100) : 0 };
+}
+/* Yard schedule: flagged vehicles within 25 minutes of the yard, not on a planned run, booked into two bays tomorrow */
+function yardPlan() {
+  var onRun = {}; PLAN.get().runs.forEach(function (r) { r.vehicles.forEach(function (a) { onRun[a.id] = 1; }); });
+  var g = FC.get();
+  var list = D.assets.filter(function (a) {
+    if (onRun[a.id] || levelOf(a.id) === 'green') return false;
+    var d = DRIVE.districts[districtOf(a)]; return d && d.min <= 25;
+  }).sort(function (x, y) { return g.byAsset[y.id].score - g.byAsset[x.id].score; }).slice(0, 12);
+  return list.map(function (a, i) {
+    var start = 7 * 60 + 30 + Math.floor(i / 2) * 45, w = worstOf(a.id);
+    return { a: a, bay: (i % 2) + 1, time: ('0' + Math.floor(start / 60)).slice(-2) + ':' + ('0' + start % 60).slice(-2), job: w ? ISSUE[w.key].short : 'Tyre check', drive: DRIVE.districts[districtOf(a)].min };
+  });
+}
+/* Lazy assets: terrain and relief image load only when a view needs them */
+var LAZY = {};
+function lazyImage(path) { return LAZY[path] || (LAZY[path] = fetch(path).then(function (r) { if (!r.ok) throw new Error(path); return r.blob(); }).then(function (b) { return URL.createObjectURL(b); })); }
+function webglOK() { try { var c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl') || c.getContext('experimental-webgl')); } catch { return false; } }
+

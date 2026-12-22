@@ -1,0 +1,160 @@
+/* ======================================================================
+   VIEW: Pitch home + presenter mode
+   ====================================================================== */
+/* one relief image; the light theme shows it through a filter (see .ph-stage img) */
+function heroRelief() {
+  var im = $('#phImg'); if (!im) return;
+  lazyImage('img/relief.webp').then(function (u) { if (im.isConnected) { im.src = u; im.classList.add('on'); } }).catch(function () {});
+}
+function heroXY(lon, lat) {
+  var H = window.CAIRN_HERO, n = 256, lr = lat * Math.PI / 180;
+  var X = (lon + 180) / 360 * n * 256 - 122 * 256 - H.x0, Y = (1 - Math.log(Math.tan(lr) + 1 / Math.cos(lr)) / Math.PI) / 2 * n * 256 - 75 * 256 - H.y0;
+  return [X * H.s, Y * H.s];
+}
+VIEWS.pitch = function (el) {
+  var H = window.CAIRN_HERO, red = FACTS.redAssets, PL = PLAN.get(), O = OPS.get();
+  /* the same counts, clock and van states as Clients and Live Operations */
+  var amberN = FACTS.amberAssets.length, greenN = D.assets.length - red.length - amberN;
+  var now = crNow(), vanOf = function (f) { return O.vans.filter(function (v) { return v.fitter.id === f.id; })[0]; };
+  var stateOf = function (f) { var v = vanOf(f); return v ? OPS.vanAt(v, now).state : 'yard'; };
+  var out = O.vans.filter(function (v) { return OPS.vanAt(v, now).state !== 'yard'; }).length;
+  var call = O.openCall, callVan = call ? O.vans.filter(function (v) { return v.id === callAssign()[call.id]; })[0] : null;
+  var ini = function (nm) { return nm.split(' ').map(function (w) { return w[0]; }).join('').slice(0, 2); };
+  var STATE = { working: 'On site', driving: 'On the road', yard: 'In the yard' };
+  var c1 = D.clientById['C001'], risk1 = FC.atRisk(c1.assetIds.map(function (id) { return D.assetById[id]; }), 30);
+  var planned = D.jobs.filter(function (j) { return j.kind === 'planned'; }).length, share = Math.round(planned / (planned + D.callouts.length) * 100);
+  var saved = PL.runs.reduce(function (s, r) { return s + r.savedMi; }, 0);
+  var cnt1 = { red: 0, amber: 0, green: 0 }; c1.assetIds.forEach(function (id) { cnt1[levelOf(id)]++; });
+  var pr1 = D.prospects.filter(function (x) { return x.id === 'PR1'; })[0], SV = savingsCalc(SAV_DEFAULT).T, svMax = Math.max(SV.payg, SV.managed, SV.full);
+  /* jobs by week, worked out as on Performance & Analytics */
+  var wkN = Math.ceil((TODAY - D.meta.openedDay + 1) / 7), WK = [];
+  for (var wi = 0; wi < wkN; wi++) WK.push({ p: 0, e: 0 });
+  D.jobs.forEach(function (j) { var k = Math.floor((j.day - D.meta.openedDay) / 7); if (WK[k] && j.kind === 'planned') WK[k].p++; });
+  D.callouts.forEach(function (co) { var k = Math.floor((co.day - D.meta.openedDay) / 7); if (WK[k]) WK[k].e++; });
+  var wkMax = Math.max.apply(null, WK.map(function (w) { return w.p + w.e; }).concat([1]));
+  var stepView = [
+    '<span class="pv-fleet">' + (pr1 ? pr1.mix.map(function (m) { return '<span>' + vehicleArt(m[0], null, 62) + '<span><b>' + m[1] + '</b>checked</span></span>'; }).join('') : '') + '</span>',
+    '<span class="pv-big amber">' + fmtGBP(risk1.total) + '</span><span class="pv-cap">' + risk1.tyres + ' ' + plural(risk1.tyres, 'tyre') + ' on ' + risk1.vehicles + ' ' + plural(risk1.vehicles, 'vehicle') + ' could fail on the road</span><span class="statusbar"><i class="r" style="flex:' + cnt1.red + '"></i><i class="a" style="flex:' + cnt1.amber + '"></i><i class="g" style="flex:' + cnt1.green + '"></i></span>',
+    '<span class="pv-rep"><span class="rm-page"><span class="rm-band"></span><span class="rm-l w1"></span><span class="rm-l w2"></span><span class="rm-tiles"><i></i><i></i><i></i><i></i></span><span class="rm-l w3"></span><span class="rm-l w2"></span></span><span class="pv-ticks"><span>Tread</span><span>Pressure</span><span>Tyre age</span><span>Torque</span></span></span>',
+    '<span class="pv-pay">' + [['Pay as you go', SV.payg], ['Managed', SV.managed], ['Full outsourcing', SV.full]].map(function (x, i) { return '<span' + (i === 1 ? ' class="best"' : '') + '>' + x[0] + '<b>' + fmtGBP(x[1]) + '</b><i style="width:' + (x[1] / svMax * 100).toFixed(1) + '%"></i></span>'; }).join('') + '</span>'
+  ];
+  var opsView = {
+    map: '<span class="pw-top"><span class="pw-big">' + PL.runs.length + '</span><span class="pw-cap">' + plural(PL.runs.length, 'run') + ' out today</span></span><span class="pw-list">' + PL.runs.map(function (rn) { return '<span><em>' + esc(rn.zoneName) + '</em><b>' + rn.vehicles.length + ' ' + plural(rn.vehicles.length, 'vehicle') + '</b></span>'; }).join('') + '</span>',
+    inspect: '<span class="pw-list">' + O.fitters.map(function (f) { var st = stateOf(f); return '<span><span class="pw-who"><span class="pw-av">' + esc(ini(f.name)) + '</span><em>' + esc(f.name) + '</em></span><span class="pw-st" data-on="' + (st !== 'yard') + '">' + STATE[st] + '</span></span>'; }).join('') + '</span>',
+    triage: call ? '<span class="pw-call"><span class="pw-k">On the 24/7 line<b>' + hm(call.time) + '</b></span><span class="pw-p">' + esc(call.problem) + '</span><span class="pw-w">' + plate(call.asset) + '<span>' + esc(D.clientById[call.clientId].town) + '</span></span>' + (callVan ? statusWord('green', 'Assigned to ' + callVan.name) : statusWord('red', 'Not assigned')) + '</span>' : '<span class="pw-call">' + statusWord('green', 'No callout waiting') + '</span>',
+    dashboard: '<span class="pw-top"><span class="pw-big">' + share + '%</span><span class="pw-cap">planned</span></span><span class="pw-bars">' + WK.map(function (w) { return '<span><i class="e" style="height:' + (w.e / wkMax * 100).toFixed(1) + '%"></i><i class="p" style="height:' + (w.p / wkMax * 100).toFixed(1) + '%"></i></span>'; }).join('') + '</span><span class="pw-leg"><span><i class="p"></i>Planned</span><span><i class="e"></i>Callouts</span></span>'
+  };
+  var dots = D.assets.map(function (a) { var p = heroXY(a.lon, a.lat), lv = levelOf(a.id); return '<circle cx="' + p[0].toFixed(0) + '" cy="' + p[1].toFixed(0) + '" r="' + (lv === 'green' ? 4 : 6) + '" class="hd-' + lv + '"/>'; }).join('');
+  /* today's van routes on the real roads once the road legs have loaded */
+  var heroRoutes = function () { return OPS.get().vans.map(function (v) { var line = OPS.path(v); if (!line) return ''; return '<polyline points="' + line.map(function (c) { var p = heroXY(c[0], c[1]); return p[0].toFixed(0) + ',' + p[1].toFixed(0); }).join(' ') + '"/>'; }).join(''); };
+  var routes = LEGS.ready ? heroRoutes() : '';
+  var base = heroXY(D.base.lon, D.base.lat), pin = red[0], pp = pin ? heroXY(pin.lon, pin.lat) : null;
+  el.innerHTML =
+    '<section class="ph-hero">' +
+      '<div class="ph-stage" aria-hidden="true"><img id="phImg" alt="" width="' + H.w + '" height="' + H.h + '">' +
+        '<svg viewBox="0 0 ' + H.w + ' ' + H.h + '" preserveAspectRatio="xMidYMid slice"><g class="hd-routes">' + routes + '</g><g class="hd-dots">' + dots + '</g>' +
+          '<g class="hd-base" transform="translate(' + base[0].toFixed(0) + ' ' + base[1].toFixed(0) + ')"><circle r="34" class="hb-ring"/><circle r="16" class="hb-in"/><circle r="7" class="hb-dot"/></g>' +
+          (pp ? '<g transform="translate(' + pp[0].toFixed(0) + ' ' + pp[1].toFixed(0) + ')"><circle r="22" class="hp-ring"/><circle r="9" class="hp-dot"/></g>' : '') + '</svg></div>' +
+      '<div class="ph-copy"><p class="ph-pre"><span class="ph-tag">Confidence in every journey</span><span class="ph-who">Highland Tyre Services, Invergordon</span></p>' +
+        '<h1 class="ph-h">Your fleet\'s tyres, in sixty seconds.</h1>' +
+        '<p class="ph-sub">Give us your registrations and we\'ll show you which tyres need attention, when your tests are due, and what doing nothing would cost. Then we look after every tyre from HGVs to telehandlers, wherever in the Highlands you work.</p>' +
+        '<div class="ph-cta"><a class="btn primary big" href="#/check">Check a fleet now</a><button class="btn big" id="phTour">Start walkthrough</button></div>' +
+        '<dl class="ph-figs"><div><dt>Fleet clients</dt><dd>' + D.clients.length + '</dd></div><div><dt>Vehicles looked after</dt><dd>' + D.assets.length + '</dd></div><div><dt>Tyre readings since October</dt><dd>' + n(D.totals.readings) + '</dd></div><div><dt>Jobs planned, not callouts</dt><dd>' + share + '%</dd></div></dl>' +
+        '<p class="ph-mix"><span>Fleet mix</span>' + PROFILES.map(function (pf) { var c = D.assets.filter(function (x) { return pf.types.indexOf(x.type) >= 0; }).length; var nm = pf.name.charAt(1) === pf.name.charAt(1).toUpperCase() ? pf.name : pf.name.charAt(0).toLowerCase() + pf.name.slice(1); return c ? '<span class="mx"><b>' + n(c) + '</b> ' + esc(nm) + '</span>' : ''; }).filter(Boolean).join('') + '</p></div>' +
+      '<aside class="ph-now panel" aria-label="Operations now, sample data">' +
+        '<div class="pn-head"><span class="pn-live"><i aria-hidden="true"></i>Operations now</span><span class="pn-clock">Sample data · ' + hm(now) + '</span></div>' +
+        '<div class="pn-body"><p class="label">Fleet status, ' + n(D.assets.length) + ' vehicles</p>' +
+          '<div class="statusbar big" aria-hidden="true"><i class="r" style="flex:' + red.length + '"></i><i class="a" style="flex:' + amberN + '"></i><i class="g" style="flex:' + greenN + '"></i></div>' +
+          '<div class="pn-split"><div><span class="rs-n r' + (+String(n(red.length)).replace(/,/g, '') ? '' : ' zero') + '">' + n(red.length) + '</span><span class="rs-l">act now</span></div><div><span class="rs-n a' + (+String(n(amberN)).replace(/,/g, '') ? '' : ' zero') + '">' + n(amberN) + '</span><span class="rs-l">to plan</span></div><div><span class="rs-n g' + (+String(n(greenN)).replace(/,/g, '') ? '' : ' zero') + '">' + n(greenN) + '</span><span class="rs-l">all clear</span></div></div></div>' +
+        '<dl class="pn-rows"><div><dt>Vans out</dt><dd><b>' + out + '</b> of ' + O.fitters.length + ' technicians</dd></div><div><dt>Runs today</dt><dd><b>' + PL.runs.length + '</b></dd></div><div><dt>Miles saved by planned runs</dt><dd><b>' + n(saved) + '</b></dd></div></dl>' +
+        (pin ? '<div class="pn-pin">' + vehicleArt(pin.type, litFor(pin.id), 92) + '<span class="pn-pin-t">' + statusWord('red', 'Caught at inspection') + plate(pin) + '<span>' + esc(D.clientById[pin.clientId].town) + ' · ' + esc(ISSUE[worstOf(pin.id).key].short.toLowerCase()) + '</span></span></div>' : '') +
+        '<a class="pn-go" href="#/map">Open Live Operations<span aria-hidden="true">→</span></a>' +
+      '</aside>' +
+      '<p class="ph-note">Real Highland relief from public elevation data. Every client, vehicle and reading is made up.</p>' +
+    '</section>' +
+    '<section class="ph-journey" aria-labelledby="pjh"><p class="ph-eye">Client view</p><h2 id="pjh" class="ph-h2">From assessment to compliance</h2><ol class="pj-steps">' +
+      [['#/check', 'Fleet Assessment', 'We read the public test history for your registrations before we meet.', 'Strathrory Haulage: 9 vehicles checked in under 2 seconds'],
+       ['#/portal', 'Fleet Portal', 'Every vehicle and tyre, what is due and what doing nothing would cost.', c1.name + ': ' + fmtGBP(risk1.total) + ' at risk this month'],
+       ['#/portal?report=1', 'Monthly compliance report', 'Tread, pressure, tyre age and torque, linked so any change shows.', 'Aligned with DVSA guidance, records kept 15 months'],
+       ['#/savings', 'Savings Forecast', 'Pay as you go, managed contract or full outsourcing, priced for your fleet.', 'Example fleet of 22: ' + fmtGBP(savingsCalc(SAV_DEFAULT).T.saved) + ' a year saved on a managed contract']].map(function (s, i) {
+        return '<li><span class="pj-node" aria-hidden="true">' + (i + 1) + '</span><a href="' + s[0] + '"><span class="pj-k"><span class="sr-only">Step ' + (i + 1) + ' </span>' + ['Assess', 'Monitor', 'Prove', 'Decide'][i] + '</span><b>' + s[1] + '</b><span class="pj-d">' + s[2] + '</span><span class="pj-view" aria-hidden="true">' + stepView[i] + '</span><span class="pj-f">' + esc(s[3]) + '</span></a></li>';
+      }).join('') + '</ol></section>' +
+    '<section class="ph-ops" aria-labelledby="poh"><p class="ph-eye">HTS operations</p><h2 id="poh" class="ph-h2">Live operations from Invergordon</h2><div class="po-row">' +
+      [['#/map', 'Live Operations', PL.runs.length + ' runs out today, ' + n(saved) + ' miles saved'], ['#/inspect', 'Inspections', 'Four technicians\' tablets, works with no signal'], ['#/triage', 'Callout Dispatch', 'Safety rules first, then distance'], ['#/dashboard', 'Performance & Analytics', share + '% of jobs planned since October']].map(function (s) {
+        var id = s[0].slice(2);
+        return '<a class="po-a" href="' + s[0] + '"><span class="po-top"><span class="po-ttl"><svg class="po-i" viewBox="0 0 24 24" aria-hidden="true">' + ICON[id] + '</svg><b>' + s[1] + '</b></span><svg class="po-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></span><span class="po-view" aria-hidden="true">' + opsView[id] + '</span><span class="po-d">' + esc(s[2]) + '</span></a>';
+      }).join('') + '</div></section>';
+  $('#phTour').addEventListener('click', function () { presenter(0); });
+  /* opening camera, first visit only: from low over the workshop at Invergordon out to the whole patch. Any input ends it. */
+  (function () {
+    var stg = $('.ph-stage', el), hb = $('.hd-base', el); if (!stg || !hb || !el.classList.contains('enter') || REDUCED) return;
+    var sr = stg.getBoundingClientRect(), br = hb.getBoundingClientRect(); if (!sr.width || !sr.height) return;
+    stg.style.setProperty('--fly-o', ((br.left + br.width / 2 - sr.left) / sr.width * 100).toFixed(1) + '% ' + ((br.top + br.height / 2 - sr.top) / sr.height * 100).toFixed(1) + '%');
+    stg.classList.add('ph-fly');
+    var ev = ['pointerdown', 'keydown', 'wheel', 'touchstart'];
+    var stop = function () { stg.getAnimations({ subtree: true }).forEach(function (a) { if (a.animationName === 'ph-fly') a.finish(); }); off(); };
+    var off = function () { ev.forEach(function (t) { removeEventListener(t, stop, true); }); };
+    ev.forEach(function (t) { addEventListener(t, stop, { capture: true, passive: true }); });
+    setTimeout(function () { off(); stg.classList.remove('ph-fly'); }, 2800);
+  })();
+  if (!LEGS.ready) LEGS.load().then(function () { var g = $('.hd-routes', el); if (g) g.innerHTML = heroRoutes(); }).catch(function () {});
+  heroRelief();
+  /* the map stays full; only dots that would sit behind the headline, text, buttons or figures are hidden */
+  function clearCopy() {
+    var boxes = $all('.ph-pre, .ph-h, .ph-sub, .ph-cta, .ph-figs, .ph-mix, .ph-now', el).map(function (n) { return n.getBoundingClientRect(); });
+    $all('.hd-dots circle, .ph-stage g[transform] circle', el).forEach(function (c) {
+      var r = c.getBoundingClientRect(), hit = boxes.some(function (b) { return r.right > b.left - 10 && r.left < b.right + 10 && r.bottom > b.top - 8 && r.top < b.bottom + 8; });
+      c.classList.toggle('hd-off', hit);
+    });
+  }
+  requestAnimationFrame(clearCopy);
+  var ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(clearCopy) : null; if (ro) ro.observe(el);
+};
+
+var PRES = { on: false, i: 0 };
+var SAV_RESET = 0;
+var PRES_STEPS = [
+  { h: '#/pitch', t: 'Highland Tyre Services, Invergordon', s: 'We look after 73 fleets from Unit 2b, Inverbreakie. CAIRN shows every tyre on your fleet before it becomes a problem.' },
+  { h: '#/check', t: 'Start with your own vehicles', s: 'Give us your registrations. We read the public test history and show what it says about your tyres, before we have even met.', act: function () { var b = $('#ckRun'); if (b) b.click(); } },
+  { h: '#/check', t: 'This is what you would log into tomorrow', s: 'Set up from your registrations in under a minute. The first inspection fills in every tyre.', act: function (live) { var b = $('#ckRun'); if (b) b.click(); setTimeout(function () { if (!live()) return; var p = $('#ckPortal'); if (p) p.click(); }, REDUCED ? 50 : 2000); } },
+  { h: '#/portal?report=1', t: 'Proof for your records', s: 'Your monthly compliance report. Every record is linked to the one before it, so any later change shows. Aligned with DVSA guidance.', act: function () { var b = $('#repVerify'); if (b) b.click(); } },
+  { h: '#/map', t: 'Planned runs, however far out', s: 'Every client vehicle across the Highlands. Remote jobs share a planned run instead of waiting for a breakdown.', act: function (live) { var b = $('[data-tab=runs]'); if (b) setTimeout(function () { if (live() && b.isConnected) b.click(); }, 900); } },
+  { h: '#/triage', t: 'Every callout, matched to the right van', s: 'Fixed safety rules come first. Then every van is timed to the vehicle on real roads, and one tap sends the job to the technician\'s tablet.' },
+  { h: '#/savings', t: 'What it is worth to you', s: 'Put in your own fleet and figures. This is the yearly saving from planned tyre care.' },
+  /* the tour ends on what waiting costs: the figure a fleet manager takes away from the meeting */
+  { h: '#/portal', t: 'What waiting would cost', s: 'Every tyre counted down, and what doing nothing would cost this month against changing the same tyres on a planned visit. Every figure behind it is yours to change.' }
+];
+function presenter(i) {
+  var to = Math.max(0, Math.min(PRES_STEPS.length - 1, i)); PRES.cam = PRES.on && to !== PRES.i ? (to > PRES.i ? 'fwd' : 'back') : null;
+  PRES.on = true; PRES.i = to;
+  if (PRES.open === undefined) PRES.open = true;
+  var st = PRES_STEPS[PRES.i], last = PRES.i === PRES_STEPS.length - 1;
+  var dlg = $('#sheetDialog'); if (dlg && dlg.open) dlg.close();
+  if (location.hash !== st.h) location.hash = st.h; else route();
+  /* the tour sits in the top bar as a pill, with the talking point in a small popover under it */
+  var bar = $('#presBar');
+  if (!bar) { bar = document.createElement('div'); bar.id = 'presBar'; bar.className = 'pres'; bar.setAttribute('role', 'region'); bar.setAttribute('aria-label', 'Guided tour'); var tb = $('.topbar'), sp = $('.topbar .spacer'); tb.insertBefore(bar, sp); }
+  var chev = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+  bar.innerHTML = '<button class="pres-pill" id="pbPill" aria-expanded="' + PRES.open + '" aria-controls="presPop"><span class="pres-dots" aria-hidden="true">' + PRES_STEPS.map(function (_, k) { return '<i' + (k === PRES.i ? ' class="on"' : k < PRES.i ? ' class="done"' : '') + '></i>'; }).join('') + '</span><span class="pres-n">' + (PRES.i + 1) + '/' + PRES_STEPS.length + '</span><b>' + esc(st.t) + '</b>' + chev + '</button>' +
+    '<button class="iconbtn" id="pbPrev" aria-label="Previous step"' + (PRES.i ? '' : ' disabled') + '><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 6-6 6 6 6"/></svg></button>' +
+    '<button class="iconbtn go" id="pbNext" aria-label="' + (last ? 'Finish the tour' : 'Next step') + '">' + (last ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m5 12 5 5 9-10"/></svg>' : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>') + '</button>' +
+    '<button class="iconbtn full" id="pbFull" aria-label="Full screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>' +
+    '<button class="iconbtn" id="pbExit" aria-label="End the tour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>' +
+    '<div class="pres-pop" id="presPop"' + (PRES.open ? '' : ' hidden') + '><span class="pres-n">Step ' + (PRES.i + 1) + ' of ' + PRES_STEPS.length + '</span><b>' + esc(st.t) + '</b><p>' + esc(st.s) + '</p><span class="pres-keys">Arrow keys move between steps. Esc ends the tour.</span></div>';
+  $('#pbPill').onclick = function () { PRES.open = !PRES.open; this.setAttribute('aria-expanded', PRES.open); $('#presPop').hidden = !PRES.open; };
+  $('#pbPrev').onclick = function () { presenter(PRES.i - 1); };
+  $('#pbNext').onclick = function () { if (last) endPresenter(); else presenter(PRES.i + 1); };
+  $('#pbExit').onclick = endPresenter;
+  $('#pbFull').onclick = function () { try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(function () {}); } catch {} };
+  document.body.classList.add('presenting');
+  clearTimeout(PRES.t); var gen = PRES.gen = (PRES.gen || 0) + 1, live = function () { return PRES.on && PRES.gen === gen; };
+  if (st.act) PRES.t = setTimeout(function () { if (live()) st.act(live); }, REDUCED ? 30 : 450);
+}
+function endPresenter() { PRES.on = false; clearTimeout(PRES.t); var b = $('#presBar'); if (b) b.remove(); document.body.classList.remove('presenting'); }
+document.addEventListener('keydown', function (e) {
+  if (!PRES.on || e.target.closest('input, textarea, select')) return;
+  if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); presenter(PRES.i + 1); }
+  if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); presenter(PRES.i - 1); }
+  if (e.key === 'Escape') endPresenter();
+});
+

@@ -1,0 +1,59 @@
+/* ---------- Savings calculator ---------- */
+.sv-grid { display: grid; grid-template-columns: minmax(300px, 380px) minmax(0,1fr); gap: var(--s-4); align-items: start; }
+.sv-in { padding: var(--s-5) var(--s-6); display: grid; gap: var(--s-3); }
+.sv-h { font-weight: 600; color: var(--text); margin-top: var(--s-3); }
+.stp { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 4px 12px; }
+.stp label { font-size: var(--fs-14); color: var(--text); }
+.stp small { grid-column: 1 / -1; font-size: 12px; color: var(--text-3); margin-top: -2px; }
+.stp-c { display: flex; align-items: center; gap: 4px; }
+.stp-c .input { width: 76px; height: 44px; text-align: center; font-size: 16px; font-variant-numeric: tabular-nums; }
+.stp-b { width: 44px; height: 44px; border-radius: var(--r-2); border: 1px solid var(--hair-strong); background: transparent; color: var(--text); font-size: 20px; cursor: pointer; }
+.stp-b:hover { border-color: var(--accent); background: var(--accent-soft); }
+.sv-assume { margin-top: var(--s-3); padding-top: var(--s-3); border-top: 1px solid var(--hair); display: grid; gap: var(--s-2); font-size: var(--fs-13); color: var(--text-2); }
+.sv-assume .btn { justify-self: start; }
+.sv-out { display: grid; gap: var(--s-4); }
+.sv-hero { padding: var(--s-6); display: grid; gap: var(--s-3); background: radial-gradient(70% 100% at 0% 0%, rgba(69,209,140,.12), transparent 65%), var(--panel); }
+.sv-big { font-family: var(--font-num); font-weight: var(--num-weight); font-stretch: var(--num-stretch); font-size: clamp(56px, 7vw, 96px); line-height: .95; color: var(--risk-green); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.sv-say { font-size: var(--fs-17); color: var(--text-2); max-width: 52ch; line-height: 1.5; }
+.sv-bars { display: grid; gap: var(--s-3); margin-top: var(--s-3); }
+.svb { display: grid; grid-template-columns: 240px minmax(0,1fr) 110px; gap: var(--s-4); align-items: center; }
+.svb-l { font-size: var(--fs-14); color: var(--text); }
+.svb-t { height: 14px; border-radius: 7px; background: var(--hair); overflow: hidden; }
+.svb-t i { display: block; height: 100%; border-radius: 7px; }
+.svb-t .r { background: var(--risk-amber); } .svb-t .g { background: var(--risk-green); }
+.svb-v { text-align: right; font-family: var(--font-num); font-size: var(--fs-20); color: var(--text); font-variant-numeric: tabular-nums; }
+.sv-table table { width: 100%; border-collapse: collapse; font-size: var(--fs-14); }
+.sv-table th { text-align: left; font-size: 12px; color: var(--text-2); font-weight: 600; padding: 10px var(--s-5); border-bottom: 1px solid var(--hair); }
+.sv-table td { padding: 12px var(--s-5); border-bottom: 1px solid var(--hair); font-variant-numeric: tabular-nums; color: var(--text); }
+.sv-table td small { color: var(--text-3); }
+.sv-table td b { color: var(--risk-green); font-weight: 600; }
+.sv-big small { font-family: var(--font-ui); font-size: var(--fs-20); color: var(--text-2); letter-spacing: 0; margin-left: 6px; }
+.sv-plans { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: var(--s-4); }
+.sv-plan { padding: var(--s-5) var(--s-5) var(--s-6); display: grid; grid-row: span 6; grid-template-rows: subgrid; row-gap: var(--s-3); align-content: start; position: relative; }
+.sv-plan[data-best="true"] { box-shadow: var(--e-1), inset 0 3px 0 var(--accent); }
+.sv-plan header { display: flex; align-items: baseline; gap: var(--s-2); }
+.sv-plan h2 { font-size: var(--fs-20); }
+.sv-flag { position: absolute; top: -11px; right: var(--s-5); font-size: var(--fs-12); font-weight: 600; color: var(--on-accent); background: var(--accent); border-radius: var(--r-pill); padding: 3px 10px; }
+.sv-p-say { font-size: var(--fs-14); color: var(--text-2); line-height: 1.5; }
+.sv-p-total { font-family: var(--font-num); font-size: clamp(28px, 2.6vw, 36px); color: var(--text); font-variant-numeric: tabular-nums; line-height: 1; display: flex; flex-direction: column; gap: 6px; }
+.sv-p-total small { font-family: var(--font-ui); font-size: var(--fs-13); color: var(--text-3); }
+.sv-p-bar { height: 6px; border-radius: 3px; background: var(--hair); overflow: hidden; }
+.sv-p-bar i { display: block; height: 100%; background: var(--text-3); border-radius: 3px; }
+.sv-plan[data-best="true"] .sv-p-bar i { background: var(--accent); }
+.sv-p-fee { font-size: var(--fs-13); color: var(--text-2); }
+.sv-ex { font-size: var(--fs-11); font-weight: 600; color: var(--risk-amber); background: var(--risk-amber-soft); border-radius: var(--r-1); padding: 1px 6px; margin-left: 4px; white-space: nowrap; }
+.sv-p-lists { border-top: 1px solid var(--hair); padding-top: var(--s-3); display: grid; gap: 6px; }
+.sv-p-h { font-size: var(--fs-12); font-weight: 600; color: var(--text-3); margin-top: 4px; }
+.sv-inc, .sv-left { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: var(--fs-13); color: var(--text); }
+.sv-inc li, .sv-left li { padding-left: 20px; position: relative; line-height: 1.4; }
+.sv-inc li::before { content: ""; position: absolute; left: 2px; top: 6px; width: 9px; height: 5px; border-left: 2px solid var(--risk-green); border-bottom: 2px solid var(--risk-green); transform: rotate(-45deg); }
+.sv-left li::before { content: ""; position: absolute; left: 3px; top: 8px; width: 9px; height: 2px; background: var(--text-3); }
+.sv-foot { padding: var(--s-3) var(--s-5) var(--s-5); font-size: var(--fs-13); color: var(--text-3); }
+.sv-empty { padding: var(--s-8) var(--s-6); }
+.sv-use { display: grid; gap: var(--s-2); }
+.sv-u { display: grid; grid-template-columns: minmax(0,1fr) 108px 88px; align-items: center; gap: var(--s-3); font-size: var(--fs-14); }
+.sv-u .input { height: 44px; text-align: right; font-size: 16px; font-variant-numeric: tabular-nums; padding: 0 12px; }
+.sv-u small { color: var(--text-3); font-size: var(--fs-12); }
+.sv-hero[data-sign="cost"] { background: var(--panel); }
+.sv-hero[data-sign="cost"] .sv-big { color: var(--text); }
+@media (max-width: 1280px) { .sv-plans { grid-template-columns: minmax(0,1fr); } .sv-plan { grid-row: auto; grid-template-rows: none; } }
