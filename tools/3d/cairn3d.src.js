@@ -352,12 +352,12 @@ export function mount(host, opts) {
     camera.position.set(target.x + rr * s * Math.cos(view.th), target.y + rr * Math.cos(view.ph), target.z + rr * s * Math.sin(view.th));
     if (view.ph < 0.3) camera.up.set(0, 0, -1); else camera.up.set(0, 1, 0);
     camera.lookAt(target);
-    const w = host.clientWidth || 1, h = host.clientHeight || 1, off = w >= 1000 ? -view.sx * w : 0;
+    const w = host.clientWidth || 1, h = host.clientHeight || 1, off = -((w >= 1000 ? view.sx : 0) + (opts.baseX ? opts.baseX() : 0)) * w;
     camera.setViewOffset(w, h, off, 0, w, h); camera.updateProjectionMatrix();
   }
   function size() {
     if (!alive) return;
-    const w = host.clientWidth || 1, h = host.clientHeight || 1; zoom = Math.max(0.9, 1.5 / (w / h)) * (w < 600 ? 0.9 : 1);
+    const w = host.clientWidth || 1, h = host.clientHeight || 1; const clear = w * (1 + 2 * (opts.baseX ? opts.baseX() : 0)); zoom = Math.max(0.86, 1.42 / (clear / h)) * (w < 600 ? 0.9 : 1);
     renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); request();
   }
   const v3 = new Vector3();

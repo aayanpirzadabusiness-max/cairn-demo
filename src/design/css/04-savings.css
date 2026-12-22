@@ -13,13 +13,13 @@
 .sv-assume .btn { justify-self: start; }
 .sv-out { display: grid; gap: var(--s-4); }
 .sv-hero { padding: var(--s-6); display: grid; gap: var(--s-3); background: radial-gradient(70% 100% at 0% 0%, rgba(69,209,140,.12), transparent 65%), var(--panel); }
-.sv-big { font-family: var(--font-num); font-weight: var(--num-weight); font-stretch: var(--num-stretch); font-size: clamp(56px, 7vw, 96px); line-height: .95; color: var(--risk-green); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.sv-big { font-family: var(--font-big); font-weight: var(--big-weight); font-stretch: var(--big-stretch); font-size: clamp(56px, 7vw, 96px); line-height: .95; color: var(--risk-green); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 .sv-say { font-size: var(--fs-17); color: var(--text-2); max-width: 52ch; line-height: 1.5; }
 .sv-bars { display: grid; gap: var(--s-3); margin-top: var(--s-3); }
 .svb { display: grid; grid-template-columns: 240px minmax(0,1fr) 110px; gap: var(--s-4); align-items: center; }
 .svb-l { font-size: var(--fs-14); color: var(--text); }
-.svb-t { height: 14px; border-radius: 7px; background: var(--hair); overflow: hidden; }
-.svb-t i { display: block; height: 100%; border-radius: 7px; }
+.svb-t { height: 14px; border-radius: 0; background: var(--hair); overflow: hidden; }
+.svb-t i { display: block; height: 100%; border-radius: 0; }
 .svb-t .r { background: var(--risk-amber); } .svb-t .g { background: var(--risk-green); }
 .svb-v { text-align: right; font-family: var(--font-num); font-size: var(--fs-20); color: var(--text); font-variant-numeric: tabular-nums; }
 .sv-table table { width: 100%; border-collapse: collapse; font-size: var(--fs-14); }
@@ -35,7 +35,7 @@
 .sv-plan h2 { font-size: var(--fs-20); }
 .sv-flag { position: absolute; top: -11px; right: var(--s-5); font-size: var(--fs-12); font-weight: 600; color: var(--on-accent); background: var(--accent); border-radius: var(--r-pill); padding: 3px 10px; }
 .sv-p-say { font-size: var(--fs-14); color: var(--text-2); line-height: 1.5; }
-.sv-p-total { font-family: var(--font-num); font-size: clamp(28px, 2.6vw, 36px); color: var(--text); font-variant-numeric: tabular-nums; line-height: 1; display: flex; flex-direction: column; gap: 6px; }
+.sv-p-total { font-family: var(--font-big); font-weight: var(--big-weight); font-stretch: var(--big-stretch); font-size: clamp(28px, 2.6vw, 36px); color: var(--text); font-variant-numeric: tabular-nums; line-height: 1; display: flex; flex-direction: column; gap: 6px; }
 .sv-p-total small { font-family: var(--font-ui); font-size: var(--fs-13); color: var(--text-3); }
 .sv-p-bar { height: 6px; border-radius: 3px; background: var(--hair); overflow: hidden; }
 .sv-p-bar i { display: block; height: 100%; background: var(--text-3); border-radius: 3px; }

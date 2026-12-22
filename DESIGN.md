@@ -345,3 +345,10 @@ On a first visit to a section, motion follows the scroll instead of all playing 
 - **Opening camera:** the first time the Overview opens in a session, the relief starts low and tilted over the workshop at Invergordon and pulls back to the whole Highland patch in 2.6 s, while the headline and figures arrive as before. It runs behind the content, so nothing waits for it; any tap, key, scroll or wheel ends it at once. It never plays on a revisit or with reduced motion.
 - **Why not a 3D map or the lorry on the Overview:** the first screen has to show its content in under 1.5 s on a phone. Loading the map library or the 3D library there would cost that, so the camera works on the relief image already on the page, and the lorry's arrival is the Fleet Portal step of the walkthrough.
 - **Presenter camera:** in the walkthrough each step moves in from the last (forward from below, back from above) in 340 ms, opacity and transform only. Nothing moves with reduced motion.
+
+## 27. One system in HTS's colours (22 Dec 2026, CAIRN Spatial step 6)
+**`DESIGN-BRIEF.md` is the current design reference.** Sections 1 to 26 are history; where they mention teal, rounded corners or `--font-fig`, they are out of date.
+- **Colour:** teal is gone. Steel and charcoal carry selection, links, charts and focus; HTS red is the main action only; red, amber and green are condition only.
+- **Shape and type:** square corners, one cut corner per panel, Archivo wide for headings and one big figure per panel.
+- **Scenes:** the Fleet Portal and the Overview opening are dark scenes in both themes (`.scene`), with panels floating over the vehicle and the terrain.
+- **Instruments:** a 32-slice tread gauge with the legal and replacement points, day ticks on the countdowns, month ticks on the forecast range, and the portal dock.

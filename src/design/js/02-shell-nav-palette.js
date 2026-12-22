@@ -230,7 +230,7 @@ $('#msTheme').addEventListener('click', function () { $('#themeBtn').click(); })
 /* ---------- Theme (daylight default, night option) and design direction (review only) ---------- */
 (function () {
   var meta = document.querySelector('meta[name="theme-color"]');
-  function syncMeta() { if (meta) meta.setAttribute('content', document.documentElement.getAttribute('data-theme') === 'light' ? '#F4F5F3' : '#081419'); }
+  function syncMeta() { if (meta) meta.setAttribute('content', document.documentElement.getAttribute('data-theme') === 'light' ? '#F4F5F3' : '#0F1112'); }
   syncMeta();
   $('#themeBtn').addEventListener('click', function () {
     var light = document.documentElement.getAttribute('data-theme') === 'light';

@@ -50,7 +50,7 @@ VIEWS.pitch = function (el) {
   var routes = LEGS.ready ? heroRoutes() : '';
   var base = heroXY(D.base.lon, D.base.lat), pin = red[0], pp = pin ? heroXY(pin.lon, pin.lat) : null;
   el.innerHTML =
-    '<section class="ph-hero">' +
+    '<section class="ph-hero scene">' +
       '<div class="ph-stage" aria-hidden="true"><img id="phImg" alt="" width="' + H.w + '" height="' + H.h + '">' +
         '<svg viewBox="0 0 ' + H.w + ' ' + H.h + '" preserveAspectRatio="xMidYMid slice"><g class="hd-routes">' + routes + '</g><g class="hd-dots">' + dots + '</g>' +
           '<g class="hd-base" transform="translate(' + base[0].toFixed(0) + ' ' + base[1].toFixed(0) + ')"><circle r="34" class="hb-ring"/><circle r="16" class="hb-in"/><circle r="7" class="hb-dot"/></g>' +

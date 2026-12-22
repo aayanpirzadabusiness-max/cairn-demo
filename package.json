@@ -8,7 +8,9 @@
     "shoot": "node tools/shoot.mjs",
     "lint": "node tools/lint.mjs",
     "check": "node tools/src.mjs check && npm run lint && npm test",
-    "join": "node tools/src.mjs join"
+    "join": "node tools/src.mjs join",
+    "look": "node tools/look.mjs",
+    "verify": "npm run -s join && npm run -s check 2>&1 | grep -E '^not ok|^# (pass|fail)|problems|^  error|does not match|^    [+] ' ; true"
   },
   "devDependencies": {
     "axe-core": "^4.10.2",

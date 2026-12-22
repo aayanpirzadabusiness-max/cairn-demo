@@ -85,7 +85,7 @@
 .tb-check { all: unset; box-sizing: border-box; width: 100%; min-height: 68px; display: flex; align-items: center; gap: var(--s-4); padding: 12px var(--s-4); border-radius: var(--r-3); border: 1px solid var(--hair-strong); background: var(--panel); font-size: var(--fs-17); font-weight: 500; color: var(--text); cursor: pointer; transition: background var(--t-1) var(--ease-out), border-color var(--t-1) var(--ease-out); }
 .tb-check:hover { border-color: var(--accent); }
 .tb-check:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
-.tbc-box { width: 30px; height: 30px; flex: none; border-radius: 8px; border: 2px solid var(--text-3); display: grid; place-items: center; }
+.tbc-box { width: 30px; height: 30px; flex: none; border-radius: 0; border: 2px solid var(--text-3); display: grid; place-items: center; }
 .tb-check[aria-pressed="true"] { background: var(--risk-green-soft); border-color: color-mix(in oklab, var(--risk-green) 45%, transparent); }
 .tb-check[aria-pressed="true"] .tbc-box { background: var(--risk-green); border-color: var(--risk-green); }
 .tb-check[aria-pressed="true"] .tbc-box::after { content: ""; width: 12px; height: 7px; border-left: 3px solid #fff; border-bottom: 3px solid #fff; transform: translateY(-2px) rotate(-45deg); }
@@ -155,7 +155,7 @@
 .fm-step { display: grid; grid-template-columns: 80px 60px minmax(0,1fr) 60px; gap: 10px; align-items: center; }
 .fm-psi { grid-template-columns: 80px 60px minmax(0,1fr) 60px auto; }
 .fm-l { font-size: var(--fs-15); font-weight: 600; color: var(--text); }
-.fm-b { width: 60px; height: 60px; border-radius: 14px; border: 1px solid var(--hair-strong); background: rgba(255,255,255,.04); color: var(--text); font-size: 28px; cursor: pointer; touch-action: manipulation; }
+.fm-b { width: 60px; height: 60px; border-radius: 0; border: 1px solid var(--hair-strong); background: rgba(255,255,255,.04); color: var(--text); font-size: 28px; cursor: pointer; touch-action: manipulation; }
 .fm-b:active { background: var(--accent); color: var(--on-accent); }
 .fm-v { text-align: center; font-family: var(--font-num); font-weight: var(--num-weight); font-size: var(--fs-40); color: var(--text); font-variant-numeric: tabular-nums; }
 .fm-v small { font-size: var(--fs-14); color: var(--text-2); margin-left: 4px; }

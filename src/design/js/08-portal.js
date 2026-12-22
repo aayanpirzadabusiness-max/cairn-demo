@@ -16,29 +16,23 @@ VIEWS.portal = function (el, q) {
   var planned = risk.rows.reduce(function (s, r) { return s + r.tyreCost; }, 0);
   var month = '2026-11', R = reportRecords(c, month);
   why('pt-risk', 'Cost of doing nothing this month', '<p>Tyres on ' + esc(c.name) + ' vehicles that could reach the replacement point in the next 30 days, or already break a fixed rule, priced as if each one fails on the road: the tyre and fitting, an emergency callout and a day off the road. Uses your figures, which you can change.</p><table>' + risk.rows.map(function (r) { return '<tr><td>' + esc(r.a.ident) + ' · ' + r.hit.length + ' ' + plural(r.hit.length, 'tyre') + '</td><td>' + fmtGBP(r.v) + '</td></tr>'; }).join('') + '<tr><td>Total</td><td>' + fmtGBP(risk.total) + '</td></tr><tr><td>Same tyres changed on a planned visit</td><td>' + fmtGBP(planned) + '</td></tr></table>');
-  el.innerHTML =
-    '<header class="page-head pt-head"><div><h1>' + esc(c.name) + '</h1>' +
-      '<p class="stamp"><span>' + esc(c.segmentLabel) + ', ' + esc(c.town) + '</span><span>HTS client since ' + dLong(c.joined) + '</span></p>' +
+  var byRisk = assets.slice().sort(function (x, y) { return g.byAsset[y.id].score - g.byAsset[x.id].score; });
+  var headHTML = '<header class="pt-head"><div><h1>' + esc(c.name) + '</h1>' +
+      '<p class="stamp">' + esc(c.segmentLabel) + ', ' + esc(c.town) + '. HTS client since ' + dLong(c.joined) + '</p>' +
       (function () { var rd = readiness(assets), lv = rd.pct >= 90 ? 'green' : rd.pct >= 70 ? 'amber' : 'red'; why('pt-ready', 'DVSA readiness', '<p>Vehicles with no tyre breaking a fixed safety rule and their safety inspection not overdue, against the whole fleet. Aligned with DVSA guidance.</p><table><tr><td>Ready</td><td>' + rd.ok + '</td></tr><tr><td>Fleet</td><td>' + rd.total + '</td></tr></table>'); return '<p class="pt-ready" data-lv="' + lv + '"><span>DVSA readiness ' + whyBtn('pt-ready', '<b>' + rd.pct + '%</b>') + ', ' + rd.ok + ' of ' + rd.total + ' vehicles ready</span> ' + tag('live') + '</p>'; })() + '</div>' +
-      '<div class="pt-switch"><label for="ptClient" class="label">Viewing as</label><select class="input" id="ptClient">' + D.clients.slice().sort(function (x, y) { return x.name.localeCompare(y.name); }).map(function (x) { return '<option value="' + x.id + '"' + (x.id === c.id ? ' selected' : '') + '>' + esc(x.name) + ' (' + x.assetIds.length + ')</option>'; }).join('') + '</select><button class="btn primary pt-driver" id="ptDriver">Report a tyre problem</button></div></header>' +
-
-    v3HTML(assets.slice().sort(function (x, y) { return g.byAsset[y.id].score - g.byAsset[x.id].score; })) +
-    '<section class="pt-hero">' +
-      '<div class="panel pt-cost"><p class="label">Cost of doing nothing, next 30 days</p>' +
-        '<p class="pt-big">' + whyBtn('pt-risk', fmtGBP(risk.total)) + '</p>' +
-        '<p class="pt-say">' + (risk.tyres ? risk.tyres + ' ' + plural(risk.tyres, 'tyre') + ' on ' + risk.vehicles + ' ' + plural(risk.vehicles, 'vehicle') + ' could fail on the road. Changed on a planned HTS visit instead: <b>' + fmtGBP(planned) + '</b>.' : 'Nothing is due in the next 30 days.') + '</p>' +
-        '<div class="pt-split">' + (risk.tyres ? '<div style="flex:' + planned + '" class="ps-a"><span>Tyres and fitting</span></div><div style="flex:' + (risk.total - planned) + '" class="ps-b"><span>Callouts and days off the road</span></div>' : '') + '</div>' +
-        (risk.tyres ? '<div class="pt-approve" id="ptApprove"></div>' : '') +
-        '<button class="btn-link" id="ptAssume">Change the figures behind this</button></div>' +
-      '<div class="panel pt-health"><p class="label">Fleet health</p>' +
-        '<div class="statusbar big" aria-hidden="true"><i class="r" style="flex:' + cnt.red + '"></i><i class="a" style="flex:' + cnt.amber + '"></i><i class="g" style="flex:' + cnt.green + '"></i></div>' +
-        '<div class="rh-split"><div><span class="rs-n r' + (+String(cnt.red).replace(/,/g, '') ? '' : ' zero') + '">' + cnt.red + '</span><span class="rs-l">act now</span></div><div><span class="rs-n a' + (+String(cnt.amber).replace(/,/g, '') ? '' : ' zero') + '">' + cnt.amber + '</span><span class="rs-l">to plan</span></div><div><span class="rs-n g' + (+String(cnt.green).replace(/,/g, '') ? '' : ' zero') + '">' + cnt.green + '</span><span class="rs-l">all clear</span></div></div>' +
-        '<dl class="rh-facts"><div><dt>Tyres due in the next 90 days</dt><dd><b>' + due90 + '</b>most likely, of ' + tyres.length + ' tyres</dd></div><div><dt>Inspections on schedule</dt><dd><b>' + pct + '%</b>next HTS visit ' + dLong(nextVisit) + '</dd></div></dl></div>' +
-      '<div class="panel pt-report"><p class="label">Compliance report</p>' +
-        '<button class="rep-mini" id="ptReport" aria-label="Open the November 2026 compliance report"><span class="rm-page"><span class="rm-band"></span><span class="rm-l w1"></span><span class="rm-l w2"></span><span class="rm-tiles"><i></i><i></i><i></i><i></i></span><span class="rm-l w3"></span><span class="rm-l w2"></span><span class="rm-l w3"></span><span class="rm-qr">' + qrSvg('CAIRN-VERIFY|' + c.id + '|' + month + '|' + R.fingerprint.slice(0, 32), 34) + '</span></span></button>' +
-        '<div class="rm-meta"><b>November 2026</b><span>' + R.recs.length + ' records · fingerprint ' + fpShort(R.fingerprint).slice(0, 9) + '</span><span class="rm-ok">Verified: no changes since issue</span></div></div>' +
-    '</section>' +
-
+      '<div class="pt-switch"><label for="ptClient" class="label">Viewing as</label><select class="input" id="ptClient">' + D.clients.slice().sort(function (x, y) { return x.name.localeCompare(y.name); }).map(function (x) { return '<option value="' + x.id + '"' + (x.id === c.id ? ' selected' : '') + '>' + esc(x.name) + ' (' + x.assetIds.length + ')</option>'; }).join('') + '</select><button class="btn pt-driver" id="ptDriver">Report a tyre problem</button></div></header>';
+  var costHTML = '<div class="v3-glass pt-cost"><p class="label">Cost of doing nothing, next 30 days</p>' +
+      '<p class="pt-big">' + whyBtn('pt-risk', fmtGBP(risk.total)) + '</p>' +
+      (risk.tyres ? '<div class="pt-split" aria-hidden="true"><i class="ps-a" style="flex:' + planned + '"></i><i class="ps-b" style="flex:' + (risk.total - planned) + '"></i></div>' : '') +
+      '<p class="pt-say">' + (risk.tyres ? risk.tyres + ' ' + plural(risk.tyres, 'tyre') + ' on ' + risk.vehicles + ' ' + plural(risk.vehicles, 'vehicle') + ' could fail on the road. Changed on a planned visit: <b>' + fmtGBP(planned) + '</b>.' : 'Nothing is due in the next 30 days.') + '</p>' +
+      (risk.tyres ? '<div class="pt-approve" id="ptApprove"></div>' : '') +
+      '<button class="btn-link" id="ptAssume">Change the figures behind this</button></div>';
+  var hN = function (k, w) { return '<div data-lv="' + k + '"' + (cnt[k] ? '' : ' class="zero"') + '><b>' + cnt[k] + '</b><span>' + w + '</span></div>'; };
+  var dockHTML = '<div class="v3-dock"><div class="vd vd-h"><p class="label">Fleet health</p><div class="vd-n">' + hN('red', 'act now') + hN('amber', 'to plan') + hN('green', 'all clear') + '</div></div>' +
+      '<div class="vd"><p class="label">Tyres due in 90 days</p><p class="vd-v"><b>' + due90 + '</b><span>most likely, of ' + tyres.length + ' tyres</span></p></div>' +
+      '<div class="vd"><p class="label">Inspections on schedule</p><p class="vd-v"><b>' + pct + '%</b><span>next HTS visit ' + dLong(nextVisit) + '</span></p></div>' +
+      '<button type="button" class="vd vd-r" id="ptReport" aria-label="Open the November 2026 compliance report"><span class="vd-qr" aria-hidden="true">' + qrSvg('CAIRN-VERIFY|' + c.id + '|' + month + '|' + R.fingerprint.slice(0, 32), 52) + '</span><span class="vd-rt"><span class="label">Compliance report</span><b>November 2026</b><span>' + R.recs.length + ' records, fingerprint ' + fpShort(R.fingerprint).slice(0, 9) + '</span><span class="rm-ok">No changes since issue</span></span></button></div>';
+  el.innerHTML = v3HTML(byRisk, { head: headHTML, cost: costHTML, dock: dockHTML }) +
     '<section class="panel pt-count" aria-labelledby="cdh"><div class="list-head"><h2 id="cdh">Tyre countdown</h2><span class="stamp">Soonest first. Bar shows the likely range; the dot is most likely.</span></div>' +
       (read.length ? countdownRows(read.slice(0, 10)) : '<p class="list-empty">No readings yet. Countdowns start after the first HTS inspection.</p>') +
       '<p class="cd-foot">' + (read.length > 10 ? read.length - 10 + ' more tyres with countdowns are on each vehicle below. ' : '') + (unread ? unread + ' ' + plural(unread, 'tyre') + ' awaiting a first HTS reading: their countdown starts after the first inspection.' : '') + '</p></section>' +
@@ -62,7 +56,7 @@ VIEWS.portal = function (el, q) {
     })();
 
   $('#ptClient').addEventListener('change', function (e) { location.hash = '#/portal?c=' + e.target.value; });
-  portal3d(el, assets, q.v && D.assetById[q.v] && D.assetById[q.v].clientId === c.id ? q.v : assets.slice().sort(function (x, y) { return g.byAsset[y.id].score - g.byAsset[x.id].score; })[0].id);
+  portal3d(el, assets, q.v && D.assetById[q.v] && D.assetById[q.v].clientId === c.id ? q.v : byRisk[0].id);
   /* the fleet approves the planned changes: HTS drafts the job in Bookar for the next visit */
   function approvals() { try { return JSON.parse(store('cairn-approve') || '{}') || {}; } catch { return {}; } }
   function drawApprove() {

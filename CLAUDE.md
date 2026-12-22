@@ -106,6 +106,7 @@ Process per screen: skills → DESIGN.md check → build → screenshots → des
 - **Works offline (promised to HTS, must be real):** a small `sw.js` service worker and `manifest.json` next to `index.html` so the whole demo opens with no signal after the first visit. Fleet inspections save on the device and show a clear "saved, will sync when back in signal" queue that empties when online. Test this with the network switched off.
 - Map offline fallback: simple Highland outline with postcode areas if tiles fail.
 - Plain JavaScript, no build step. No API keys in the page.
+- **Where to edit (22 Dec 2026):** `site/index.html` is now joined from the pieces in `src/`. Edit `src/`, never `site/index.html`, then run `npm run join` (it only puts the pieces end to end). For any design work read `DESIGN-BRIEF.md` first; it says which files to open and which to leave alone.
 
 ## Not in scope
 - Only what HTS offers (13 Dec 2026 research of highlandtyreservices.com): no retreads, regrooving or casing management, no HGV laser alignment (their alignment is cars and vans, 2 or 4 wheel). Uneven wear on heavier vehicles is flagged as an alignment check for the operator.

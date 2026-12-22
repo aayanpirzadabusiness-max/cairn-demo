@@ -89,7 +89,7 @@ VIEWS.map = function (el, q) {
       '<div class="crs-k" data-alert="' + (sync ? 'amber' : '') + '"><span class="crs-l">Waiting to sync</span><span class="crs-v"><b class="tnum" id="crSync">' + sync + '</b><span class="crs-u"> ' + plural(sync, 'inspection') + '</span></span></div>' +
       '<div class="crs-fleet"><div class="crs-l" id="tmLabel">' + n(D.assets.length) + ' client vehicles</div><div class="statusbar" id="tmBar" aria-hidden="true">' + seg(red, 'r') + seg(amber, 'a') + seg(green, 'g') + '</div>' +
         '<div class="sb-nums" id="tmNums"><span class="r">' + whyBtn('m-red', n(red)) + ' act now</span><span class="a">' + whyBtn('m-amber', n(amber)) + ' plan</span><span class="g">' + whyBtn('m-green', n(green)) + ' clear</span></div></div>' +
-      '<div class="crs-act"><a class="btn small" href="#/check">Fleet Assessment</a><button class="btn small primary" id="crSim">' + (CR.sim ? 'Stop<span class="crs-more">&nbsp;the day</span>' : 'Simulate<span class="crs-more">&nbsp;a day</span>') + '</button></div>';
+      '<div class="crs-act"><a class="btn small" href="#/check">Fleet Assessment</a><button class="btn small" id="crSim">' + (CR.sim ? 'Stop<span class="crs-more">&nbsp;the day</span>' : 'Simulate<span class="crs-more">&nbsp;a day</span>') + '</button></div>';
   }
   function syncWaiting() { if (CR.sim) return CR.sim.pending; return inspQueue().filter(function (x) { return x.pending; }).length; }
   var calls = call ? 1 : 0, dueN = DUE.overdue.length + DUE.week.length;
@@ -169,7 +169,7 @@ VIEWS.map = function (el, q) {
       'circle-color': ['match', ['get', 'c'], 0, light ? '#C2312A' : '#FF6B5E', 1, light ? '#B76E00' : '#F5B03E', light ? '#2E8B57' : '#3FCF8A'],
       'circle-opacity': ['match', ['get', 'c'], 2, 0.35, 0.9] } }, before);
     if (!map.getLayer('drive')) map.addLayer({ id: 'drive', type: 'symbol', source: 'drive', layout: { 'text-field': ['get', 't'], 'text-font': ['PlexSemiBold'], 'text-size': 12, 'text-allow-overlap': false, 'text-padding': 4 },
-      paint: { 'text-color': ['match', ['get', 'band'], 0, light ? '#1C7545' : '#45D18C', 1, light ? '#0A6B82' : '#46C8E2', 2, light ? '#955900' : '#F5B03E', light ? '#C2312A' : '#FF6B5E'], 'text-halo-color': light ? '#FFFFFF' : '#081419', 'text-halo-width': 2 } });
+      paint: { 'text-color': ['match', ['get', 'band'], 0, light ? '#1C7545' : '#45D18C', 1, light ? '#40474C' : '#8A969E', 2, light ? '#955900' : '#F5B03E', light ? '#C2312A' : '#FF6B5E'], 'text-halo-color': light ? '#FFFFFF' : '#0F1112', 'text-halo-width': 2 } });
     vanImages();
     if (!map.getLayer('vans')) map.addLayer({ id: 'vans', type: 'symbol', source: 'vans', layout: { 'icon-image': ['get', 'img'], 'icon-anchor': 'bottom', 'icon-offset': ['get', 'off'], 'icon-allow-overlap': true, 'icon-ignore-placement': true, 'symbol-sort-key': 1 } });
     applyLayers();
@@ -528,7 +528,7 @@ VIEWS.map = function (el, q) {
   function runFeatures(list) {
     return list.map(function (rn) {
       var vi = -1; O.vans.forEach(function (v, i) { if (v.run === rn) vi = i; });
-      return { type: 'Feature', properties: { col: vi >= 0 ? vanColour(vi) : (light2() ? '#7D8F94' : '#5E7A82') }, geometry: { type: 'LineString', coordinates: runLine(rn) } };
+      return { type: 'Feature', properties: { col: vi >= 0 ? vanColour(vi) : (light2() ? '#87898A' : '#6D7073') }, geometry: { type: 'LineString', coordinates: runLine(rn) } };
     });
   }
   /* the line for a run: the van's actual day on the roads when it has a van, else the planned tour */

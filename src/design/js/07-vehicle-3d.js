@@ -58,28 +58,40 @@ function v3Card(t) {
     var low = (t.targetPsi - r.psi) / t.targetPsi;
     h += '<div class="v3c-row"><div><div class="v3c-fig">' + whyBtn(key, f.mmNow.toFixed(1)) + '<small>mm</small></div><span class="v3c-sub">estimated today</span></div>' +
         '<div class="v3c-t3"><span class="v3c-sub">Measured ' + dShort(r.date) + '</span><div class="v3c-t3v">' + r.tread.map(function (v, i) { return '<span><b>' + v.toFixed(1) + '</b><small>' + ['inner', 'centre', 'outer'][i] + '</small></span>'; }).join('') + '</div></div></div>' +
-      statusWord(st.lv, st.word) + '<p class="v3c-say">' + say + '</p>' +
+      treadGauge(t, f.mmNow, st.lv) + statusWord(st.lv, st.word) + '<p class="v3c-say">' + say + '</p>' +
       (f.p50 > 0 ? '<div class="v3c-range" data-lv="' + st.lv + '" aria-hidden="true"><i class="tk"></i><i class="bd" style="left:' + pc(f.p10) + '%;width:' + Math.max(1, pc(f.p90) - pc(f.p10)) + '%"></i><i class="dt" style="left:' + pc(f.p50) + '%"></i></div><div class="v3c-axis" aria-hidden="true"><span>Today</span><span>6 months</span><span>12 months</span><span>18 months</span></div>' : '') +
       '<dl class="v3c-dl"><div><dt>Pressure</dt><dd>' + r.psi + ' psi' + (low >= 0.05 ? '<small>' + Math.round(low * 100) + '% under</small>' : '') + '</dd></div><div><dt>Target</dt><dd>' + t.targetPsi + ' psi</dd></div><div><dt>Tyre age</dt><dd>' + tyreAgeYears(t).toFixed(1) + ' years</dd></div></dl>';
   }
   var v = r ? D.visitById[r.visitId] : null;
-  h += '<p class="v3c-foot">' + esc(t.size) + ' · DOT ' + esc(t.dot) + (r ? ' · checked by ' + esc(v ? fitterName(v.fitter) : 'HTS') + ' on ' + dLong(r.date) : '') + '</p>' +
-    '<div class="v3c-act"><button type="button" data-v3pass="' + t.id + '">Open the tyre passport</button></div>';
+  h += '<div class="v3c-end"><p class="v3c-foot">' + esc(t.size) + ', DOT ' + esc(t.dot) + '.' + (r ? ' Checked by ' + esc(v ? fitterName(v.fitter) : 'HTS') + '.' : '') + '</p>' +
+    '<div class="v3c-act"><button type="button" data-v3pass="' + t.id + '">Tyre passport</button></div></div>';
   return h;
 }
-function v3HTML(assets) {
-  return '<section class="v3" id="v3" aria-labelledby="v3h">' +
-    '<div class="v3-head"><span id="v3Plate"></span><h2 id="v3h">Vehicle</h2><p id="v3Meta"></p></div>' +
-    '<div class="v3-views" role="group" aria-label="View the vehicle from"><button type="button" data-v3view="nearside" aria-pressed="true">Nearside</button><button type="button" data-v3view="offside" aria-pressed="false">Offside</button><button type="button" data-v3view="above" aria-pressed="false">From above</button></div>' +
-    '<div class="v3-stage" id="v3Stage"><div class="v3-wait" id="v3Wait"><span>Loading the 3D view</span></div><p class="v3-hint" id="v3Hint">Drag to turn, tap a tyre</p></div>' +
-    '<aside class="v3-card" id="v3Card" aria-live="polite" aria-label="Selected tyre"></aside>' +
-    '<div class="v3-rail" id="v3Rail" role="group" aria-label="Tyres on this vehicle"></div>' +
+/* The portal scene: the vehicle fills the screen and everything else floats over it (DESIGN-BRIEF.md).
+   x.head, x.cost and x.dock are the client's own panels, passed in by the portal. */
+function v3HTML(assets, x) {
+  return '<section class="v3 scene" id="v3" aria-labelledby="v3h">' +
+    '<div class="v3-stage" id="v3Stage"><div class="v3-wait" id="v3Wait"><span>Loading the 3D view</span></div></div>' +
     '<svg class="v3-lead" id="v3Lead" aria-hidden="true"></svg>' +
+    x.head +
+    '<div class="v3-head"><div class="v3-id"><span id="v3Plate"></span><h2 id="v3h">Vehicle</h2></div><p id="v3Meta"></p>' +
+      '<div class="v3-views" role="group" aria-label="View the vehicle from"><button type="button" data-v3view="nearside" aria-pressed="true">Nearside</button><button type="button" data-v3view="offside" aria-pressed="false">Offside</button><button type="button" data-v3view="above" aria-pressed="false">From above</button></div></div>' +
+    '<div class="v3-side"><aside class="v3-card" id="v3Card" aria-live="polite" aria-label="Selected tyre"></aside>' + x.cost + '</div>' +
+    '<div class="v3-rail" id="v3Rail" role="group" aria-label="Tyres on this vehicle"></div>' +
+    x.dock +
     '<nav class="v3-strip" id="v3Strip" aria-label="Choose a vehicle">' + assets.map(function (a) {
       var st = v3VehState(a);
       return '<button type="button" class="v3-v" data-v3a="' + a.id + '" aria-pressed="false"><span class="va" aria-hidden="true">' + vehicleArt(a.type, null, 92) + '</span>' + plate(a) + statusWord(st.lv, st.word) + '</button>';
     }).join('') + '</nav>' +
   '</section>';
+}
+/* tread left as a segmented gauge, new on the right: every segment is a real slice of this tyre's depth */
+function treadGauge(t, mm, lv) {
+  var N = 32, on = Math.round(mm / t.newMm * N), pc = function (v) { return (v / t.newMm * 100).toFixed(1); }, seg = '';
+  for (var i = 0; i < N; i++) seg += '<i' + (i < on ? ' class="on"' : '') + '></i>';
+  return '<div class="v3-g" data-lv="' + lv + '" aria-hidden="true"><div class="v3-gs">' + seg + '</div>' +
+    '<div class="v3-gt">' + (t.legalMm !== null ? '<span class="lg" style="left:' + pc(t.legalMm) + '%"></span>' : '') + '<span class="rp" style="left:' + pc(t.policyMm) + '%"></span></div>' +
+    '<div class="v3-gl"><span>' + (t.legalMm !== null ? 'Legal ' + t.legalMm + ', replace ' + t.policyMm : 'Replace ' + t.policyMm) + ' mm</span><span>New ' + t.newMm + ' mm</span></div></div>';
 }
 function portal3d(el, assets, firstId) {
   var root = $('#v3', el); if (!root) return;
@@ -139,7 +151,7 @@ function portal3d(el, assets, firstId) {
     else { var w = $('#v3Wait', root); if (w) w.innerHTML = vehicleArt(a.type, null, 560) + '<span>Loading the 3D view</span>'; }
   }
   function flat() {
-    var a = S.a; stage.innerHTML = '<div class="v3-flat">' + vehicleArt(a.type, litFor(a.id), 640) + '</div><p class="v3-hint">Choose a tyre from the list below the drawing</p>';
+    var a = S.a; stage.innerHTML = '<div class="v3-flat">' + vehicleArt(a.type, litFor(a.id), 640) + '</div>';
   }
   root.addEventListener('click', function (e) {
     var b;
@@ -159,8 +171,8 @@ function portal3d(el, assets, firstId) {
     if (!alive) return;
     if (!m.webglOK()) { V3.failed = true; flat(); return; }
     try {
-      stage.innerHTML = '<p class="v3-hint" id="v3Hint">Drag to turn, tap a tyre</p>';
-      api = m.mount(stage, { onSelect: function (id) { pickTyre(id); }, onFrame: function (p) { pos = p; drawLead(); } });
+      stage.innerHTML = '';
+      api = m.mount(stage, { baseX: function () { return innerWidth >= 1000 ? -($('.v3-side', root).offsetWidth + 24) / 2 / root.offsetWidth : 0; }, onSelect: function (id) { pickTyre(id); }, onFrame: function (p) { pos = p; drawLead(); } });
       api.load(spec(S.a), true);
     } catch { api = null; V3.failed = true; flat(); }
   };

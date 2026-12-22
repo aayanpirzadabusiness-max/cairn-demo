@@ -16,7 +16,7 @@ button.sv-plan .sv-lowest { margin: 0; }
 .sv-p-tick svg { width: 12px; height: 12px; fill: none; stroke: var(--on-accent); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; opacity: 0; transform: scale(.6); transition: opacity 140ms var(--ease-out), transform 220ms var(--ease-settle); }
 .is-sel .sv-p-tick { background: var(--accent); border-color: var(--accent); }
 .is-sel .sv-p-tick svg { opacity: 1; transform: none; }
-button.sv-plan .sv-plan-t { display: grid; gap: 4px; margin: 0; font: var(--num-weight, 400) 32px/1.05 var(--font-fig, var(--font-num)); font-variant-numeric: tabular-nums; letter-spacing: -.015em; }
+button.sv-plan .sv-plan-t { display: grid; gap: 4px; margin: 0; font: var(--big-weight) 30px/1.05 var(--font-big); font-stretch: var(--big-stretch); font-variant-numeric: tabular-nums; letter-spacing: -.015em; }
 button.sv-plan .sv-sv { font: inherit; text-align: left; }
 button.sv-plan .sv-st { display: flex; gap: 2px; height: 10px; }
 .sv-p-facts { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: var(--fs-13); color: var(--text-2); }
@@ -38,7 +38,7 @@ button.sv-plan .sv-plan-say { margin: 0; padding-top: 12px; border-top: 1px soli
 .mo-s, .mo-v { transform-box: fill-box; transform-origin: 50% 100%; pointer-events: none; }
 .has-on .mo-m:not(.is-on) .mo-s, .has-on .mo-m:not(.is-on) .mo-v { opacity: .3; }
 .mo-m.is-on .mo-x { fill: var(--text); font-weight: 600; }
-.mo-tip { position: absolute; top: 18px; transform: none; z-index: 3; display: grid; gap: 3px; padding: 8px 12px; border-radius: 10px; background: var(--panel-raised, var(--panel)); border: 1px solid var(--hair-strong); box-shadow: var(--e-3); font-size: var(--fs-12); white-space: nowrap; pointer-events: none; }
+.mo-tip { position: absolute; top: 18px; transform: none; z-index: 3; display: grid; gap: 3px; padding: 8px 12px; border-radius: 0; background: var(--panel-raised, var(--panel)); border: 1px solid var(--hair-strong); box-shadow: var(--e-3); font-size: var(--fs-12); white-space: nowrap; pointer-events: none; }
 .mo-tip[hidden] { display: none; }
 .mo-tip.to-left { transform: translateX(-100%); }
 .mo-tip span { display: flex; align-items: center; gap: 6px; color: var(--text-2); }

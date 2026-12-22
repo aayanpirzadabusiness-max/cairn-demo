@@ -237,7 +237,7 @@ VIEWS.inspect = function (el, q) {
     $('#tbSigner').addEventListener('input', function (e) { FIT.signer = e.target.value; });
     var cv = $('#tbPad'), ctx = cv.getContext('2d'), dpr = window.devicePixelRatio || 1, drawn = false;
     var r0 = cv.getBoundingClientRect(); cv.width = r0.width * dpr; cv.height = r0.height * dpr; ctx.scale(dpr, dpr);
-    ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--text').trim() || '#0E181D';
+    ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--text').trim() || '#141617';
     var down = false, pt = function (e) { var r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
     cv.addEventListener('pointerdown', function (e) { down = true; cv.setPointerCapture(e.pointerId); var p = pt(e); ctx.beginPath(); ctx.moveTo(p[0], p[1]); });
     cv.addEventListener('pointermove', function (e) { if (!down) return; var p = pt(e); ctx.lineTo(p[0], p[1]); ctx.stroke(); drawn = true; cv.parentNode.classList.add('is-signed'); });

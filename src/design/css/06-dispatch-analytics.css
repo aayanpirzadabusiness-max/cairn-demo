@@ -29,7 +29,7 @@
 /* ---------- Business dashboard ---------- */
 .db-kpis { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: var(--s-4); margin-bottom: var(--s-4); }
 .db-k { padding: var(--s-5) var(--s-6); display: grid; gap: var(--s-2); align-content: start; }
-.db-n { font-family: var(--font-num); font-weight: var(--num-weight); font-stretch: var(--num-stretch); font-size: var(--fs-52); line-height: 1; color: var(--text); font-variant-numeric: tabular-nums; }
+.db-n { font-family: var(--font-big); font-weight: var(--big-weight); font-stretch: var(--big-stretch); font-size: var(--fs-52); line-height: 1; color: var(--text); font-variant-numeric: tabular-nums; }
 .db-s { font-size: var(--fs-13); color: var(--text-2); line-height: 1.45; }
 .db-grid { display: grid; grid-template-columns: minmax(0,1.4fr) minmax(0,1fr); gap: var(--s-4); margin-bottom: var(--s-4); }
 .db-leg { display: flex; gap: 14px; align-items: center; font-size: var(--fs-13); color: var(--text-2); }

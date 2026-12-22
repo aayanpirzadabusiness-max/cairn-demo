@@ -28,7 +28,7 @@ function qrSvg(text, size) {
   var q = window.qrcode(0, 'M'); q.addData(text); q.make();
   var c = q.getModuleCount(), d = '';
   for (var r = 0; r < c; r++) for (var k = 0; k < c; k++) if (q.isDark(r, k)) d += 'M' + k + ' ' + r + 'h1v1h-1z';
-  return '<svg class="qr" width="' + (size || 120) + '" height="' + (size || 120) + '" viewBox="-2 -2 ' + (c + 4) + ' ' + (c + 4) + '" role="img" aria-label="QR code to verify this report"><rect x="-2" y="-2" width="' + (c + 4) + '" height="' + (c + 4) + '" fill="#fff"/><path d="' + d + '" fill="#0B1A20"/></svg>';
+  return '<svg class="qr" width="' + (size || 120) + '" height="' + (size || 120) + '" viewBox="-2 -2 ' + (c + 4) + ' ' + (c + 4) + '" role="img" aria-label="QR code to verify this report"><rect x="-2" y="-2" width="' + (c + 4) + '" height="' + (c + 4) + '" fill="#fff"/><path d="' + d + '" fill="#141617"/></svg>';
 }
 /* HTS hours: workshop Monday to Friday 07:00 to 16:00; the 24/7 callout line covers everything else */
 var HOURS = { open: 7, close: 16 };

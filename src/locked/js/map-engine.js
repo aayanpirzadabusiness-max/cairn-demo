@@ -183,16 +183,6 @@ function registerMapProtocols(ml) {
 
 /* UK route shields: primary routes green with yellow numbers, other A and B roads white */
 var PRIMARY_ROUTES = ['A9', 'A82', 'A835', 'A96', 'A87', 'A830', 'A99', 'A86', 'A95', 'A889'];
-function osmPalette(light) {
-  return light ? {
-    t1: '#0A5F74', t1c: '#063F4D', t2: '#FFFFFF', t2c: '#8497A0', t3: '#FFFFFF', t3c: '#9FB0B6', t4: '#FFFFFF', t4c: '#B3C0C4', trk: '#7E9399', lo2: '#7D9097', lo3: '#98A9AF', lo4: '#A9B8BD',
-    water: '#B9CED4', river: '#9FBEC7', build: '#D3DBDA', buildLine: '#A5B3B2', ind: 'rgba(10,107,130,.07)', indLine: 'rgba(10,107,130,.28)',
-    contour: 'rgba(48,78,88,.16)', contourIdx: 'rgba(48,78,88,.30)', bathy: 'rgba(10,107,130,.22)', label: '#22343A', labelSoft: '#4D6168', halo: '#F4F6F4', steep: '#B76A00', estate: '#0A6B82', coast: '#7F9AA2' }
-  : {
-    t1: '#86D9EC', t1c: '#04131A', t2: '#AFC4CA', t2c: '#04131A', t3: '#6F8E96', t3c: '#06171D', t4: '#4F6B73', t4c: '#06171D', trk: '#4F6B73', lo2: '#AFC4CA', lo3: '#6F8E96', lo4: '#4F6B73',
-    water: '#06161C', river: '#0F3B48', build: '#15303A', buildLine: '#21434F', ind: 'rgba(70,200,226,.05)', indLine: 'rgba(70,200,226,.22)',
-    contour: 'rgba(150,215,232,.09)', contourIdx: 'rgba(150,215,232,.20)', bathy: 'rgba(70,200,226,.13)', label: '#C9DDE2', labelSoft: '#8FAAB1', halo: '#06141A', steep: '#F6B23C', estate: '#7FD6EA', coast: '#2C6676' };
-}
 function osmSources() {
   return {
     osm: { type: 'vector', tiles: ['cairnv://{z}/{x}/{y}'], minzoom: 6, maxzoom: 14, bounds: [-8.45, 55.77, -1.40, 59.54], attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' },
@@ -556,29 +546,4 @@ function FlatMap(host, opt) {
   };
 }
 
-/* 3D Highland relief: SRTM / EU-DEM elevation from the lazy packs, hillshaded from two directions */
-function tryTerrain(map) {
-  var ml = window.maplibregl;
-  if (!ml || !map || !map.getStyle()) return;
-  registerMapProtocols(ml);
-  var light = document.documentElement.getAttribute('data-theme') === 'light';
-  var dem = { type: 'raster-dem', tiles: ['cairnd://{z}/{x}/{y}'], tileSize: 256, encoding: 'terrarium', minzoom: 6, maxzoom: 11, bounds: [-8.45, 55.77, -1.40, 59.54] };
-  if (!map.getSource('dem')) map.addSource('dem', Object.assign({ attribution: 'Elevation: SRTM and EU-DEM (Terrain Tiles on AWS)' }, dem));
-  if (!map.getSource('dem-shade')) map.addSource('dem-shade', dem);
-  var before = map.getLayer('water') ? 'water' : 'coast';
-  if (!map.getLayer('hillshade')) map.addLayer({ id: 'hillshade', type: 'hillshade', source: 'dem-shade', paint: {
-    'hillshade-shadow-color': light ? '#71878D' : '#010507',
-    'hillshade-highlight-color': light ? '#FFFFFF' : 'rgba(150,215,232,.30)',
-    'hillshade-accent-color': light ? '#566B70' : '#06171D',
-    'hillshade-exaggeration': ['interpolate', ['linear'], ['zoom'], 6, light ? 0.5 : 0.85, 10, light ? 0.42 : 0.62, 14, light ? 0.3 : 0.45],
-    'hillshade-illumination-direction': 315, 'hillshade-illumination-anchor': 'map' } }, before);
-  /* a second, softer light from the north-east lifts slopes the main light leaves flat */
-  if (!map.getLayer('hillshade-ne')) map.addLayer({ id: 'hillshade-ne', type: 'hillshade', source: 'dem-shade', paint: {
-    'hillshade-shadow-color': light ? 'rgba(60,85,92,.35)' : 'rgba(0,0,0,.45)',
-    'hillshade-highlight-color': light ? 'rgba(255,255,255,.25)' : 'rgba(150,215,232,.10)',
-    'hillshade-accent-color': 'rgba(0,0,0,0)',
-    'hillshade-exaggeration': ['interpolate', ['linear'], ['zoom'], 6, 0.25, 14, 0.18],
-    'hillshade-illumination-direction': 45, 'hillshade-illumination-anchor': 'map' } }, before);
-  if (!REDUCED) map.setTerrain({ source: 'dem', exaggeration: ['interpolate', ['linear'], ['zoom'], 6, 1.8, 11, 1.4, 15, 1.15] });
-}
 
