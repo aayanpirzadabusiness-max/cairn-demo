@@ -1,18 +1,28 @@
 /* CAIRN 3D vehicle viewer (Fleet Portal).
    Stylised, unbranded vehicles built in code from each asset's own axle layout: translucent glass bodies
    with lit edges, tyres sized from their real tyre size (315/80 R22.5 and so on), a status ring on every tyre.
-   Redraws only when something changes. Built to site/vendor/cairn3d.js by tools/3d/build.sh. */
+   Redraws only when something changes. One engine (graphics context, lighting, compiled materials) is built once and
+   handed from screen to screen, so opening a 3D screen never rebuilds it. Built to site/vendor/cairn3d.js by tools/3d/build.sh. */
 import {
   WebGLRenderer, Scene, PerspectiveCamera, Group, Mesh, LineSegments, EdgesGeometry, Shape, ShapeGeometry, ExtrudeGeometry,
-  BoxGeometry, CylinderGeometry, LatheGeometry, TorusGeometry, PlaneGeometry, CircleGeometry, InstancedMesh, Box3,
+  BufferGeometry, Float32BufferAttribute, Matrix4, BoxGeometry, CylinderGeometry, LatheGeometry, TorusGeometry, PlaneGeometry, CircleGeometry, InstancedMesh, Box3,
   MeshStandardMaterial, MeshPhysicalMaterial, MeshBasicMaterial, LineBasicMaterial, SpriteMaterial, Sprite,
   HemisphereLight, DirectionalLight, PMREMGenerator, CanvasTexture, Vector2, Vector3, Object3D, Raycaster,
   Color, DoubleSide, AdditiveBlending, SRGBColorSpace, ACESFilmicToneMapping
 } from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
+let glOK = null;
 export function webglOK() {
-  try { const c = document.createElement('canvas'); return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl'))); } catch (e) { return false; }
+  if (glOK !== null) return glOK;
+  if (pool.length) return (glOK = true);
+  try {
+    const c = document.createElement('canvas'), g = window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl')); glOK = !!g;
+    /* hand the test context straight back: browsers only allow a few at once */
+    const x = g && g.getExtension('WEBGL_lose_context'); if (x) x.loseContext();
+  } catch (e) { glOK = false; }
+  return glOK;
 }
 
 /* Tyre radius and rim from the size marking: 315/80 R22.5 -> 315 mm wide, sidewall 80% of that, 22.5 inch rim */
@@ -36,15 +46,26 @@ const VEH = {
   tele:    { axles: [1.45, -1.45], track: 0.86 }
 };
 
+const pool = [];
+/* build the engine ahead of time, while the page is quiet: the first 3D screen then opens at once */
+export function warm() {
+  if (pool.length || !webglOK()) return Promise.resolve();
+  const e = createEngine(); e.load({ type: 'unit', tyres: [{ id: 'w', axle: 1, side: 1, slot: 'single', size: '315/80 R22.5', level: 'red' }] }, false);
+  return e.compile().then(function () { e.park(); }, function () { e.park(); });
+}
 export function mount(host, opts) {
+  let e = pool.pop(); if (!e) e = createEngine();
+  return e.attach(host, opts);
+}
+
+function createEngine() {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let host = document.createElement('div'), opts = {}, lost = false;
   const renderer = new WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.outputColorSpace = SRGBColorSpace;
   renderer.toneMapping = ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
   renderer.domElement.setAttribute('aria-hidden', 'true');
-  host.appendChild(renderer.domElement);
 
   const scene = new Scene();
   const camera = new PerspectiveCamera(30, 1, 0.1, 400);
@@ -305,14 +326,13 @@ export function mount(host, opts) {
     pts.push(new Vector2(inner, h));
     const g = new LatheGeometry(pts, 64); g.rotateX(Math.PI / 2); return g;
   }
-  function addTyre(t, x, z, ag, colors) {
-    const d = tyreDims(t.size), R = d.R, width = d.w;
-    const g = new Group(); g.position.set(x, R, z); truck.add(g);
-    const body = new Mesh(tyreGeo(width, d.rim, R), M.rubber); g.add(body);
+  /* everything about one size of tyre, built once: shapes, and where each tread block and wheel nut sits */
+  const KIT = {};
+  function kit(size, ag) {
+    const key = size + (ag ? '|ag' : ''); if (KIT[key]) return KIT[key];
+    const d = tyreDims(size), R = d.R, width = d.w, rr = d.rim * 0.96, n = Math.round(R * 86), blocks = [], nuts = [], nn = d.rim > 0.25 ? 10 : 5;
     /* tread around the crown: blocks for road tyres, angled lugs for farm and plant tyres */
-    const n = Math.round(R * 86), lugs = ag ? new InstancedMesh(new BoxGeometry(R * 0.11, R * 0.09, width * 0.5), M.block, n) : new InstancedMesh(new BoxGeometry(0.05, 0.02, width * 0.38), M.block, n * 2);
-    const count = ag ? n : n * 2;
-    for (let i = 0; i < count; i++) {
+    for (let i = 0; i < (ag ? n : n * 2); i++) {
       if (ag) {
         const a = i / n * Math.PI * 2, side = i % 2 ? 1 : -1;
         dummy.position.set(Math.cos(a) * (R + R * 0.03), Math.sin(a) * (R + R * 0.03), side * width * 0.24); dummy.rotation.set(0, 0, a + Math.PI / 2); dummy.rotateY(side * 0.7);
@@ -320,25 +340,59 @@ export function mount(host, opts) {
         const a = (i % n) / n * Math.PI * 2 + (i >= n ? Math.PI / n : 0), off = (i >= n ? 1 : -1) * width * 0.2;
         dummy.position.set(Math.cos(a) * (R + 0.006), Math.sin(a) * (R + 0.006), off); dummy.rotation.set(0, 0, a + Math.PI / 2); dummy.rotateY(i >= n ? 0.35 : -0.35);
       }
-      dummy.updateMatrix(); lugs.setMatrixAt(i, dummy.matrix);
+      dummy.updateMatrix(); blocks.push(dummy.matrix.clone());
     }
-    g.add(lugs);
-    const face = z > 0 ? 1 : -1;
-    if (t.slot !== 'inner') {
-      const rr = d.rim * 0.96;
-      const disc = new Mesh(new CylinderGeometry(rr, rr, 0.02, 48), M.rimM); disc.rotation.x = Math.PI / 2; disc.position.z = face * (width / 2 - 0.04); g.add(disc);
-      const hub = new Mesh(new CylinderGeometry(rr * 0.33, rr * 0.4, 0.08, 24), M.rimM); hub.rotation.x = Math.PI / 2; hub.position.z = face * (width / 2 - 0.01); g.add(hub);
-      const nn = d.rim > 0.25 ? 10 : 5, nuts = new InstancedMesh(new CylinderGeometry(rr * 0.06, rr * 0.06, 0.04, 8), M.rimM, nn);
-      for (let i = 0; i < nn; i++) { const a = i / nn * Math.PI * 2; dummy.position.set(Math.cos(a) * rr * 0.56, Math.sin(a) * rr * 0.56, face * (width / 2 - 0.005)); dummy.rotation.set(Math.PI / 2, 0, 0); dummy.updateMatrix(); nuts.setMatrixAt(i, dummy.matrix); }
-      g.add(nuts);
-    }
-    const col = new Color(colors[t.level] || colors.none);
-    const ring = new Mesh(new TorusGeometry(R - R * 0.065, Math.max(0.01, R * 0.026), 10, 96), new MeshBasicMaterial({ color: col, transparent: true, opacity: 0.6 }));
-    ring.position.z = face * (width / 2 + 0.004); g.add(ring);
-    const glow = new Sprite(new SpriteMaterial({ map: glowTex, color: col, blending: AdditiveBlending, transparent: true, opacity: 0, depthWrite: false }));
-    glow.scale.set(R * 2.7, R * 2.7, 1); glow.position.z = face * (width / 2 + 0.05); g.add(glow);
-    body.userData.id = t.id; lugs.userData.id = t.id; pickables.push(body, lugs);
-    tyres[t.id] = { g: g, ring: ring, glow: glow, level: t.level, face: face, width: width, slot: t.slot, R: R };
+    for (let i = 0; i < nn; i++) { const a = i / nn * Math.PI * 2; dummy.position.set(Math.cos(a) * rr * 0.56, Math.sin(a) * rr * 0.56, 0); dummy.rotation.set(Math.PI / 2, 0, 0); dummy.updateMatrix(); nuts.push(dummy.matrix.clone()); }
+    const disc = new CylinderGeometry(rr, rr, 0.02, 48); disc.rotateX(Math.PI / 2); disc.translate(0, 0, -0.04);
+    const hub = new CylinderGeometry(rr * 0.33, rr * 0.4, 0.08, 24); hub.rotateX(Math.PI / 2); hub.translate(0, 0, -0.01);
+    return (KIT[key] = { R: R, width: width, blocks: blocks, nuts: nuts, body: tyreGeo(width, d.rim, R),
+      block: ag ? new BoxGeometry(R * 0.11, R * 0.09, width * 0.5) : new BoxGeometry(0.05, 0.02, width * 0.38),
+      wheel: mergeGeometries([disc, hub]), nut: new CylinderGeometry(rr * 0.06, rr * 0.06, 0.04, 8),
+      ring: new TorusGeometry(R - R * 0.065, Math.max(0.01, R * 0.026), 10, 96), hit: new CylinderGeometry(R, R, width, 20) });
+  }
+  const mtx = new Matrix4(), mt2 = new Matrix4();
+  /* all the tyres of one size are drawn together; each keeps its own state ring, glow and touch target */
+  function addTyres(list, ag, colors) {
+    const by = {}; list.forEach(function (q) { (by[q.t.size] = by[q.t.size] || []).push(q); });
+    Object.keys(by).forEach(function (size) {
+      const K = kit(size, ag), L = by[size], out = L.filter(function (q) { return q.t.slot !== 'inner'; });
+      const inst = function (geo, mat, count) { const m = new InstancedMesh(geo, mat, count); m.frustumCulled = false; truck.add(m); return m; };
+      const bodies = inst(K.body, M.rubber, L.length), blocks = inst(K.block, M.block, L.length * K.blocks.length);
+      L.forEach(function (q, i) { mtx.makeTranslation(q.x, K.R, q.z); bodies.setMatrixAt(i, mtx); K.blocks.forEach(function (b, k) { mt2.multiplyMatrices(mtx, b); blocks.setMatrixAt(i * K.blocks.length + k, mt2); }); });
+      if (out.length) {
+        const wheels = inst(K.wheel, M.rimM, out.length), nuts = inst(K.nut, M.rimM, out.length * K.nuts.length);
+        out.forEach(function (q, i) {
+          const face = q.z > 0 ? 1 : -1; if (face > 0) mtx.identity(); else mtx.makeRotationY(Math.PI);
+          mtx.setPosition(q.x, K.R, q.z + face * K.width / 2); wheels.setMatrixAt(i, mtx);
+          mtx.makeTranslation(q.x, K.R, q.z + face * (K.width / 2 - 0.005)); K.nuts.forEach(function (b, k) { mt2.multiplyMatrices(mtx, b); nuts.setMatrixAt(i * K.nuts.length + k, mt2); });
+        });
+      }
+      L.forEach(function (q) {
+        const t = q.t, R = K.R, width = K.width, face = q.z > 0 ? 1 : -1, g = new Group(); g.position.set(q.x, R, q.z); truck.add(g);
+        const col = new Color(colors[t.level] || colors.none);
+        const ring = new Mesh(K.ring, new MeshBasicMaterial({ color: col, transparent: true, opacity: 0.6 }));
+        ring.position.z = face * (width / 2 + 0.004); g.add(ring);
+        const glow = new Sprite(new SpriteMaterial({ map: glowTex, color: col, blending: AdditiveBlending, transparent: true, opacity: 0, depthWrite: false }));
+        glow.scale.set(R * 2.7, R * 2.7, 1); glow.position.z = face * (width / 2 + 0.05); g.add(glow);
+        /* what a finger or the mouse lands on: a plain drum, never drawn */
+        const hit = new Mesh(K.hit, M.rubber); hit.rotation.x = Math.PI / 2; hit.visible = false; hit.userData.id = t.id; g.add(hit); pickables.push(hit);
+        tyres[t.id] = { g: g, ring: ring, glow: glow, level: t.level, face: face, width: width, slot: t.slot, R: R };
+      });
+    });
+  }
+  /* a body is built once per vehicle layout, then joined into one piece per material and kept */
+  const BODIES = {};
+  function bodyFor(type, ax, R) {
+    const key = type + '|' + ax.length + '|' + R.map(function (v) { return v.toFixed(3); }).join(); if (BODIES[key]) return BODIES[key];
+    const tmp = new Group(), was = truck, parts = new Map(), out = new Group(); truck = tmp; (BUILD[type] || BUILD.van)(ax, R); truck = was; tmp.updateMatrixWorld(true);
+    tmp.traverse(function (o) { if (!o.geometry) return; const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone(); g.applyMatrix4(o.matrixWorld); if (!parts.has(o.material)) parts.set(o.material, { line: !!o.isLineSegments, list: [] }); parts.get(o.material).list.push(g); o.geometry.dispose(); });
+    parts.forEach(function (q, mat) {
+      let geo;
+      if (q.line) { const pos = []; q.list.forEach(function (g) { const arr = g.attributes.position.array; for (let i = 0; i < arr.length; i++) pos.push(arr[i]); }); geo = new BufferGeometry(); geo.setAttribute('position', new Float32BufferAttribute(pos, 3)); }
+      else { q.list.forEach(function (g) { Object.keys(g.attributes).forEach(function (k) { if (k !== 'position' && k !== 'normal') g.deleteAttribute(k); }); }); geo = mergeGeometries(q.list); }
+      const m = q.line ? new LineSegments(geo, mat) : new Mesh(geo, mat); m.frustumCulled = false; out.add(m); q.list.forEach(function (g) { g.dispose(); });
+    });
+    return (BODIES[key] = { g: out, box: new Box3().setFromObject(out) });
   }
 
   /* ---------- camera: orbit around the vehicle, framed to its size ---------- */
@@ -346,23 +400,33 @@ export function mount(host, opts) {
   let fit = 17;
   const view = { th: 0.95, ph: 1.22, r: 17, sx: -0.06 };
   let VIEWS = {};
-  let anim = null, frame = 0, selected = null, hovered = null, zoom = 1, alive = true;
+  let anim = null, frame = 0, selected = null, hovered = null, zoom = 1, alive = false, ready = false;
+  /* where the drag, pinch or keys want the camera: the view glides after it, and coasts a little when let go */
+  const goal = { th: 0.95, ph: 1.22, r: 17 }; let gliding = false, spin = 0, lastT = 0;
+  function follow() { goal.th = view.th; goal.ph = view.ph; goal.r = view.r; gliding = false; spin = 0; }
+  /* sharpness: full when still; while moving, stepped down only on a device that cannot keep up */
+  let W = 0, H = 0, full = 1, lite = 1, cur = 0, slow = 0, fast = 0, restT = 0;
+  function setRes(q) { const pr = full * q; if (Math.abs(pr - cur) < 0.01) return; cur = pr; renderer.setPixelRatio(pr); renderer.setSize(W, H, false); }
+  function pace(dt) {
+    if (dt > 24) { slow++; fast = 0; } else { fast++; if (fast > 30) slow = 0; }
+    if (slow >= 6 && lite > 0.5) { lite = Math.max(0.5, lite * 0.8); slow = 0; setRes(lite); }
+  }
   function place() {
     const s = Math.sin(view.ph), rr = view.r * zoom;
     camera.position.set(target.x + rr * s * Math.cos(view.th), target.y + rr * Math.cos(view.ph), target.z + rr * s * Math.sin(view.th));
     if (view.ph < 0.3) camera.up.set(0, 0, -1); else camera.up.set(0, 1, 0);
     camera.lookAt(target);
-    const w = host.clientWidth || 1, h = host.clientHeight || 1, off = -((w >= 1000 ? view.sx : 0) + (opts.baseX ? opts.baseX() : 0)) * w;
+    const w = W || 1, h = H || 1, off = -((w >= 1000 ? view.sx : 0) + (opts.baseX ? opts.baseX() : 0)) * w;
     camera.setViewOffset(w, h, off, 0, w, h); camera.updateProjectionMatrix();
   }
   function size() {
     if (!alive) return;
-    const w = host.clientWidth || 1, h = host.clientHeight || 1; const clear = w * (1 + 2 * (opts.baseX ? opts.baseX() : 0)); zoom = Math.max(0.86, 1.42 / (clear / h)) * (w < 600 ? 0.9 : 1);
-    renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); request();
+    const w = host.clientWidth || 1, h = host.clientHeight || 1; if (w === W && h === H && cur) { request(); return; } W = w; H = h; const clear = w * (1 + 2 * (opts.baseX ? opts.baseX() : 0)); zoom = Math.max(0.86, 1.42 / (clear / h)) * (w < 600 ? 0.9 : 1);
+    full = Math.min(window.devicePixelRatio || 1, 2); cur = 0; setRes(1); camera.aspect = w / h; camera.updateProjectionMatrix(); request();
   }
   const v3 = new Vector3();
   function project() {
-    const out = {}, w = host.clientWidth, h = host.clientHeight, camDir = new Vector3().subVectors(camera.position, target);
+    const out = {}, w = W, h = H, camDir = new Vector3().subVectors(camera.position, target);
     Object.keys(tyres).forEach(function (id) {
       const t = tyres[id]; t.g.getWorldPosition(v3); v3.z += t.face * (t.width / 2);
       const facing = Math.sign(camDir.z) === t.face || view.ph < 0.5;
@@ -373,27 +437,44 @@ export function mount(host, opts) {
     return out;
   }
   function render() {
-    frame = 0; if (!alive) return;
+    frame = 0; if (!alive || !ready || lost) return;
+    const now = performance.now(), dt = lastT ? Math.min(64, now - lastT) : 16, moving = !!(anim || gliding);
+    if (lastT && moving) pace(now - lastT); lastT = moving ? now : 0;
+    if (moving && cur !== full * lite) setRes(lite);
+    if (gliding && !anim) {
+      if (spin && !drag) { goal.th += spin * dt; spin *= Math.exp(-dt / 220); if (Math.abs(spin) < 0.00004) spin = 0; }
+      const f = 1 - Math.exp(-dt / 55); let left = 0;
+      ['th', 'ph', 'r'].forEach(function (p) { const d = goal[p] - view[p]; view[p] += d * f; left = Math.max(left, Math.abs(d) / (p === 'r' ? fit : 1)); });
+      if (left < 0.0004 && (drag || !spin)) { view.th = goal.th; view.ph = goal.ph; view.r = goal.r; gliding = false; }
+    }
     if (anim) {
-      const k = Math.min(1, (performance.now() - anim.t0) / anim.dur), e = 1 - Math.pow(1 - k, 3);
+      const k = Math.min(1, (now - anim.t0) / anim.dur), e = 1 - Math.pow(1 - k, 3);
       ['th', 'ph', 'r', 'sx'].forEach(function (p) { view[p] = anim.a[p] + (anim.b[p] - anim.a[p]) * e; });
-      if (k >= 1) anim = null;
+      if (k >= 1) { anim = null; follow(); }
     }
     Object.keys(tyres).forEach(function (id) {
       const t = tyres[id], on = id === selected, hv = id === hovered, calm = t.level === 'green' || t.level === 'none';
       t.ring.material.opacity = on ? 1 : hv ? 0.95 : (calm ? 0.5 : 0.9);
       t.ring.scale.setScalar(on ? 1.04 : 1);
-      t.glow.material.opacity = on ? 0.42 : (calm ? (hv ? 0.18 : 0) : 0.28);
+      const gl = on ? 0.42 : (calm ? (hv ? 0.18 : 0) : 0.28); t.glow.material.opacity = gl; t.glow.visible = gl > 0;
     });
     place(); renderer.render(scene, camera);
     if (opts.onFrame) opts.onFrame(project());
-    if (anim) request();
+    if (anim || gliding) { request(); return; }
+    /* at rest: one last frame at full sharpness */
+    lastT = 0; clearTimeout(restT); if (cur !== full) restT = setTimeout(function () { if (alive && !anim && !gliding) { setRes(1); request(); } }, 160);
   }
+  function glide() { gliding = true; anim = null; if (reduced) { view.th = goal.th; view.ph = goal.ph; view.r = goal.r; gliding = false; spin = 0; } request(); }
   function request() { if (!frame && alive) frame = requestAnimationFrame(render); }
-  function go(b, dur) { if (reduced || !dur) { Object.assign(view, b); anim = null; request(); return; } anim = { a: { th: view.th, ph: view.ph, r: view.r, sx: view.sx }, b: b, t0: performance.now(), dur: dur }; request(); }
+  function go(b, dur) { gliding = false; spin = 0; if (reduced || !dur) { Object.assign(view, b); anim = null; follow(); request(); return; } anim = { a: { th: view.th, ph: view.ph, r: view.r, sx: view.sx }, b: b, t0: performance.now(), dur: dur }; request(); }
 
+  /* the first vehicle's own materials are kept: they hold the compiled programs every later vehicle uses */
+  let kept = false;
   function clear() {
-    truck.traverse(function (o) { if (o.geometry) o.geometry.dispose(); if (o.material && Object.values(M).indexOf(o.material) < 0) o.material.dispose(); });
+    const own = Object.values(M), keep = !kept && truck.children.length > 0;
+    /* shapes are shared and kept; only each tyre's own ring and glow colours go */
+    truck.traverse(function (o) { if (o.isInstancedMesh) o.dispose(); if (!keep && o.material && own.indexOf(o.material) < 0) o.material.dispose(); });
+    if (keep) kept = true;
     scene.remove(truck); truck = new Group(); scene.add(truck); tyres = {}; pickables = [];
   }
   /* build a vehicle: its type, and every tyre with axle (1-based), side (+1 nearside), slot, size and level */
@@ -402,15 +483,17 @@ export function mount(host, opts) {
     const V = VEH[spec.type] || VEH.van, colors = spec.colors || {};
     const nAx = Math.max.apply(null, spec.tyres.map(function (t) { return t.axle; }).concat([V.axles.length]));
     const ax = V.axles.slice(0, nAx), R = ax.map(function (_, i) { const t = spec.tyres.filter(function (x) { return x.axle === i + 1; })[0]; return tyreDims(t ? t.size : '315/80 R22.5').R; });
-    (BUILD[spec.type] || BUILD.van)(ax, R);
+    const body = bodyFor(spec.type, ax, R); truck.add(body.g);
     const ag = spec.type === 'tractor' || spec.type === 'tele';
-    spec.tyres.forEach(function (t) {
+    const bb = body.box.clone(), list = spec.tyres.map(function (t) {
       const i = t.axle - 1, x = ax[i] !== undefined ? ax[i] : ax[ax.length - 1] - 1.3 * (i - ax.length + 1);
       const track = Array.isArray(V.track) ? V.track[i] : V.track, w = tyreDims(t.size).w;
       const z = t.slot === 'single' ? t.side * track : t.side * ((V.twin || track) + (t.slot === 'outer' ? 1 : -1) * (w / 2 + 0.012));
-      addTyre(t, x, z, ag, colors);
+      const Rt = tyreDims(t.size).R; bb.min.x = Math.min(bb.min.x, x - Rt); bb.max.x = Math.max(bb.max.x, x + Rt); bb.max.y = Math.max(bb.max.y, Rt * 2);
+      return { t: t, x: x, z: z };
     });
-    const bb = new Box3().setFromObject(truck), L = bb.max.x - bb.min.x, H = bb.max.y;
+    addTyres(list, ag, colors);
+    const L = bb.max.x - bb.min.x, H = bb.max.y;
     target.set((bb.max.x + bb.min.x) / 2, Math.min(1.45, H * 0.42), 0);
     fit = 1.23 * Math.max(L, H * 1.8, 4.2) / (2 * Math.tan(15 * Math.PI / 180));
     floor.scale.set(L * 4.8, L * 4.8, 1); floor.position.x = target.x;
@@ -431,32 +514,62 @@ export function mount(host, opts) {
   }
   const clampR = function (r) { return Math.max(fit * 0.6, Math.min(fit * 1.45, r)); };
   const pointers = new Map(); let pinch0 = 0, r0 = 0;
-  el.addEventListener('pointerdown', function (e) { pointers.set(e.pointerId, e); el.setPointerCapture(e.pointerId); drag = { x: e.clientX, y: e.clientY }; moved = 0; anim = null; if (pointers.size === 2) { const p = [...pointers.values()]; pinch0 = Math.hypot(p[0].clientX - p[1].clientX, p[0].clientY - p[1].clientY); r0 = view.r; } });
+  el.addEventListener('pointerdown', function (e) { pointers.set(e.pointerId, e); el.setPointerCapture(e.pointerId); drag = { x: e.clientX, y: e.clientY, t: performance.now() }; moved = 0; anim = null; follow(); if (pointers.size === 2) { const p = [...pointers.values()]; pinch0 = Math.hypot(p[0].clientX - p[1].clientX, p[0].clientY - p[1].clientY); r0 = view.r; } });
   el.addEventListener('pointermove', function (e) {
     if (pointers.has(e.pointerId)) pointers.set(e.pointerId, e);
-    if (pointers.size === 2) { const p = [...pointers.values()], d = Math.hypot(p[0].clientX - p[1].clientX, p[0].clientY - p[1].clientY); if (pinch0) { view.r = clampR(r0 * pinch0 / d); request(); } return; }
+    if (pointers.size === 2) { const p = [...pointers.values()], d = Math.hypot(p[0].clientX - p[1].clientX, p[0].clientY - p[1].clientY); if (pinch0) { goal.r = clampR(r0 * pinch0 / d); glide(); } return; }
     if (drag) {
-      const dx = e.clientX - drag.x, dy = e.clientY - drag.y; moved += Math.abs(dx) + Math.abs(dy); drag = { x: e.clientX, y: e.clientY };
-      view.th += dx * 0.008; view.ph = Math.max(0.12, Math.min(1.45, view.ph - dy * 0.006)); request(); return;
+      const dx = e.clientX - drag.x, dy = e.clientY - drag.y; moved += Math.abs(dx) + Math.abs(dy); const tn = performance.now(), ms = Math.max(4, tn - drag.t); drag = { x: e.clientX, y: e.clientY, t: tn };
+      goal.th += dx * 0.008; goal.ph = Math.max(0.12, Math.min(1.45, goal.ph - dy * 0.006)); spin = spin * 0.6 + (dx * 0.008 / ms) * 0.4; glide(); return;
     }
-    const id = pick(e); if (id !== hovered) { hovered = id; el.style.cursor = id ? 'pointer' : 'grab'; if (opts.onHover) opts.onHover(id); request(); }
+    if (hoverQ) { hoverE = e; return; } hoverE = e; hoverQ = requestAnimationFrame(hoverNow);
   });
-  function up(e) { pointers.delete(e.pointerId); if (pointers.size < 2) pinch0 = 0; if (drag && moved < 6) { const id = pick(e); if (id && opts.onSelect) opts.onSelect(id); } drag = null; }
+  /* one look-up a frame, however fast the mouse reports */
+  let hoverQ = 0, hoverE = null;
+  function hoverNow() {
+    hoverQ = 0; if (!alive || drag) return;
+    const id = pick(hoverE); if (id !== hovered) { hovered = id; el.style.cursor = id ? 'pointer' : 'grab'; if (opts.onHover) opts.onHover(id); request(); }
+  }
+  function up(e) { pointers.delete(e.pointerId); if (pointers.size < 2) pinch0 = 0; if (drag && moved < 6) { const id = pick(e); if (id && opts.onSelect) opts.onSelect(id); } if (drag) { if (moved < 6 || performance.now() - drag.t > 60 || pointers.size) spin = 0; drag = null; if (gliding || spin) glide(); } }
   el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
   el.addEventListener('pointerleave', function () { if (hovered) { hovered = null; if (opts.onHover) opts.onHover(null); request(); } });
-  el.addEventListener('wheel', function (e) { e.preventDefault(); view.r = clampR(view.r * (1 + e.deltaY * 0.001)); anim = null; request(); }, { passive: false });
+  /* the wheel scrolls the page; a trackpad pinch (or Ctrl and the wheel) zooms */
+  el.addEventListener('wheel', function (e) { if (!e.ctrlKey) return; e.preventDefault(); if (!gliding) follow(); goal.r = clampR(goal.r * (1 + e.deltaY * 0.006)); glide(); }, { passive: false });
   el.style.touchAction = 'pan-y'; el.style.cursor = 'grab';
   /* touch-action pan-y: vertical swipes on a phone scroll the page, sideways ones turn the vehicle */
 
-  const ro = new ResizeObserver(size); ro.observe(host); size();
-
-  return {
-    load: load,
-    select: function (id) { selected = id; request(); },
-    hover: function (id) { hovered = id; request(); },
-    view: function (name) { if (VIEWS[name]) go(VIEWS[name], 700); },
-    resize: size,
-    refresh: request,
-    destroy: function () { alive = false; ro.disconnect(); clear(); renderer.dispose(); pmrem.dispose(); if (renderer.domElement.parentNode) renderer.domElement.parentNode.removeChild(renderer.domElement); }
+  let ro = null;
+  /* compile the materials off the main thread where the browser can, so the first frame does not freeze the page */
+  function compile() { place(); return renderer.compileAsync ? renderer.compileAsync(scene, camera) : Promise.resolve(renderer.compile(scene, camera)); }
+  /* phones drop a graphics context in the background: the screen that is open gets a new engine */
+  el.addEventListener('webglcontextlost', function (e) { e.preventDefault(); lost = true; const o = opts.onLost; if (alive && o) setTimeout(o, 0); });
+  function park() {
+    alive = false; ready = false; if (ro) { ro.disconnect(); ro = null; } if (frame) cancelAnimationFrame(frame); frame = 0; clearTimeout(restT); if (hoverQ) cancelAnimationFrame(hoverQ); hoverQ = 0;
+    clear(); anim = null; follow(); lastT = 0; pointers.clear(); drag = null; hovered = null; selected = null; opts = {}; W = H = 0; cur = 0; if (el.parentNode) el.parentNode.removeChild(el);
+    if (lost || pool.length) { renderer.dispose(); pmrem.dispose(); if (!lost) renderer.forceContextLoss(); } else pool.push(engine);
+  }
+  const engine = {
+    load: load, compile: compile, park: park,
+    attach: function (h, o) {
+      host = h; opts = o || {}; alive = true; ready = false; el.style.cursor = 'grab'; host.appendChild(el);
+      ro = new ResizeObserver(size); ro.observe(host); size();
+      const mine = {}; engine.owner = mine;
+      const live = function () { return alive && engine.owner === mine; };
+      return {
+        load: function (spec, arrive) {
+          load(spec, arrive);
+          if (ready) return;
+          const show = function () { if (!live() || ready) return; ready = true; if (anim) anim.t0 = performance.now(); request(); if (opts.onReady) requestAnimationFrame(function () { if (live() && opts.onReady) opts.onReady(); }); };
+          compile().then(show, show);
+        },
+        select: function (id) { if (live()) { selected = id; request(); } },
+        hover: function (id) { if (live() && hovered !== id) { hovered = id; request(); } },
+        view: function (name) { if (live() && VIEWS[name]) go(VIEWS[name], 700); },
+        resize: size,
+        refresh: request,
+        destroy: function () { if (live()) { engine.owner = null; park(); } }
+      };
+    }
   };
+  return engine;
 }

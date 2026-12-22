@@ -1,11 +1,8 @@
 /* ======================================================================
    VIEW: Pitch home + presenter mode
    ====================================================================== */
-/* one relief image; the light theme shows it through a filter (see .ph-stage img) */
-function heroRelief() {
-  var im = $('#phImg'); if (!im) return;
-  lazyImage('img/relief.webp').then(function (u) { if (im.isConnected) { im.src = u; im.classList.add('on'); } }).catch(function () {});
-}
+/* the relief picture, already toned for the scene, in two sizes: phones never download the large one */
+function heroSrc() { return innerWidth <= 767 ? 'img/hero-s.webp' : 'img/hero.webp'; }
 function heroXY(lon, lat) {
   var H = window.CAIRN_HERO, n = 256, lr = lat * Math.PI / 180;
   var X = (lon + 180) / 360 * n * 256 - 122 * 256 - H.x0, Y = (1 - Math.log(Math.tan(lr) + 1 / Math.cos(lr)) / Math.PI) / 2 * n * 256 - 75 * 256 - H.y0;
@@ -39,7 +36,7 @@ VIEWS.pitch = function (el) {
     '<span class="pv-pay">' + [['Pay as you go', SV.payg], ['Managed', SV.managed], ['Full outsourcing', SV.full]].map(function (x, i) { return '<span' + (i === 1 ? ' class="best"' : '') + '>' + x[0] + '<b>' + fmtGBP(x[1]) + '</b><i style="width:' + (x[1] / svMax * 100).toFixed(1) + '%"></i></span>'; }).join('') + '</span>'
   ];
   var opsView = {
-    map: '<span class="pw-top"><span class="pw-big">' + PL.runs.length + '</span><span class="pw-cap">' + plural(PL.runs.length, 'run') + ' out today</span></span><span class="pw-list">' + PL.runs.map(function (rn) { return '<span><em>' + esc(rn.zoneName) + '</em><b>' + rn.vehicles.length + ' ' + plural(rn.vehicles.length, 'vehicle') + '</b></span>'; }).join('') + '</span>',
+    map: '<span class="pw-top"><span class="pw-big">' + PL.runs.length + '</span><span class="pw-cap">' + plural(PL.runs.length, 'run') + ' out ' + CLOCK.word + '</span></span><span class="pw-list">' + PL.runs.map(function (rn) { return '<span><em>' + esc(rn.zoneName) + '</em><b>' + rn.vehicles.length + ' ' + plural(rn.vehicles.length, 'vehicle') + '</b></span>'; }).join('') + '</span>',
     inspect: '<span class="pw-list">' + O.fitters.map(function (f) { var st = stateOf(f); return '<span><span class="pw-who"><span class="pw-av">' + esc(ini(f.name)) + '</span><em>' + esc(f.name) + '</em></span><span class="pw-st" data-on="' + (st !== 'yard') + '">' + STATE[st] + '</span></span>'; }).join('') + '</span>',
     triage: call ? '<span class="pw-call"><span class="pw-k">On the 24/7 line<b>' + hm(call.time) + '</b></span><span class="pw-p">' + esc(call.problem) + '</span><span class="pw-w">' + plate(call.asset) + '<span>' + esc(D.clientById[call.clientId].town) + '</span></span>' + (callVan ? statusWord('green', 'Assigned to ' + callVan.name) : statusWord('red', 'Not assigned')) + '</span>' : '<span class="pw-call">' + statusWord('green', 'No callout waiting') + '</span>',
     dashboard: '<span class="pw-top"><span class="pw-big">' + share + '%</span><span class="pw-cap">planned</span></span><span class="pw-bars">' + WK.map(function (w) { return '<span><i class="e" style="height:' + (w.e / wkMax * 100).toFixed(1) + '%"></i><i class="p" style="height:' + (w.p / wkMax * 100).toFixed(1) + '%"></i></span>'; }).join('') + '</span><span class="pw-leg"><span><i class="p"></i>Planned</span><span><i class="e"></i>Callouts</span></span>'
@@ -52,10 +49,10 @@ VIEWS.pitch = function (el) {
   var base = heroXY(D.base.lon, D.base.lat), pin = red[0], pp = pin ? heroXY(pin.lon, pin.lat) : null;
   el.innerHTML =
     '<section class="ph-hero scene">' +
-      '<div class="ph-stage" aria-hidden="true"><img id="phImg" alt="" width="' + H.w + '" height="' + H.h + '">' +
+      '<div class="ph-stage" aria-hidden="true"><img id="phImg" src="' + heroSrc() + '" alt="" width="' + H.w + '" height="' + H.h + '" decoding="async" fetchpriority="high">' +
         '<svg viewBox="0 0 ' + H.w + ' ' + H.h + '" preserveAspectRatio="xMidYMid slice"><g class="hd-routes">' + routes + '</g><g class="hd-dots">' + dots + '</g>' +
-          '<g class="hd-base" transform="translate(' + base[0].toFixed(0) + ' ' + base[1].toFixed(0) + ')"><circle r="34" class="hb-ring"/><circle r="16" class="hb-in"/><circle r="7" class="hb-dot"/></g>' +
-          (pp ? '<g transform="translate(' + pp[0].toFixed(0) + ' ' + pp[1].toFixed(0) + ')"><circle r="22" class="hp-ring"/><circle r="9" class="hp-dot"/></g>' : '') + '</svg></div>' +
+          '<g class="hd-base" transform="translate(' + base[0].toFixed(0) + ' ' + base[1].toFixed(0) + ')"><circle r="16" class="hb-in"/><circle r="7" class="hb-dot"/></g>' +
+          (pp ? '<g transform="translate(' + pp[0].toFixed(0) + ' ' + pp[1].toFixed(0) + ')"><circle r="9" class="hp-dot"/></g>' : '') + '</svg><i class="ph-pulse base" hidden></i><i class="ph-pulse pin" hidden></i></div>' +
       '<svg class="tether ph-lead" id="phLead" aria-hidden="true"></svg>' +
       '<div class="ph-base gx cut-sm" id="phBase" aria-hidden="true" hidden><span class="sc-lab">HTS workshop, Invergordon</span><b class="sc-fig sm">' + out + '<small>of ' + O.fitters.length + ' vans out</small></b></div>' +
       '<div class="ph-copy"><p class="ph-pre"><span class="ph-tag">Confidence in every journey</span><span class="ph-who">Highland Tyre Services, Invergordon</span></p>' +
@@ -65,11 +62,11 @@ VIEWS.pitch = function (el) {
         '<dl class="ph-figs"><div><dt>Fleet clients</dt><dd>' + D.clients.length + '</dd></div><div><dt>Vehicles looked after</dt><dd>' + D.assets.length + '</dd></div><div><dt>Tyre readings since October</dt><dd>' + n(D.totals.readings) + '</dd></div><div><dt>Jobs planned, not callouts</dt><dd>' + share + '%</dd></div></dl>' +
         '<p class="ph-mix"><span>Fleet mix</span>' + PROFILES.map(function (pf) { var c = D.assets.filter(function (x) { return pf.types.indexOf(x.type) >= 0; }).length; var nm = pf.name.charAt(1) === pf.name.charAt(1).toUpperCase() ? pf.name : pf.name.charAt(0).toLowerCase() + pf.name.slice(1); return c ? '<span class="mx"><b>' + n(c) + '</b> ' + esc(nm) + '</span>' : ''; }).filter(Boolean).join('') + '</p></div>' +
       '<aside class="ph-now gx" aria-label="Operations now, sample data">' +
-        '<div class="pn-head"><span class="pn-live"><i aria-hidden="true"></i>Operations now</span><span class="pn-clock">Sample data · ' + hm(now) + '</span></div>' +
+        '<div class="pn-head"><span class="pn-live"><i aria-hidden="true"></i>Operations now</span><span class="pn-clock"><b id="pnClock">' + hm(CLOCK.min) + '</b><small>' + dayName(TODAY) + ' · sample data</small></span></div>' +
         '<div class="pn-body"><p class="sc-lab">Fleet status, ' + n(D.assets.length) + ' vehicles</p>' +
           sceneSplit([[red.length, 'red'], [amberN, 'amber'], [greenN, 'green']], { cls: 'tall', cap: 44 }) +
           '<div class="pn-split"><div><span class="rs-n r' + (+String(n(red.length)).replace(/,/g, '') ? '' : ' zero') + '">' + n(red.length) + '</span><span class="rs-l">act now</span></div><div><span class="rs-n a' + (+String(n(amberN)).replace(/,/g, '') ? '' : ' zero') + '">' + n(amberN) + '</span><span class="rs-l">to plan</span></div><div><span class="rs-n g' + (+String(n(greenN)).replace(/,/g, '') ? '' : ' zero') + '">' + n(greenN) + '</span><span class="rs-l">all clear</span></div></div></div>' +
-        '<dl class="pn-rows"><div><dt>Vans out</dt><dd><b>' + out + '</b> of ' + O.fitters.length + ' technicians</dd></div><div><dt>Runs today</dt><dd><b>' + PL.runs.length + '</b></dd></div><div><dt>Miles saved by planned runs</dt><dd><b>' + n(saved) + '</b></dd></div></dl>' +
+        '<dl class="pn-rows"><div><dt>Vans out' + (CLOCK.live ? '' : ' at ' + hm(SHOW_AT)) + '</dt><dd><b>' + out + '</b> of ' + O.fitters.length + ' technicians</dd></div><div><dt>Runs ' + (CLOCK.word === 'today' ? 'today' : 'on ' + CLOCK.word) + '</dt><dd><b>' + PL.runs.length + '</b></dd></div><div><dt>Miles saved by planned runs</dt><dd><b>' + n(saved) + '</b></dd></div></dl>' +
         (pin ? '<div class="pn-pin" id="phPin">' + vehicleArt(pin.type, litFor(pin.id), 92) + '<span class="pn-pin-t">' + statusWord('red', 'Caught at inspection') + plate(pin) + '<span>' + esc(D.clientById[pin.clientId].town) + ' · ' + esc(ISSUE[worstOf(pin.id).key].short.toLowerCase()) + '</span></span></div>' : '') +
         '<a class="pn-go" href="#/map">Open Live Operations</a>' +
       '</aside>' +
@@ -86,11 +83,12 @@ VIEWS.pitch = function (el) {
         return '<li><span class="pj-node" aria-hidden="true">' + (i + 1) + '</span><a class="gx" href="' + s[0] + '"><span class="pj-k"><span class="sr-only">Step ' + (i + 1) + ' </span>' + ['Assess', 'Monitor', 'Prove', 'Decide'][i] + '</span><b>' + s[1] + '</b><span class="pj-d">' + s[2] + '</span><span class="pj-view" aria-hidden="true">' + stepView[i] + '</span><span class="pj-f">' + esc(s[3]) + '</span></a></li>';
       }).join('') + '</ol></section>' +
     '<section class="ph-ops scene" aria-labelledby="poh"><div class="sc-ground" aria-hidden="true"></div><p class="ph-eye">HTS operations</p><h2 id="poh" class="ph-h2">Live operations from Invergordon</h2><div class="po-row">' +
-      [['#/map', 'Live Operations', PL.runs.length + ' runs out today, ' + n(saved) + ' miles saved'], ['#/inspect', 'Inspections', 'Four technicians\' tablets, works with no signal'], ['#/triage', 'Callout Dispatch', 'Safety rules first, then distance'], ['#/dashboard', 'Performance & Analytics', share + '% of jobs planned since October']].map(function (s) {
+      [['#/map', 'Live Operations', PL.runs.length + ' runs out ' + CLOCK.word + ', ' + n(saved) + ' miles saved'], ['#/inspect', 'Inspections', 'Four technicians\' tablets, works with no signal'], ['#/triage', 'Callout Dispatch', 'Safety rules first, then distance'], ['#/dashboard', 'Performance & Analytics', share + '% of jobs planned since October']].map(function (s) {
         var id = s[0].slice(2);
         return '<a class="po-a gx" href="' + s[0] + '"><span class="po-top"><span class="po-ttl"><svg class="po-i" viewBox="0 0 24 24" aria-hidden="true">' + ICON[id] + '</svg><b>' + s[1] + '</b></span><svg class="po-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></span><span class="po-view" aria-hidden="true">' + opsView[id] + '</span><span class="po-d">' + esc(s[2]) + '</span></a>';
       }).join('') + '</div></section>';
   $('#phTour').addEventListener('click', function () { presenter(0); });
+  CLOCK.on = function () { var pc = $('#pnClock'); if (pc) pc.textContent = hm(CLOCK.min); };
   /* opening camera, first visit only: from low over the workshop at Invergordon out to the whole patch. Any input ends it. */
   (function () {
     var stg = $('.ph-stage', el), hb = $('.hd-base', el); if (!stg || !hb || !el.classList.contains('enter') || REDUCED) return;
@@ -104,7 +102,11 @@ VIEWS.pitch = function (el) {
     setTimeout(function () { off(); stg.classList.remove('ph-fly'); }, 2800);
   })();
   if (!LEGS.ready) LEGS.load().then(function () { var g = $('.hd-routes', el); if (g) g.innerHTML = heroRoutes(); }).catch(function () {});
-  heroRelief();
+  /* the two pulsing rings are their own small layers, so the drawing under them is painted once and never again */
+  function placePulses() {
+    var stg = $('.ph-stage', el), S = stg.getBoundingClientRect(), k = stg.offsetWidth / (S.width || 1);
+    [['.hb-in', '.ph-pulse.base'], ['.hp-dot', '.ph-pulse.pin']].forEach(function (q) { var c = $(q[0], stg), i = $(q[1], stg); if (!i) return; if (!c || c.classList.contains('hd-off')) { i.hidden = true; return; } var r = c.getBoundingClientRect(); i.hidden = false; i.style.left = ((r.left + r.width / 2 - S.left) * k).toFixed(1) + 'px'; i.style.top = ((r.top + r.height / 2 - S.top) * k).toFixed(1) + 'px'; });
+  }
   /* the map stays full; only dots that would sit behind the headline, text, buttons or figures are hidden */
   function clearCopy() {
     var boxes = $all('.ph-pre, .ph-h, .ph-sub, .ph-cta, .ph-figs, .ph-mix, .ph-now', el).map(function (n) { return n.getBoundingClientRect(); });
@@ -134,7 +136,7 @@ VIEWS.pitch = function (el) {
     }
     sceneTether(lead, R.width, R.height, links);
   }
-  var both = function () { clearCopy(); heroLead(); };
+  var both = function () { clearCopy(); heroLead(); if (!$('.ph-stage', el).classList.contains('ph-fly')) placePulses(); };
   requestAnimationFrame(both); setTimeout(both, 2900);
   var ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(both) : null; if (ro) ro.observe(el);
   /* the lorry: a drawing at first, so nothing heavy loads with the first view. The 3D model loads once the
@@ -158,17 +160,16 @@ VIEWS.pitch = function (el) {
       v3Lib().then(function (m) {
         if (!alive || !m.webglOK()) return;
         var t = D.tyreById[wt];
-        stage.innerHTML = '';
-        api = m.mount(stage, { baseX: function () { return 0; }, onSelect: function () {}, onFrame: function (ps) { jpos = ps; drawJ(); } });
+        api = v3Mount(m, stage, { baseX: function () { return 0; }, onSelect: function () {}, onFrame: function (ps) { jpos = ps; drawJ(); } });
         api.load({ type: jv.type, colors: V3COL, selected: wt, view: /NS/.test(t.pos) ? 'nearside' : 'offside', tyres: jv.tyreIds.map(function (id) { var x = D.tyreById[id]; return { id: id, axle: x.axle, side: /NS/.test(x.pos) ? 1 : -1, slot: tyreSlot(x), size: x.size, level: tyreState(x).lv }; }) }, true);
       }).catch(function () {});
     }
-    var arm = function () { if (seen && scrollY > 40) load(); else if (api) drawJ(); };
+    var arm = function () { if (seen && scrollY > 40) load(); };
     var io = typeof IntersectionObserver !== 'undefined' ? new IntersectionObserver(function (es) { seen = es.some(function (e) { return e.isIntersecting; }); arm(); }, { threshold: 0.25 }) : null;
     if (io) io.observe(sec);
-    addEventListener('scroll', arm, { passive: true }); addEventListener('resize', arm);
+    addEventListener('scroll', arm, { passive: true }); addEventListener('resize', drawJ);
     var prevLeave = LEAVE;
-    LEAVE = function () { alive = false; if (io) io.disconnect(); if (ro) ro.disconnect(); removeEventListener('scroll', arm); removeEventListener('resize', arm); if (api) { api.destroy(); api = null; } if (prevLeave) prevLeave(); };
+    LEAVE = function () { alive = false; if (io) io.disconnect(); if (ro) ro.disconnect(); removeEventListener('scroll', arm); removeEventListener('resize', drawJ); if (api) { api.destroy(); api = null; } if (prevLeave) prevLeave(); };
   })();
 };
 

@@ -185,8 +185,7 @@ VIEWS.register = function (el, q) {
     groundPick(red[0].id);
     v3Lib().then(function (m) {
       var st = $('#clStage'); if (!gAlive || !st || !m.webglOK()) return;
-      st.innerHTML = '';
-      gApi = m.mount(st, { baseX: function () { return innerWidth >= 1101 ? -0.06 : 0; }, onSelect: function () {}, onFrame: function (p) { gPos = p; groundLead(); } });
+      gApi = v3Mount(m, st, { baseX: function () { return innerWidth >= 1101 ? -0.06 : 0; }, onSelect: function () {}, onFrame: function (p) { gPos = p; groundLead(); } });
       gApi.load(groundSpec(), true);
     }).catch(function () {});
     var gRO = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(groundLead) : null, gPrev = LEAVE; if (gRO) { gRO.observe($('#clScene')); gRO.observe($('#clWhy')); }

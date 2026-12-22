@@ -6,7 +6,7 @@
 var CR = { tab: 'calls', sim: null, layers: { vans: true, vehicles: true, cairns: false, runs: true, signal: false, steep: false, drive: false } };
 (function () { try { var s = JSON.parse(store('cairn-layers') || 'null'); if (s) Object.keys(CR.layers).forEach(function (k) { if (typeof s[k] === 'boolean') CR.layers[k] = s[k]; }); } catch {} })();
 var LAYER_INFO = {
-  vans: ['Vans', 'Simulated positions from today\'s plan'], vehicles: ['Client vehicles', 'Coloured by the worst tyre'], cairns: ['Vehicle columns (3D)', 'Vehicles stacked by place when zoomed out'], runs: ['Today\'s runs', 'Planned route for each van'],
+  vans: ['Vans', 'Simulated positions from the day\'s plan'], vehicles: ['Client vehicles', 'Coloured by the worst tyre'], cairns: ['Vehicle columns (3D)', 'Vehicles stacked by place when zoomed out'], runs: ['The day\'s runs', 'Planned route for each van'],
   signal: ['Mobile signal', 'Ofcom measured 4G, 2024'], steep: ['Steep climbs', 'From elevation data, 9% and over'], drive: ['Drive time from Invergordon', 'Road time to each postcode district']
 };
 function dueSoon() {
@@ -17,6 +17,9 @@ function dueSoon() {
   return out;
 }
 function crNow() { return CR.sim ? CR.sim.now : DEMO_NOW; }
+/* the clock face: the real time, or the simulated time while a day is being simulated */
+function faceNow() { return CR.sim ? CR.sim.now : CLOCK.min; }
+function dayName(d) { return DAYS[U.dow(d)] + ' ' + dShort(U.iso(d)); }
 function vanColour(i) { return ['#1F4FD1', '#7A3FC9', '#C2410C', '#0F766E'][i % 4]; }
 
 VIEWS.map = function (el, q) {
@@ -50,7 +53,7 @@ VIEWS.map = function (el, q) {
     return (DUE.overdue.length ? '<p class="cq-sub">Overdue <b>' + DUE.overdue.length + '</b></p>' + DUE.overdue.slice(0, cap).map(function (a) { return itemFor(a, due(a)); }).join('') : '') +
       (DUE.week.length && DUE.overdue.length < cap ? '<p class="cq-sub">Due by Sunday <b>' + DUE.week.length + '</b></p>' + DUE.week.slice(0, cap - Math.min(cap, DUE.overdue.length)).map(function (a) { return itemFor(a, due(a)); }).join('') : '') +
       (more ? '<p class="ml-foot">' + more + ' more due this week. Search a client or registration with Ctrl K.</p>' : '') +
-      (YARD.length ? '<p class="cq-sub">Workshop bays today <b>' + YARD.length + '</b></p><ol class="yd-list">' + YARD.map(function (y) { return '<li><span class="yd-t">' + y.time + '</span><span class="yd-b">Bay ' + y.bay + '</span><span class="yd-v">' + plate(y.a) + '<small>' + esc(D.clientById[y.a.clientId].name) + ' · ' + esc(y.job) + '</small></span></li>'; }).join('') + '</ol>' : '') +
+      (YARD.length ? '<p class="cq-sub">Workshop bays ' + CLOCK.word + ' <b>' + YARD.length + '</b></p><ol class="yd-list">' + YARD.map(function (y) { return '<li><span class="yd-t">' + y.time + '</span><span class="yd-b">Bay ' + y.bay + '</span><span class="yd-v">' + plate(y.a) + '<small>' + esc(D.clientById[y.a.clientId].name) + ' · ' + esc(y.job) + '</small></span></li>'; }).join('') + '</ol>' : '') +
       (!list.length && !YARD.length ? '<p class="ml-empty">Nothing due this week.</p>' : '');
   }
   function callItems() {
@@ -81,10 +84,11 @@ VIEWS.map = function (el, q) {
     }).join('') + '<p class="ml-foot">Runs leave the yard at Unit 2b, Inverbreakie at 07:00 and return there. Stops in road drive-time order, up to a 9-hour day with ' + ASSUME.workMin + ' minutes at each vehicle.</p>';
   }
   function stripHTML() {
-    var now = crNow(), open = inHours(TODAY, Math.floor(now / 60)), out = O.vans.filter(function (v) { var p = OPS.vanAt(v, now); return p.state !== 'yard'; }).length;
+    var now = crNow(), open = CR.sim ? true : inHours(TODAY, Math.floor(CLOCK.min / 60)), shown = !CLOCK.live && !CR.sim, out = O.vans.filter(function (v) { var p = OPS.vanAt(v, now); return p.state !== 'yard'; }).length;
     var asg = callAssign(), waitCalls = call && !asg[call.id] ? 1 : 0, sync = syncWaiting();
-    return '<div class="crs-clock"><b class="tnum" id="crClock">' + hm(now) + '</b><span>Mon 14 Dec, ' + (open ? 'workshop open' : 'callout line only') + '</span></div>' +
-      '<div class="crs-k"><span class="crs-l">Vans out</span><span class="crs-v"><b class="tnum">' + out + '</b> of ' + O.fitters.length + ' technicians<span class="crs-step"><button class="iconbtn sm" data-vans="-1" aria-label="One van fewer"' + (VANS.count <= 1 ? ' disabled' : '') + '>−</button><button class="iconbtn sm" data-vans="1" aria-label="One van more"' + (VANS.count >= O.fitters.length ? ' disabled' : '') + '>+</button></span></span></div>' +
+    if (shown) why('cr-shown', 'Why the vans are shown at ' + hm(SHOW_AT), '<p>The vans are in the yard outside working hours, so this map would be empty. CAIRN shows ' + (CLOCK.opsDay === TODAY ? 'today\'s plan' : 'the plan for ' + dayName(CLOCK.opsDay)) + ' as it stands at ' + hm(SHOW_AT) + '. Between 07:05 and 15:30 on a working day the vans follow the real time.</p>');
+    return '<div class="crs-clock"><b class="tnum" id="crClock">' + hm(faceNow()) + '</b><span id="crDay">' + (CR.sim ? 'Simulated day' : dayName(TODAY) + ', ' + (open ? 'workshop open' : 'callout line only')) + '</span></div>' +
+      '<div class="crs-k"><span class="crs-l">' + (shown ? whyBtn('cr-shown', 'Vans out' + (CLOCK.opsDay === TODAY ? '' : ', ' + dayName(CLOCK.opsDay).slice(0, 3)) + ' ' + hm(SHOW_AT)) : 'Vans out') + '</span><span class="crs-v"><b class="tnum">' + out + '</b> of ' + O.fitters.length + ' technicians<span class="crs-step"><button class="iconbtn sm" data-vans="-1" aria-label="One van fewer"' + (VANS.count <= 1 ? ' disabled' : '') + '>−</button><button class="iconbtn sm" data-vans="1" aria-label="One van more"' + (VANS.count >= O.fitters.length ? ' disabled' : '') + '>+</button></span></span></div>' +
       '<div class="crs-k" data-alert="' + (waitCalls ? 'red' : '') + '"><span class="crs-l">Callouts waiting</span><span class="crs-v"><b class="tnum">' + waitCalls + '</b></span></div>' +
       '<div class="crs-k" data-alert="' + (sync ? 'amber' : '') + '"><span class="crs-l">Waiting to sync</span><span class="crs-v"><b class="tnum" id="crSync">' + sync + '</b><span class="crs-u"> ' + plural(sync, 'inspection') + '</span></span></div>' +
       '<div class="crs-fleet"><div class="crs-l" id="tmLabel">' + n(D.assets.length) + ' client vehicles</div><div class="statusbar" id="tmBar" aria-hidden="true">' + seg(red, 'r') + seg(amber, 'a') + seg(green, 'g') + '</div>' +
@@ -123,7 +127,7 @@ VIEWS.map = function (el, q) {
   /* the queue folds away to a title bar, so the map is one tap from clear */
   $('#mlFold').addEventListener('click', function () { var open = this.getAttribute('aria-expanded') === 'true'; this.setAttribute('aria-expanded', String(!open)); this.textContent = open ? 'Show' : 'Hide'; $('.map-left', el).classList.toggle('is-folded', open); });
 
-  var map = null, alive = true, raf = 0, flat = null, mode = store('cairn-map3d') === '2d' ? '2d' : '3d', curRun = -1, lvNow = null, corr = null, curSel = null, lookOff = 0, tmQ = 0;
+  var map = null, alive = true, raf = 0, flat = null, mode = (store('cairn-map3d') || store('cairn-map3dauto')) === '2d' ? '2d' : '3d', curRun = -1, lvNow = null, corr = null, curSel = null, lookOff = 0, tmQ = 0;
   LEAVE = function () { alive = false; cancelAnimationFrame(raf); stopSim(); window.CAIRN_MAP_RESTYLE = null; if (map) { try { map.remove(); } catch {} map = null; } if (flat) { try { flat.destroy(); } catch {} flat = null; } };
   var geo = mapGeo(); geo.cairns = cairnGeo();
   var right = $('#mapRight');
@@ -210,8 +214,8 @@ VIEWS.map = function (el, q) {
       v.tl.segs.forEach(function (g) { if (g.type !== 'drive' || g.t1 <= now) return; var f = (g.t1 - Math.max(g.t0, now)) / Math.max(0.01, g.t1 - g.t0); miles += f * Math.abs(g.f1 - g.f0) * mMi(g.from, g.to); });
       back = Math.max(back, v.back);
     });
-    return '<div class="dk"><span class="dk-l">Next job' + (next && next.van ? ', ' + esc(next.van.name) : '') + '</span><b class="dk-v">' + (next ? hm(next.start) : 'None left') + '</b><span class="dk-s" title="' + (next ? esc(D.clientById[next.clientId].name) : '') + '">' + (next ? esc(D.clientById[next.clientId].name) : 'Every job for today is done') + '</span></div>' +
-      '<div class="dk"><span class="dk-l">Miles left today</span><b class="dk-v">' + n(miles) + '</b><span class="dk-s">across ' + O.vans.length + ' ' + plural(O.vans.length, 'van') + ', on real roads</span></div>' +
+    return '<div class="dk"><span class="dk-l">Next job' + (next && next.van ? ', ' + esc(next.van.name) : '') + '</span><b class="dk-v">' + (next ? hm(next.start) : 'None left') + '</b><span class="dk-s" title="' + (next ? esc(D.clientById[next.clientId].name) : '') + '">' + (next ? esc(D.clientById[next.clientId].name) : 'Every job is done') + '</span></div>' +
+      '<div class="dk"><span class="dk-l">Miles left ' + CLOCK.word + '</span><b class="dk-v">' + n(miles) + '</b><span class="dk-s">across ' + O.vans.length + ' ' + plural(O.vans.length, 'van') + ', on real roads</span></div>' +
       '<div class="dk"><span class="dk-l">Last van back</span><b class="dk-v">' + hm(back) + '</b><span class="dk-s">' + (back > HOURS.close * 60 ? (back - HOURS.close * 60 <= OVERTIME_MAX ? 'within the 30-minute allowance' : 'after closing') : 'before the workshop closes') + '</span></div>';
   }
   function pulse() {
@@ -247,7 +251,7 @@ VIEWS.map = function (el, q) {
     var simV = CR.sim && CR.sim.vans[v.id], pend = simV ? simV.pending : inspQueue().filter(function (x) { return x.pending && x.fitter === v.fitter.id; }).length;
     var off = simV ? simV.off : (s && s.level === 'none');
     var mi = v.mi || 0;
-    why('vc-van-mi', 'Miles today for ' + v.name, '<p>Every drive on today\'s plan from the yard and back, including any callout or added vehicle, with road distances and times from OSRM.</p><table><tr><td>Run</td><td>' + (v.run ? esc(v.run.zoneName) : 'None') + '</td></tr><tr><td>Miles</td><td>' + n(mi) + '</td></tr><tr><td>Driving</td><td>' + driveTxtMin(v.driveMin || 0) + '</td></tr><tr><td>Stops</td><td>' + v.jobs.length + '</td></tr></table>');
+    why('vc-van-mi', 'Miles today for ' + v.name, '<p>Every drive on the day\'s plan from the yard and back, including any callout or added vehicle, with road distances and times from OSRM.</p><table><tr><td>Run</td><td>' + (v.run ? esc(v.run.zoneName) : 'None') + '</td></tr><tr><td>Miles</td><td>' + n(mi) + '</td></tr><tr><td>Driving</td><td>' + driveTxtMin(v.driveMin || 0) + '</td></tr><tr><td>Stops</td><td>' + v.jobs.length + '</td></tr></table>');
     return '<div class="vcard panel vancard"><div class="vc-head"><div class="vc-id"><span class="van-chip" style="background:' + vanColour(i) + '">' + esc(v.name) + '</span><span class="vc-type">' + esc(v.fitter.name) + ', ' + esc(v.fitter.role.toLowerCase()) + '</span></div>' +
       '<button class="iconbtn" data-vc-close aria-label="Close van"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>' +
       '<p class="vk-now">' + esc(p.label) + '</p>' +
@@ -269,7 +273,7 @@ VIEWS.map = function (el, q) {
   function callCardHTML() {
     var a = call.asset, c = D.clientById[call.clientId], asg = callAssign(), cur = asg[call.id], S = OPS.suggest(call, call.dispatched), best = S[0];
     S.forEach(function (x) {
-      why('cc-' + x.v.id, x.v.name + ' for callout ' + call.id, '<p>Worked out at ' + hm(call.dispatched) + ' from where ' + esc(x.v.name) + ' is on today\'s plan, with road drive times from the matrix (OSRM). A van at a job finishes that job first; a van on the road turns off at once, by whichever end of the road it is on is quicker.</p><table>' +
+      why('cc-' + x.v.id, x.v.name + ' for callout ' + call.id, '<p>Worked out at ' + hm(call.dispatched) + ' from where ' + esc(x.v.name) + ' is on the day\'s plan, with road drive times from the matrix (OSRM). A van at a job finishes that job first; a van on the road turns off at once, by whichever end of the road it is on is quicker.</p><table>' +
         '<tr><td>Where it is</td><td>' + esc(x.why.charAt(0).toUpperCase() + x.why.slice(1)) + '</td></tr><tr><td>Leaves</td><td>' + hm(x.leave) + '</td></tr><tr><td>Drive to the callout</td><td>' + driveTxtMin(x.drive) + '</td></tr><tr><td>Arrives about</td><td>' + hm(x.arrive) + '</td></tr>' +
         '<tr><td>Time at the callout</td><td>' + CALLOUT_MIN + ' min (assumption)</td></tr><tr><td>Back in the yard</td><td>' + hm(x.back) + ' instead of ' + hm(x.backBefore) + '</td></tr>' +
         (x.deferred.length ? '<tr><td>Moved to tomorrow, to keep the day to ' + hm(HOURS.close * 60 + OVERTIME_MAX) + '</td><td>' + x.deferred.map(function (s) { return esc(D.clientById[s.clientId].name) + ' (' + s.assets.length + ')'; }).join(', ') + '</td></tr>' : '') +
@@ -306,7 +310,7 @@ VIEWS.map = function (el, q) {
     var b = e.target.closest('[data-bookar]');
     if (b) { var nt = $('.vc-note', right); nt.hidden = false; nt.textContent = 'Job ' + b.getAttribute('data-bookar') + ' drafted for Bookar with the vehicle, tyre and reading attached. Live sync to be confirmed with Bookar.'; b.textContent = 'Job drafted'; b.disabled = true; return; }
     var jn = e.target.closest('[data-join]');
-    if (jn) { var jj = addedJoins(); jj[jn.getAttribute('data-join')] = jn.getAttribute('data-van'); store('cairn-join', JSON.stringify(jj)); replan(); select(jn.getAttribute('data-join'), false); var nt2 = $('.vc-note', right); if (nt2) { nt2.hidden = false; nt2.textContent = 'Added to today\'s plan and to the technician\'s tablet. Bookar job to follow once live sync is confirmed.'; } return; }
+    if (jn) { var jj = addedJoins(); jj[jn.getAttribute('data-join')] = jn.getAttribute('data-van'); store('cairn-join', JSON.stringify(jj)); replan(); select(jn.getAttribute('data-join'), false); var nt2 = $('.vc-note', right); if (nt2) { nt2.hidden = false; nt2.textContent = 'Added to the day\'s plan and to the technician\'s tablet. Bookar job to follow once live sync is confirmed.'; } return; }
     var al = e.target.closest('[data-align]');
     if (al) { al.textContent = 'Alignment added to the job'; al.disabled = true; return; }
     var ot = e.target.closest('[data-open-tablet]');
@@ -315,7 +319,7 @@ VIEWS.map = function (el, q) {
     if (as) { assignCall(as.getAttribute('data-assign')); return; }
   });
   function assignCall(vid) {
-    var asg = callAssign(); asg[call.id] = vid; store('cairn-assign', JSON.stringify(asg));
+    var asg = callAssign(); asg[call.id] = vid; asg._at = DEMO_NOW; store('cairn-assign', JSON.stringify(asg));
     replan();
     var v = O.vans.filter(function (x) { return x.id === vid; })[0], cj = v.jobs.filter(function (j) { return j.kind === 'callout'; })[0];
     $('#cqCalls').innerHTML = callItems(); strip(); selectCall(false);
@@ -332,6 +336,17 @@ VIEWS.map = function (el, q) {
   }
   function strip() { var s = $('#crStrip'); if (s) { s.innerHTML = stripHTML(); bindStrip(); if (lookOff) applyTM(); } var dk = $('#crDock'); if (dk) dk.innerHTML = dockHTML(); }
 
+  /* each minute: the clock face, the vans and what is next move on; the queue too, unless someone is using it */
+  CLOCK.on = function (dayTurned) {
+    if (!alive || CR.sim) return;
+    if (dayTurned) { route(); return; }
+    var lp = $('.map-left', el); if (!curSel && !(lp && lp.contains(document.activeElement))) { replan(); $('#cqCalls').innerHTML = callItems(); }
+    else if (map && map.getSource('vans')) map.getSource('vans').setData(vansGeo());
+    var sp = $('#crStrip'); if (!(sp && sp.contains(document.activeElement))) strip(); else { var ck = $('#crClock'); if (ck) ck.textContent = hm(faceNow()); }
+    if (flat) flatDraw(); tagsSoon();
+    if (curSel && curSel.kind === 'van' && !right.contains(document.activeElement)) refreshSel();
+  };
+
   /* ----- 2D / 3D and automatic fallback ----- */
   function to2D(why) { mode = '2d'; setModeButtons(); if (map) { try { map.setTerrain(null); } catch {} map.easeTo({ pitch: 0, bearing: 0, duration: REDUCED ? 0 : 700 }); } if (why) note(why); }
   function to3D() { mode = '3d'; setModeButtons(); note(''); if (map) { tryTerrain(map); map.easeTo({ pitch: REDUCED ? 0 : 52, bearing: REDUCED ? 0 : -14, duration: REDUCED ? 0 : 900 }); } }
@@ -342,17 +357,22 @@ VIEWS.map = function (el, q) {
       if (v === '2d') to2D(''); else to3D();
     });
   });
-  function guardFPS() {
+  /* does 3D run smoothly here? A gentle drift is timed. If frames are slow the map first draws at normal sharpness, then goes flat,
+     and the answer is remembered so the next visit opens smoothly straight away. Pressing 3D always overrides it. */
+  function guardFPS(again) {
     if (store('cairn-map3d') === '3d' || mode === '2d' || !map) return;
     var times = [], last = 0, done = false;
     function onRender() { var t = performance.now(); if (last) times.push(t - last); last = t; }
     map.on('render', onRender);
-    map.easeTo({ bearing: home.bearing + 6, duration: 1600 });
+    map.easeTo({ bearing: home.bearing + (again ? 0 : 6), duration: 1600 });
     setTimeout(function () {
       if (!map || done) return; done = true; map.off('render', onRender);
       times.sort(function (x, y) { return x - y; });
       var med = times.length ? times[Math.floor(times.length / 2)] : 0;
-      if (times.length < 6 || med > 55) to2D('Switched to the flat map for smoother running on this device. Press 3D to try it again.');
+      if (times.length >= 6 && med <= 26) return;
+      if (!again && map.getPixelRatio() > 1) { map.setPixelRatio(1); guardFPS(true); return; }
+      if (times.length >= 6 && med <= 32) return;
+      store('cairn-map3dauto', '2d'); to2D('Switched to the flat map for smoother running on this device. Press 3D to try it again.');
     }, 2000);
   }
   /* Flat fallback: a 2D canvas map drawing every road tier from the same packs, with vans, vehicles, runs and signal. */
@@ -483,7 +503,7 @@ VIEWS.map = function (el, q) {
         map = new ml.Map({
           container: 'map', style: buildStyle(geo), attributionControl: { compact: small },
           center: home.center, zoom: home.zoom, pitch: home.pitch, bearing: home.bearing, maxPitch: 70, maxZoom: 18.5,
-          maxBounds: [[-9.5, 55.4], [-0.5, 60.2]], fadeDuration: 0
+          maxBounds: [[-9.5, 55.4], [-0.5, 60.2]], fadeDuration: 0, pixelRatio: Math.min(window.devicePixelRatio || 1, 2)
         });
         /* phones: MapLibre opens the attribution the moment its text arrives; close it in that same update, before it is drawn */
         if (small) { var shut = function () { var a = $('.maplibregl-ctrl-attrib', el); if (a && a.classList.contains('maplibregl-compact')) { a.classList.remove('maplibregl-compact-show'); map.off('styledata', shut); map.off('sourcedata', shut); } }; map.on('styledata', shut); map.on('sourcedata', shut); }
@@ -646,12 +666,14 @@ VIEWS.map = function (el, q) {
   function startSim() {
     SIGNAL.load().catch(function () {}).then(function () {
       if (!alive) return;
+      /* the simulated day starts at 09:42 whatever the real time is, then the map goes back to the clock */
+      CLOCK.hold(); replan(); $('#cqCalls').innerHTML = callItems();
       var S = { now: DEMO_NOW, pending: 0, synced: 0, vans: {}, done: {}, called: false, end: 15 * 60, t0: performance.now(), raf: 0 };
       O.vans.forEach(function (v) { S.vans[v.id] = { off: false, pending: 0, offSince: null }; });
       CR.sim = S;
       $all('[data-pane]', el).forEach(function (p) { p.hidden = p.getAttribute('data-pane') !== 'log'; });
       $all('.ml-tabs [role=tab]', el).forEach(function (x) { x.setAttribute('aria-selected', 'false'); });
-      $('#crLog').innerHTML = '<p class="cl-h">Simulated day <span>Clock runs to 15:00. Van positions and signal from today\'s plan and Ofcom\'s measurements.</span></p>';
+      $('#crLog').innerHTML = '<p class="cl-h">Simulated day <span>Clock runs to 15:00. Van positions and signal from the day\'s plan and Ofcom\'s measurements.</span></p>';
       logLine(S.now, 'Three runs out since 07:00. Callout ' + (call ? call.id : '') + ' waiting on the 24/7 line.', 'call');
       strip(); deselect();
       if (map) map.flyTo({ center: home.center, zoom: home.zoom, duration: REDUCED ? 0 : 1200 });
@@ -696,8 +718,10 @@ VIEWS.map = function (el, q) {
   function stopSim(byUser, finished) {
     var S = CR.sim; if (!S) return;
     cancelAnimationFrame(S.raf); CR.sim = null;
+    CLOCK.release(); OPS.refresh();
     if (byUser) logLine(S.now, 'Simulation stopped.', '');
     if (!alive) return;
+    if (CLOCK.live) { replan(); $('#cqCalls').innerHTML = callItems(); }
     strip(); if (map && map.getSource('vans')) map.getSource('vans').setData(vansGeo()); if (flat) flatDraw();
   }
 };

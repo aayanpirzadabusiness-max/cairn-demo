@@ -89,7 +89,10 @@ select.input { cursor: pointer; }
 .pres-pop .pres-keys { font-size: var(--fs-12); color: var(--text-3); }
 @keyframes pop-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
 body.presenting .crumb { display: none; }
-@media (max-width: 1180px) { .topbar .search-btn .lbl, .topbar .search-btn kbd { display: none; } }
+@media (max-width: 1399px) { .topbar .search-btn { min-width: 0; } .search-btn .lbl-x { display: none; } }
+@media (max-width: 1099px) { .topbar .search-btn { width: 40px; padding: 0; justify-content: center; } .topbar .search-btn .lbl, .topbar .search-btn kbd { display: none; } }
+@media (max-width: 899px) { .topbar .assume-btn { width: 40px; padding: 0; justify-content: center; } .topbar .assume-btn span { display: none; } }
+@media (max-width: 767px) { .topbar .search-btn, .topbar .assume-btn { width: 44px; } }
 @media (max-width: 767px) {
   .pres { position: static; } .pres-dots, .pres .iconbtn.full { display: none; } .pres-pill { max-width: 46vw; padding: 0 10px; gap: 8px; }
   .pres-pop { position: fixed; top: calc(var(--top-h) + 8px); left: 12px; right: 12px; width: auto; }

@@ -32,8 +32,8 @@ function qrSvg(text, size) {
 }
 /* HTS hours: workshop Monday to Friday 07:00 to 16:00; the 24/7 callout line covers everything else */
 var HOURS = { open: 7, close: 16 };
-function inHours(dayN, hh) { var w = U.dow(dayN); return w >= 1 && w <= 5 && hh >= HOURS.open && hh < HOURS.close; }
-function nextOpening(dayN, hh) { var d = dayN; if (U.dow(d) >= 1 && U.dow(d) <= 5 && hh < HOURS.open) return d; d++; while (U.dow(d) === 0 || U.dow(d) === 6) d++; return d; }
+function inHours(dayN, hh) { return U.workday(dayN) && hh >= HOURS.open && hh < HOURS.close; }
+function nextOpening(dayN, hh) { return U.workday(dayN) && hh < HOURS.open ? dayN : U.nextWorkday(dayN + 1); }
 function onCallFitter(dayN) { var f = D.staff.filter(function (s) { return /technician/i.test(s.role); }); return f[((dayN % f.length) + f.length) % f.length]; }
 function fitterName(id) { var s = D.staff.filter(function (x) { return x.id === id; })[0]; return s ? s.name : id; }
 function sheet(title, sub, body, cls) {
@@ -199,6 +199,9 @@ function vehicleSheet(a, tyreId) {
 }
 
 /* Monthly compliance report with a hash chain over every record */
+var MONTHS_FULL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+/* the monthly compliance report covers the last whole month */
+function reportMonth() { return U.iso(U.day(D.meta.today.slice(0, 8) + '01') - 1).slice(0, 7); }
 function reportRecords(c, month) {
   var recs = [];
   D.visits.filter(function (v) { return v.clientId === c.id && v.date.slice(0, 7) === month; }).sort(function (x, y) { return x.day - y.day || (x.assetId < y.assetId ? -1 : 1); }).forEach(function (v) {

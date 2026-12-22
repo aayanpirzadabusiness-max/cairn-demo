@@ -6,13 +6,13 @@
 .ph-stage::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--bg) 0%, color-mix(in oklab, var(--bg) 82%, transparent) 30%, transparent 62%), linear-gradient(0deg, var(--bg) 0%, transparent 22%); pointer-events: none; }
 @media (max-width: 1100px) { .ph-stage::after { background: linear-gradient(0deg, var(--bg) 0%, color-mix(in oklab, var(--bg) 88%, transparent) 55%, color-mix(in oklab, var(--bg) 72%, transparent) 100%); } .ph-stage svg { opacity: .55; } }
 .ph-stage .hd-off { opacity: 0 !important; filter: none !important; }
-.ph-stage img { filter: grayscale(1) contrast(1.1) brightness(1.75); }
 .hd-routes polyline { fill: none; stroke: #C9CED2; stroke-width: 5; stroke-linejoin: round; stroke-linecap: round; filter: drop-shadow(0 0 10px #8A969E); opacity: .9; }
 .hd-dots circle { opacity: .9; }
 .hd-green { fill: #45D18C; opacity: .45 !important; } .hd-amber { fill: #F6B23C; } .hd-red { fill: #FF6E61; filter: drop-shadow(0 0 8px #FF6E61); }
-.hb-ring { fill: none; stroke: #8A969E; stroke-width: 3; opacity: .5; transform-box: fill-box; transform-origin: center; animation: hb 2.4s var(--ease-out) infinite; }
+.ph-pulse { position: absolute; width: 36px; height: 36px; margin: -18px 0 0 -18px; border-radius: 50%; border: 1.5px solid #8A969E; pointer-events: none; animation: hb 2.4s var(--ease-out) infinite; will-change: transform, opacity; }
+.ph-pulse.pin { width: 28px; height: 28px; margin: -14px 0 0 -14px; border-color: #FF6E61; animation-duration: 1.8s; } .ph-pulse[hidden], .ph-fly .ph-pulse { display: none; }
 .hb-in { fill: none; stroke: #8A969E; stroke-width: 4; } .hb-dot { fill: #8A969E; }
-.hp-ring { fill: none; stroke: #FF6E61; stroke-width: 3; animation: hb 1.8s var(--ease-out) infinite; transform-box: fill-box; transform-origin: center; } .hp-dot { fill: #FF6E61; }
+.hp-dot { fill: #FF6E61; }
 @keyframes hb { from { transform: scale(.6); opacity: .9; } to { transform: scale(1.6); opacity: 0; } }
 .ph-copy { position: relative; z-index: 2; display: grid; gap: var(--s-5); align-content: center; }
 .ph-pre { display: grid; gap: 2px; }
@@ -83,13 +83,15 @@
 .ph-figs dd { font-size: clamp(24px, 2.25vw, 34px); letter-spacing: -.02em; }
 
 /* Operations panel over the map */
-.ph-now { position: absolute; z-index: 2; right: max(3vw, 24px); top: 50%; translate: 0 -54%; width: 304px; display: grid; overflow: hidden; background: var(--glass); backdrop-filter: blur(var(--panel-blur)) saturate(150%); border-color: var(--hair-strong); box-shadow: var(--e-2); }
+.ph-now { position: absolute; z-index: 2; right: max(3vw, 24px); top: 50%; translate: 0 -54%; width: 304px; display: grid; overflow: hidden; background: var(--glass); border-color: var(--hair-strong); box-shadow: var(--e-2); }
 .view.enter .ph-now { animation: ph-rise 620ms var(--ease-out) 340ms backwards; }
 .pn-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); padding: 12px 16px; border-bottom: 1px solid var(--hair); }
 .pn-live { display: inline-flex; align-items: center; gap: 10px; font-size: var(--fs-13); font-weight: 600; color: var(--text); white-space: nowrap; }
 .pn-live i { position: relative; width: 8px; height: 8px; border-radius: 50%; background: var(--risk-green); }
 .pn-live i::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--risk-green); animation: pn-pulse 2.2s var(--ease-out) infinite; }
-.pn-clock { font-size: var(--fs-12); color: var(--text-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pn-clock { display: grid; justify-items: end; gap: 1px; font-size: var(--fs-12); color: var(--text-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pn-clock b { font: 800 17px/1.1 var(--font-display); font-stretch: 116%; color: var(--text); } .pn-clock small { font-size: 12px; }
+.ph-now { grid-template-columns: minmax(0, 1fr); }
 .pn-body { display: grid; gap: 10px; padding: 14px 16px 16px; }
 .pn-body .statusbar { margin-top: 0; }
 .pn-split { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: var(--s-2); }

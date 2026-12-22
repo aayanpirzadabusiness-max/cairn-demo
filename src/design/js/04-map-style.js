@@ -227,9 +227,9 @@ function intervalWhy(a, key) {
 function joinOffer(a) {
   if (typeof OPS === 'undefined' || U.day(a.inspectionDue) > TODAY + 6 && levelOf(a.id) === 'green') return '';
   var jo = OPS.joinOption(a); if (!jo) return '';
-  if (jo.on) { var j = jo.v.jobs.filter(function (x) { return x.assets.indexOf(a) >= 0; })[0]; return '<div class="vc-offer vc-join"><p class="vco-h">On today\'s plan</p><p>' + esc(jo.v.name) + ', ' + esc(jo.v.fitter.name) + ': about ' + hm(j.start) + (j.added ? ' (added to the run)' : '') + '.</p></div>'; }
+  if (jo.on) { var j = jo.v.jobs.filter(function (x) { return x.assets.indexOf(a) >= 0; })[0]; return '<div class="vc-offer vc-join"><p class="vco-h">On ' + CLOCK.poss + ' plan</p><p>' + esc(jo.v.name) + ', ' + esc(jo.v.fitter.name) + ': about ' + hm(j.start) + (j.added ? ' (added to the run)' : '') + '.</p></div>'; }
   why('vc-join', 'Add to ' + jo.v.name + '\'s run', '<p>CAIRN tries this vehicle\'s postcode district at every point of the van\'s remaining stops and keeps the cheapest. It joins a run when the extra driving is under about ' + DETOUR_MAX + ' minutes and the van is back no more than ' + OVERTIME_MAX + ' minutes after the workshop closes at 16:00.</p><table><tr><td>Extra driving</td><td>' + Math.round(jo.add) + ' min</td></tr><tr><td>Time at the vehicle</td><td>' + ASSUME.workMin + ' min</td></tr><tr><td>Goes in after</td><td>' + esc(placeOf(jo.after).town) + '</td></tr><tr><td>Van back in the yard</td><td>about ' + hm(jo.back) + (jo.late ? ' (' + Math.round(jo.late) + ' min after closing; the limit is ' + OVERTIME_MAX + ')' : '') + '</td></tr></table>');
-  return '<div class="vc-offer vc-join"><p class="vco-h">' + whyBtn('vc-join', Math.round(jo.add) ? 'Fits ' + esc(jo.v.name) + '\'s run today: +' + Math.round(jo.add) + ' min driving' : esc(jo.v.name) + ' is in this area today: no extra driving') + '</p><p>' + esc(jo.v.fitter.name) + ' is out on the ' + esc(jo.v.run.zoneName) + ' run. With this vehicle the van is back about ' + hm(jo.back) + (jo.late ? ', ' + Math.round(jo.late) + ' min after the workshop closes' : '') + '.</p><button class="btn small" data-join="' + a.id + '" data-van="' + jo.v.id + '">Add to ' + esc(jo.v.name) + '\'s run</button></div>';
+  return '<div class="vc-offer vc-join"><p class="vco-h">' + whyBtn('vc-join', Math.round(jo.add) ? 'Fits ' + esc(jo.v.name) + '\'s run ' + CLOCK.word + ': +' + Math.round(jo.add) + ' min driving' : esc(jo.v.name) + ' is in this area ' + CLOCK.word + ': no extra driving') + '</p><p>' + esc(jo.v.fitter.name) + ' is out on the ' + esc(jo.v.run.zoneName) + ' run. With this vehicle the van is back about ' + hm(jo.back) + (jo.late ? ', ' + Math.round(jo.late) + ' min after the workshop closes' : '') + '.</p><button class="btn small" data-join="' + a.id + '" data-van="' + jo.v.id + '">Add to ' + esc(jo.v.name) + '\'s run</button></div>';
 }
 /* front and rear tyres on a car or van wearing at different rates: swap them to even the wear */
 function rotationFor(a) {
@@ -321,10 +321,12 @@ function yardPlan() {
     return { a: a, bay: (i % 2) + 1, time: ('0' + Math.floor(start / 60)).slice(-2) + ':' + ('0' + start % 60).slice(-2), job: w ? ISSUE[w.key].short : 'Tyre check', drive: DRIVE.districts[districtOf(a)].min };
   });
 }
-/* Lazy assets: terrain and relief image load only when a view needs them */
-var LAZY = {};
-function lazyImage(path) { return LAZY[path] || (LAZY[path] = fetch(path).then(function (r) { if (!r.ok) throw new Error(path); return r.blob(); }).then(function (b) { return URL.createObjectURL(b); })); }
-function webglOK() { try { var c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl') || c.getContext('experimental-webgl')); } catch { return false; } }
+/* asked once: each test uses up one of the few graphics contexts a browser allows, so it is handed straight back */
+function webglOK() {
+  if (webglOK.v !== undefined) return webglOK.v;
+  try { var c = document.createElement('canvas'), g = c.getContext('webgl2') || c.getContext('webgl'), x = g && g.getExtension('WEBGL_lose_context'); webglOK.v = !!g; if (x) x.loseContext(); } catch { webglOK.v = false; }
+  return webglOK.v;
+}
 
 /* Road, water, building and contour colours for the street-level map */
 function osmPalette(light) {

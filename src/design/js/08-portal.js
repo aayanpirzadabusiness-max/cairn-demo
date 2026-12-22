@@ -13,8 +13,10 @@ VIEWS.portal = function (el, q) {
   var onSch = assets.filter(function (a) { return U.day(a.inspectionDue) >= TODAY; }).length, pct = Math.round(onSch / assets.length * 100);
   /* the next HTS visit is the earliest inspection still ahead; overdue ones are shown as overdue, not as a past date */
   var nextVisit = assets.map(function (a) { return a.inspectionDue; }).filter(function (d) { return U.day(d) >= TODAY; }).sort()[0] || D.meta.today;
+  /* a visit is made on a working day, on or before the day it is due */
+  nextVisit = (function (d) { while (!U.workday(d) && d > TODAY) d--; return U.iso(U.nextWorkday(d)); })(U.day(nextVisit));
   var planned = risk.rows.reduce(function (s, r) { return s + r.tyreCost; }, 0);
-  var month = '2026-11', R = reportRecords(c, month);
+  var month = reportMonth(), monthName = MONTHS_FULL[+month.slice(5) - 1] + ' ' + month.slice(0, 4), R = reportRecords(c, month);
   why('pt-risk', 'Cost of doing nothing this month', '<p>Tyres on ' + esc(c.name) + ' vehicles that could reach the replacement point in the next 30 days, or already break a fixed rule, priced as if each one fails on the road: the tyre and fitting, an emergency callout and a day off the road. Uses your figures, which you can change.</p><table>' + risk.rows.map(function (r) { return '<tr><td>' + esc(r.a.ident) + ' · ' + r.hit.length + ' ' + plural(r.hit.length, 'tyre') + '</td><td>' + fmtGBP(r.v) + '</td></tr>'; }).join('') + '<tr><td>Total</td><td>' + fmtGBP(risk.total) + '</td></tr><tr><td>Same tyres changed on a planned visit</td><td>' + fmtGBP(planned) + '</td></tr></table>');
   var byRisk = assets.slice().sort(function (x, y) { return g.byAsset[y.id].score - g.byAsset[x.id].score; });
   var rdHTML = (function () { var rd = readiness(assets), lv = rd.pct >= 90 ? 'green' : rd.pct >= 70 ? 'amber' : 'red'; why('pt-ready', 'DVSA readiness', '<p>Vehicles with no tyre breaking a fixed safety rule and their safety inspection not overdue, against the whole fleet. Aligned with DVSA guidance.</p><table><tr><td>Ready</td><td>' + rd.ok + '</td></tr><tr><td>Fleet</td><td>' + rd.total + '</td></tr></table>'); return '<p class="pt-ready" data-lv="' + lv + '"><span>DVSA readiness</span> ' + sceneSegs(rd.total, rd.ok, { lv: lv }) + ' <span>' + whyBtn('pt-ready', '<b>' + rd.pct + '%</b>') + ', ' + rd.ok + ' of ' + rd.total + ' vehicles ready</span></p>'; })();
@@ -31,7 +33,7 @@ VIEWS.portal = function (el, q) {
   var dockHTML = '<div class="v3-dock"><div class="vd vd-h"><p class="sc-lab">Fleet health, ' + assets.length + ' ' + plural(assets.length, 'vehicle') + '</p><div class="vd-n">' + hN('red', 'act now') + hN('amber', 'to plan') + hN('green', 'all clear') + '</div>' + sceneSplit([[cnt.red, 'red'], [cnt.amber, 'amber'], [cnt.green, 'green']]) + '</div>' +
       '<div class="vd"><p class="sc-lab">Tyres due in 90 days</p><p class="vd-v"><b>' + due90 + '</b><span>most likely, of ' + tyres.length + ' tyres</span></p>' + sceneSegs(tyres.length, due90, { cls: 'thin', cap: 60 }) + '</div>' +
       '<div class="vd vd-a"><p class="sc-lab">Inspections on schedule</p><div class="vd-arc">' + sceneArc(pct, 100, { size: 78, inner: pct + '<small>%</small>' }) + '<span>' + onSch + ' of ' + assets.length + ' vehicles on schedule</span></div></div>' +
-      '<button type="button" class="vd vd-r" id="ptReport" aria-label="Open the November 2026 compliance report"><span class="vd-qr" aria-hidden="true">' + qrSvg('CAIRN-VERIFY|' + c.id + '|' + month + '|' + R.fingerprint.slice(0, 32), 52) + '</span><span class="vd-rt"><span class="sc-lab">Compliance report</span><b>November 2026</b><span>' + R.recs.length + ' records, fingerprint ' + fpShort(R.fingerprint).slice(0, 9) + '</span><span class="rm-ok">No changes since issue</span></span></button></div>';
+      '<button type="button" class="vd vd-r" id="ptReport" aria-label="Open the ' + monthName + ' compliance report"><span class="vd-qr" aria-hidden="true">' + qrSvg('CAIRN-VERIFY|' + c.id + '|' + month + '|' + R.fingerprint.slice(0, 32), 52) + '</span><span class="vd-rt"><span class="sc-lab">Compliance report</span><b>' + monthName + '</b><span>' + R.recs.length + ' records, fingerprint ' + fpShort(R.fingerprint).slice(0, 9) + '</span><span class="rm-ok">No changes since issue</span></span></button></div>';
   el.innerHTML = v3HTML(byRisk, { head: headHTML, cost: costHTML, dock: dockHTML }) +
     '<section class="panel pt-count" aria-labelledby="cdh"><div class="list-head"><h2 id="cdh">Tyre countdown</h2><span class="stamp">Soonest first. Bar shows the likely range; the dot is most likely.</span></div>' +
       (read.length ? countdownRows(read.slice(0, 10)) : '<p class="list-empty">No readings yet. Countdowns start after the first HTS inspection.</p>') +
@@ -65,7 +67,7 @@ VIEWS.portal = function (el, q) {
     box.innerHTML = ok
       ? '<p class="pt-ok">' + statusWord('green', 'Approved ' + dShort(ok.day) + ' at ' + ok.time) + '</p><p class="pt-oks">HTS changes ' + ok.tyres + ' ' + plural(ok.tyres, 'tyre') + ' on the next planned visit, ' + dLong(nextVisit) + '. Job drafted in Bookar; live sync to be confirmed with Bookar.</p><button class="btn-link" id="ptUnapprove">Undo approval</button>'
       : '<button class="btn primary" id="ptApproveGo">Approve the ' + risk.tyres + ' tyre ' + plural(risk.tyres, 'change', 'changes') + ', about ' + fmtGBP(planned) + '</button>';
-    var go = $('#ptApproveGo'); if (go) go.addEventListener('click', function () { var A = approvals(), d = new Date(); A[c.id] = { tyres: risk.tyres, day: D.meta.today, time: ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2) }; store('cairn-approve', JSON.stringify(A)); drawApprove(); var u = $('#ptUnapprove'); if (u) u.focus(); });
+    var go = $('#ptApproveGo'); if (go) go.addEventListener('click', function () { var A = approvals(); A[c.id] = { tyres: risk.tyres, day: D.meta.today, time: hm(CLOCK.min) }; store('cairn-approve', JSON.stringify(A)); drawApprove(); var u = $('#ptUnapprove'); if (u) u.focus(); });
     var un = $('#ptUnapprove'); if (un) un.addEventListener('click', function () { var A = approvals(); delete A[c.id]; store('cairn-approve', JSON.stringify(A)); drawApprove(); var g2 = $('#ptApproveGo'); if (g2) g2.focus(); });
   }
   drawApprove();
@@ -86,9 +88,9 @@ VIEWS.portal = function (el, q) {
     $all('[data-dsafe]', dlg).forEach(function (b) { b.addEventListener('click', function () { safe = b.getAttribute('data-dsafe'); $all('[data-dsafe]', dlg).forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); }); });
     $('#drvForm', dlg).addEventListener('submit', function (ev) {
       ev.preventDefault();
-      var d = new Date(), aid = $('#drvVeh', dlg).value;
-      TRI.asset = aid; TRI.tyre = null; TRI.problem = pb; TRI.where = safe; TRI.date = D.meta.today; TRI.time = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
-      TRI.reported = { asset: aid, by: $('#drvName', dlg).value.trim() || 'The driver', at: TRI.time, where: $('#drvWhere', dlg).value.trim() || c.town, client: c.name };
+      var aid = $('#drvVeh', dlg).value;
+      TRI.asset = aid; TRI.tyre = null; TRI.problem = pb; TRI.where = safe; TRI.set = false;
+      TRI.reported = { asset: aid, by: $('#drvName', dlg).value.trim() || 'The driver', at: hm(CLOCK.min), where: $('#drvWhere', dlg).value.trim() || c.town, client: c.name };
       try { dlg.close(); } catch {}
       location.hash = '#/triage';
     });

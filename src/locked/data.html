@@ -2,10 +2,24 @@
 (function (global) {
 'use strict';
 
-/* ---------- Fixed demo clock ----------
-   The demo always runs "as at" this date so every figure is reproducible.
+/* ---------- The clock ----------
+   The demo runs on the real date and time in the Highlands: records are made up to today from a fixed seed,
+   so the same day always gives the same figures. It never starts before 14 December 2026, when HTS has enough
+   weeks of records to show. Tests and pictures pin it with window.CAIRN_NOW = '2026-12-14T09:42'.
    HTS opened on Monday 12 October 2026, so HTS's own records start then. */
-var DEMO_TODAY = '2026-12-14';
+var FIRST_DAY = '2026-12-14';
+function clock() {
+  var iso, min;
+  if (global.CAIRN_NOW) { iso = global.CAIRN_NOW.slice(0, 10); min = +global.CAIRN_NOW.slice(11, 13) * 60 + +global.CAIRN_NOW.slice(14, 16); }
+  else {
+    var p = {};
+    new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+      .formatToParts(new Date()).forEach(function (x) { p[x.type] = x.value; });
+    iso = p.year + '-' + p.month + '-' + p.day; min = +p.hour * 60 + +p.minute;
+  }
+  return { iso: iso < FIRST_DAY ? FIRST_DAY : iso, min: min };
+}
+var DEMO_TODAY = clock().iso;
 var HTS_OPENED = '2026-10-12';
 var SEED = 'CAIRN-HTS-demo-v1';
 
@@ -36,7 +50,10 @@ function rng(key) {
 function day(iso) { var p = iso.split('-'); return Math.round(Date.UTC(+p[0], +p[1] - 1, +p[2]) / 86400000); }
 function iso(d) { return new Date(d * 86400000).toISOString().slice(0, 10); }
 function dow(d) { return new Date(d * 86400000).getUTCDay(); } // 0 Sun
-function nextWeekday(d) { while (dow(d) === 0 || dow(d) === 6) d++; return d; }
+/* the workshop is shut at weekends and over Christmas and New Year; the 24/7 callout line is not */
+var SHUT = { '12-25': 1, '12-26': 1, '01-01': 1, '01-02': 1 };
+function workday(d) { return dow(d) !== 0 && dow(d) !== 6 && !SHUT[iso(d).slice(5)]; }
+function nextWeekday(d) { while (!workday(d)) d++; return d; }
 var TODAY = day(DEMO_TODAY), OPENED = day(HTS_OPENED);
 
 function round1(x) { return Math.round(x * 10) / 10; }
@@ -682,7 +699,7 @@ function build() {
       readings: readingsCount, visits: visits.length, plannedJobs: jobs.filter(function (j) { return j.kind === 'planned'; }).length,
       callouts: callouts.length
     },
-    util: { day: day, iso: iso, dow: dow, positions: positions, nextDue: nextDue, addMonth: addMonth },
+    util: { day: day, iso: iso, dow: dow, clock: clock, workday: workday, nextWorkday: nextWeekday, positions: positions, nextDue: nextDue, addMonth: addMonth },
     intervals: { hgv: HGV_BANDS, hours: HOURS_BANDS }
   };
 }

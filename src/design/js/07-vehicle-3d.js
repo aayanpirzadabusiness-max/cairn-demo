@@ -12,6 +12,28 @@ function v3Lib() {
   if (!V3.loading) V3.loading = import('./vendor/cairn3d.js').then(function (m) { V3.mod = m; return m; }, function (e) { V3.loading = null; throw e; });
   return V3.loading;
 }
+/* put the 3D view into a stage: the drawing already there stays until the first 3D frame is ready, then fades out.
+   If the phone takes the graphics away in the background, the view is built again where it was. */
+function v3Mount(m, stage, opts) {
+  var inner = null, last = null, gone = false;
+  var o = Object.assign({}, opts, {
+    onReady: function () { stage.classList.add('is-3d'); setTimeout(function () { if (!gone) $all('.pj-flat, .v3-wait, .v3-flat', stage).forEach(function (n) { n.remove(); }); }, REDUCED ? 0 : 280); },
+    onLost: function () { if (gone) return; try { inner.destroy(); } catch {} inner = m.mount(stage, o); if (last) inner.load(last, false); }
+  });
+  inner = m.mount(stage, o);
+  return {
+    load: function (s, arrive) { last = s; inner.load(s, arrive); }, select: function (id) { if (last) last.selected = id; inner.select(id); },
+    hover: function (id) { inner.hover(id); }, view: function (v) { if (last) last.view = v; inner.view(v); }, destroy: function () { gone = true; stage.classList.remove('is-3d'); inner.destroy(); }
+  };
+}
+/* get the 3D engine ready while the page is quiet, so the first 3D screen opens at once. Never on a data-saving connection. */
+(function () {
+  var last = 0, nc = navigator.connection; if (nc && (nc.saveData || /2g/.test(nc.effectiveType || ''))) return;
+  ['scroll', 'pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart'].forEach(function (t) { addEventListener(t, function () { last = performance.now(); }, { passive: true, capture: true }); });
+  var idle = window.requestIdleCallback || function (f) { return setTimeout(f, 50); };
+  function quiet(f) { idle(function () { if (performance.now() - last < 900 || document.hidden) setTimeout(function () { quiet(f); }, 700); else f(); }, { timeout: 4000 }); }
+  addEventListener('load', function () { setTimeout(function () { quiet(function () { v3Lib().then(function (m) { quiet(function () { if (m.warm) m.warm().catch(function () {}); }); }).catch(function () {}); }); }, 2200); });
+})();
 function tyreSlot(t) { return t.pos.length > 3 ? (/I$/.test(t.pos) ? 'inner' : 'outer') : 'single'; }
 function tyreShort(t) { return (/NS/.test(t.pos) ? 'Near' : 'Off') + (t.pos.length > 3 ? (/I$/.test(t.pos) ? ' in' : ' out') : ''); }
 /* one tyre's state, from the same fixed rules and forecast as every other screen */
@@ -202,16 +224,15 @@ function portal3d(el, assets, firstId) {
   root.addEventListener('pointerover', function (e) { if (!api) return; var b = e.target.closest && e.target.closest('[data-v3t]'); api.hover(b ? b.getAttribute('data-v3t') : (e.target.closest && e.target.closest('#v3Card') ? S.t : null)); });
   root.addEventListener('focusin', function (e) { if (!api) return; var b = e.target.closest('[data-v3t]'); if (b) api.hover(b.getAttribute('data-v3t')); });
   var onWin = function () { drawLead(); };
-  addEventListener('resize', onWin); addEventListener('scroll', onWin, { passive: true });
+  addEventListener('resize', onWin);
   var prevLeave = LEAVE;
-  LEAVE = function () { alive = false; removeEventListener('resize', onWin); removeEventListener('scroll', onWin); if (api) { api.destroy(); api = null; } if (prevLeave) prevLeave(); };
+  LEAVE = function () { alive = false; removeEventListener('resize', onWin); if (api) { api.destroy(); api = null; } if (prevLeave) prevLeave(); };
   pickAsset(firstId, true);
   var go = function (m) {
     if (!alive) return;
     if (!m.webglOK()) { V3.failed = true; flat(); return; }
     try {
-      stage.innerHTML = '';
-      api = m.mount(stage, { baseX: function () { return innerWidth >= 1000 ? -($('.v3-side', root).offsetWidth + 24) / 2 / root.offsetWidth : 0; }, onSelect: function (id) { pickTyre(id); }, onFrame: function (p) { pos = p; drawLead(); } });
+      api = v3Mount(m, stage, { baseX: function () { return innerWidth >= 1000 ? -($('.v3-side', root).offsetWidth + 24) / 2 / root.offsetWidth : 0; }, onSelect: function (id) { pickTyre(id); }, onFrame: function (p) { pos = p; drawLead(); } });
       api.load(spec(S.a), true);
     } catch { api = null; V3.failed = true; flat(); }
   };

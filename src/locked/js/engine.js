@@ -282,8 +282,61 @@ var PLAN = (function () {
 })();
 window.CAIRN.facts = FACTS; window.CAIRN.FC = FC; window.CAIRN.PLAN = PLAN;
 
-/* The demo clock: 09:42 on Monday 14 December 2026 */
-var DEMO_NOW = 9 * 60 + 42;
+/* ---------- The operations clock ----------
+   Every clock face shows the real time in the Highlands. While the vans are out on a working day, the plan, the
+   vans and the callout follow it. Outside those hours every van would be in the yard, so the operations screens
+   show the plan part-way through the morning (09:42) and say so; at a weekend that is the next working day's plan. */
+var SHOW_AT = 9 * 60 + 42;
+var DEMO_NOW = SHOW_AT;
+var CLOCK = (function () {
+  var c = U.clock(), work = U.workday(TODAY), opsDay = U.nextWorkday(TODAY), held = false, T;
+  var FULL = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  function out(min) { return work && min >= 7 * 60 + 5 && min < 15 * 60 + 30; }
+  T = {
+    min: c.min, live: out(c.min), opsDay: opsDay, stale: false, on: null,
+    word: work ? 'today' : FULL[U.dow(opsDay)], poss: work ? 'today\'s' : FULL[U.dow(opsDay)] + '\'s',
+    get held() { return held; },
+    /* the simulated day always starts at 09:42 */
+    hold: function () { held = true; DEMO_NOW = SHOW_AT; },
+    release: function () { held = false; DEMO_NOW = T.live ? T.min : SHOW_AT; },
+    key: function () { return D.meta.today + (T.live ? ' live' : ' shown'); },
+    tick: function () {
+      var t = U.clock();
+      if (t.iso !== D.meta.today) { T.stale = true; return; }
+      if (t.min === T.min) return;
+      var was = T.live; T.min = t.min; T.live = out(t.min);
+      if (!held) DEMO_NOW = T.live ? T.min : SHOW_AT;
+      if (was !== T.live) freshDay();
+      if (T.on) T.on(was !== T.live);
+    }
+  };
+  DEMO_NOW = T.live ? T.min : SHOW_AT;
+  /* what was assigned, added or signed off belongs to one day: a new day starts clean. Inspections waiting to sync are kept. */
+  function freshDay() {
+    if (store('cairn-day') === T.key()) return;
+    store('cairn-day', T.key());
+    try {
+      ['cairn-assign', 'cairn-call', 'cairn-join', 'cairn-ct'].forEach(function (k) { localStorage.removeItem(k); });
+      var f = JSON.parse(localStorage.getItem('cairn-fit') || 'null'); if (f) localStorage.setItem('cairn-fit', JSON.stringify({ fitter: f.fitter }));
+    } catch {}
+  }
+  freshDay();
+  if (!window.CAIRN_NOW) {
+    (function next() { setTimeout(function () { T.tick(); next(); }, 60050 - Date.now() % 60000); })();
+    /* back to a laptop left open overnight: start the new day */
+    document.addEventListener('visibilitychange', function () { if (document.hidden) return; T.tick(); if (T.stale && !document.querySelector('dialog[open]')) location.reload(); });
+  }
+  return T;
+})();
+/* when the sample callout came in: 11 minutes before the day is first opened, then kept for an hour and a half */
+function sampleCallAt() {
+  if (CLOCK.held || !CLOCK.live) return SHOW_AT - 11;
+  var s = null; try { s = JSON.parse(store('cairn-ct') || 'null'); } catch {}
+  if (s !== null && DEMO_NOW >= s && DEMO_NOW - s < 90) return s;
+  store('cairn-ct', String(DEMO_NOW - 11));
+  return DEMO_NOW - 11;
+}
+function callId(min) { return 'C-' + hm(min).replace(':', ''); }
 var ACCESS = {"IV1":[10,1],"IV2":[9,1],"IV3":[11,4],"IV4":[16,3],"IV5":[16,4],"IV6":[11,1],"IV8":[10,1],"IV9":[22,5],"IV10":[22,4],"IV14":[15,2],"IV15":[17,3],"IV17":[12,2],"IV21":[14,1],"IV26":[10,1],"IV27L":[16,2],"IV27T":[11,2],"IV28":[13,1],"IV36":[13,1],"IV40":[14,4],"IV54":[17,7],"IV63":[17,3],"KW8":[15,8],"KW9":[12,1],"KW10":[11,1],"PH32":[15,9],"PH33":[13,4],"PH41":[10,1]}; /* steepest climb within 4 km of each district: [grade %, stretches], tools/build-access.py */
 function hm(min) { min = ((Math.round(min) % 1440) + 1440) % 1440; return ('0' + Math.floor(min / 60)).slice(-2) + ':' + ('0' + min % 60).slice(-2); }
 var VANS = { count: Math.max(1, Math.min(4, +(store('cairn-vans') || 3))) };
@@ -341,7 +394,7 @@ function placeOf(k) { if (k === 'BASE') return { lon: D.base.lon, lat: D.base.la
 
 /* ======================================================================
    TODAY'S OPERATIONS (shared by the control room and the technicians' tablets)
-   The demo clock stands at 09:42 on Monday 14 December. HTS has four fitters; each van takes one
+   The clock is CLOCK above. HTS has four technicians; each van takes one
    of the planned runs and works it from 07:00 in the planned order. A van's day is a timeline of
    drives (on the road legs, timed from the drive-time matrix) and stops (time at each vehicle).
    A callout assigned to a van is inserted where the van is when it is dispatched: a van at a job
@@ -477,7 +530,8 @@ var OPS = (function () {
         .sort(function (x, y) { return DRIVE.districts[districtOf(y)].min - DRIVE.districts[districtOf(x)].min; });
       cand = cand.filter(function (x) { return MIDX[districtOf(x)] !== undefined; });
       var a = cand.filter(function (x) { return DRIVE.districts[districtOf(x)].min < 120; })[0] || cand[0];
-      return a ? { id: 'C-0942', kind: 'callout', asset: a, clientId: a.clientId, district: districtOf(a), problem: 'Puncture, tyre deflating', where: 'Layby, loaded', time: DEMO_NOW - 11, dispatched: DEMO_NOW } : null;
+      var at = sampleCallAt(), id = callId(at);
+      return a ? { id: id, kind: 'callout', asset: a, clientId: a.clientId, district: districtOf(a), problem: 'Puncture, tyre deflating', where: 'Layby, loaded', time: at, dispatched: asg[id] && asg._at >= at ? asg._at : Math.max(DEMO_NOW, at) } : null;
     })();
     /* a callout dispatched from Callout Dispatch takes the place of the sample callout, so it reaches the map and the fitter's tablet */
     var sent = sentCall();
@@ -510,7 +564,7 @@ var OPS = (function () {
       jobs.push({ id: 'J' + (++seq), kind: 'yard', van: null, fitter: f, clientId: y.a.clientId, district: districtOf(y.a), assets: [y.a], bay: y.bay, start: st, end: st + 40 });
     });
     jobs.forEach(function (j) { j.status = j.end <= DEMO_NOW ? 'done' : j.start <= DEMO_NOW ? 'now' : 'next'; });
-    return { vans: vans, jobs: jobs, yard: yard, fitters: fitters, openCall: openCall, unassigned: runs.slice(VANS.count) };
+    return { at: DEMO_NOW, vans: vans, jobs: jobs, yard: yard, fitters: fitters, openCall: openCall, unassigned: runs.slice(VANS.count) };
   }
   function vanAt(v, now) {
     var st = stateAt(v.tl, now);
@@ -563,19 +617,20 @@ var OPS = (function () {
     return best;
   }
   function get() { return memo || (memo = build()); }
-  return { get: get, reset: function () { memo = null; }, vanAt: vanAt, path: path, suggest: suggest, joinOption: joinOption, timeline: timeline, withCallout: withCallout, stateAt: stateAt };
+  /* a new screen gets the plan as it stands now; the screen already open keeps the one it drew */
+  return { get: get, reset: function () { memo = null; }, refresh: function () { if (memo && memo.at !== DEMO_NOW) memo = null; }, vanAt: vanAt, path: path, suggest: suggest, joinOption: joinOption, timeline: timeline, withCallout: withCallout, stateAt: stateAt };
 })();
 window.CAIRN.alignOffer = function (x) { return alignOffer(x); }; window.CAIRN.OPS = OPS; window.CAIRN.LEGS = LEGS; window.CAIRN.districtOf = districtOf; window.CAIRN.setVans = setVans;
 /* the callout dispatched from Callout Dispatch today, if any: { id, assetId, problem, where, tyreId, at, van } */
 function sentCallRaw() { try { var c = JSON.parse(store('cairn-call') || 'null'); return c && D.assetById[c.assetId] ? c : null; } catch { return null; } }
 function sentCall() {
-  var c = sentCallRaw(); if (!c) return null;
+  var c = sentCallRaw(); if (!c || (CLOCK.held && CLOCK.live)) return null;
   var a = D.assetById[c.assetId], k = districtOf(a); if (MIDX[k] === undefined) return null;
   return { id: c.id, kind: 'callout', asset: a, clientId: a.clientId, district: k, problem: c.problem, where: c.where, tyreId: c.tyreId || null, time: c.at, dispatched: c.at, fromDispatch: true };
 }
 function sendCall(c) {
   store('cairn-call', JSON.stringify(c));
-  var asg = {}; asg[c.id] = c.van; store('cairn-assign', JSON.stringify(asg));
+  var asg = { _at: c.at }; asg[c.id] = c.van; store('cairn-assign', JSON.stringify(asg));
   OPS.reset();
 }
 function clearSentCall() { try { localStorage.removeItem('cairn-call'); localStorage.removeItem('cairn-assign'); } catch {} OPS.reset(); }

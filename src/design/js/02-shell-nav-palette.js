@@ -188,6 +188,9 @@ function route() {
   var r = parseHash();
   var sec = SECTIONS.filter(function (s) { return s.id === r.view && s.built; })[0] || SECTIONS[0];
   if (LEAVE) { LEAVE(); LEAVE = null; }
+  /* a new day began while this was open: start it, unless a walkthrough is running */
+  if (CLOCK.stale && !PRES.on) { location.reload(); return; }
+  CLOCK.on = null; OPS.refresh();
   /* a sheet or dialog from the last screen never stays over the next one */
   $all('dialog[open]').forEach(function (d) { try { d.close(); } catch {} });
   whyRegistry = {};
@@ -235,7 +238,7 @@ $('#msTheme').addEventListener('click', function () { $('#themeBtn').click(); })
   $('#themeBtn').addEventListener('click', function () {
     var light = document.documentElement.getAttribute('data-theme') === 'light';
     if (light) document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', 'light');
-    store('cairn-theme', light ? 'dark' : 'light'); syncMeta(); heroRelief();
+    store('cairn-theme', light ? 'dark' : 'light'); syncMeta();
     if (window.CAIRN_MAP_RESTYLE) window.CAIRN_MAP_RESTYLE();
   });
   

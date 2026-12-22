@@ -10,7 +10,9 @@ const require = createRequire(import.meta.url);
 export const { chromium } = require('playwright');
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-export async function prepareContext(ctx) {
+/* The page runs on the real clock. Tests and pictures pin it to 14 December 2026, 09:42; pass { now } for another time or { now: null } for the real one. */
+export async function prepareContext(ctx, { now = '2026-12-14T09:42' } = {}) {
+  if (now) await ctx.addInitScript((t) => { window.CAIRN_NOW = t; }, now);
   await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, (route) => {
     const u = route.request().url();
     const m = u.match(/unpkg\.com\/maplibre-gl@[\d.]+\/dist\/(maplibre-gl\.(js|css))$/);

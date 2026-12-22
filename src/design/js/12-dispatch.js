@@ -8,8 +8,19 @@ VIEWS.triage = function (el, q) {
   if (q && q.v && D.assetById[q.v]) { TRI.asset = q.v; TRI.tyre = null; }
   var far = D.assets.filter(function (a) { return a.cls === 'HGV'; }).sort(function (x, y) { var dx = DRIVE.districts[districtOf(x)], dy = DRIVE.districts[districtOf(y)]; return (dy ? dy.min : 0) - (dx ? dx.min : 0); });
   if (!TRI.asset) TRI.asset = far[3].id;
-  if (!TRI.date) TRI.date = D.meta.today;
-  if (!TRI.time) TRI.time = hm(DEMO_NOW);
+  /* the form opens on the real time; once a time is chosen it stays */
+  if (!TRI.set) { TRI.date = D.meta.today; TRI.time = hm(CLOCK.min); }
+  /* now, a working-hours time when the vans are not out, and the evening and night still to come */
+  function quickTimes() {
+    var L = [[CLOCK.min, 0, 'Now']];
+    if (!CLOCK.live) L.push([SHOW_AT, CLOCK.opsDay - TODAY, CLOCK.opsDay === TODAY ? 'Working hours' : dayName(CLOCK.opsDay).slice(0, 3)]);
+    [[18 * 60 + 30, 'This evening'], [22 * 60 + 40, 'Tonight']].forEach(function (x) { if (x[0] > CLOCK.min) L.push([x[0], 0, x[1]]); });
+    return L.map(function (x) { return '<button class="chip" data-qt="' + hm(x[0]) + '" data-qd="' + x[1] + '" aria-pressed="' + (TRI.time === hm(x[0]) && TRI.date === U.iso(TODAY + x[1])) + '">' + x[2] + ', ' + hm(x[0]) + '</button>'; }).join('');
+  }
+  /* the call keeps the time it opened with; the Now button follows the clock */
+  CLOCK.on = function () {
+    var dq = $('.dx-quick', el); if (dq && !dq.contains(document.activeElement)) dq.innerHTML = quickTimes();
+  };
   var opts = D.assets.slice().sort(function (x, y) { return (D.clientById[x.clientId].name + x.ident).localeCompare(D.clientById[y.clientId].name + y.ident); });
   var days = []; for (var dd = 0; dd < 7; dd++) days.push(U.iso(TODAY + dd));
   var dayLabel = function (iso, i) { return (i === 0 ? 'Today, ' : i === 1 ? 'Tomorrow, ' : '') + DAYS[U.dow(U.day(iso))] + ' ' + dShort(iso); };
@@ -41,7 +52,7 @@ VIEWS.triage = function (el, q) {
         '<div id="trCrop"></div>' +
         '<div class="fld"><span class="lab"><span class="dx-sn" aria-hidden="true">6</span>When did the call come in?</span><div class="fld-row dx-when"><select class="input" id="trDate" aria-label="Day of the call">' + days.map(function (d, i) { return '<option value="' + d + '"' + (d === TRI.date ? ' selected' : '') + '>' + dayLabel(d, i) + '</option>'; }).join('') + '</select>' +
           '<input class="input tnum" id="trTime" inputmode="numeric" autocomplete="off" maxlength="5" aria-label="Time of the call, 24-hour" value="' + TRI.time + '" pattern="[0-2][0-9]:[0-5][0-9]"></div>' +
-          '<div class="dx-quick" role="group" aria-label="Quick times"><button class="chip" data-qt="' + hm(DEMO_NOW) + '" data-qd="0">Now, ' + hm(DEMO_NOW) + '</button><button class="chip" data-qt="18:30" data-qd="0">This evening, 18:30</button><button class="chip" data-qt="22:40" data-qd="0">Tonight, 22:40</button></div>' +
+          '<div class="dx-quick" role="group" aria-label="Quick times">' + quickTimes() + '</div>' +
           '<p class="subtle" id="trHours"></p></div>' +
       '</div></section>' +
       '<div class="dx-out">' +
@@ -49,7 +60,7 @@ VIEWS.triage = function (el, q) {
         '<section class="pane dx-verdict gx" id="dxVerdict" aria-live="polite"></section>' +
         '<section class="pane dx-match" aria-label="Who goes"><div class="pane-h"><h2 id="dxMatchH">Van matching</h2><span class="meta" id="dxMatchM"></span></div>' +
           '<div class="dx-mbody"><div class="dx-map" id="dxMap" role="region" aria-label="Map of the vehicle, the workshop and each van. The van list beside it has the same details."></div><div class="dx-vans" id="dxVans"></div></div>' +
-          '<div class="pane-f"><span class="subtle" id="dxFoot">Live van tracking is not connected: positions come from today\'s planned runs.</span><button class="btn small" id="trBook">Create job in Bookar</button></div>' +
+          '<div class="pane-f"><span class="subtle" id="dxFoot">Live van tracking is not connected: positions come from the day\'s planned runs.</span><button class="btn small" id="trBook">Create job in Bookar</button></div>' +
         '</section>' +
       '</div>' +
     '</div>' +
@@ -104,6 +115,7 @@ VIEWS.triage = function (el, q) {
     var hh = +TRI.time.slice(0, 2), tm = hh * 60 + +TRI.time.slice(3), night = hh >= 20 || hh < 6, dayN = U.day(TRI.date), open = inHours(dayN, hh), farm = a.cls === 'AGRI';
     var opensDay = nextOpening(dayN, hh), opensTxt = (opensDay === dayN ? 'today' : opensDay === dayN + 1 ? 'tomorrow' : DAYS[U.dow(opensDay)]) + ' at 07:00';
     $('#trCrop').innerHTML = farm ? '<div class="fld"><span class="lab" id="dxCropL">Is a harvest or silage job waiting on this machine?</span><div class="seg dx-seg" role="group" aria-labelledby="dxCropL"><button data-crop="yes" aria-pressed="' + (TRI.crop === 'yes') + '">Yes, crop waiting</button><button data-crop="no" aria-pressed="' + (TRI.crop === 'no') + '">No</button></div></div>' : '';
+    $all('[data-qt]', el).forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-qt') === TRI.time && U.iso(TODAY + +b.getAttribute('data-qd')) === TRI.date)); });
     $('#trHours').textContent = open ? 'Workshop open: a van on the road can divert to it.' : 'Out of hours: the on-call technician takes it. The workshop opens ' + opensTxt + '.';
     var hard = [], why2 = [], verdict;
     if (TRI.where === 'unsafe') hard.push('Stopped in a live lane or unsafe place: go now. Tell the driver to get everyone out behind the barrier and call 999 if it is a danger to traffic.');
@@ -120,7 +132,7 @@ VIEWS.triage = function (el, q) {
       if (TRI.problem === 'Puncture, tyre deflating') why2.push(TRI.loaded === 'yes' ? 'Loaded and deflating: the load may be time-critical' : 'Empty and parked safely: the tyre can be changed in daylight');
       if (harvest) why2.push('Harvest or silage under way: the crop, the trailer team and the weather window are all waiting on this machine');
       if (dr) why2.push(driveTxt(dk) + ' each way from Invergordon' + (night && dr.min > 75 ? ': a long night drive on Highland roads' : ''));
-      if (open && runIdx >= 0) why2.push('On today\'s ' + PLAN.get().runs[runIdx].zoneName + ' run: that van can add it');
+      if (open && runIdx >= 0) why2.push('On ' + (TRI.date === U.iso(CLOCK.opsDay) ? CLOCK.poss : 'the') + ' ' + PLAN.get().runs[runIdx].zoneName + ' run: that van can add it');
       else if (runIdx >= 0) why2.push('On the next planned ' + PLAN.get().runs[runIdx].zoneName + ' run: no extra trip needed');
       var urgent = (TRI.problem === 'Puncture, tyre deflating' && TRI.loaded === 'yes') || TRI.problem === 'Tyre blown' || harvest;
       verdict = urgent && !(night && dr && dr.min > 120 && !harvest) ? 'now' : 'morning';
@@ -142,7 +154,7 @@ VIEWS.triage = function (el, q) {
         '<div><dt>Risk score</dt><dd class="tnum">' + fa.score + '<small>of 100</small></dd></div></dl></div>';
     /* who goes: every van timed on real roads in working hours, the on-call fitter out of hours */
     var call = { id: 'C-' + TRI.time.replace(':', ''), asset: a, clientId: a.clientId, district: dk, problem: TRI.problem, where: (TRI.where === 'unsafe' ? 'Live lane' : 'Safe place') + ', ' + (TRI.loaded === 'yes' ? 'loaded' : 'empty') };
-    var today = TRI.date === D.meta.today, canMatch = open && today && MIDX[dk] !== undefined && verdict === 'now';
+    var today = TRI.date === U.iso(CLOCK.opsDay), canMatch = open && today && MIDX[dk] !== undefined && verdict === 'now';
     var S = canMatch ? OPS.suggest(call, tm) : [];
     var sent = sentCallRaw(), isSent = sent && sent.assetId === a.id && sent.at === tm && today;
     state = { a: a, call: call, S: S, tm: tm, verdict: verdict, open: open, today: today, opensTxt: opensTxt, dr: dr, cost: cost, ty: ty };
@@ -238,9 +250,10 @@ VIEWS.triage = function (el, q) {
     if ((b = e.target.closest('[data-ld]'))) { TRI.loaded = b.getAttribute('data-ld'); $all('[data-ld]', el).forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); decide(); }
     if ((b = e.target.closest('[data-crop]'))) { TRI.crop = b.getAttribute('data-crop'); decide(); }
     if ((b = e.target.closest('[data-tyre]')) && b.closest('#dxAxle')) { var id = b.getAttribute('data-tyre'); TRI.tyre = TRI.tyre === id ? null : id; drawAsset(D.assetById[TRI.asset]); decide(); var nb = $('#dxAxle [data-tyre="' + id + '"]'); if (nb) nb.focus(); }
-    if ((b = e.target.closest('[data-qt]'))) { TRI.time = b.getAttribute('data-qt'); TRI.date = U.iso(TODAY + +b.getAttribute('data-qd')); $('#trTime').value = TRI.time; $('#trDate').value = TRI.date; decide(); }
+    if ((b = e.target.closest('[data-qt]'))) { TRI.set = b.textContent.indexOf('Now') !== 0; TRI.time = b.getAttribute('data-qt'); TRI.date = U.iso(TODAY + +b.getAttribute('data-qd')); $('#trTime').value = TRI.time; $('#trDate').value = TRI.date; decide(); }
     if ((b = e.target.closest('[data-send]'))) {
       var vid = b.getAttribute('data-send');
+      TRI.set = true;
       sendCall({ id: state.call.id, assetId: state.a.id, problem: TRI.problem + (state.ty ? ', ' + state.ty.posLabel.toLowerCase() : ''), where: state.call.where, tyreId: state.ty ? state.ty.id : null, at: state.tm, van: vid });
       decide(); var s1 = $('.dx-sent'); if (s1) s1.focus && s1.scrollIntoView({ block: 'nearest', behavior: REDUCED ? 'auto' : 'smooth' });
     }
@@ -253,18 +266,19 @@ VIEWS.triage = function (el, q) {
   });
   el.addEventListener('keydown', function (e) { var tr = e.target.closest('tr[data-href]'); if (tr && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); location.hash = tr.getAttribute('data-href'); } if ((tr = e.target.closest('[data-tyre]')) && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); tr.dispatchEvent(new MouseEvent('click', { bubbles: true })); } });
   $('#trAsset').addEventListener('change', function (e) { TRI.asset = e.target.value; TRI.tyre = null; rerender(); });
-  $('#trDate').addEventListener('change', function (e) { TRI.date = e.target.value || D.meta.today; decide(); });
+  $('#trDate').addEventListener('change', function (e) { TRI.date = e.target.value || D.meta.today; TRI.set = true; decide(); });
   $('#trTime').addEventListener('change', function (e) {
     var v = (e.target.value || '').replace(/[^0-9]/g, ''); if (v.length === 3) v = '0' + v;
     var ok = v.length === 4 && +v.slice(0, 2) < 24 && +v.slice(2) < 60;
-    if (ok) { TRI.time = v.slice(0, 2) + ':' + v.slice(2); e.target.removeAttribute('aria-invalid'); decide(); } else e.target.setAttribute('aria-invalid', 'true');
+    if (ok) { TRI.set = true; TRI.time = v.slice(0, 2) + ':' + v.slice(2); e.target.removeAttribute('aria-invalid'); decide(); } else e.target.setAttribute('aria-invalid', 'true');
     e.target.value = TRI.time;
   });
   if (!LEGS.ready) LEGS.load().then(function () { if ($('#dxMap')) drawMap(); }).catch(function () {});
   if (!SIGNAL.data) SIGNAL.load().then(function () { if ($('#dxVerdict')) decide(); }).catch(function () {});
-  LEAVE = function () { if (fm) { fm.destroy(); fm = null; } if (dxRO) dxRO.disconnect(); removeEventListener('scroll', dxLead); };
+  LEAVE = function () { if (fm) { fm.destroy(); fm = null; } if (dxRO) dxRO.disconnect(); removeEventListener('scroll', dxSoon); };
   /* one guide line, from the verdict to the stranded vehicle. The map reports where the vehicle is each time it draws,
      so the line stays on it through every pan and zoom, and goes when a panel covers the vehicle or it leaves the map. */
+  var dxQ = 0;
   function dxLead() {
     var sc = $('.dx-grid', el), lead = $('#dxLead', el), vd = $('#dxVerdict', el), mp = $('#dxMap', el), form = $('.dx-in', el); if (!sc || !lead || !vd || !mp || !form) return;
     if (!state.pin || innerWidth < 1101 || !vd.firstChild) { lead.innerHTML = ''; return; }
@@ -276,7 +290,9 @@ VIEWS.triage = function (el, q) {
   }
   /* the map now lies behind the whole screen, so a plain wheel scrolls the page; Ctrl and wheel, or the buttons, zoom the map */
   $('.dx-grid', el).addEventListener('wheel', function (e) { if ($('#dxMap').contains(e.target) && !e.ctrlKey && !e.metaKey) e.stopPropagation(); }, { capture: true, passive: true });
-  addEventListener('scroll', dxLead, { passive: true });
+  /* once a frame at most, and only while the map is sliding against the form */
+  function dxSoon() { if (!dxQ) dxQ = requestAnimationFrame(function () { dxQ = 0; dxLead(); }); }
+  addEventListener('scroll', dxSoon, { passive: true });
   var dxRO = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(dxLead) : null; if (dxRO) { dxRO.observe($('.dx-grid', el)); dxRO.observe($('#dxVerdict')); }
   el.addEventListener('click', function (e) { var b = e.target.closest('[data-cof]'); if (!b) return; cof = b.getAttribute('data-cof'); $all('[data-cof]', el).forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); drawRecent(); });
   drawRecent();

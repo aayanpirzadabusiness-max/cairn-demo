@@ -13,9 +13,11 @@ export function scriptById(html, id) {
   return m[1];
 }
 
-export function loadCairn() {
+/* the tests run as at 14 December 2026, 09:42, unless they ask for another day */
+export const PINNED = '2026-12-14T09:42';
+export function loadCairn(now = PINNED) {
   const html = readFileSync(INDEX, 'utf8');
-  const ctx = { console };
+  const ctx = { console, Intl, CAIRN_NOW: now };
   ctx.globalThis = ctx;
   vm.createContext(ctx);
   vm.runInContext(scriptById(html, 'cairn-data'), ctx);
