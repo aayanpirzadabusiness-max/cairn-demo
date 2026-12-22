@@ -597,3 +597,48 @@ test('bad inputs never reach the figures: Savings snaps back with a note, Assump
     await ctx.close();
   } finally { await browser.close(); srv.close(); }
 });
+
+test('fleet portal 3D viewer: every vehicle in the strip, tyre card matches the forecast and the countdown, drawing when there is no WebGL', async () => {
+  await withPage(async (page, url, label) => {
+    await page.goto(url + '/#/portal?c=C001');
+    await page.waitForSelector('#v3Card .v3c-lab');
+    const n = await page.evaluate(() => ({ strip: document.querySelectorAll('[data-v3a]').length, table: document.querySelectorAll('.pv-row').length }));
+    assert.equal(n.strip, n.table, label + ' strip shows every vehicle');
+    const check = async () => page.evaluate(() => {
+      const b = document.querySelector('[data-v3t][aria-pressed="true"]'), id = b.getAttribute('data-v3t'), f = window.CAIRN.FC.tyre(id), t = window.CAIRN.data.tyreById[id];
+      const fig = document.querySelector('#v3Card .v3c-fig'), say = (document.querySelector('#v3Card .v3c-say') || {}).textContent || '';
+      const cd = document.querySelector('[data-why="cd-' + id + '"]');
+      return { id, lab: document.querySelector('#v3Card .v3c-lab b').textContent, pos: t.posLabel, fig: fig.textContent.replace('mm', '').trim(), mm: f.none ? '–' : f.mmNow.toFixed(1), cd: cd ? cd.textContent : null, say, rail: b.querySelector('b').textContent };
+    });
+    let c = await check();
+    assert.equal(c.lab, c.pos, label + ' card names the selected tyre');
+    assert.equal(c.fig, c.mm, label + ' card tread is the forecast estimate');
+    assert.equal(c.rail, c.mm, label + ' tyre list shows the same tread');
+    if (c.cd && c.cd !== 'Now') assert.ok(c.say.includes(c.cd), label + ' card countdown matches the countdown list');
+    const btns = await page.$$('[data-v3t]');
+    await btns[btns.length - 1].click(); await page.waitForTimeout(250);
+    c = await check();
+    assert.equal(c.lab, c.pos, label + ' choosing a tyre from the list opens its card');
+    assert.equal(c.fig, c.mm, label + ' new card tread is the forecast estimate');
+    const second = await page.$$eval('[data-v3a]', (bs) => bs[1].getAttribute('data-v3a'));
+    await page.click('[data-v3a="' + second + '"]'); await page.waitForTimeout(250);
+    const head = await page.evaluate((id) => ({ shown: document.querySelector('#v3Plate').textContent, ident: window.CAIRN.data.assetById[id].ident, pressed: document.querySelector('[data-v3a="' + id + '"]').getAttribute('aria-pressed') }), second);
+    assert.equal(head.shown, head.ident, label + ' choosing a vehicle shows it');
+    assert.equal(head.pressed, 'true', label + ' chosen vehicle is marked');
+    await page.click('[data-v3pass]'); await page.waitForSelector('dialog[open] .pp-head');
+    c = await check();
+    assert.equal(await page.$eval('dialog[open] .pp-head b', (e) => e.textContent), c.pos, label + ' tyre passport opens on the same tyre');
+    await page.keyboard.press('Escape');
+  });
+  /* no WebGL: the same vehicle as a drawing, and the tyre list still drives the card */
+  const { srv, url } = await startServer(); const browser = await chromium.launch();
+  try {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } }); await prepareContext(ctx);
+    await ctx.addInitScript(() => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (k, o) { return /webgl/.test(k) ? null : g.call(this, k, o); }; });
+    const page = await ctx.newPage(); const errors = []; page.on('pageerror', (e) => errors.push(e.message));
+    await page.goto(url + '/#/portal?c=C021'); await page.waitForSelector('.v3-flat svg');
+    const btns = await page.$$('[data-v3t]'); await btns[0].click(); await page.waitForTimeout(250);
+    assert.ok(await page.$eval('[data-v3t][aria-pressed="true"]', (b) => b === document.querySelector('[data-v3t]')), 'first tyre chosen without WebGL');
+    assert.deepEqual(errors, [], 'no errors without WebGL');
+  } finally { await browser.close(); srv.close(); }
+});

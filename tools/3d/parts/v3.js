@@ -1,0 +1,159 @@
+/* ======================================================================
+   3D VEHICLE VIEWER (Fleet Portal, DESIGN.md §24)
+   Every vehicle built in code from its own axle layout, every tyre coloured by its own state.
+   The 3D library (site/vendor/cairn3d.js) loads only when this screen opens; without WebGL
+   the same vehicle shows as a drawing and the tyre list still drives the card.
+   ====================================================================== */
+var V3 = { mod: null, loading: null };
+var V3COL = { red: 0xFF6B5E, amber: 0xF5B03E, green: 0x3FCF8A, none: 0x8C9297 };
+var ROLE_WORD = { steer: 'steer', drive: 'drive', lift: 'lift', rearsteer: 'rear steer', trailer: 'trailer', front: 'front', rear: 'rear', cfront: 'front', crear: 'rear', agfront: 'front', agrear: 'rear', tele: '' };
+function v3Lib() {
+  if (V3.mod) return Promise.resolve(V3.mod);
+  if (!V3.loading) V3.loading = import('./vendor/cairn3d.js').then(function (m) { V3.mod = m; return m; }, function (e) { V3.loading = null; throw e; });
+  return V3.loading;
+}
+function tyreSlot(t) { return t.pos.length > 3 ? (/I$/.test(t.pos) ? 'inner' : 'outer') : 'single'; }
+function tyreShort(t) { return (/NS/.test(t.pos) ? 'Near' : 'Off') + (t.pos.length > 3 ? (/I$/.test(t.pos) ? ' in' : ' out') : ''); }
+/* one tyre's state, from the same fixed rules and forecast as every other screen */
+function tyreState(t) {
+  var f = FC.tyre(t.id), fl = (FACTS.byAsset[t.assetId] || []).filter(function (x) { return x.tyre && x.tyre.id === t.id; });
+  var red = fl.filter(function (x) { return x.level === 'red'; })[0];
+  if (red) return { lv: 'red', word: ISSUE[red.key].short };
+  if (!f.none && t.legalMm !== null && f.mmNow <= t.legalMm + 0.5) return { lv: 'red', word: 'Estimated near the legal limit' };
+  if (fl.length) return { lv: 'amber', word: ISSUE[fl[0].key].short };
+  if (f.none) return { lv: 'none', word: 'Awaiting a first HTS reading' };
+  if (f.p50 <= 0) return { lv: 'amber', word: 'Replace on the next visit' };
+  if (f.p10 <= 30) return { lv: 'amber', word: 'Could be due within 30 days' };
+  return { lv: 'green', word: 'All clear' };
+}
+function v3Worst(a) {
+  var fa = FC.asset(a.id), w = worstOf(a.id);
+  if (w && w.tyre) return w.tyre.id;
+  if (fa.worst) return fa.worst.t.id;
+  var read = a.tyreIds.map(function (id) { return FC.tyre(id); }).filter(function (f) { return !f.none; }).sort(function (x, y) { return x.p50 - y.p50; });
+  return read.length ? read[0].t.id : a.tyreIds[0];
+}
+function v3Card(t) {
+  var f = FC.tyre(t.id), a = D.assetById[t.assetId], st = tyreState(t), r = lastReading(t);
+  var unit = a.basis === 'hours' ? 'engine hours' : 'miles', nr = f.n ? f.n + 1 : 1, key = 'v3-' + t.id;
+  var role = ROLE_WORD[t.role];
+  var h = '<p class="v3c-lab"><b>' + esc(t.posLabel) + '</b>' + (role ? ' · ' + role : '') + ' · ' + esc(t.model) + '</p>';
+  if (f.none) {
+    h += '<div class="v3c-row"><div><div class="v3c-fig">–</div><span class="v3c-sub">no HTS reading yet</span></div></div>' + statusWord('none', st.word) +
+      '<p class="v3c-say">The countdown starts after the first HTS inspection. Until then this tyre is planned on the average for the same tyre on the same axle.</p>';
+  } else {
+    countdownWhy(f, key);
+    var span = 540, pc = function (d) { return Math.max(0, Math.min(100, d / span * 100)); };
+    var say = f.p50 <= 0
+      ? 'Estimated at the ' + t.policyMm + ' mm replacement point now. ' + (f.legal50 !== null ? 'About <b>' + daysTxt(f.legal50) + '</b> to the ' + t.legalMm + ' mm legal limit, around ' + dateIn(f.legal50) + '. ' : '') + 'Based on ' + nr + ' ' + plural(nr, 'reading') + ' and similar tyres.'
+      : '<b>' + daysTxt(f.p50) + '</b>' + (f.useLeft !== null ? ', about <b>' + n(f.useLeft) + ' ' + unit + '</b>,' : '') + ' to the ' + t.policyMm + ' mm replacement point: most likely ' + dateIn(f.p50) + ', between ' + dateIn(f.p10) + ' and ' + dateIn(f.p90) + '. Based on ' + nr + ' ' + plural(nr, 'reading') + ' and similar tyres.';
+    var low = (t.targetPsi - r.psi) / t.targetPsi;
+    h += '<div class="v3c-row"><div><div class="v3c-fig">' + whyBtn(key, f.mmNow.toFixed(1)) + '<small>mm</small></div><span class="v3c-sub">estimated today</span></div>' +
+        '<div class="v3c-t3"><span class="v3c-sub">Measured ' + dShort(r.date) + '</span><div class="v3c-t3v">' + r.tread.map(function (v, i) { return '<span><b>' + v.toFixed(1) + '</b><small>' + ['inner', 'centre', 'outer'][i] + '</small></span>'; }).join('') + '</div></div></div>' +
+      statusWord(st.lv, st.word) + '<p class="v3c-say">' + say + '</p>' +
+      (f.p50 > 0 ? '<div class="v3c-range" data-lv="' + st.lv + '" aria-hidden="true"><i class="tk"></i><i class="bd" style="left:' + pc(f.p10) + '%;width:' + Math.max(1, pc(f.p90) - pc(f.p10)) + '%"></i><i class="dt" style="left:' + pc(f.p50) + '%"></i></div><div class="v3c-axis" aria-hidden="true"><span>Today</span><span>6 months</span><span>12 months</span><span>18 months</span></div>' : '') +
+      '<dl class="v3c-dl"><div><dt>Pressure</dt><dd>' + r.psi + ' psi' + (low >= 0.05 ? '<small>' + Math.round(low * 100) + '% under</small>' : '') + '</dd></div><div><dt>Target</dt><dd>' + t.targetPsi + ' psi</dd></div><div><dt>Tyre age</dt><dd>' + tyreAgeYears(t).toFixed(1) + ' years</dd></div></dl>';
+  }
+  var v = r ? D.visitById[r.visitId] : null;
+  h += '<p class="v3c-foot">' + esc(t.size) + ' · DOT ' + esc(t.dot) + (r ? ' · checked by ' + esc(v ? fitterName(v.fitter) : 'HTS') + ' on ' + dLong(r.date) : '') + '</p>' +
+    '<div class="v3c-act"><button type="button" data-v3pass="' + t.id + '">Open the tyre passport</button></div>';
+  return h;
+}
+function v3HTML(assets) {
+  return '<section class="v3" id="v3" aria-labelledby="v3h">' +
+    '<div class="v3-head"><span id="v3Plate"></span><h2 id="v3h">Vehicle</h2><p id="v3Meta"></p></div>' +
+    '<div class="v3-views" role="group" aria-label="View the vehicle from"><button type="button" data-v3view="nearside" aria-pressed="true">Nearside</button><button type="button" data-v3view="offside" aria-pressed="false">Offside</button><button type="button" data-v3view="above" aria-pressed="false">From above</button></div>' +
+    '<div class="v3-stage" id="v3Stage"><div class="v3-wait" id="v3Wait"><span>Loading the 3D view</span></div><p class="v3-hint" id="v3Hint">Drag to turn, tap a tyre</p></div>' +
+    '<aside class="v3-card" id="v3Card" aria-live="polite" aria-label="Selected tyre"></aside>' +
+    '<div class="v3-rail" id="v3Rail" role="group" aria-label="Tyres on this vehicle"></div>' +
+    '<svg class="v3-lead" id="v3Lead" aria-hidden="true"></svg>' +
+    '<nav class="v3-strip" id="v3Strip" aria-label="Choose a vehicle">' + assets.map(function (a) {
+      var lv = levelOf(a.id);
+      return '<button type="button" class="v3-v" data-v3a="' + a.id + '" aria-pressed="false"><span class="va" aria-hidden="true">' + vehicleArt(a.type, null, 92) + '</span>' + plate(a) + statusWord(lv, SPILL[lv]) + '</button>';
+    }).join('') + '</nav>' +
+  '</section>';
+}
+function portal3d(el, assets, firstId) {
+  var root = $('#v3', el); if (!root) return;
+  var stage = $('#v3Stage', root), card = $('#v3Card', root), lead = $('#v3Lead', root), api = null, pos = null, alive = true;
+  var S = { a: null, t: null, view: 'nearside' };
+  function spec(a) {
+    return { type: a.type, colors: V3COL, selected: S.t, view: S.view, tyres: a.tyreIds.map(function (id) { var t = D.tyreById[id]; return { id: id, axle: t.axle, side: /NS/.test(t.pos) ? 1 : -1, slot: tyreSlot(t), size: t.size, level: tyreState(t).lv }; }) };
+  }
+  function drawRail(a) {
+    var ax = {}; a.tyreIds.forEach(function (id) { var t = D.tyreById[id]; (ax[t.axle] = ax[t.axle] || []).push(t); });
+    var order = function (t) { return (/NS/.test(t.pos) ? 0 : 2) + (t.pos.length > 3 ? (/NS/.test(t.pos) ? (/O$/.test(t.pos) ? 0 : 1) : (/I$/.test(t.pos) ? 0 : 1)) : 0); };
+    $('#v3Rail', root).innerHTML = Object.keys(ax).sort(function (x, y) { return x - y; }).map(function (k) {
+      var list = ax[k].sort(function (x, y) { return order(x) - order(y); }), t0 = list[0], role = ROLE_WORD[t0.role];
+      return '<div class="v3-ax"><span>Axle ' + k + (role ? ', ' + role : '') + (list.length > 2 ? ', twin' : '') + '</span><div>' + list.map(function (t) {
+        var f = FC.tyre(t.id), st = tyreState(t), mm = f.none ? '–' : f.mmNow.toFixed(1);
+        return '<button type="button" class="v3-tb" data-v3t="' + t.id + '" data-lv="' + st.lv + '" aria-pressed="' + (t.id === S.t) + '" aria-label="' + esc(t.posLabel) + ', ' + (f.none ? 'no reading yet' : mm + ' millimetres estimated') + ', ' + esc(st.word) + '"><b>' + mm + '</b><small>' + tyreShort(t) + '</small><i></i></button>';
+      }).join('') + '</div></div>';
+    }).join('');
+  }
+  function drawLead() {
+    if (!alive) return;
+    var p = pos && pos[S.t];
+    if (!p || innerWidth < 1000 || !api) { lead.innerHTML = ''; return; }
+    var R = root.getBoundingClientRect(), sr = stage.getBoundingClientRect(), cr = card.getBoundingClientRect(), lv = tyreState(D.tyreById[S.t]).lv;
+    lead.setAttribute('viewBox', '0 0 ' + R.width + ' ' + R.height);
+    var tx = sr.left - R.left + p.x, ty = sr.top - R.top + p.topY - 6, sx = cr.left - R.left, sy = cr.top - R.top + 64, mx = sx - 40;
+    lead.style.opacity = p.facing ? 1 : 0.35;
+    lead.innerHTML = '<path data-lv="' + lv + '" d="M' + sx + ' ' + sy + 'H' + mx + 'L' + tx + ' ' + ty + '"/>' +
+      '<rect class="node" data-lv="' + lv + '" x="' + (mx - 4) + '" y="' + (sy - 4) + '" width="8" height="8" transform="rotate(45 ' + mx + ' ' + sy + ')"/>' +
+      '<circle class="node" data-lv="' + lv + '" cx="' + tx + '" cy="' + ty + '" r="3.5"/>';
+  }
+  function pickTyre(id, turnTo) {
+    var t = D.tyreById[id]; if (!t) return;
+    var same = S.t === id && card.innerHTML; S.t = id;
+    $all('[data-v3t]', root).forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-v3t') === id)); });
+    if (!same) {
+      var paint = function () { card.innerHTML = v3Card(t); card.classList.remove('swap'); drawLead(); };
+      if (card.innerHTML && !REDUCED) { card.classList.add('swap'); setTimeout(function () { if (alive) paint(); }, 110); } else paint();
+    }
+    if (api) { api.select(id); if (turnTo && S.view !== 'above') { var want = /NS/.test(t.pos) ? 'nearside' : 'offside'; if (want !== S.view) setView(want); } }
+  }
+  function setView(name) {
+    S.view = name; $all('[data-v3view]', root).forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-v3view') === name)); });
+    if (api) api.view(name);
+  }
+  function pickAsset(id, first) {
+    var a = D.assetById[id]; if (!a) return;
+    S.a = a; S.t = v3Worst(a); S.view = /NS/.test(D.tyreById[S.t].pos) || S.view === 'above' ? (S.view === 'above' ? 'above' : 'nearside') : 'offside';
+    $all('[data-v3view]', root).forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-v3view') === S.view)); });
+    $all('[data-v3a]', root).forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-v3a') === id)); });
+    $('#v3Plate', root).innerHTML = plate(a);
+    $('#v3h', root).textContent = a.typeLabel;
+    $('#v3Meta', root).textContent = [a.make, a.fleetNo ? 'fleet no. ' + a.fleetNo : '', a.tyreIds.length + ' tyres', U.day(a.inspectionDue) < TODAY ? 'inspection overdue since ' + dShort(a.inspectionDue) : 'next HTS inspection ' + dShort(a.inspectionDue)].filter(Boolean).join(' · ');
+    drawRail(a); card.innerHTML = ''; pickTyre(S.t);
+    if (api) api.load(spec(a), first ? true : undefined);
+    else if (!V3.mod || V3.failed) flat();
+  }
+  function flat() {
+    var a = S.a; stage.innerHTML = '<div class="v3-flat">' + vehicleArt(a.type, litFor(a.id), 640) + '</div><p class="v3-hint">Choose a tyre from the list below the drawing</p>';
+  }
+  root.addEventListener('click', function (e) {
+    var b;
+    if ((b = e.target.closest('[data-v3t]'))) pickTyre(b.getAttribute('data-v3t'), true);
+    else if ((b = e.target.closest('[data-v3view]'))) setView(b.getAttribute('data-v3view'));
+    else if ((b = e.target.closest('[data-v3a]'))) { if (b.getAttribute('data-v3a') !== (S.a && S.a.id)) pickAsset(b.getAttribute('data-v3a')); }
+    else if ((b = e.target.closest('[data-v3pass]'))) vehicleSheet(S.a, b.getAttribute('data-v3pass'));
+  });
+  root.addEventListener('pointerover', function (e) { if (!api) return; var b = e.target.closest && e.target.closest('[data-v3t]'); api.hover(b ? b.getAttribute('data-v3t') : (e.target.closest && e.target.closest('#v3Card') ? S.t : null)); });
+  root.addEventListener('focusin', function (e) { if (!api) return; var b = e.target.closest('[data-v3t]'); if (b) api.hover(b.getAttribute('data-v3t')); });
+  var onWin = function () { drawLead(); };
+  addEventListener('resize', onWin); addEventListener('scroll', onWin, { passive: true });
+  var prevLeave = LEAVE;
+  LEAVE = function () { alive = false; removeEventListener('resize', onWin); removeEventListener('scroll', onWin); if (api) { api.destroy(); api = null; } if (prevLeave) prevLeave(); };
+  pickAsset(firstId, true);
+  var go = function (m) {
+    if (!alive) return;
+    if (!m.webglOK()) { V3.failed = true; flat(); return; }
+    try {
+      stage.innerHTML = '<p class="v3-hint" id="v3Hint">Drag to turn, tap a tyre</p>';
+      api = m.mount(stage, { onSelect: function (id) { pickTyre(id); }, onFrame: function (p) { pos = p; drawLead(); } });
+      api.load(spec(S.a), true);
+    } catch { api = null; V3.failed = true; flat(); }
+  };
+  if (V3.mod) go(V3.mod); else v3Lib().then(go, function () { if (alive) { V3.failed = true; flat(); } });
+}
