@@ -352,7 +352,7 @@ VIEWS.map = function (el, q) {
   };
 
   /* ----- 2D / 3D and automatic fallback ----- */
-  function to2D(why) { mode = '2d'; setModeButtons(); if (map) { try { map.setTerrain(null); } catch {} map.easeTo({ pitch: 0, bearing: 0, duration: REDUCED ? 0 : 700 }); } if (why) note(why); }
+  function to2D(why) { mode = '2d'; setModeButtons(); if (map) { /* end any movement first: the map library still needs the terrain while the camera is moving over it */ try { map.stop(); map.setTerrain(null); } catch {} map.easeTo({ pitch: 0, bearing: 0, duration: REDUCED ? 0 : 700 }); } if (why) note(why); }
   function to3D() { mode = '3d'; setModeButtons(); note(''); if (map) { tryTerrain(map); map.easeTo({ pitch: REDUCED ? 0 : 52, bearing: REDUCED ? 0 : -14, duration: REDUCED ? 0 : 900 }); } }
   $all('[data-view]', el).forEach(function (b) {
     b.addEventListener('click', function () {
@@ -505,7 +505,7 @@ VIEWS.map = function (el, q) {
     else {
       map.getSource('assets').setData(geo.assets); map.getSource('cairns').setData(geo.cairns); selPoint(null);
       ['corridor-osm', 'corridor-osm-glow', 'corridor', 'corridor-glow'].forEach(function (id) { if (map.getLayer(id)) map.setFilter(id, ['==', ['get', 'ref'], '__none__']); });
-      if (mode === '2d') { try { map.setTerrain(null); } catch {} } map.getCanvas().style.cursor = '';
+      map.stop(); if (mode === '2d') { try { map.setTerrain(null); } catch {} } map.getCanvas().style.cursor = '';
       map.jumpTo({ center: home.center, zoom: home.zoom, pitch: home.pitch, bearing: home.bearing });
     }
     addLive(); mapReady = true;
@@ -555,7 +555,9 @@ VIEWS.map = function (el, q) {
       wire();
     }).catch(function () { renderFlat('Offline: showing the flat map. The 3D map needs one visit with signal.'); });
   }
-  setModeButtons(); start();
+  setModeButtons();
+  legend(); /* the map key is there from the first frame, not when the map arrives */
+  start();
   LEGS.load().then(function () { if (!alive) return; if (map && map.getSource('vans')) map.getSource('vans').setData(vansGeo()); if (CR.layers.runs) { if (curRun >= 0) showRun(curRun); else showRunsAll(); } if (flat) flatDraw(); }).catch(function () {});
   window.CAIRN_SELECT = select;
   if (q && q.v && D.assetById[q.v]) setTimeout(function () { if (alive) select(q.v); }, 60);

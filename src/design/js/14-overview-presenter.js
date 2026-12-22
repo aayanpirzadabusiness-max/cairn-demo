@@ -162,7 +162,7 @@ VIEWS.pitch = function (el) {
     }
     function load() {
       if (asked || !alive) return; asked = true;
-      v3Lib().then(function (m) {
+      v3Ready(still).then(function (m) { return new Promise(function (k) { still(function () { k(m); }); }); }).then(function (m) {
         if (!alive || !m.webglOK()) return;
         var t = D.tyreById[wt];
         api = v3Mount(m, stage, { baseX: function () { return 0; }, onSelect: function () {}, onFrame: function (ps) { jpos = ps; drawJ(); } });

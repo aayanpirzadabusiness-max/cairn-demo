@@ -49,11 +49,12 @@ const VEH = {
 const pool = [];
 /* build the engine ahead of time, a small step in each quiet moment the page offers (quiet(fn) runs fn then), so the first
    3D screen opens at once and nobody feels the work. A screen that opens halfway through simply takes over the engine. */
-let warming = null;
+let warming = null, warmP = null;
 export function warm(quiet) {
   const q = quiet || function (f) { f(); };
-  return new Promise(function (done) {
-    if (pool.length || warming || !webglOK()) { done(); return; }
+  if (warming && warmP) return warmP;
+  return warmP = new Promise(function (done) {
+    if (pool.length || !webglOK()) { done(); return; }
     let e; const step = function (list) { if (!list.length) { done(); return; } q(function () { if (e && warming !== e) { done(); return; } Promise.resolve(list[0]()).catch(function () {}).then(function () { step(list.slice(1)); }); }); };
     step([
       function () { e = warming = createEngine(); },

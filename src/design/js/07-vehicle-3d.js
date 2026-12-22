@@ -37,6 +37,11 @@ function v3Mount(m, stage, opts) {
   function begin() { if (begun) return; begun = true; ev.forEach(function (t) { removeEventListener(t, begin, true); }); quiet(function () { v3Lib().then(function (m) { if (m.warm) m.warm(quiet).catch(function () {}); }).catch(function () {}); }); }
   ev.forEach(function (t) { addEventListener(t, begin, { passive: true, capture: true }); });
 })();
+/* the 3D engine, ready to show: if it has not been built yet it is built in steps, letting the page breathe in between.
+   still(f) runs f once nothing has been scrolled for a moment, so the build never lands in the middle of a scroll. */
+function v3Ready(step) { return v3Lib().then(function (m) { return m.warm(step || function (f) { requestAnimationFrame(function () { setTimeout(f, 0); }); }).then(function () { return m; }); }); }
+var lastScroll = 0; addEventListener('scroll', function () { lastScroll = performance.now(); }, { passive: true });
+function still(f) { var w = lastScroll + 160 - performance.now(); if (w <= 0) requestAnimationFrame(function () { setTimeout(f, 0); }); else setTimeout(function () { still(f); }, w + 10); }
 function tyreSlot(t) { return t.pos.length > 3 ? (/I$/.test(t.pos) ? 'inner' : 'outer') : 'single'; }
 function tyreShort(t) { return (/NS/.test(t.pos) ? 'Near' : 'Off') + (t.pos.length > 3 ? (/I$/.test(t.pos) ? ' in' : ' out') : ''); }
 /* one tyre's state, from the same fixed rules and forecast as every other screen */
@@ -239,6 +244,6 @@ function portal3d(el, assets, firstId) {
       api.load(spec(S.a), true);
     } catch { api = null; V3.failed = true; flat(); }
   };
-  if (V3.mod) go(V3.mod); else v3Lib().then(go, function () { if (alive) { V3.failed = true; flat(); } });
+  v3Ready().then(go, function () { if (alive) { V3.failed = true; flat(); } });
 }
 
