@@ -85,7 +85,7 @@
 .ck-portal { outline: none; margin-top: var(--s-4); }
 .cp-frame { border-radius: 0; border: 1px solid var(--hair-strong); overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,.5), 0 0 0 1px var(--hair); animation: cp-in 420ms var(--ease-out) both; }
 @keyframes cp-in { from { opacity: 0; transform: translateY(16px) scale(.985); } to { opacity: 1; transform: none; } }
-.cp-bar { display: flex; align-items: center; gap: 7px; padding: 10px 14px; background: rgba(0,0,0,.35); border-bottom: 1px solid var(--hair); }
+.cp-bar { display: flex; align-items: center; gap: 7px; padding: 10px 14px; background: var(--bg-2); border-bottom: 1px solid var(--hair); }
 .cp-bar span { width: 10px; height: 10px; border-radius: 50%; background: var(--hair-strong); }
 .cp-bar b { margin-left: 10px; font-size: var(--fs-13); color: var(--text-2); font-weight: 600; }
 .cp-body { padding: var(--s-6); display: grid; gap: var(--s-5); background: radial-gradient(80% 60% at 50% 0%, var(--accent-soft), transparent 70%), var(--bg); }

@@ -4,7 +4,7 @@
    with a cut corner, one big wide figure per panel. Archivo wide for headings
    and big figures, IBM Plex Sans to read, IBM Plex Mono for data.
    ========================================================================== */
-:root, .scene, .map-stage .panel, .vt {
+:root, .scene, .map-stage {
   /* --- HTS brand: red #CD1627, charcoal #404041, steel #B0B5B7 (highlandtyreservices.com) ---
      Red is for the brand and the one main action on a screen. Selection, links, charts and focus are steel. */
   --brand-ink: #0B0D0F;

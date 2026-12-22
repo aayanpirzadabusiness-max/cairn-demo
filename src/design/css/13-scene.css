@@ -121,10 +121,15 @@ button.gx:hover { background: radial-gradient(120% 70% at 50% 118%, rgba(221,225
 .scene .seg, .scene .seg button, .scene .chip, .scene .toggle, .scene .switch, .scene input[type="range"] { border-radius: 0; }
 
 /* --- buttons and inputs on glass ---------------------------------------- */
-.scene .input { background: rgba(10,12,14,.66); border-color: rgba(200,207,211,.3); color: var(--text); }
+.scene .input, :root[data-theme="light"] .scene .input { background: rgba(10,12,14,.66); border-color: rgba(200,207,211,.3); color: var(--text); }
 .sc-btn { height: 38px; padding: 0 14px; border: 1px solid rgba(200,207,211,.34); background: rgba(10,12,14,.4); color: var(--text); font: 600 13px/1 var(--font-ui); cursor: pointer; display: inline-flex; align-items: center; gap: 8px; text-decoration: none; transition: background var(--t-1), border-color var(--t-1); }
 .sc-btn:hover { border-color: var(--text-2); background: rgba(244,245,246,.08); }
 .sc-btn[aria-pressed="true"] { color: var(--on-accent); background: var(--steel); border-color: var(--steel); }
 .sc-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 @media (max-width: 767px) { .sc-btn { min-height: 44px; } }
 @media (prefers-reduced-motion: reduce) { .sc-btn { transition: none; } }
+/* a scene stays dark in the light theme: undo the page rules that would brighten parts of it */
+.map-stage { color: var(--text); }
+:root[data-theme="light"] .map-stage .map-veil { background: linear-gradient(180deg, rgba(6,7,8,.72) 0, rgba(6,7,8,0) 26%), radial-gradient(130% 100% at 50% 40%, transparent 55%, rgba(5,6,6,.6) 100%); }
+:root[data-theme="light"] .map-stage, :root[data-theme="light"] .scene { --inset: #0C0D0D; --inset-hair: rgba(222,224,226,.1); }
+:root[data-theme="light"] .scene .iconbtn:hover, :root[data-theme="light"] .map-stage .iconbtn:hover { background: rgba(244,245,246,.08); }

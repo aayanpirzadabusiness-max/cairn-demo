@@ -162,7 +162,7 @@ VIEWS.map = function (el, q) {
   }
   function addLive() {
     if (!map) return;
-    var light = document.documentElement.getAttribute('data-theme') === 'light';
+    var light = mapLight();
     if (!map.getSource('signal')) map.addSource('signal', { type: 'geojson', data: signalGeo(), attribution: 'Mobile signal: Ofcom open data (2024)' });
     if (!map.getSource('drive')) map.addSource('drive', { type: 'geojson', data: driveGeo() });
     if (!map.getSource('vans')) map.addSource('vans', { type: 'geojson', data: vansGeo() });
@@ -429,7 +429,7 @@ VIEWS.map = function (el, q) {
     window.CAIRN_FLAT = flat;
     applyLayers();
   }
-  function light2() { return document.documentElement.getAttribute('data-theme') === 'light'; }
+  function light2() { return mapLight(); }
   function flatDraw() { if (flat) flat.redraw(); }
   /* telemetry tags pinned to each van on the road: where it is, its jobs, what its run saves (DESIGN.md §25) */
   var tagQ = 0, tagEls = {};

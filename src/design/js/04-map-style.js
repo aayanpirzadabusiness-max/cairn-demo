@@ -16,9 +16,11 @@ function loadMapLibre() {
   return mapLibLoading;
 }
 function cssVar(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+/* Live Operations and Callout Dispatch are scenes: their maps stay dark in both themes. The technician's route map follows the theme. */
+function mapLight() { return document.documentElement.getAttribute('data-theme') === 'light' && !document.querySelector('.map-stage, .dx-grid.scene'); }
 function mapPalette() {
   var granite = document.documentElement.getAttribute('data-direction') === 'granite';
-  var light = document.documentElement.getAttribute('data-theme') === 'light';
+  var light = mapLight();
   if (light) return { sea: '#D0D2D3', land: '#EEF1EE', landLine: '#B8BABB', road: '#87898A', roadGlow: 'rgba(0,0,0,0)', label: '#2C2E30', halo: '#EEF1EE', accent: cssVar('--accent') };
   if (granite) return { sea: '#08090A', land: '#17181A', landLine: '#373737', road: '#8F8B83', roadGlow: 'rgba(242,239,233,.16)', label: '#CFCBC3', halo: '#0D0E0E', accent: '#F2EFE9' };
   return { sea: '#0A0C0D', land: '#181A1C', landLine: '#303437', road: '#687279', roadGlow: 'rgba(138,150,158,.22)', label: '#C8CACC', halo: '#0F1112', accent: '#F4F5F6' };
@@ -109,7 +111,7 @@ function graticule() {
 }
 var TRUNK = { A9: 1, A82: 1, A96: 1, A835: 1, A87: 1, A99: 1, A86: 1 };
 function buildStyle(geo) {
-  var P = mapPalette(), light = document.documentElement.getAttribute('data-theme') === 'light';
+  var P = mapPalette(), light = mapLight();
   var C = { red: '#FF6E61', amber: '#F6B23C', green: '#45D18C', greenCol: '#373C40' };
   if (light) C = { red: '#D63B30', amber: '#C98500', green: '#2E9A5E', greenCol: '#A9D3C1' };
   geo.roads.features.forEach(function (f) { f.properties.trunk = TRUNK[f.properties.ref] ? 1 : 0; });
@@ -341,7 +343,7 @@ function tryTerrain(map) {
   var ml = window.maplibregl;
   if (!ml || !map || !map.getStyle()) return;
   registerMapProtocols(ml);
-  var light = document.documentElement.getAttribute('data-theme') === 'light';
+  var light = mapLight();
   var dem = { type: 'raster-dem', tiles: ['cairnd://{z}/{x}/{y}'], tileSize: 256, encoding: 'terrarium', minzoom: 6, maxzoom: 11, bounds: [-8.45, 55.77, -1.40, 59.54] };
   if (!map.getSource('dem')) map.addSource('dem', Object.assign({ attribution: 'Elevation: SRTM and EU-DEM (Terrain Tiles on AWS)' }, dem));
   if (!map.getSource('dem-shade')) map.addSource('dem-shade', dem);

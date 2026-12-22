@@ -401,7 +401,7 @@
 .cr-strip .crs-l, .cr-strip .crs-clock span { color: var(--lab); font-weight: 600; }
 .map-stage .ml-tabs { border-bottom-color: rgba(200,207,211,.14); }
 .map-stage .ml-tabs button { border-radius: 0; }
-.map-stage .ml-tabs button[aria-selected="true"] { background: var(--steel); color: var(--on-accent); box-shadow: none; }
+.map-stage .ml-tabs button[aria-selected="true"], .map-stage .ml-tabs button[aria-selected="true"]:hover { background: var(--steel); color: var(--on-accent); box-shadow: none; }
 .map-stage .ml-tabs button[aria-selected="true"] b { color: #2A2F32; }
 .map-stage .map-item { border-top-color: rgba(200,207,211,.1); }
 .map-stage .map-item:hover, .map-stage .map-item[aria-pressed="true"] { background: linear-gradient(90deg, rgba(221,225,227,.16), rgba(221,225,227,0) 80%); }
@@ -412,8 +412,9 @@
 .map-stage .dk-v { font-family: var(--font-big); font-weight: 800; font-stretch: var(--big-stretch); font-size: 26px; line-height: .95; letter-spacing: -.03em; }
 .map-stage .lg-dock { gap: 14px; margin-bottom: 8px; padding-bottom: 10px; border-bottom: 1px solid rgba(200,207,211,.14); }
 .map-stage .map-ctrls .seg { border-radius: 0; background: rgba(12,14,16,.72); border: 1px solid; border-color: rgba(255,255,255,.34) rgba(255,255,255,.07) rgba(0,0,0,.5) rgba(255,255,255,.2); }
-.map-stage .map-ctrls .seg button { border-radius: 0; color: #B0B5B7; }
-.map-stage .map-ctrls .seg button[aria-pressed="true"] { background: #DDE1E3; color: #0B0D0F; }
+.map-stage .map-ctrls .seg button { border-radius: 0; color: #B0B5B7; transition: none; } /* the pressed state swaps dark text for light: fading between them passes through unreadable */
+.map-stage .map-ctrls .seg button:hover { color: #F4F5F6; }
+.map-stage .map-ctrls .seg button[aria-pressed="true"], .map-stage .map-ctrls .seg button[aria-pressed="true"]:hover { background: #DDE1E3; color: #0B0D0F; }
 @media (min-width: 1200px) {
   .cr .map-ui { grid-template-columns: 328px minmax(0, 1fr) 372px; padding: 18px 20px 20px; gap: 12px 16px; }
   .cr-strip { min-height: 56px; padding: 6px 24px 6px 18px; }
@@ -431,7 +432,7 @@
 /* ---------- Callout Dispatch (DESIGN-BRIEF.md): the map is the scene, centred on the stranded vehicle.
    The call floats on the left, the verdict and the vans on the right, and one line ties the verdict to the vehicle. ---------- */
 .dx-grid.scene { --inset: #0C0D0D; --inset-hair: rgba(222,224,226,.1); --spot-text: #F4F5F6; --spot-text-2: #B0B5B7; --spot-hair: rgba(200,207,211,.24); --spot-accent: #DDE1E3; --spot-on-accent: #0B0D0F;
-  position: relative; isolation: isolate; overflow: hidden; width: calc(100vw - var(--side-w)); margin: calc(var(--pad-t) * -1) 0 0 calc((100% - 100vw + var(--side-w)) / 2); padding: 0 40px 28px;
+  position: relative; isolation: isolate; overflow: hidden; overflow: clip; width: calc(100vw - var(--side-w)); margin: calc(var(--pad-t) * -1) 0 0 calc((100% - 100vw + var(--side-w)) / 2); padding: 0 40px 28px;
   display: grid; grid-template-columns: 348px minmax(0, 1fr) 372px; grid-template-rows: auto auto auto auto auto minmax(0, 1fr); column-gap: 20px; row-gap: 12px; align-items: start;
   min-height: 760px; min-height: max(760px, calc(100dvh - var(--top-h))); background: #07090A; }
 .dx-grid.scene :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
@@ -439,14 +440,16 @@
 .dx-grid.scene .dx-top h1 { font-size: clamp(30px, 3.4vw, 50px); font-weight: 800; font-stretch: 125%; letter-spacing: -.03em; line-height: .98; }
 .dx-grid.scene .ws-ctx, .dx-grid.scene .statline { color: var(--lab); }
 .dx-grid.scene .dx-out, .dx-grid.scene .dx-match, .dx-grid.scene .dx-mbody { display: contents; }
-/* the map runs under everything below the title */
-.dx-grid.scene .dx-map { grid-column: 1 / -1; grid-row: 2 / 7; align-self: stretch; position: relative; z-index: 0; min-height: 0; margin: 0 -40px -28px; border: 0; background: #0B0D0F; }
-.dx-grid.scene .dx-map::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(120% 90% at 50% 45%, transparent 55%, rgba(5,6,7,.66) 100%); }
+/* the map is one screen tall and stays put while the form scrolls over it, so the stranded vehicle never leaves the middle of the view */
+.dx-grid.scene .dx-map { grid-column: 1 / -1; grid-row: 1 / 7; align-self: start; position: sticky; top: var(--top-h); z-index: 0; height: calc(100vh - var(--top-h)); height: calc(100dvh - var(--top-h)); min-height: 0; margin: 0 -40px -28px; border: 0; background: #0B0D0F; }
+.dx-grid.scene .dx-map::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(7,9,10,.94) 0, rgba(7,9,10,.8) 150px, transparent 260px), radial-gradient(120% 90% at 50% 50%, transparent 55%, rgba(5,6,7,.66) 100%); }
+/* zoom sits in the open space beside the form, not behind the vans */
+.dx-grid.scene .flat-zoom { right: auto; left: 408px; bottom: 24px; z-index: 1; border-radius: 0; background: rgba(12,14,16,.82); }
 .dx-grid.scene .tether { z-index: 1; }
 /* the call */
 .dx-grid.scene .dx-in { grid-column: 1; grid-row: 2 / 7; z-index: 2; background: var(--gx-tint); border: 0; box-shadow: inset 0 -30px 38px -30px rgba(0,0,0,.62), inset -30px 0 38px -32px rgba(0,0,0,.5); }
 .dx-grid.scene .dx-in .pane-h { padding-right: 28px; border-bottom-color: rgba(200,207,211,.14); }
-.dx-grid.scene .dx-asset { background: rgba(10,12,14,.5); border: 1px solid; border-color: rgba(255,255,255,.22) rgba(255,255,255,.06) rgba(0,0,0,.4) rgba(255,255,255,.14); }
+.dx-grid.scene .dx-asset { border-color: rgba(200,207,211,.14); }
 .dx-grid.scene .dxa-size { background: rgba(10,12,14,.5); }
 .dx-grid.scene .chip { background: rgba(10,12,14,.4); border-color: rgba(200,207,211,.3); }
 .dx-grid.scene .chip[aria-pressed="true"] { background: var(--steel); border-color: var(--steel); color: var(--on-accent); }
@@ -461,7 +464,8 @@
 .dx-grid.scene .dxv-facts dt { color: var(--lab); }
 .dx-grid.scene .tr-hard li { border-radius: 0; background: rgba(255,107,94,.16); border-left: 2px solid var(--risk-red); }
 /* the vans */
-.dx-grid.scene .dx-match > .pane-h { grid-column: 3; grid-row: 3; z-index: 2; padding: 6px 0 0; border: 0; min-height: 0; align-items: baseline; }
+.dx-grid.scene .dx-match > .pane-h { grid-column: 3; grid-row: 3; z-index: 2; padding: 10px 14px; min-height: 0; align-items: baseline; border: 1px solid; border-color: rgba(255,255,255,.22) rgba(255,255,255,.06) rgba(0,0,0,.5) rgba(255,255,255,.14); background: rgba(10,12,14,.86); }
+.dx-grid.scene .dx-match > .pane-h h2 { flex: none; }
 .dx-grid.scene .dx-match > .pane-h h2 { font: var(--display-weight) var(--fs-17)/1.2 var(--font-display); font-stretch: var(--display-stretch); letter-spacing: var(--display-track); }
 .dx-grid.scene .dx-match > .pane-h .meta { color: var(--lab); }
 .dx-grid.scene .dx-vans { grid-column: 3; grid-row: 4; z-index: 2; padding: 0; gap: 8px; max-height: none; overflow: visible; }
@@ -469,15 +473,97 @@
 .dx-grid.scene .dxc.spot { background: radial-gradient(120% 70% at 50% 120%, rgba(221,225,227,.26), rgba(221,225,227,0) 62%), linear-gradient(158deg, rgba(44,50,54,.9), rgba(14,16,18,.94) 70%) !important; border-color: rgba(255,255,255,.7) rgba(255,255,255,.12) rgba(0,0,0,.5) rgba(255,255,255,.4) !important; box-shadow: none !important; }
 .dx-grid.scene .dxc.is-sent { background: linear-gradient(158deg, rgba(34,48,42,.9), rgba(10,14,12,.94) 70%) !important; }
 .dx-grid.scene .dxc-nums b { font-size: var(--fs-17); }
-.dx-grid.scene .dxc.is-best .dxc-nums div:first-child b { font-family: var(--font-big); font-weight: 800; font-stretch: var(--big-stretch); font-size: 30px; line-height: .9; letter-spacing: -.03em; }
+.dx-grid.scene .dxc.is-best .dxc-nums div:first-child b { font-family: var(--font-big); font-weight: 800; font-stretch: var(--big-stretch); font-size: 26px; line-height: .9; letter-spacing: -.03em; }
+.dx-grid.scene .dxc.is-best .dxc-nums { grid-template-columns: 1.55fr 1fr 1.1fr 1fr; align-items: end; }
 .dx-grid.scene .dx-match > .pane-f { grid-column: 3; grid-row: 5; z-index: 2; margin: 0; padding: 12px 14px; border: 1px solid; border-color: rgba(255,255,255,.22) rgba(255,255,255,.06) rgba(0,0,0,.5) rgba(255,255,255,.14); background: rgba(10,12,14,.82); }
 .dx > .dx-recent { margin-top: var(--s-2); }
-@media (min-width: 1600px) { .dx-grid.scene { padding-inline: 56px; grid-template-columns: 380px minmax(0, 1fr) 410px; } .dx-grid.scene .dx-map { margin-inline: -56px; } }
-@media (max-width: 1240px) and (min-width: 1101px) { .dx-grid.scene { padding-inline: 28px; grid-template-columns: 320px minmax(0, 1fr) 336px; column-gap: 16px; } .dx-grid.scene .dx-map { margin-inline: -28px; } }
+@media (min-width: 1600px) { .dx-grid.scene { padding-inline: 56px; grid-template-columns: 380px minmax(0, 1fr) 410px; } .dx-grid.scene .dx-map { margin-inline: -56px; } .dx-grid.scene .flat-zoom { left: 456px; } }
+@media (max-width: 1240px) and (min-width: 1101px) { .dx-grid.scene { padding-inline: 28px; grid-template-columns: 320px minmax(0, 1fr) 336px; column-gap: 16px; } .dx-grid.scene .dx-map { margin-inline: -28px; } .dx-grid.scene .flat-zoom { left: 364px; } }
 @media (max-width: 1100px) {
   .dx-grid.scene { min-height: 0; grid-template-columns: minmax(0, 1fr); grid-template-rows: none; padding: 0 var(--pad-x) 20px; }
   .dx-grid.scene > *, .dx-grid.scene .dx-verdict, .dx-grid.scene .dx-map, .dx-grid.scene .dx-vans, .dx-grid.scene .dx-match > .pane-h, .dx-grid.scene .dx-match > .pane-f, .dx-grid.scene .dx-in { grid-column: 1; grid-row: auto; }
-  .dx-grid.scene .dx-map { height: 320px; margin: 0 calc(var(--pad-x) * -1); }
+  .dx-grid.scene .dx-map { position: relative; top: auto; height: 320px; margin: 0 calc(var(--pad-x) * -1); }
+  .dx-grid.scene .dx-map::after { background: none; }
+  .dx-grid.scene .flat-zoom { left: auto; right: 14px; bottom: 34px; }
+  .dx-grid.scene .dxc.is-best .dxc-nums { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .dx-grid.scene .tether { display: none; }
   .dx-grid.scene .dx-top { padding-top: 16px; }
 }
+/* ---------- Savings Forecast (DESIGN-BRIEF.md): the money is the subject. Three columns stand on the ground,
+   one for each way to pay, drawn from zero on one scale. Planned spend is solid steel, unplanned spend is hatched,
+   and one guide line names the gap between waiting and planning. The three choices float along the bottom. ---------- */
+.sv-scene.scene { --cs1: #DDE1E3; --cs2: #9BA2A6; --cs3: #666D71;
+  --cs4: repeating-linear-gradient(135deg, #DDE1E3 0 2px, #23282B 2px 6px); --cs5: repeating-linear-gradient(45deg, #9BA2A6 0 1px, #14181A 1px 4px);
+  position: relative; isolation: isolate; overflow: hidden; width: calc(100vw - var(--side-w)); margin: calc(var(--pad-t) * -1) 0 var(--s-4) calc((100% - 100vw + var(--side-w)) / 2); padding: 22px 40px 28px;
+  min-height: 760px; min-height: max(760px, calc(100dvh - var(--top-h)));
+  display: grid; grid-template-columns: minmax(320px, .82fr) minmax(0, 1.18fr); grid-template-rows: auto auto minmax(320px, 1fr) auto; grid-template-areas: "top top" "from from" "lead stacks" "choose choose"; column-gap: 28px; row-gap: 14px;
+  background: radial-gradient(46% 26% at 68% 68%, rgba(221,225,227,.12), transparent 72%), radial-gradient(86% 70% at 62% 42%, #1A1F23 0%, transparent 74%), #07090A; }
+.sv-scene.scene > .sv-top, .sv-scene.scene > .sv-from, .sv-scene.scene > .sv-lead, .sv-scene.scene > .sv-stacks, .sv-scene.scene > .sv-choose { position: relative; z-index: 2; margin: 0; }
+.sv-scene :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.sv-scene .sc-ground { left: 20%; right: -30%; height: 60%; }
+.sv-scene .sv-top { grid-area: top; align-items: flex-start; }
+.sv-scene .sv-top h1 { font-size: clamp(30px, 3.4vw, 50px); font-weight: 800; font-stretch: 125%; letter-spacing: -.03em; line-height: .98; }
+.sv-scene .ws-ctx { color: var(--lab); margin-top: 8px; }
+.sv-scene .sv-from { grid-area: from; padding-bottom: 12px; border-bottom: 1px solid rgba(200,207,211,.14); }
+.sv-scene .sv-from .lab, .sv-scene .sv-from-n { color: var(--lab); font-size: 12px; }
+.sv-scene .chip { min-height: 34px; padding: 6px 11px; background: rgba(10,12,14,.4); border-color: rgba(200,207,211,.3); color: var(--text-2); }
+.sv-scene .chip b { color: var(--text-2); }
+.sv-scene .chip[aria-pressed="true"] { background: var(--steel); border-color: var(--steel); color: var(--on-accent); } .sv-scene .chip[aria-pressed="true"] b { color: #33383B; }
+/* the answer: one sentence, its figure oversized */
+.sv-scene .sv-lead { grid-area: lead; align-self: center; }
+.sv-scene .lead-h { max-width: none; font-size: clamp(20px, 1.7vw, 26px); font-weight: 700; line-height: 1.2; text-wrap: pretty; }
+.sv-scene .lead-n { display: block; margin: 12px 0 10px; font-size: clamp(60px, 6.6vw, 112px); font-weight: 800; letter-spacing: -.045em; line-height: .84; }
+.sv-scene .lead-n .why { letter-spacing: inherit; }
+.sv-scene .statline { display: grid; gap: 0; margin-top: 20px; max-width: 460px; font-size: var(--fs-13); color: var(--lab); }
+.sv-scene .statline span { padding: 7px 0; border-top: 1px solid rgba(200,207,211,.14); }
+.sv-scene .statline b { font: 600 var(--fs-15)/1.2 var(--font-num); }
+/* the columns */
+.sv-stacks { grid-area: stacks; display: grid; grid-template-columns: 214px repeat(3, minmax(0, 1fr)); gap: 0 26px; min-height: 0; padding-top: 12px; }
+.sv-scene .st-tag { align-self: start; margin: 40px 56px 0 0; padding: 11px 14px 13px 14px; display: grid; gap: 7px; }
+.st-tag .sc-fig { font-size: 23px; } .st-tag .sc-note { font-size: 12px; line-height: 1.35; }
+.st-col { display: grid; grid-template-rows: minmax(0, 1fr) auto auto auto; min-width: 0; color: var(--text-2); }
+.st-barw { position: relative; min-height: 0; border-bottom: 1px solid rgba(221,225,227,.6); }
+.st-barw::after { content: ""; position: absolute; left: -8%; right: -8%; bottom: -13px; height: 26px; background: radial-gradient(closest-side, rgba(221,225,227,.5), transparent); opacity: .16; pointer-events: none; }
+.st-bar { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column-reverse; gap: 2px; opacity: .5; transition: opacity var(--t-2) var(--ease-out); }
+.st-bar > i { display: block; min-height: 2px; flex-basis: 0 !important; }
+.st-bar::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(90deg, rgba(255,255,255,.2), transparent 14%, transparent 62%, rgba(0,0,0,.46)); }
+.st-col.is-on .st-bar { opacity: 1; } .st-col.is-on .st-barw::after { opacity: .8; }
+.st-gap { position: absolute; z-index: 2; left: -7px; right: -7px; min-height: 3px; border: 1px solid #fff; border-right-width: 0; border-left-width: 0; background: rgba(255,255,255,.22); box-shadow: 0 0 16px rgba(255,255,255,.42); }
+.st-n { margin-top: 14px; font-family: var(--font-big); font-weight: 800; font-stretch: var(--big-stretch); font-size: clamp(18px, 1.7vw, 26px); line-height: 1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; color: var(--text); }
+.st-l { margin-top: 6px; font: 600 13px/1.3 var(--font-ui); color: var(--text); }
+.st-w { min-height: 2.7em; font-size: 12px; line-height: 1.35; color: var(--lab); } /* always two lines tall, so the three columns share one ground line and can be compared */
+/* the three choices */
+.sv-scene .sv-choose { grid-area: choose; }
+.sv-scene .sv-choose-h { margin-bottom: 10px; } .sv-scene .sv-choose-h h2 { font-size: var(--fs-14); }
+.sv-scene .sv-legend { color: var(--lab); } .sv-scene .sv-legend i { border-radius: 0; width: 12px; height: 12px; }
+.sv-scene button.sv-plan.gx { display: grid; grid-row: auto; grid-template-rows: none; gap: 9px; padding: 14px 24px 15px 18px; border: 0; border-radius: 0; background: var(--gx-tint); box-shadow: inset 0 -30px 38px -30px rgba(0,0,0,.62), inset -30px 0 38px -32px rgba(0,0,0,.5); }
+.sv-scene button.sv-plan.gx:hover { transform: none; background: radial-gradient(120% 70% at 50% 118%, rgba(221,225,227,.14), rgba(221,225,227,0) 62%), var(--gx-tint); }
+.sv-scene button.sv-plan.gx.is-sel { background: radial-gradient(120% 80% at 50% 118%, rgba(221,225,227,.36), rgba(221,225,227,0) 66%), var(--gx-tint); }
+.sv-scene button.sv-plan.gx:focus-visible { outline-offset: -4px; }
+.sv-scene .sv-p-tick { border-radius: 0; width: 20px; height: 20px; margin-right: 6px; }
+.sv-scene button.sv-plan .sv-st { display: none; }
+.sv-scene button.sv-plan .sv-plan-t { display: flex; align-items: baseline; gap: 9px; font-size: 28px; font-weight: 800; letter-spacing: -.03em; line-height: 1; }
+.sv-scene button.sv-plan .sv-plan-t small { display: inline; margin: 0; font: 500 12px/1.2 var(--font-ui); letter-spacing: 0; color: var(--lab); }
+.sv-scene button.sv-plan .sv-plan-say { padding-top: 9px; border-top-color: rgba(200,207,211,.14); }
+@media (prefers-reduced-motion: no-preference) {
+  /* the columns are uncovered from the ground up. Clipping, not scaling, so the guide line's end point never moves. */
+  .view.enter .st-bar { animation: st-rise 900ms cubic-bezier(.16, 1, .3, 1) both; }
+  .view.enter .st-col:nth-child(3) .st-bar { animation-delay: 90ms; } .view.enter .st-col:nth-child(4) .st-bar { animation-delay: 180ms; }
+  @keyframes st-rise { from { clip-path: inset(100% -20px 0 -20px); } to { clip-path: inset(-20px -20px 0 -20px); } }
+}
+@media (prefers-reduced-motion: reduce) { .st-bar { transition: none; } }
+@media (min-width: 1600px) { .sv-scene.scene { padding-inline: 56px; } }
+@media (max-width: 1240px) and (min-width: 1101px) { .sv-scene.scene { padding-inline: 28px; } .sv-stacks { grid-template-columns: 186px repeat(3, minmax(0, 1fr)); gap: 0 18px; } .sv-scene .st-tag { margin-right: 36px; } }
+@media (max-width: 1100px) {
+  .sv-scene.scene { min-height: 0; grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-template-areas: "top" "from" "lead" "stacks" "choose"; padding: 16px var(--pad-x) 22px; row-gap: 16px; }
+  .sv-scene .sc-ground { left: -20%; right: -20%; height: 40%; bottom: 26%; }
+  .sv-scene .tether { display: none; }
+  .sv-stacks { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto 260px; gap: 16px 14px; }
+  .sv-scene .st-tag { grid-column: 1 / -1; justify-self: start; min-width: 200px; margin: 0; }
+  .st-l { min-height: 2.6em; }
+}
+@media (max-width: 767px) { .sv-scene .chip { min-height: 44px; } .sv-scene .sv-from-n { display: none; } .st-n { font-size: 16px; } .sv-scene .lead-n { font-size: clamp(54px, 17vw, 84px); } }
+/* the report on the Overview's third step is a page with lines on it, not an empty box */
+.pv-rep .rm-page { display: grid; align-content: start; background: #F4F5F6; } .pv-rep .rm-band { background: #CD1627; }
+.pv-rep .rm-l { background: #B0B5B7; } .pv-rep .w1 { width: 72%; background: #404041; } .pv-rep .w2 { width: 90%; } .pv-rep .w3 { width: 60%; }
+.pv-rep .rm-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; margin: 3px 0; } .pv-rep .rm-tiles i { background: #D5D8DA; }

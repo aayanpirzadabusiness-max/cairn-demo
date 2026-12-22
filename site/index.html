@@ -30,7 +30,7 @@
    with a cut corner, one big wide figure per panel. Archivo wide for headings
    and big figures, IBM Plex Sans to read, IBM Plex Mono for data.
    ========================================================================== */
-:root, .scene, .map-stage .panel, .vt {
+:root, .scene, .map-stage {
   /* --- HTS brand: red #CD1627, charcoal #404041, steel #B0B5B7 (highlandtyreservices.com) ---
      Red is for the brand and the one main action on a screen. Selection, links, charts and focus are steel. */
   --brand-ink: #0B0D0F;
@@ -764,7 +764,7 @@ svg:has(.ad-tyre:hover) .ad-tyre:not(:hover):not(.is-sel) { opacity: .62; }
 .ck-portal { outline: none; margin-top: var(--s-4); }
 .cp-frame { border-radius: 0; border: 1px solid var(--hair-strong); overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,.5), 0 0 0 1px var(--hair); animation: cp-in 420ms var(--ease-out) both; }
 @keyframes cp-in { from { opacity: 0; transform: translateY(16px) scale(.985); } to { opacity: 1; transform: none; } }
-.cp-bar { display: flex; align-items: center; gap: 7px; padding: 10px 14px; background: rgba(0,0,0,.35); border-bottom: 1px solid var(--hair); }
+.cp-bar { display: flex; align-items: center; gap: 7px; padding: 10px 14px; background: var(--bg-2); border-bottom: 1px solid var(--hair); }
 .cp-bar span { width: 10px; height: 10px; border-radius: 50%; background: var(--hair-strong); }
 .cp-bar b { margin-left: 10px; font-size: var(--fs-13); color: var(--text-2); font-weight: 600; }
 .cp-body { padding: var(--s-6); display: grid; gap: var(--s-5); background: radial-gradient(80% 60% at 50% 0%, var(--accent-soft), transparent 70%), var(--bg); }
@@ -2991,7 +2991,7 @@ button.sv-plan .sv-plan-say { margin: 0; padding-top: 12px; border-top: 1px soli
 .cr-strip .crs-l, .cr-strip .crs-clock span { color: var(--lab); font-weight: 600; }
 .map-stage .ml-tabs { border-bottom-color: rgba(200,207,211,.14); }
 .map-stage .ml-tabs button { border-radius: 0; }
-.map-stage .ml-tabs button[aria-selected="true"] { background: var(--steel); color: var(--on-accent); box-shadow: none; }
+.map-stage .ml-tabs button[aria-selected="true"], .map-stage .ml-tabs button[aria-selected="true"]:hover { background: var(--steel); color: var(--on-accent); box-shadow: none; }
 .map-stage .ml-tabs button[aria-selected="true"] b { color: #2A2F32; }
 .map-stage .map-item { border-top-color: rgba(200,207,211,.1); }
 .map-stage .map-item:hover, .map-stage .map-item[aria-pressed="true"] { background: linear-gradient(90deg, rgba(221,225,227,.16), rgba(221,225,227,0) 80%); }
@@ -3002,8 +3002,9 @@ button.sv-plan .sv-plan-say { margin: 0; padding-top: 12px; border-top: 1px soli
 .map-stage .dk-v { font-family: var(--font-big); font-weight: 800; font-stretch: var(--big-stretch); font-size: 26px; line-height: .95; letter-spacing: -.03em; }
 .map-stage .lg-dock { gap: 14px; margin-bottom: 8px; padding-bottom: 10px; border-bottom: 1px solid rgba(200,207,211,.14); }
 .map-stage .map-ctrls .seg { border-radius: 0; background: rgba(12,14,16,.72); border: 1px solid; border-color: rgba(255,255,255,.34) rgba(255,255,255,.07) rgba(0,0,0,.5) rgba(255,255,255,.2); }
-.map-stage .map-ctrls .seg button { border-radius: 0; color: #B0B5B7; }
-.map-stage .map-ctrls .seg button[aria-pressed="true"] { background: #DDE1E3; color: #0B0D0F; }
+.map-stage .map-ctrls .seg button { border-radius: 0; color: #B0B5B7; transition: none; } /* the pressed state swaps dark text for light: fading between them passes through unreadable */
+.map-stage .map-ctrls .seg button:hover { color: #F4F5F6; }
+.map-stage .map-ctrls .seg button[aria-pressed="true"], .map-stage .map-ctrls .seg button[aria-pressed="true"]:hover { background: #DDE1E3; color: #0B0D0F; }
 @media (min-width: 1200px) {
   .cr .map-ui { grid-template-columns: 328px minmax(0, 1fr) 372px; padding: 18px 20px 20px; gap: 12px 16px; }
   .cr-strip { min-height: 56px; padding: 6px 24px 6px 18px; }
@@ -3021,7 +3022,7 @@ button.sv-plan .sv-plan-say { margin: 0; padding-top: 12px; border-top: 1px soli
 /* ---------- Callout Dispatch (DESIGN-BRIEF.md): the map is the scene, centred on the stranded vehicle.
    The call floats on the left, the verdict and the vans on the right, and one line ties the verdict to the vehicle. ---------- */
 .dx-grid.scene { --inset: #0C0D0D; --inset-hair: rgba(222,224,226,.1); --spot-text: #F4F5F6; --spot-text-2: #B0B5B7; --spot-hair: rgba(200,207,211,.24); --spot-accent: #DDE1E3; --spot-on-accent: #0B0D0F;
-  position: relative; isolation: isolate; overflow: hidden; width: calc(100vw - var(--side-w)); margin: calc(var(--pad-t) * -1) 0 0 calc((100% - 100vw + var(--side-w)) / 2); padding: 0 40px 28px;
+  position: relative; isolation: isolate; overflow: hidden; overflow: clip; width: calc(100vw - var(--side-w)); margin: calc(var(--pad-t) * -1) 0 0 calc((100% - 100vw + var(--side-w)) / 2); padding: 0 40px 28px;
   display: grid; grid-template-columns: 348px minmax(0, 1fr) 372px; grid-template-rows: auto auto auto auto auto minmax(0, 1fr); column-gap: 20px; row-gap: 12px; align-items: start;
   min-height: 760px; min-height: max(760px, calc(100dvh - var(--top-h))); background: #07090A; }
 .dx-grid.scene :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
@@ -3029,14 +3030,16 @@ button.sv-plan .sv-plan-say { margin: 0; padding-top: 12px; border-top: 1px soli
 .dx-grid.scene .dx-top h1 { font-size: clamp(30px, 3.4vw, 50px); font-weight: 800; font-stretch: 125%; letter-spacing: -.03em; line-height: .98; }
 .dx-grid.scene .ws-ctx, .dx-grid.scene .statline { color: var(--lab); }
 .dx-grid.scene .dx-out, .dx-grid.scene .dx-match, .dx-grid.scene .dx-mbody { display: contents; }
-/* the map runs under everything below the title */
-.dx-grid.scene .dx-map { grid-column: 1 / -1; grid-row: 2 / 7; align-self: stretch; position: relative; z-index: 0; min-height: 0; margin: 0 -40px -28px; border: 0; background: #0B0D0F; }
-.dx-grid.scene .dx-map::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(120% 90% at 50% 45%, transparent 55%, rgba(5,6,7,.66) 100%); }
+/* the map is one screen tall and stays put while the form scrolls over it, so the stranded vehicle never leaves the middle of the view */
+.dx-grid.scene .dx-map { grid-column: 1 / -1; grid-row: 1 / 7; align-self: start; position: sticky; top: var(--top-h); z-index: 0; height: calc(100vh - var(--top-h)); height: calc(100dvh - var(--top-h)); min-height: 0; margin: 0 -40px -28px; border: 0; background: #0B0D0F; }
+.dx-grid.scene .dx-map::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(7,9,10,.94) 0, rgba(7,9,10,.8) 150px, transparent 260px), radial-gradient(120% 90% at 50% 50%, transparent 55%, rgba(5,6,7,.66) 100%); }
+/* zoom sits in the open space beside the form, not behind the vans */
+.dx-grid.scene .flat-zoom { right: auto; left: 408px; bottom: 24px; z-index: 1; border-radius: 0; background: rgba(12,14,16,.82); }
 .dx-grid.scene .tether { z-index: 1; }
 /* the call */
 .dx-grid.scene .dx-in { grid-column: 1; grid-row: 2 / 7; z-index: 2; background: var(--gx-tint); border: 0; box-shadow: inset 0 -30px 38px -30px rgba(0,0,0,.62), inset -30px 0 38px -32px rgba(0,0,0,.5); }
 .dx-grid.scene .dx-in .pane-h { padding-right: 28px; border-bottom-color: rgba(200,207,211,.14); }
-.dx-grid.scene .dx-asset { background: rgba(10,12,14,.5); border: 1px solid; border-color: rgba(255,255,255,.22) rgba(255,255,255,.06) rgba(0,0,0,.4) rgba(255,255,255,.14); }
+.dx-grid.scene .dx-asset { border-color: rgba(200,207,211,.14); }
 .dx-grid.scene .dxa-size { background: rgba(10,12,14,.5); }
 .dx-grid.scene .chip { background: rgba(10,12,14,.4); border-color: rgba(200,207,211,.3); }
 .dx-grid.scene .chip[aria-pressed="true"] { background: var(--steel); border-color: var(--steel); color: var(--on-accent); }
@@ -3051,7 +3054,8 @@ button.sv-plan .sv-plan-say { margin: 0; padding-top: 12px; border-top: 1px soli
 .dx-grid.scene .dxv-facts dt { color: var(--lab); }
 .dx-grid.scene .tr-hard li { border-radius: 0; background: rgba(255,107,94,.16); border-left: 2px solid var(--risk-red); }
 /* the vans */
-.dx-grid.scene .dx-match > .pane-h { grid-column: 3; grid-row: 3; z-index: 2; padding: 6px 0 0; border: 0; min-height: 0; align-items: baseline; }
+.dx-grid.scene .dx-match > .pane-h { grid-column: 3; grid-row: 3; z-index: 2; padding: 10px 14px; min-height: 0; align-items: baseline; border: 1px solid; border-color: rgba(255,255,255,.22) rgba(255,255,255,.06) rgba(0,0,0,.5) rgba(255,255,255,.14); background: rgba(10,12,14,.86); }
+.dx-grid.scene .dx-match > .pane-h h2 { flex: none; }
 .dx-grid.scene .dx-match > .pane-h h2 { font: var(--display-weight) var(--fs-17)/1.2 var(--font-display); font-stretch: var(--display-stretch); letter-spacing: var(--display-track); }
 .dx-grid.scene .dx-match > .pane-h .meta { color: var(--lab); }
 .dx-grid.scene .dx-vans { grid-column: 3; grid-row: 4; z-index: 2; padding: 0; gap: 8px; max-height: none; overflow: visible; }
@@ -3059,18 +3063,100 @@ button.sv-plan .sv-plan-say { margin: 0; padding-top: 12px; border-top: 1px soli
 .dx-grid.scene .dxc.spot { background: radial-gradient(120% 70% at 50% 120%, rgba(221,225,227,.26), rgba(221,225,227,0) 62%), linear-gradient(158deg, rgba(44,50,54,.9), rgba(14,16,18,.94) 70%) !important; border-color: rgba(255,255,255,.7) rgba(255,255,255,.12) rgba(0,0,0,.5) rgba(255,255,255,.4) !important; box-shadow: none !important; }
 .dx-grid.scene .dxc.is-sent { background: linear-gradient(158deg, rgba(34,48,42,.9), rgba(10,14,12,.94) 70%) !important; }
 .dx-grid.scene .dxc-nums b { font-size: var(--fs-17); }
-.dx-grid.scene .dxc.is-best .dxc-nums div:first-child b { font-family: var(--font-big); font-weight: 800; font-stretch: var(--big-stretch); font-size: 30px; line-height: .9; letter-spacing: -.03em; }
+.dx-grid.scene .dxc.is-best .dxc-nums div:first-child b { font-family: var(--font-big); font-weight: 800; font-stretch: var(--big-stretch); font-size: 26px; line-height: .9; letter-spacing: -.03em; }
+.dx-grid.scene .dxc.is-best .dxc-nums { grid-template-columns: 1.55fr 1fr 1.1fr 1fr; align-items: end; }
 .dx-grid.scene .dx-match > .pane-f { grid-column: 3; grid-row: 5; z-index: 2; margin: 0; padding: 12px 14px; border: 1px solid; border-color: rgba(255,255,255,.22) rgba(255,255,255,.06) rgba(0,0,0,.5) rgba(255,255,255,.14); background: rgba(10,12,14,.82); }
 .dx > .dx-recent { margin-top: var(--s-2); }
-@media (min-width: 1600px) { .dx-grid.scene { padding-inline: 56px; grid-template-columns: 380px minmax(0, 1fr) 410px; } .dx-grid.scene .dx-map { margin-inline: -56px; } }
-@media (max-width: 1240px) and (min-width: 1101px) { .dx-grid.scene { padding-inline: 28px; grid-template-columns: 320px minmax(0, 1fr) 336px; column-gap: 16px; } .dx-grid.scene .dx-map { margin-inline: -28px; } }
+@media (min-width: 1600px) { .dx-grid.scene { padding-inline: 56px; grid-template-columns: 380px minmax(0, 1fr) 410px; } .dx-grid.scene .dx-map { margin-inline: -56px; } .dx-grid.scene .flat-zoom { left: 456px; } }
+@media (max-width: 1240px) and (min-width: 1101px) { .dx-grid.scene { padding-inline: 28px; grid-template-columns: 320px minmax(0, 1fr) 336px; column-gap: 16px; } .dx-grid.scene .dx-map { margin-inline: -28px; } .dx-grid.scene .flat-zoom { left: 364px; } }
 @media (max-width: 1100px) {
   .dx-grid.scene { min-height: 0; grid-template-columns: minmax(0, 1fr); grid-template-rows: none; padding: 0 var(--pad-x) 20px; }
   .dx-grid.scene > *, .dx-grid.scene .dx-verdict, .dx-grid.scene .dx-map, .dx-grid.scene .dx-vans, .dx-grid.scene .dx-match > .pane-h, .dx-grid.scene .dx-match > .pane-f, .dx-grid.scene .dx-in { grid-column: 1; grid-row: auto; }
-  .dx-grid.scene .dx-map { height: 320px; margin: 0 calc(var(--pad-x) * -1); }
+  .dx-grid.scene .dx-map { position: relative; top: auto; height: 320px; margin: 0 calc(var(--pad-x) * -1); }
+  .dx-grid.scene .dx-map::after { background: none; }
+  .dx-grid.scene .flat-zoom { left: auto; right: 14px; bottom: 34px; }
+  .dx-grid.scene .dxc.is-best .dxc-nums { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .dx-grid.scene .tether { display: none; }
   .dx-grid.scene .dx-top { padding-top: 16px; }
 }
+/* ---------- Savings Forecast (DESIGN-BRIEF.md): the money is the subject. Three columns stand on the ground,
+   one for each way to pay, drawn from zero on one scale. Planned spend is solid steel, unplanned spend is hatched,
+   and one guide line names the gap between waiting and planning. The three choices float along the bottom. ---------- */
+.sv-scene.scene { --cs1: #DDE1E3; --cs2: #9BA2A6; --cs3: #666D71;
+  --cs4: repeating-linear-gradient(135deg, #DDE1E3 0 2px, #23282B 2px 6px); --cs5: repeating-linear-gradient(45deg, #9BA2A6 0 1px, #14181A 1px 4px);
+  position: relative; isolation: isolate; overflow: hidden; width: calc(100vw - var(--side-w)); margin: calc(var(--pad-t) * -1) 0 var(--s-4) calc((100% - 100vw + var(--side-w)) / 2); padding: 22px 40px 28px;
+  min-height: 760px; min-height: max(760px, calc(100dvh - var(--top-h)));
+  display: grid; grid-template-columns: minmax(320px, .82fr) minmax(0, 1.18fr); grid-template-rows: auto auto minmax(320px, 1fr) auto; grid-template-areas: "top top" "from from" "lead stacks" "choose choose"; column-gap: 28px; row-gap: 14px;
+  background: radial-gradient(46% 26% at 68% 68%, rgba(221,225,227,.12), transparent 72%), radial-gradient(86% 70% at 62% 42%, #1A1F23 0%, transparent 74%), #07090A; }
+.sv-scene.scene > .sv-top, .sv-scene.scene > .sv-from, .sv-scene.scene > .sv-lead, .sv-scene.scene > .sv-stacks, .sv-scene.scene > .sv-choose { position: relative; z-index: 2; margin: 0; }
+.sv-scene :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.sv-scene .sc-ground { left: 20%; right: -30%; height: 60%; }
+.sv-scene .sv-top { grid-area: top; align-items: flex-start; }
+.sv-scene .sv-top h1 { font-size: clamp(30px, 3.4vw, 50px); font-weight: 800; font-stretch: 125%; letter-spacing: -.03em; line-height: .98; }
+.sv-scene .ws-ctx { color: var(--lab); margin-top: 8px; }
+.sv-scene .sv-from { grid-area: from; padding-bottom: 12px; border-bottom: 1px solid rgba(200,207,211,.14); }
+.sv-scene .sv-from .lab, .sv-scene .sv-from-n { color: var(--lab); font-size: 12px; }
+.sv-scene .chip { min-height: 34px; padding: 6px 11px; background: rgba(10,12,14,.4); border-color: rgba(200,207,211,.3); color: var(--text-2); }
+.sv-scene .chip b { color: var(--text-2); }
+.sv-scene .chip[aria-pressed="true"] { background: var(--steel); border-color: var(--steel); color: var(--on-accent); } .sv-scene .chip[aria-pressed="true"] b { color: #33383B; }
+/* the answer: one sentence, its figure oversized */
+.sv-scene .sv-lead { grid-area: lead; align-self: center; }
+.sv-scene .lead-h { max-width: none; font-size: clamp(20px, 1.7vw, 26px); font-weight: 700; line-height: 1.2; text-wrap: pretty; }
+.sv-scene .lead-n { display: block; margin: 12px 0 10px; font-size: clamp(60px, 6.6vw, 112px); font-weight: 800; letter-spacing: -.045em; line-height: .84; }
+.sv-scene .lead-n .why { letter-spacing: inherit; }
+.sv-scene .statline { display: grid; gap: 0; margin-top: 20px; max-width: 460px; font-size: var(--fs-13); color: var(--lab); }
+.sv-scene .statline span { padding: 7px 0; border-top: 1px solid rgba(200,207,211,.14); }
+.sv-scene .statline b { font: 600 var(--fs-15)/1.2 var(--font-num); }
+/* the columns */
+.sv-stacks { grid-area: stacks; display: grid; grid-template-columns: 214px repeat(3, minmax(0, 1fr)); gap: 0 26px; min-height: 0; padding-top: 12px; }
+.sv-scene .st-tag { align-self: start; margin: 40px 56px 0 0; padding: 11px 14px 13px 14px; display: grid; gap: 7px; }
+.st-tag .sc-fig { font-size: 23px; } .st-tag .sc-note { font-size: 12px; line-height: 1.35; }
+.st-col { display: grid; grid-template-rows: minmax(0, 1fr) auto auto auto; min-width: 0; color: var(--text-2); }
+.st-barw { position: relative; min-height: 0; border-bottom: 1px solid rgba(221,225,227,.6); }
+.st-barw::after { content: ""; position: absolute; left: -8%; right: -8%; bottom: -13px; height: 26px; background: radial-gradient(closest-side, rgba(221,225,227,.5), transparent); opacity: .16; pointer-events: none; }
+.st-bar { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column-reverse; gap: 2px; opacity: .5; transition: opacity var(--t-2) var(--ease-out); }
+.st-bar > i { display: block; min-height: 2px; flex-basis: 0 !important; }
+.st-bar::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(90deg, rgba(255,255,255,.2), transparent 14%, transparent 62%, rgba(0,0,0,.46)); }
+.st-col.is-on .st-bar { opacity: 1; } .st-col.is-on .st-barw::after { opacity: .8; }
+.st-gap { position: absolute; z-index: 2; left: -7px; right: -7px; min-height: 3px; border: 1px solid #fff; border-right-width: 0; border-left-width: 0; background: rgba(255,255,255,.22); box-shadow: 0 0 16px rgba(255,255,255,.42); }
+.st-n { margin-top: 14px; font-family: var(--font-big); font-weight: 800; font-stretch: var(--big-stretch); font-size: clamp(18px, 1.7vw, 26px); line-height: 1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; color: var(--text); }
+.st-l { margin-top: 6px; font: 600 13px/1.3 var(--font-ui); color: var(--text); }
+.st-w { min-height: 2.7em; font-size: 12px; line-height: 1.35; color: var(--lab); } /* always two lines tall, so the three columns share one ground line and can be compared */
+/* the three choices */
+.sv-scene .sv-choose { grid-area: choose; }
+.sv-scene .sv-choose-h { margin-bottom: 10px; } .sv-scene .sv-choose-h h2 { font-size: var(--fs-14); }
+.sv-scene .sv-legend { color: var(--lab); } .sv-scene .sv-legend i { border-radius: 0; width: 12px; height: 12px; }
+.sv-scene button.sv-plan.gx { display: grid; grid-row: auto; grid-template-rows: none; gap: 9px; padding: 14px 24px 15px 18px; border: 0; border-radius: 0; background: var(--gx-tint); box-shadow: inset 0 -30px 38px -30px rgba(0,0,0,.62), inset -30px 0 38px -32px rgba(0,0,0,.5); }
+.sv-scene button.sv-plan.gx:hover { transform: none; background: radial-gradient(120% 70% at 50% 118%, rgba(221,225,227,.14), rgba(221,225,227,0) 62%), var(--gx-tint); }
+.sv-scene button.sv-plan.gx.is-sel { background: radial-gradient(120% 80% at 50% 118%, rgba(221,225,227,.36), rgba(221,225,227,0) 66%), var(--gx-tint); }
+.sv-scene button.sv-plan.gx:focus-visible { outline-offset: -4px; }
+.sv-scene .sv-p-tick { border-radius: 0; width: 20px; height: 20px; margin-right: 6px; }
+.sv-scene button.sv-plan .sv-st { display: none; }
+.sv-scene button.sv-plan .sv-plan-t { display: flex; align-items: baseline; gap: 9px; font-size: 28px; font-weight: 800; letter-spacing: -.03em; line-height: 1; }
+.sv-scene button.sv-plan .sv-plan-t small { display: inline; margin: 0; font: 500 12px/1.2 var(--font-ui); letter-spacing: 0; color: var(--lab); }
+.sv-scene button.sv-plan .sv-plan-say { padding-top: 9px; border-top-color: rgba(200,207,211,.14); }
+@media (prefers-reduced-motion: no-preference) {
+  /* the columns are uncovered from the ground up. Clipping, not scaling, so the guide line's end point never moves. */
+  .view.enter .st-bar { animation: st-rise 900ms cubic-bezier(.16, 1, .3, 1) both; }
+  .view.enter .st-col:nth-child(3) .st-bar { animation-delay: 90ms; } .view.enter .st-col:nth-child(4) .st-bar { animation-delay: 180ms; }
+  @keyframes st-rise { from { clip-path: inset(100% -20px 0 -20px); } to { clip-path: inset(-20px -20px 0 -20px); } }
+}
+@media (prefers-reduced-motion: reduce) { .st-bar { transition: none; } }
+@media (min-width: 1600px) { .sv-scene.scene { padding-inline: 56px; } }
+@media (max-width: 1240px) and (min-width: 1101px) { .sv-scene.scene { padding-inline: 28px; } .sv-stacks { grid-template-columns: 186px repeat(3, minmax(0, 1fr)); gap: 0 18px; } .sv-scene .st-tag { margin-right: 36px; } }
+@media (max-width: 1100px) {
+  .sv-scene.scene { min-height: 0; grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-template-areas: "top" "from" "lead" "stacks" "choose"; padding: 16px var(--pad-x) 22px; row-gap: 16px; }
+  .sv-scene .sc-ground { left: -20%; right: -20%; height: 40%; bottom: 26%; }
+  .sv-scene .tether { display: none; }
+  .sv-stacks { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto 260px; gap: 16px 14px; }
+  .sv-scene .st-tag { grid-column: 1 / -1; justify-self: start; min-width: 200px; margin: 0; }
+  .st-l { min-height: 2.6em; }
+}
+@media (max-width: 767px) { .sv-scene .chip { min-height: 44px; } .sv-scene .sv-from-n { display: none; } .st-n { font-size: 16px; } .sv-scene .lead-n { font-size: clamp(54px, 17vw, 84px); } }
+/* the report on the Overview's third step is a page with lines on it, not an empty box */
+.pv-rep .rm-page { display: grid; align-content: start; background: #F4F5F6; } .pv-rep .rm-band { background: #CD1627; }
+.pv-rep .rm-l { background: #B0B5B7; } .pv-rep .w1 { width: 72%; background: #404041; } .pv-rep .w2 { width: 90%; } .pv-rep .w3 { width: 60%; }
+.pv-rep .rm-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; margin: 3px 0; } .pv-rep .rm-tiles i { background: #D5D8DA; }
 /* ==========================================================================
    SCENE KIT (DESIGN-BRIEF.md quality bar). Shared by every screen.
    - .gx            thick smoked acrylic: tint, blur, one bold chamfer, directional rim light
@@ -3194,13 +3280,18 @@ button.gx:hover { background: radial-gradient(120% 70% at 50% 118%, rgba(221,225
 .scene .seg, .scene .seg button, .scene .chip, .scene .toggle, .scene .switch, .scene input[type="range"] { border-radius: 0; }
 
 /* --- buttons and inputs on glass ---------------------------------------- */
-.scene .input { background: rgba(10,12,14,.66); border-color: rgba(200,207,211,.3); color: var(--text); }
+.scene .input, :root[data-theme="light"] .scene .input { background: rgba(10,12,14,.66); border-color: rgba(200,207,211,.3); color: var(--text); }
 .sc-btn { height: 38px; padding: 0 14px; border: 1px solid rgba(200,207,211,.34); background: rgba(10,12,14,.4); color: var(--text); font: 600 13px/1 var(--font-ui); cursor: pointer; display: inline-flex; align-items: center; gap: 8px; text-decoration: none; transition: background var(--t-1), border-color var(--t-1); }
 .sc-btn:hover { border-color: var(--text-2); background: rgba(244,245,246,.08); }
 .sc-btn[aria-pressed="true"] { color: var(--on-accent); background: var(--steel); border-color: var(--steel); }
 .sc-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 @media (max-width: 767px) { .sc-btn { min-height: 44px; } }
 @media (prefers-reduced-motion: reduce) { .sc-btn { transition: none; } }
+/* a scene stays dark in the light theme: undo the page rules that would brighten parts of it */
+.map-stage { color: var(--text); }
+:root[data-theme="light"] .map-stage .map-veil { background: linear-gradient(180deg, rgba(6,7,8,.72) 0, rgba(6,7,8,0) 26%), radial-gradient(130% 100% at 50% 40%, transparent 55%, rgba(5,6,6,.6) 100%); }
+:root[data-theme="light"] .map-stage, :root[data-theme="light"] .scene { --inset: #0C0D0D; --inset-hair: rgba(222,224,226,.1); }
+:root[data-theme="light"] .scene .iconbtn:hover, :root[data-theme="light"] .map-stage .iconbtn:hover { background: rgba(244,245,246,.08); }
 </style>
 </head>
 <body>
@@ -5252,9 +5343,11 @@ function loadMapLibre() {
   return mapLibLoading;
 }
 function cssVar(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+/* Live Operations and Callout Dispatch are scenes: their maps stay dark in both themes. The technician's route map follows the theme. */
+function mapLight() { return document.documentElement.getAttribute('data-theme') === 'light' && !document.querySelector('.map-stage, .dx-grid.scene'); }
 function mapPalette() {
   var granite = document.documentElement.getAttribute('data-direction') === 'granite';
-  var light = document.documentElement.getAttribute('data-theme') === 'light';
+  var light = mapLight();
   if (light) return { sea: '#D0D2D3', land: '#EEF1EE', landLine: '#B8BABB', road: '#87898A', roadGlow: 'rgba(0,0,0,0)', label: '#2C2E30', halo: '#EEF1EE', accent: cssVar('--accent') };
   if (granite) return { sea: '#08090A', land: '#17181A', landLine: '#373737', road: '#8F8B83', roadGlow: 'rgba(242,239,233,.16)', label: '#CFCBC3', halo: '#0D0E0E', accent: '#F2EFE9' };
   return { sea: '#0A0C0D', land: '#181A1C', landLine: '#303437', road: '#687279', roadGlow: 'rgba(138,150,158,.22)', label: '#C8CACC', halo: '#0F1112', accent: '#F4F5F6' };
@@ -5345,7 +5438,7 @@ function graticule() {
 }
 var TRUNK = { A9: 1, A82: 1, A96: 1, A835: 1, A87: 1, A99: 1, A86: 1 };
 function buildStyle(geo) {
-  var P = mapPalette(), light = document.documentElement.getAttribute('data-theme') === 'light';
+  var P = mapPalette(), light = mapLight();
   var C = { red: '#FF6E61', amber: '#F6B23C', green: '#45D18C', greenCol: '#373C40' };
   if (light) C = { red: '#D63B30', amber: '#C98500', green: '#2E9A5E', greenCol: '#A9D3C1' };
   geo.roads.features.forEach(function (f) { f.properties.trunk = TRUNK[f.properties.ref] ? 1 : 0; });
@@ -5577,7 +5670,7 @@ function tryTerrain(map) {
   var ml = window.maplibregl;
   if (!ml || !map || !map.getStyle()) return;
   registerMapProtocols(ml);
-  var light = document.documentElement.getAttribute('data-theme') === 'light';
+  var light = mapLight();
   var dem = { type: 'raster-dem', tiles: ['cairnd://{z}/{x}/{y}'], tileSize: 256, encoding: 'terrarium', minzoom: 6, maxzoom: 11, bounds: [-8.45, 55.77, -1.40, 59.54] };
   if (!map.getSource('dem')) map.addSource('dem', Object.assign({ attribution: 'Elevation: SRTM and EU-DEM (Terrain Tiles on AWS)' }, dem));
   if (!map.getSource('dem-shade')) map.addSource('dem-shade', dem);
@@ -5762,7 +5855,7 @@ VIEWS.map = function (el, q) {
   }
   function addLive() {
     if (!map) return;
-    var light = document.documentElement.getAttribute('data-theme') === 'light';
+    var light = mapLight();
     if (!map.getSource('signal')) map.addSource('signal', { type: 'geojson', data: signalGeo(), attribution: 'Mobile signal: Ofcom open data (2024)' });
     if (!map.getSource('drive')) map.addSource('drive', { type: 'geojson', data: driveGeo() });
     if (!map.getSource('vans')) map.addSource('vans', { type: 'geojson', data: vansGeo() });
@@ -6029,7 +6122,7 @@ VIEWS.map = function (el, q) {
     window.CAIRN_FLAT = flat;
     applyLayers();
   }
-  function light2() { return document.documentElement.getAttribute('data-theme') === 'light'; }
+  function light2() { return mapLight(); }
   function flatDraw() { if (flat) flat.redraw(); }
   /* telemetry tags pinned to each van on the road: where it is, its jobs, what its run saves (DESIGN.md §25) */
   var tagQ = 0, tagEls = {};
@@ -7635,7 +7728,7 @@ VIEWS.check = function (el) {
               '<td>' + statusWord(I.watch, I.watch === 'red' ? 'High' : I.watch === 'amber' ? 'Medium' : 'Low') + '</td>' +
               '<td class="ck-note">' + esc(I.notes[0] || 'No tyre items at test') + (I.notes.length > 1 ? '<span class="ck-more">+' + (I.notes.length - 1) + ' more</span>' : '') + '</td>' +
               '<td class="tnum">' + (v.dvsa ? dShort(v.dvsa.nextDue) + ' ' + v.dvsa.nextDue.slice(0, 4) : 'Not required') + (I.due !== null ? '<small' + (I.due <= 30 ? ' class="ck-soon"' : '') + '>' + (I.due <= 0 ? 'Overdue' : 'in ' + daysTxt(I.due)) + '</small>' : '') + '</td>' +
-              '<td>' + (I.miles.length > 1 ? '<span class="ck-spark" aria-label="' + I.miles.slice(-6).map(function (m) { return m.y + ': ' + n(m.mi); }).join(', ') + ' miles">' + I.miles.slice(-6).map(function (m) { return '<i style="height:' + Math.max(12, m.mi / mx * 100) + '%"></i>'; }).join('') + '</span><span class="tnum ck-mi">' + n(I.miles.slice(-1)[0].mi) + '</span>' : I.miles.length ? '<span class="tnum">' + n(I.miles[0].mi) + '</span><small>one year of tests</small>' : '<small>Not tested</small>') + '</td>' +
+              '<td>' + (I.miles.length > 1 ? '<span class="ck-spark" role="img" aria-label="' + I.miles.slice(-6).map(function (m) { return m.y + ': ' + n(m.mi); }).join(', ') + ' miles">' + I.miles.slice(-6).map(function (m) { return '<i style="height:' + Math.max(12, m.mi / mx * 100) + '%"></i>'; }).join('') + '</span><span class="tnum ck-mi">' + n(I.miles.slice(-1)[0].mi) + '</span>' : I.miles.length ? '<span class="tnum">' + n(I.miles[0].mi) + '</span><small>one year of tests</small>' : '<small>Not tested</small>') + '</td>' +
               '<td class="ck-chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></td></tr>' +
               '<tr class="ck-detail" id="ckd' + k + '" hidden><td colspan="6"><div class="ckd">' +
                 '<div class="ckd-art">' + vehicleArt(v.type, I.axle ? { axle: I.axle, level: I.watch === 'green' ? 'amber' : I.watch } : null, 240) + '</div>' +
@@ -7873,7 +7966,7 @@ VIEWS.savings = function (el) {
       $('[data-fc]', c).innerHTML = r ? fmtGBP(r.failCost) + '<small>vs ' + fmtGBP(r.tyre) + ' planned</small>' : 'None';
     });
     syncRanges();
-    if (!T.veh) { $('#svMatrix').innerHTML = '<p class="sv-empty">Add the vehicles in the fleet on the left to compare the three plans.</p>'; $('#svMonth').innerHTML = '<p class="sv-empty">Add vehicles to see the year month by month.</p>'; $('#svLegend').innerHTML = ''; $('#svSpRate').innerHTML = ''; $('#svSpPrev').innerHTML = ''; $('#svPlans').innerHTML = ''; $('#svRows').innerHTML = ''; store('cairn-sav', JSON.stringify(SAV)); return; }
+    if (!T.veh) { $('#svMatrix').innerHTML = '<p class="sv-empty">Add the vehicles in the fleet on the left to compare the three plans.</p>'; $('#svMonth').innerHTML = '<p class="sv-empty">Add vehicles to see the year month by month.</p>'; $('#svLegend').innerHTML = ''; $('#svSpRate').innerHTML = ''; $('#svSpPrev').innerHTML = ''; $('#svPlans').innerHTML = ''; $('#svStacks').innerHTML = ''; svTether(); $('#svRows').innerHTML = ''; store('cairn-sav', JSON.stringify(SAV)); return; }
     var col = function (p) { return p.id === sel.id ? ' class="is-best"' : ''; };
     var row = function (label, f) { return '<tr><th scope="row">' + label + '</th>' + plans.map(function (p) { return '<td' + col(p) + '>' + f(p) + '</td>'; }).join('') + '</tr>'; };
     var yes = '<span class="sv-y">Included</span>', no = '<span class="sv-n sv-x">Not included</span>';
@@ -7890,10 +7983,25 @@ VIEWS.savings = function (el) {
       row('Monthly report and re-torque checks', function (p) { return p.id === 'payg' ? no : yes; }) +
       '</tbody></table>';
     var segsOf = function (p) { var bb = B[p.id]; return SEG.map(function (sg, i) { return { s: sg, i: i, v: bb[sg.k] }; }).filter(function (x) { return x.v > 0; }); };
+    /* the columns: each is one way to pay, as tall as its yearly total against the dearest, split into the same
+       parts as the key. The gap between the chosen plan and the one it is compared with is marked on the taller column. */
+    (function () {
+      var other = sel.id === 'payg' ? plans[1] : payg, hi = sel.total >= other.total ? sel : other, lo = hi === sel ? other : sel, gap = hi.total - lo.total;
+      var WORD = { payg: 'Waiting', managed: 'Planning', full: 'Planning, callouts included' };
+      $('#svStacks').innerHTML = !T.veh ? '' : '<div class="st-tag gx cut-sm" id="svGapTag"><span class="sc-lab">The gap, a year</span><b class="sc-fig md">' + fmtGBP(gap) + '</b><span class="sc-note">' + esc(lo.name) + ' under ' + esc(hi.name.toLowerCase()) + '</span></div>' +
+        plans.map(function (p) {
+          var b = B[p.id];
+          return '<div class="st-col' + (p.id === sel.id ? ' is-on' : '') + '"><div class="st-barw"><div class="st-bar" style="height:' + (p.total / mx * 100).toFixed(2) + '%">' +
+            SEG.map(function (sg, i) { return b[sg.k] > 0 ? '<i class="c' + (i + 1) + '" style="flex:' + Math.max(1, Math.round(b[sg.k])) + '" title="' + esc(sg.name + ': ' + fmtGBP(b[sg.k])) + '"></i>' : ''; }).join('') +
+            (p === hi && gap > 0 ? '<b class="st-gap" id="svGap" style="bottom:' + (lo.total / hi.total * 100).toFixed(2) + '%;height:' + (gap / hi.total * 100).toFixed(2) + '%"></b>' : '') +
+            '</div></div><span class="st-n">' + fmtGBP(p.total) + '</span><span class="st-l">' + esc(p.name) + '</span><span class="st-w">' + WORD[p.id] + '</span></div>';
+        }).join('');
+      requestAnimationFrame(svTether);
+    })();
     $('#svLegend').innerHTML = SEG.map(function (sg, i) { return '<span><i class="c' + (i + 1) + '" aria-hidden="true"></i>' + sg.name + '</span>'; }).join('');
     $('#svPlans').innerHTML = plans.map(function (p) {
       var on = p.id === sel.id;
-      return '<button type="button" class="sv-plan' + (on ? ' is-sel' : '') + (p.id === best.id ? ' is-best' : '') + '" role="radio" aria-checked="' + on + '" tabindex="' + (on ? 0 : -1) + '" data-plan="' + p.id + '">' +
+      return '<button type="button" class="sv-plan gx' + (on ? ' is-sel' : '') + (p.id === best.id ? ' is-best' : '') + '" role="radio" aria-checked="' + on + '" tabindex="' + (on ? 0 : -1) + '" data-plan="' + p.id + '">' +
         '<span class="sv-p-top"><span class="sv-p-name">' + p.name + '</span>' + (p.id === best.id ? '<span class="sv-lowest">Lowest total</span>' : '') + '<span class="sv-p-tick" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7"/></svg></span></span>' +
         '<span class="sv-plan-t"><span class="sv-sv">' + fmtGBP(p.total) + '</span><small>a year, all in</small></span>' +
         '<span class="sv-st" aria-hidden="true">' + segsOf(p).map(function (x) { return '<i class="sv-seg c' + (x.i + 1) + '" style="width:' + (x.v / mx * 100).toFixed(2) + '%" title="' + esc(x.s.name + ': ' + fmtGBP(x.v)) + '"></i>'; }).join('') + '</span>' +
@@ -7935,6 +8043,16 @@ VIEWS.savings = function (el) {
     $('#svRows').innerHTML = R.map(function (r) { return '<tr data-row="' + r.k + '"><td>' + r.nV + ' ' + SAV_LOWER[r.k] + '<small>' + n(r.use) + (r.k === 'AGRI' || r.k === 'PLANT' ? ' engine hours' : ' miles') + ' a year each</small></td><td>' + r.iv.label + '</td><td class="num">' + (r.ty.tyres * r.nV).toFixed(1) + '</td><td class="num">' + r.fails.toFixed(1) + '</td><td class="num">' + (r.fails - r.after).toFixed(1) + '</td><td class="num">' + fmtGBP(r.failCost) + '<small>vs ' + fmtGBP(r.tyre) + ' planned</small></td></tr>'; }).join('');
     store('cairn-sav', JSON.stringify(SAV));
   }
+  function svTether() {
+    var sc = $('#svScene'), lead = $('#svLead'), tg = $('#svGapTag'), gp = $('#svGap'); if (!sc || !lead) return;
+    if (!tg || !gp || innerWidth < 1101) { lead.innerHTML = ''; return; }
+    var R = sc.getBoundingClientRect(), t = tg.getBoundingClientRect(), g = gp.getBoundingClientRect();
+    sceneTether(lead, R.width, R.height, [{ a: [t.right - R.left, t.top - R.top + 21], b: [g.left - R.left - 7, g.top - R.top + g.height / 2], run: 10 }]);
+  }
+  /* the line follows the scene when it changes size: a late font, a longer headline, a turned tablet */
+  var svRO = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(svTether) : null, svPrevLeave = LEAVE;
+  addEventListener('resize', svTether);
+  LEAVE = function () { removeEventListener('resize', svTether); if (svRO) svRO.disconnect(); if (svPrevLeave) svPrevLeave(); };
   function scenHTML() {
     var L = scenarios();
     return L.length ? L.map(function (s, i) { var c = savingsCalc(s).T; return '<li><button class="sv-scn" data-load="' + i + '"><b>' + esc(s.name) + '</b><span>' + c.veh + ' vehicles · ' + (c.saved >= 0 ? 'saves ' : 'costs ') + fmtGBP(Math.abs(c.saved)) + '</span></button><button class="iconbtn" data-del="' + i + '" aria-label="Delete ' + esc(s.name) + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></li>'; }).join('') : '<li class="sv-none">No saved scenarios yet. Save this one to compare fleets side by side later.</li>';
@@ -7971,15 +8089,21 @@ VIEWS.savings = function (el) {
     '</article>';
   }
   el.innerHTML = '<div class="ws sv">' +
-    '<header class="ws-head"><div><h1>Savings Forecast</h1><p class="ws-ctx"><span>HTS\'s three ways to pay, priced for one fleet</span>' + tag('proj') + '</p></div>' +
+    /* the scene: the money is the subject. Three columns stand on the ground, one for each way to pay,
+       built from the same breakdown as the cards; the gap between waiting and planning is marked and named. */
+    '<section class="sv-scene scene" id="svScene" aria-label="Three ways to pay">' +
+    '<div class="sc-ground" aria-hidden="true"></div><div class="sc-vignette" aria-hidden="true"></div>' +
+    '<header class="ws-head sv-top"><div><h1>Savings Forecast</h1><p class="ws-ctx"><span>HTS\'s three ways to pay, priced for one fleet</span>' + tag('proj') + '</p></div>' +
       '<div class="ws-act"><button class="btn small" id="svSave"><span class="lbl-swap"><span>Save scenario</span><span>Saved</span></span></button><button class="btn small primary" id="svProp">Generate client proposal</button></div></header>' +
     '<div class="sv-from" role="group" aria-label="Start from a fleet"><span class="lab">Start from</span>' +
       '<button class="chip" data-from="" aria-pressed="' + (same(SAV.mix, SAV_DEFAULT.mix) && same(SAV.use, SAV_DEFAULT.use)) + '">Sample fleet <b>' + savingsCalc(SAV_DEFAULT).T.veh + '</b></button>' +
       D.prospects.map(function (p) { var m = fleetMixOf(p.vehicles, SAV_DEFAULT.use); return '<button class="chip" data-from="' + p.id + '" aria-pressed="' + (same(SAV.mix, m.mix) && same(SAV.use, m.use)) + '">' + esc(p.name) + ' <b>' + p.vehicles.length + '</b></button>'; }).join('') +
       '<span class="subtle sv-from-n">Sample prospects from Fleet Assessment</span></div>' +
     '<section class="sv-lead" id="svKpis" aria-label="The answer for this fleet" aria-live="polite"></section>' +
+    '<div class="sv-stacks" id="svStacks" aria-hidden="true"></div><svg class="tether" id="svLead" aria-hidden="true"></svg>' +
     '<section class="sv-choose" aria-label="Choose a way to pay"><div class="sv-choose-h"><h2>Choose a way to pay</h2><div class="sv-legend" id="svLegend"></div></div>' +
       '<div class="sv-plans" id="svPlans" role="radiogroup" aria-label="Three ways to pay, a year, for this fleet"></div></section>' +
+    '</section>' +
     '<div class="sv-grid2">' +
       '<section class="pane inset sv-cfg" aria-label="The fleet"><div class="pane-h"><h2>Fleet profile</h2><span class="meta" id="svCfgNote" role="status">Change any figure: everything updates</span></div><div class="pane-b">' +
         '<div class="fld"><label class="lab" for="svName">Prepared for</label><input class="input" id="svName" maxlength="60" value="' + esc(SAV.name) + '"></div>' +
@@ -8004,6 +8128,7 @@ VIEWS.savings = function (el) {
     '<section class="pane"><div class="pane-h"><h2>Where it comes from</h2><span class="meta">A year, by vehicle type</span></div><div class="pane-b flush"><table class="dt sv-rows"><thead><tr><th>Vehicles</th><th>Inspections</th><th class="num">Tyres a year</th><th class="num">Failures on the road</th><th class="num">Caught</th><th class="num">Cost of one failure</th></tr></thead><tbody id="svRows"></tbody></table>' +
       '<p class="subtle sv-foot">Inspection intervals follow HTS\'s fleet tyre plan: cars and vans monthly, HGVs and trailers every 4 to 13 weeks depending on mileage. Tractors and telehandlers use engine-hour bands for HTS to confirm.</p></div></section>' +
     '</div>';
+  if (svRO) { svRO.observe($('#svScene')); svRO.observe($('#svStacks')); }
   function read() {
     var num = function (id, prev, lo, hi, round) { var f = $('#' + id); if (!f || f.value.trim() === '' || !isFinite(+f.value)) return prev; var v = Math.max(lo, Math.min(hi, +f.value)); return round ? Math.round(v) : v; };
     Object.keys(SAV.mix).forEach(function (k) { var f = $('#su-' + k); SAV.mix[k] = num('sv-' + k, SAV.mix[k], 0, 500, true); SAV.use[k] = num('su-' + k, SAV.use[k], 0, f ? +f.max : 200000, true); });
@@ -8559,7 +8684,7 @@ VIEWS.triage = function (el, q) {
       '<div class="dx-sent-a"><a class="btn small" href="#/map">Show on Live Operations</a><a class="btn small" href="#/inspect?f=' + (v ? v.fitter.id : '') + '">Open the tablet</a><button class="btn small" id="dxUndo">Undo dispatch</button></div></div>';
   }
   function drawMap() {
-    var host = $('#dxMap'); if (!host) return; state.hv = null; dxMoved = false; setTimeout(dxLead, 0);
+    var host = $('#dxMap'); if (!host) return; state.hv = null; state.pin = null;
     var a = state.a, O = OPS.get(), S = state.S, best = S[0];
     var pts = [[D.base.lon, D.base.lat], [a.lon, a.lat]];
     var vans = S.map(function (x) { var p = OPS.vanAt(x.v, state.tm); pts.push([p.lon, p.lat]); return { x: x, p: p, i: O.vans.indexOf(x.v) }; });
@@ -8574,7 +8699,7 @@ VIEWS.triage = function (el, q) {
       }
       return cache[x.v.id];
     }
-    if (fm) fm.destroy();
+    if (fm) { fm.destroy(); host.textContent = ''; } /* destroy() leaves its canvas behind (FOR-OPUS.md) */
     fm = FlatMap(host, { center: [a.lon, a.lat], zoom: 8, land: mapGeo().land,
       overlay: function (ctx, px) {
         var P = mapPalette(), hx = S.filter(function (x) { return x.v.id === state.hv; })[0] || best, line = lineFor(hx);
@@ -8582,13 +8707,27 @@ VIEWS.triage = function (el, q) {
         var b = px(D.base.lon, D.base.lat); ctx.fillStyle = P.accent; ctx.strokeStyle = P.halo; ctx.lineWidth = 2; ctx.beginPath(); ctx.rect(b[0] - 6, b[1] - 6, 12, 12); ctx.fill(); ctx.stroke();
         vans.forEach(function (v) { var q = px(v.p.lon, v.p.lat); ctx.globalAlpha = state.hv && hx && v.x !== hx ? 0.35 : 1; ctx.fillStyle = P.halo; ctx.beginPath(); ctx.arc(q[0], q[1], 12, 0, 7); ctx.fill(); ctx.fillStyle = vanColour(v.i); ctx.beginPath(); ctx.arc(q[0], q[1], 8, 0, 7); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = '700 10px "IBM Plex Sans", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(v.i + 1), q[0], q[1] + 0.5); });
         var r = px(a.lon, a.lat), red = cssVar('--risk-red') || '#C2312A';
+        state.pin = [r[0], r[1]]; requestAnimationFrame(dxLead);
         ctx.strokeStyle = red; ctx.globalAlpha = 0.35; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(r[0], r[1], 17, 0, 7); ctx.stroke(); ctx.globalAlpha = 1;
         ctx.fillStyle = P.halo; ctx.beginPath(); ctx.moveTo(r[0], r[1] - 12); ctx.lineTo(r[0] + 12, r[1]); ctx.lineTo(r[0], r[1] + 12); ctx.lineTo(r[0] - 12, r[1]); ctx.closePath(); ctx.fill();
         ctx.fillStyle = red; ctx.beginPath(); ctx.moveTo(r[0], r[1] - 9); ctx.lineTo(r[0] + 9, r[1]); ctx.lineTo(r[0], r[1] + 9); ctx.lineTo(r[0] - 9, r[1]); ctx.closePath(); ctx.fill();
       },
       labels: function (text, px) { var P = mapPalette(), b = px(D.base.lon, D.base.lat), r = px(a.lon, a.lat); text('HTS workshop', b[0] + 54, b[1], '650 12px Archivo, sans-serif', P.accent, P.halo); text(a.ident, r[0], r[1] - 26, '650 12px "IBM Plex Sans", sans-serif', P.text || '#111', P.halo); }
     });
-    fm.fitBounds(pts, 44);
+    fm.fitBounds(openSpace(host, pts), 44);
+  }
+  /* on wide screens the form and the verdict cover the map's edges, so the callout, the vans and the workshop are
+     fitted into the open space between them: the corners of a larger area are asked for, with that space in the middle */
+  function openSpace(host, pts) {
+    var form = $('.dx-in', el), vd = $('#dxVerdict', el); if (innerWidth < 1101 || !form || !vd) return pts;
+    var m = host.getBoundingClientRect(), f = form.getBoundingClientRect(), v = vd.getBoundingClientRect(), W = m.width, H = m.height;
+    var L = f.right - m.left + 44, R = m.right - v.left + 44, T = Math.max(60, f.top - m.top + 40), B = 60; if (W - L - R < 120 || H - T - B < 120) return pts;
+    var my = function (lat) { return -Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360)) * 180 / Math.PI; }, lat = function (y) { return Math.atan(Math.exp(-y * Math.PI / 180)) * 360 / Math.PI - 90; };
+    var xs = pts.map(function (p) { return p[0]; }), ys = pts.map(function (p) { return my(p[1]); });
+    var x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
+    var k = Math.min((W - L - R) / Math.max(0.05, x1 - x0), (H - T - B) / Math.max(0.05, y1 - y0));
+    var left = (x0 + x1) / 2 - (L + (W - L - R) / 2) / k, top = (y0 + y1) / 2 - (T + (H - T - B) / 2) / k, pad = 44 / k;
+    return [[left + pad, lat(top + pad)], [left + W / k - pad, lat(top + H / k - pad)]];
   }
   function rerender() { drawAsset(D.assetById[TRI.asset]); decide(); }
   /* point at (or tab to) a van and the map shows its road to the callout */
@@ -8627,20 +8766,21 @@ VIEWS.triage = function (el, q) {
   });
   if (!LEGS.ready) LEGS.load().then(function () { if ($('#dxMap')) drawMap(); }).catch(function () {});
   if (!SIGNAL.data) SIGNAL.load().then(function () { if ($('#dxVerdict')) decide(); }).catch(function () {});
-  LEAVE = function () { if (fm) { fm.destroy(); fm = null; } if (dxRO) dxRO.disconnect(); };
-  /* one guide line, from the verdict to the stranded vehicle. The map is centred on the vehicle,
-     so the line is exact until someone moves the map; then it is taken away. */
-  var dxMoved = false;
+  LEAVE = function () { if (fm) { fm.destroy(); fm = null; } if (dxRO) dxRO.disconnect(); removeEventListener('scroll', dxLead); };
+  /* one guide line, from the verdict to the stranded vehicle. The map reports where the vehicle is each time it draws,
+     so the line stays on it through every pan and zoom, and goes when a panel covers the vehicle or it leaves the map. */
   function dxLead() {
-    var sc = $('.dx-grid', el), lead = $('#dxLead', el), vd = $('#dxVerdict', el), mp = $('#dxMap', el); if (!sc || !lead || !vd || !mp) return;
-    if (dxMoved || innerWidth < 1101 || !vd.firstChild) { lead.innerHTML = ''; return; }
-    var R = sc.getBoundingClientRect(), v = vd.getBoundingClientRect(), m = mp.getBoundingClientRect();
-    var bx = m.left - R.left + m.width / 2, by = m.top - R.top + m.height / 2, ax = v.left - R.left, ay = Math.min(v.bottom - R.top - 24, v.top - R.top + 62);
-    if (bx > ax - 30) { lead.innerHTML = ''; return; }
+    var sc = $('.dx-grid', el), lead = $('#dxLead', el), vd = $('#dxVerdict', el), mp = $('#dxMap', el), form = $('.dx-in', el); if (!sc || !lead || !vd || !mp || !form) return;
+    if (!state.pin || innerWidth < 1101 || !vd.firstChild) { lead.innerHTML = ''; return; }
+    var R = sc.getBoundingClientRect(), v = vd.getBoundingClientRect(), m = mp.getBoundingClientRect(), f = form.getBoundingClientRect();
+    var bx = m.left + state.pin[0], by = m.top + state.pin[1], ax = v.left, ay = Math.min(v.bottom - 24, v.top + 62);
+    if (bx < f.right + 12 || bx > ax - 60 || by < m.top + 20 || by > m.bottom - 12) { lead.innerHTML = ''; return; }
     var sev = vd.getAttribute('data-sev');
-    sceneTether(lead, R.width, R.height, [{ a: [ax, ay], b: [bx + 12, by - 8], lv: sev === 'red' ? 'red' : sev === 'amber' ? 'amber' : '', run: 28 }]);
+    sceneTether(lead, R.width, R.height, [{ a: [ax - R.left, ay - R.top], b: [bx - R.left + 15, by - R.top - 11], lv: sev === 'red' ? 'red' : sev === 'amber' ? 'amber' : '', run: 28 }]);
   }
-  ['pointerdown', 'wheel'].forEach(function (t) { $('#dxMap').addEventListener(t, function () { if (!dxMoved) { dxMoved = true; dxLead(); } }, { passive: true }); });
+  /* the map now lies behind the whole screen, so a plain wheel scrolls the page; Ctrl and wheel, or the buttons, zoom the map */
+  $('.dx-grid', el).addEventListener('wheel', function (e) { if ($('#dxMap').contains(e.target) && !e.ctrlKey && !e.metaKey) e.stopPropagation(); }, { capture: true, passive: true });
+  addEventListener('scroll', dxLead, { passive: true });
   var dxRO = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(dxLead) : null; if (dxRO) { dxRO.observe($('.dx-grid', el)); dxRO.observe($('#dxVerdict')); }
   el.addEventListener('click', function (e) { var b = e.target.closest('[data-cof]'); if (!b) return; cof = b.getAttribute('data-cof'); $all('[data-cof]', el).forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); drawRecent(); });
   drawRecent();

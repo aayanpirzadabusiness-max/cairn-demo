@@ -177,7 +177,7 @@ VIEWS.triage = function (el, q) {
       '<div class="dx-sent-a"><a class="btn small" href="#/map">Show on Live Operations</a><a class="btn small" href="#/inspect?f=' + (v ? v.fitter.id : '') + '">Open the tablet</a><button class="btn small" id="dxUndo">Undo dispatch</button></div></div>';
   }
   function drawMap() {
-    var host = $('#dxMap'); if (!host) return; state.hv = null; dxMoved = false; setTimeout(dxLead, 0);
+    var host = $('#dxMap'); if (!host) return; state.hv = null; state.pin = null;
     var a = state.a, O = OPS.get(), S = state.S, best = S[0];
     var pts = [[D.base.lon, D.base.lat], [a.lon, a.lat]];
     var vans = S.map(function (x) { var p = OPS.vanAt(x.v, state.tm); pts.push([p.lon, p.lat]); return { x: x, p: p, i: O.vans.indexOf(x.v) }; });
@@ -192,7 +192,7 @@ VIEWS.triage = function (el, q) {
       }
       return cache[x.v.id];
     }
-    if (fm) fm.destroy();
+    if (fm) { fm.destroy(); host.textContent = ''; } /* destroy() leaves its canvas behind (FOR-OPUS.md) */
     fm = FlatMap(host, { center: [a.lon, a.lat], zoom: 8, land: mapGeo().land,
       overlay: function (ctx, px) {
         var P = mapPalette(), hx = S.filter(function (x) { return x.v.id === state.hv; })[0] || best, line = lineFor(hx);
@@ -200,13 +200,27 @@ VIEWS.triage = function (el, q) {
         var b = px(D.base.lon, D.base.lat); ctx.fillStyle = P.accent; ctx.strokeStyle = P.halo; ctx.lineWidth = 2; ctx.beginPath(); ctx.rect(b[0] - 6, b[1] - 6, 12, 12); ctx.fill(); ctx.stroke();
         vans.forEach(function (v) { var q = px(v.p.lon, v.p.lat); ctx.globalAlpha = state.hv && hx && v.x !== hx ? 0.35 : 1; ctx.fillStyle = P.halo; ctx.beginPath(); ctx.arc(q[0], q[1], 12, 0, 7); ctx.fill(); ctx.fillStyle = vanColour(v.i); ctx.beginPath(); ctx.arc(q[0], q[1], 8, 0, 7); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = '700 10px "IBM Plex Sans", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(v.i + 1), q[0], q[1] + 0.5); });
         var r = px(a.lon, a.lat), red = cssVar('--risk-red') || '#C2312A';
+        state.pin = [r[0], r[1]]; requestAnimationFrame(dxLead);
         ctx.strokeStyle = red; ctx.globalAlpha = 0.35; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(r[0], r[1], 17, 0, 7); ctx.stroke(); ctx.globalAlpha = 1;
         ctx.fillStyle = P.halo; ctx.beginPath(); ctx.moveTo(r[0], r[1] - 12); ctx.lineTo(r[0] + 12, r[1]); ctx.lineTo(r[0], r[1] + 12); ctx.lineTo(r[0] - 12, r[1]); ctx.closePath(); ctx.fill();
         ctx.fillStyle = red; ctx.beginPath(); ctx.moveTo(r[0], r[1] - 9); ctx.lineTo(r[0] + 9, r[1]); ctx.lineTo(r[0], r[1] + 9); ctx.lineTo(r[0] - 9, r[1]); ctx.closePath(); ctx.fill();
       },
       labels: function (text, px) { var P = mapPalette(), b = px(D.base.lon, D.base.lat), r = px(a.lon, a.lat); text('HTS workshop', b[0] + 54, b[1], '650 12px Archivo, sans-serif', P.accent, P.halo); text(a.ident, r[0], r[1] - 26, '650 12px "IBM Plex Sans", sans-serif', P.text || '#111', P.halo); }
     });
-    fm.fitBounds(pts, 44);
+    fm.fitBounds(openSpace(host, pts), 44);
+  }
+  /* on wide screens the form and the verdict cover the map's edges, so the callout, the vans and the workshop are
+     fitted into the open space between them: the corners of a larger area are asked for, with that space in the middle */
+  function openSpace(host, pts) {
+    var form = $('.dx-in', el), vd = $('#dxVerdict', el); if (innerWidth < 1101 || !form || !vd) return pts;
+    var m = host.getBoundingClientRect(), f = form.getBoundingClientRect(), v = vd.getBoundingClientRect(), W = m.width, H = m.height;
+    var L = f.right - m.left + 44, R = m.right - v.left + 44, T = Math.max(60, f.top - m.top + 40), B = 60; if (W - L - R < 120 || H - T - B < 120) return pts;
+    var my = function (lat) { return -Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360)) * 180 / Math.PI; }, lat = function (y) { return Math.atan(Math.exp(-y * Math.PI / 180)) * 360 / Math.PI - 90; };
+    var xs = pts.map(function (p) { return p[0]; }), ys = pts.map(function (p) { return my(p[1]); });
+    var x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
+    var k = Math.min((W - L - R) / Math.max(0.05, x1 - x0), (H - T - B) / Math.max(0.05, y1 - y0));
+    var left = (x0 + x1) / 2 - (L + (W - L - R) / 2) / k, top = (y0 + y1) / 2 - (T + (H - T - B) / 2) / k, pad = 44 / k;
+    return [[left + pad, lat(top + pad)], [left + W / k - pad, lat(top + H / k - pad)]];
   }
   function rerender() { drawAsset(D.assetById[TRI.asset]); decide(); }
   /* point at (or tab to) a van and the map shows its road to the callout */
@@ -245,20 +259,21 @@ VIEWS.triage = function (el, q) {
   });
   if (!LEGS.ready) LEGS.load().then(function () { if ($('#dxMap')) drawMap(); }).catch(function () {});
   if (!SIGNAL.data) SIGNAL.load().then(function () { if ($('#dxVerdict')) decide(); }).catch(function () {});
-  LEAVE = function () { if (fm) { fm.destroy(); fm = null; } if (dxRO) dxRO.disconnect(); };
-  /* one guide line, from the verdict to the stranded vehicle. The map is centred on the vehicle,
-     so the line is exact until someone moves the map; then it is taken away. */
-  var dxMoved = false;
+  LEAVE = function () { if (fm) { fm.destroy(); fm = null; } if (dxRO) dxRO.disconnect(); removeEventListener('scroll', dxLead); };
+  /* one guide line, from the verdict to the stranded vehicle. The map reports where the vehicle is each time it draws,
+     so the line stays on it through every pan and zoom, and goes when a panel covers the vehicle or it leaves the map. */
   function dxLead() {
-    var sc = $('.dx-grid', el), lead = $('#dxLead', el), vd = $('#dxVerdict', el), mp = $('#dxMap', el); if (!sc || !lead || !vd || !mp) return;
-    if (dxMoved || innerWidth < 1101 || !vd.firstChild) { lead.innerHTML = ''; return; }
-    var R = sc.getBoundingClientRect(), v = vd.getBoundingClientRect(), m = mp.getBoundingClientRect();
-    var bx = m.left - R.left + m.width / 2, by = m.top - R.top + m.height / 2, ax = v.left - R.left, ay = Math.min(v.bottom - R.top - 24, v.top - R.top + 62);
-    if (bx > ax - 30) { lead.innerHTML = ''; return; }
+    var sc = $('.dx-grid', el), lead = $('#dxLead', el), vd = $('#dxVerdict', el), mp = $('#dxMap', el), form = $('.dx-in', el); if (!sc || !lead || !vd || !mp || !form) return;
+    if (!state.pin || innerWidth < 1101 || !vd.firstChild) { lead.innerHTML = ''; return; }
+    var R = sc.getBoundingClientRect(), v = vd.getBoundingClientRect(), m = mp.getBoundingClientRect(), f = form.getBoundingClientRect();
+    var bx = m.left + state.pin[0], by = m.top + state.pin[1], ax = v.left, ay = Math.min(v.bottom - 24, v.top + 62);
+    if (bx < f.right + 12 || bx > ax - 60 || by < m.top + 20 || by > m.bottom - 12) { lead.innerHTML = ''; return; }
     var sev = vd.getAttribute('data-sev');
-    sceneTether(lead, R.width, R.height, [{ a: [ax, ay], b: [bx + 12, by - 8], lv: sev === 'red' ? 'red' : sev === 'amber' ? 'amber' : '', run: 28 }]);
+    sceneTether(lead, R.width, R.height, [{ a: [ax - R.left, ay - R.top], b: [bx - R.left + 15, by - R.top - 11], lv: sev === 'red' ? 'red' : sev === 'amber' ? 'amber' : '', run: 28 }]);
   }
-  ['pointerdown', 'wheel'].forEach(function (t) { $('#dxMap').addEventListener(t, function () { if (!dxMoved) { dxMoved = true; dxLead(); } }, { passive: true }); });
+  /* the map now lies behind the whole screen, so a plain wheel scrolls the page; Ctrl and wheel, or the buttons, zoom the map */
+  $('.dx-grid', el).addEventListener('wheel', function (e) { if ($('#dxMap').contains(e.target) && !e.ctrlKey && !e.metaKey) e.stopPropagation(); }, { capture: true, passive: true });
+  addEventListener('scroll', dxLead, { passive: true });
   var dxRO = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(dxLead) : null; if (dxRO) { dxRO.observe($('.dx-grid', el)); dxRO.observe($('#dxVerdict')); }
   el.addEventListener('click', function (e) { var b = e.target.closest('[data-cof]'); if (!b) return; cof = b.getAttribute('data-cof'); $all('[data-cof]', el).forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); drawRecent(); });
   drawRecent();
