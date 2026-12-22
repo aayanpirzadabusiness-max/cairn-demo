@@ -223,3 +223,99 @@
   @keyframes cam-fwd { from { opacity: 0; transform: perspective(1600px) translate3d(0, 26px, -110px) rotateX(4deg); } }
   @keyframes cam-back { from { opacity: 0; transform: perspective(1600px) translate3d(0, -18px, -110px) rotateX(-3deg); } }
 }
+/* ---------- Fleet Assessment (DESIGN-BRIEF.md): the prospect's own vehicles are the subject.
+   They stand in rows on the ground, light up as each record is read, take the colour of their tyre watch,
+   then fold down into the fleet's portal. The form floats top left, the result top right. ---------- */
+.ck-scene { position: relative; isolation: isolate; overflow: hidden; width: calc(100vw - var(--side-w)); margin: calc(var(--pad-t) * -1) 0 0 calc((100% - 100vw + var(--side-w)) / 2); padding: 0 40px;
+  min-height: 720px; min-height: max(720px, calc(100dvh - var(--top-h)));
+  display: grid; grid-template-columns: minmax(300px, 372px) minmax(0, 1fr) minmax(320px, 404px); grid-template-rows: auto auto minmax(0, 1fr); grid-template-areas: "top top top" "in . out"; column-gap: 28px; align-items: start;
+  background: radial-gradient(52% 30% at 50% 80%, rgba(221,225,227,.11), transparent 72%), radial-gradient(90% 70% at 50% 38%, #1A1F23 0%, transparent 74%), #07090A; }
+.ck-scene :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.ck-scene .sc-ground { height: 58%; }
+.ck-scene .ck-top { grid-area: top; position: relative; z-index: 2; display: grid; gap: 16px; padding-bottom: 18px; align-items: start; justify-content: stretch; }
+.ck-scene .ck-top h1 { font-size: clamp(30px, 3.4vw, 50px); font-weight: 800; font-stretch: 125%; letter-spacing: -.03em; line-height: .98; }
+.ck-scene .ws-ctx { color: var(--lab); margin-top: 8px; }
+/* the form */
+.ck-scene .ck-input { grid-area: in; z-index: 2; display: block; position: relative; top: auto; padding: 16px 20px 20px; margin: 0; }
+.ck-scene .ck-form { display: grid; gap: 7px; align-content: start; }
+.ck-scene .ck-form .sc-lab { margin-top: 5px; }
+.ck-scene .ck-form .input { height: 40px; font-size: var(--fs-15); }
+.ck-scene .ck-form textarea.input { height: auto; min-height: 104px; padding: 9px 12px; font: 500 var(--fs-15)/1.55 var(--font-num); letter-spacing: .02em; resize: vertical; }
+.ck-scene .ck-samples { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 3px 0 6px; }
+.ck-scene .ck-samples .sc-lab { flex-basis: 100%; margin: 2px 0 0; }
+.ck-scene .ck-samples .chip { min-height: 34px; padding: 6px 11px; background: rgba(10,12,14,.4); border-color: rgba(200,207,211,.3); color: var(--text-2); }
+.ck-scene .ck-samples .chip b { color: var(--text-2); }
+.ck-scene .ck-samples .chip[aria-pressed="true"] { background: var(--steel); border-color: var(--steel); color: var(--on-accent); } .ck-scene .chip[aria-pressed="true"] b { color: #33383B; }
+.ck-scene .ck-form .btn.big { justify-self: stretch; min-height: 46px; margin-top: 4px; }
+/* the result */
+.ck-scene .ck-out { grid-area: out; z-index: 2; display: grid; gap: 12px; min-width: 0; }
+.ck-scene .ck-run { padding: 16px 20px 16px; display: grid; gap: 12px; }
+.ck-run-h { display: grid; gap: 8px; }
+.ck-run-h h2 { font: 600 var(--fs-14)/1.2 var(--font-ui); letter-spacing: 0; font-stretch: 100%; color: var(--lab); display: flex; align-items: baseline; gap: 8px; }
+.ck-run-h h2 b { color: var(--text); }
+.ck-scene .ck-prog { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 0; max-height: 228px; overflow-y: auto; border-top: 1px solid rgba(200,207,211,.14); scrollbar-width: thin; scrollbar-color: rgba(176,181,183,.35) transparent; }
+.ck-scene .ck-prog li { padding: 6px 0; border-bottom: 1px solid rgba(200,207,211,.08); color: var(--text-2); justify-content: space-between; }
+.ck-scene .ck-prog li[data-s="ok"] { color: var(--text); }
+.ck-scene .ck-prog .reg { font-size: 12px; padding: 3px 6px; }
+.ck-scene .ck-res { display: block; }
+.ck-scene .ck-find { padding: 0; background: none; border: 0; overflow: visible; display: block; }
+.ck-scene .ck-find-b { padding: 16px 20px 20px; display: grid; gap: 10px; }
+.ck-scene .ck-time { margin: 0; font: 600 12px/1.3 var(--font-ui); color: var(--lab); padding-right: 18px; }
+.ck-scene .ck-skip { margin: 0; font-size: var(--fs-13); color: var(--risk-amber); }
+.ck-scene .ck-hi { display: flex; align-items: flex-end; gap: 12px; font-size: clamp(56px, 5.4vw, 84px); line-height: .8; }
+.ck-scene .ck-hi small { font: 600 13px/1.3 var(--font-ui); color: var(--lab); margin: 0 0 2px; max-width: 14ch; }
+.ck-key { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: -2px 0 0; } .ck-key .sc-mark { font-weight: 500; color: var(--text-2); }
+.ck-scene .ck-h { font: 600 var(--fs-15)/1.45 var(--font-ui); letter-spacing: 0; font-stretch: 100%; color: var(--text); max-width: none; margin-top: 2px; padding-top: 12px; border-top: 1px solid rgba(200,207,211,.14); text-wrap: pretty; }
+.ck-scene .ck-cta { display: grid; gap: 8px; margin-top: 4px; }
+.ck-scene .ck-cta .btn, .ck-scene .ck-cta .sc-btn { width: 100%; justify-content: center; min-height: 44px; }
+.ck-scene .list-empty { color: var(--text); font-size: var(--fs-14); line-height: 1.5; }
+/* the yard */
+.ck-yard { position: absolute; left: 40px; right: 40px; bottom: 118px; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 20px; pointer-events: none; --w: 150px; }
+.cy-row { --k: 1; display: flex; justify-content: center; align-items: flex-end; gap: calc(26px * var(--k)); width: 100%; }
+.cy-row:nth-last-child(2) { --k: .8; } .cy-row:nth-last-child(3) { --k: .62; }
+.cy-v { position: relative; flex: 0 1 calc(var(--w) * var(--k)); min-width: 0; display: block; color: rgba(221,225,227,.34); transition: color 320ms var(--ease-out), opacity 320ms var(--ease-out), transform 620ms cubic-bezier(.16, 1, .3, 1), filter 320ms var(--ease-out); }
+.cy-row:nth-last-child(2) .cy-v { opacity: .86; } .cy-row:nth-last-child(3) .cy-v { opacity: .7; }
+.cy-v .vehicle-art { width: 100%; height: auto; }
+.cy-v .vehicle-art .ground { stroke: none; } .cy-v .vehicle-art .wheel { fill: #0A0C0E; } .cy-v .vehicle-art .glass { fill: rgba(221,225,227,.1); }
+.cy-v .vehicle-art .body { fill: rgba(221,225,227,.035); stroke-width: 1.2; }
+/* the pad each vehicle stands on: the soft light under whatever is live */
+.cy-v > i { position: absolute; left: -8%; right: -8%; bottom: -9%; height: 26%; border-radius: 50%; background: radial-gradient(closest-side, currentColor, transparent); opacity: 0; transition: opacity 320ms var(--ease-out); }
+.cy-v[data-s="wait"] .vehicle-art .body, .cy-v[data-s="wait"] .vehicle-art .guard { stroke-dasharray: 2.2 2.2; }
+.cy-v[data-s="ok"] { color: #E8EBEC; } .cy-v[data-s="ok"] > i { opacity: .16; }
+.cy-v[data-w="green"] { color: var(--risk-green); } .cy-v[data-w="amber"] { color: var(--risk-amber); } .cy-v[data-w="red"] { color: var(--risk-red); filter: drop-shadow(0 0 9px rgba(255,107,94,.45)); }
+.cy-v[data-w] > i { opacity: .3; } .cy-v[data-w="red"] > i { opacity: .46; }
+.ck-scene.is-folded .cy-v { transform: translateY(34px) scale(.62); opacity: .28; }
+.ck-scene.is-folded .ck-tags, .ck-scene.is-folded .tether { opacity: 0; }
+/* the name rail under the yard */
+.ck-tags { position: absolute; left: 0; right: 0; bottom: 18px; height: 76px; z-index: 2; pointer-events: none; transition: opacity 200ms var(--ease-out); }
+.ck-tag { position: absolute; bottom: 0; width: 236px; padding: 9px 16px 10px 12px; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 10px; align-items: center; }
+.ck-tag .reg { font-size: 12px; padding: 3px 6px; }
+.ck-tag .sc-mark { justify-self: start; white-space: nowrap; }
+.ck-tag .sc-note { grid-column: 1 / -1; font-size: 12px; line-height: 1.35; color: var(--text); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+/* under the scene: what is read for each registration, then the lists people work from */
+.ck > .ck-what { border: 0; padding: 0; margin: 0; }
+.ck > .ck-what .ck-what-h { font: 600 var(--fs-12)/1.3 var(--font-ui); color: var(--text-2); margin: 0 0 10px; }
+.ck > .ck-what .ck-steps { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 24px; }
+.ck > .ck-what .ck-steps li { grid-template-columns: 26px minmax(0, 1fr); border-top: 1px solid var(--hair-strong); padding-top: 12px; }
+.ck > .ck-what .ck-steps li::before { width: 22px; height: 22px; border-radius: 0; font: 600 12px/1 var(--font-num); border-color: var(--hair-strong); color: var(--text); }
+.ck-below { display: grid; gap: var(--s-4); min-width: 0; }
+.ck-below:empty { display: none; }
+.ck-below .ck-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--hair); }
+.ck-below .kpi-v { font-size: var(--fs-30); line-height: 1; }
+@media (min-width: 1600px) { .ck-scene { padding-inline: 56px; grid-template-columns: minmax(300px, 400px) minmax(0, 1fr) minmax(320px, 430px); } .ck-yard { left: 56px; right: 56px; } }
+@media (max-width: 1240px) and (min-width: 900px) { .ck-scene { padding-inline: 28px; grid-template-columns: minmax(280px, 330px) minmax(0, 1fr) minmax(290px, 340px); column-gap: 20px; } .ck-yard { left: 28px; right: 28px; } }
+@media (max-height: 800px) and (min-width: 900px) { .ck-scene .ck-form textarea.input { min-height: 80px; } .ck-scene .ck-prog { max-height: 150px; } .cy-row { gap: calc(18px * var(--k)); } .ck-yard { gap: 12px; } }
+@media (max-width: 899px) {
+  .ck-scene { min-height: 0; grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-template-areas: "top" "in" "yard" "out"; padding: 0 var(--pad-x) 20px; row-gap: 14px; }
+  .ck-scene .ck-top { padding-bottom: 4px; }
+  .ck-scene .sc-strip > p:last-child { display: none; }
+  .ck-yard { grid-area: yard; position: relative; left: auto; right: auto; bottom: auto; padding: 22px 0 16px; gap: 12px; --w: 104px !important; }
+  .cy-row { gap: calc(12px * var(--k)); }
+  .ck-scene .sc-ground { height: 46%; bottom: 20%; }
+  .ck-tags, .ck-scene .tether { display: none; }
+  .ck-scene .ck-form .input { font-size: 16px; height: 44px; } .ck-scene .ck-form textarea.input { font-size: 16px; }
+  .ck-scene .ck-samples .chip { min-height: 44px; }
+  .ck > .ck-what .ck-steps { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .ck-below .ck-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) { .cy-v, .cy-v > i, .ck-tags { transition: none; } }

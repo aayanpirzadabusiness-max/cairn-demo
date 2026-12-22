@@ -67,22 +67,67 @@ VIEWS.check = function (el) {
   if (!CHECK.regs) { CHECK.name = P.name; CHECK.regs = P.vehicles.map(function (v) { return v.reg; }).join('\n'); }
   el.innerHTML =
     '<div class="ws ck">' +
-    '<header class="ws-head"><div><h1>Fleet Assessment</h1><p class="ws-ctx"><span>Tyre risk from a fleet\'s public MOT test history, before the first visit</span></p></div></header>' +
-    '<div class="ck-grid"><section class="pane inset ck-input" aria-label="The prospect"><div class="pane-h"><h2>Prospect</h2><span class="meta">Registrations in, risk out</span></div>' +
-      '<div class="pane-b ck-form"><label class="label" for="ckName">Fleet name</label><input class="input" id="ckName" value="' + esc(CHECK.name) + '" autocomplete="off">' +
-        '<label class="label" for="ckRegs">Registrations, one per line</label><textarea class="input" id="ckRegs" rows="6" spellcheck="false">' + esc(CHECK.regs) + '</textarea>' +
-        '<div class="ck-samples"><span class="label">Sample prospects</span>' + D.prospects.map(function (p) { return '<button class="chip" data-p="' + p.id + '" aria-pressed="' + (p.id === CHECK.pid) + '">' + esc(p.name) + ' <b>' + p.vehicles.length + '</b></button>'; }).join('') + '</div>' +
+    /* the scene: the prospect's own vehicles stand on the ground, the form and the result float at the edges */
+    '<section class="ck-scene scene" id="ckScene" aria-label="Fleet Assessment">' +
+      '<div class="sc-ground" aria-hidden="true"></div><div class="sc-vignette" aria-hidden="true"></div>' +
+      '<div class="ck-yard' + (CHECK.ran ? '' : ' sc-open') + '" id="ckYard" aria-hidden="true"></div>' +
+      '<svg class="tether" id="ckLead" aria-hidden="true"></svg><div class="ck-tags" id="ckTags" aria-hidden="true"></div>' +
+      '<header class="ws-head ck-top"><div class="sc-strip"><p><b>Public MOT test history</b></p><p>Sample responses here. Live checks use the free DVSA MOT History API.</p></div>' +
+        '<div><h1>Fleet Assessment</h1><p class="ws-ctx"><span>Tyre risk from a fleet\'s public MOT test history, before the first visit</span></p></div></header>' +
+      '<section class="gx ck-input" aria-label="The prospect"><div class="ck-form"><label class="sc-lab" for="ckName">Fleet name</label><input class="input" id="ckName" value="' + esc(CHECK.name) + '" autocomplete="off">' +
+        '<label class="sc-lab" for="ckRegs">Registrations, one per line</label><textarea class="input" id="ckRegs" rows="4" spellcheck="false">' + esc(CHECK.regs) + '</textarea>' +
+        '<div class="ck-samples"><span class="sc-lab">Sample prospects</span>' + D.prospects.map(function (p) { return '<button class="chip" data-p="' + p.id + '" aria-pressed="' + (p.id === CHECK.pid) + '">' + esc(p.name) + ' <b>' + p.vehicles.length + '</b></button>'; }).join('') + '</div>' +
         '<button class="btn primary big" id="ckRun">Run the check</button>' +
-      '<div class="ck-what"><p class="ck-what-h">For every registration</p><ol class="ck-steps"><li><b>Test history</b><span>Every annual test, pass or fail, with the odometer reading</span></li><li><b>Tyre advisories and failures</b><span>Edge wear, damage, tyres near the limit</span></li><li><b>Mileage a year</b><span>From odometer readings between tests</span></li><li><b>Next test due</b><span>So tyres are checked before it</span></li></ol></div>' +
-      '<p class="ck-src">Sample responses here. Live checks use the free DVSA MOT History API.</p>' +
-    '</div></section>' +
-    '<section id="ckOut" class="ck-out" aria-live="polite"></section></div></div>';
+      '</div></section>' +
+      '<section id="ckOut" class="ck-out" aria-live="polite"></section>' +
+    '</section>' +
+    '<div class="ck-what"><p class="ck-what-h">For every registration</p><ol class="ck-steps"><li><b>Test history</b><span>Every annual test, pass or fail, with the odometer reading</span></li><li><b>Tyre advisories and failures</b><span>Edge wear, damage, tyres near the limit</span></li><li><b>Mileage a year</b><span>From odometer readings between tests</span></li><li><b>Next test due</b><span>So tyres are checked before it</span></li></ol></div>' +
+    '<div id="ckMore" class="ck-below"></div></div>';
   $all('.chip[data-p]', el).forEach(function (b) { b.addEventListener('click', function () { CHECK.pid = b.getAttribute('data-p'); CHECK.regs = ''; CHECK.ran = false; route(); }); });
   $('#ckRun').addEventListener('click', run);
   function regList() { return $('#ckRegs').value.split(/[\n,;]+/).map(function (s) { return s.trim().toUpperCase(); }).filter(Boolean).slice(0, 40); }
+  var regKey = function (r) { return r.replace(/\s+/g, '').toUpperCase(); }, lastList = null, alive = true;
+  /* one outline per registration the records know, in the order typed: the first ones stand at the front.
+     Outlines wait dim, light up as each record is read, then take the colour of their tyre watch. */
+  function drawYard(regs) {
+    var vs = []; regs.forEach(function (r) { var v = prospectVehicle(r); if (v && vs.indexOf(v) < 0) vs.push(v); });
+    var shown = vs.slice(0, 27), n = shown.length, sizes = n <= 4 ? [n] : n <= 10 ? [Math.max(2, Math.floor(n * 0.45))] : [Math.round(n * 0.27), Math.round(n * 0.33)];
+    sizes.push(n - sizes.reduce(function (t, x) { return t + x; }, 0));
+    var at = 0, rows = sizes.filter(Boolean).map(function (k) { var part = shown.slice(at, at + k); at += k; return '<div class="cy-row">' + part.map(function (v) { return '<span class="cy-v" data-reg="' + esc(regKey(v.reg)) + '" data-s="wait">' + vehicleArt(v.type, null, 200) + '<i></i></span>'; }).join('') + '</div>'; });
+    var yd = $('#ckYard'); yd.style.setProperty('--w', (n <= 5 ? 236 : n <= 10 ? 190 : 150) + 'px');
+    yd.innerHTML = rows.reverse().join('');
+    $('#ckTags').innerHTML = ''; $('#ckLead').innerHTML = ''; lastList = null; $('#ckScene').classList.remove('is-folded');
+  }
+  /* up to three vehicles are named on the rail under the yard, each tied to its own outline by a guide line.
+     They are picked worst first and far enough apart that the lines run straight up and cannot cross. */
+  function yardTags() {
+    var sc = $('#ckScene'), box = $('#ckTags'), lead = $('#ckLead'); if (!alive || !sc || !lastList) return;
+    if (innerWidth < 900) { box.innerHTML = ''; lead.innerHTML = ''; return; }
+    var R = sc.getBoundingClientRect(), o = { red: 0, amber: 1, green: 2 }, W = { red: 'High tyre watch', amber: 'Medium tyre watch', green: 'Low tyre watch' }, picks = [];
+    lastList.slice().sort(function (x, y) { return o[x.i.watch] - o[y.i.watch] || (x.i.due === null ? 1e9 : x.i.due) - (y.i.due === null ? 1e9 : y.i.due); }).forEach(function (x) {
+      if (picks.length >= 3) return;
+      var y = $('#ckYard [data-reg="' + regKey(x.v.reg) + '"]'); if (!y) return;
+      var r = y.getBoundingClientRect(), cx = r.left - R.left + r.width / 2;
+      if (cx < 60 || cx > R.width - 60 || picks.some(function (q) { return Math.abs(q.cx - cx) < 250; })) return;
+      picks.push({ x: x, cx: cx, by: r.bottom - R.top });
+    });
+    picks.sort(function (x, y) { return x.cx - y.cx; });
+    box.innerHTML = picks.map(function (q) {
+      return '<div class="ck-tag gx cut-sm" style="left:' + Math.round(Math.max(20, Math.min(R.width - 256, q.cx - 118))) + 'px">' + plate(q.x.v) + sceneMark(q.x.i.watch, W[q.x.i.watch]) + '<span class="sc-note">' + esc(q.x.i.notes[0]) + '</span></div>';
+    }).join('');
+    sceneTether(lead, R.width, R.height, $all('.ck-tag', box).map(function (t, i) {
+      var tr = t.getBoundingClientRect(), q = picks[i], l = tr.left - R.left;
+      return { a: [Math.max(l + 14, Math.min(l + tr.width - 26, q.cx)), tr.top - R.top], b: [q.cx, q.by - 3], lv: q.x.i.watch, v: true, run: 6 };
+    }));
+  }
+  var onWin = function () { yardTags(); }, prevLeave = LEAVE;
+  addEventListener('resize', onWin);
+  LEAVE = function () { alive = false; removeEventListener('resize', onWin); if (prevLeave) prevLeave(); };
+  $('#ckYard').addEventListener('animationend', function (e) { if (e.target === this) { this.classList.remove('sc-open'); yardTags(); } });
   function ready() {
     var regs = regList();
-    $('#ckOut').innerHTML = '<div class="pane ck-run"><div class="pane-h"><h2>' + regs.length + ' ' + plural(regs.length, 'registration') + ' ready</h2><span class="meta">Run the check to read each test history</span></div><ol class="ck-prog">' + regs.map(function (r) { return '<li><span class="reg">' + esc(r) + '</span><span class="ck-st">Ready</span></li>'; }).join('') + '</ol></div>';
+    drawYard(regs); $('#ckMore').innerHTML = '';
+    $('#ckOut').innerHTML = '<div class="ck-run gx"><div class="ck-run-h"><p class="sc-lab">Run the check to read each test history</p><h2><b class="sc-fig md">' + regs.length + '</b> ' + plural(regs.length, 'registration') + ' ready</h2></div><ol class="ck-prog" tabindex="0" aria-label="Registrations">' + regs.map(function (r) { return '<li><span class="reg">' + esc(r) + '</span><span class="ck-st">Ready</span></li>'; }).join('') + '</ol></div>';
   }
   $('#ckRegs').addEventListener('input', function () { if (!CHECK.ran) ready(); });
   if (CHECK.ran) run(true); else ready();
@@ -92,15 +137,16 @@ VIEWS.check = function (el) {
     CHECK.name = $('#ckName').value.trim() || 'Prospect'; CHECK.regs = $('#ckRegs').value;
     var regs = CHECK.regs.split(/[\n,;]+/).map(function (s) { return s.trim().toUpperCase(); }).filter(Boolean).slice(0, 40);
     var out = $('#ckOut'), t0 = performance.now();
-    if (!regs.length) { out.innerHTML = '<div class="panel list-empty" role="status">Add at least one registration, one per line, or pick a sample prospect.</div>'; $('#ckRegs').focus(); return; }
-    out.innerHTML = '<div class="pane ck-run"><div class="pane-h"><h2>Reading test history</h2><span id="ckClock" class="meta tnum">0.0 s</span></div><ol class="ck-prog">' + regs.map(function (r, i) { return '<li id="ckp' + i + '"><span class="reg">' + esc(r) + '</span><span class="ck-st">Waiting</span></li>'; }).join('') + '</ol></div>';
+    if (!regs.length) { drawYard([]); $('#ckMore').innerHTML = ''; out.innerHTML = '<div class="gx gx-pad list-empty" role="status">Add at least one registration, one per line, or pick a sample prospect.</div>'; $('#ckRegs').focus(); return; }
+    drawYard(regs); $('#ckMore').innerHTML = '';
+    out.innerHTML = '<div class="ck-run gx is-live"><div class="ck-run-h"><p class="sc-lab">Reading test history</p><h2><b class="sc-fig md tnum" id="ckClock">0.0 s</b></h2></div><ol class="ck-prog" tabindex="0" aria-label="Registrations">' + regs.map(function (r, i) { return '<li id="ckp' + i + '"><span class="reg">' + esc(r) + '</span><span class="ck-st">Waiting</span></li>'; }).join('') + '</ol></div>';
     var found = [], i = 0, step = instant === true || REDUCED ? 0 : 170;
     var clock = setInterval(function () { var c = $('#ckClock'); if (c) c.textContent = ((performance.now() - t0) / 1000).toFixed(1) + ' s'; }, 100);
     (function next() {
       if (i >= regs.length) { clearInterval(clock); var secs = (performance.now() - t0) / 1000; CHECK.ran = true; results(found, regs, secs); return; }
       var li = $('#ckp' + i), v = prospectVehicle(regs[i]);
       if (li) { li.setAttribute('data-s', v ? 'ok' : 'none'); $('.ck-st', li).textContent = v ? v.make + ', ' + v.year + ' · ' + (v.dvsa ? v.dvsa.tests.length + ' tests' : 'no annual test') : isUKReg(regs[i]) ? 'No record in the sample data' : 'Not a UK registration'; }
-      if (v) found.push({ v: v, i: testInsight(v) });
+      if (v) { found.push({ v: v, i: testInsight(v) }); var yv = $('#ckYard [data-reg="' + regKey(v.reg) + '"]'); if (yv) yv.setAttribute('data-s', 'ok'); }
       i++; if (step) setTimeout(next, step); else next();
     })();
   }
@@ -118,20 +164,30 @@ VIEWS.check = function (el) {
     var short = function (r) { return esc(r.length > 14 ? r.slice(0, 13) + '…' : r); };
     var badFmt = regs.filter(function (r) { return !isUKReg(r); }), noRec = regs.filter(function (r) { return isUKReg(r) && !prospectVehicle(r); });
     var skipped = (badFmt.length ? '<p class="ck-skip">Not a UK registration: ' + badFmt.map(short).join(', ') + '.</p>' : '') + (noRec.length ? '<p class="ck-skip">No record in the sample data: ' + noRec.map(short).join(', ') + '.</p>' : '');
-    if (!list.length) { out.innerHTML = '<div class="panel list-empty">None of these could be checked. Pick a sample prospect above to see the check.' + skipped + '</div>'; return; }
+    if (!list.length) { out.innerHTML = '<div class="gx gx-pad list-empty">None of these could be checked. Pick a sample prospect above to see the check.' + skipped + '</div>'; return; }
     var F = checkFindings(list), name = esc(CHECK.name);
     var head = F.withAdv + ' of ' + list.length + ' vehicles have had tyre advisories at test' + (F.due90 ? '. ' + F.due90 + ' ' + plural(F.due90, 'test is', 'tests are') + ' due in the next 90 days.' : '.');
+    var c = { red: 0, amber: 0, green: 0 }; list.forEach(function (x) { c[x.i.watch]++; });
+    var more = $('#ckMore');
     out.innerHTML =
-      '<section class="ck-res">' +
-        '<div class="ck-find pane"><div class="ck-find-b"><p class="ck-time">Checked ' + list.length + ' of ' + regs.length + ' registrations in ' + secs.toFixed(1) + ' seconds</p>' + skipped + '<h2 class="ck-h">' + head + '</h2>' +
-          '<div class="ck-cta"><button class="btn primary" id="ckPortal">Show ' + name + '\'s portal</button><button class="btn" id="ckAudit">Open the audit report</button></div></div>' +
+      '<section class="ck-res gx">' +
+        '<div class="ck-find"><div class="ck-find-b"><p class="ck-time">Checked ' + list.length + ' of ' + regs.length + ' registrations in ' + secs.toFixed(1) + ' seconds</p>' + skipped +
+          '<p class="sc-lab">High tyre watch</p><p class="sc-fig ck-hi"><span id="ckHi">' + F.hi + '</span><small>of ' + list.length + ' ' + plural(list.length, 'vehicle') + ' to see first</small></p>' +
+          sceneSplit([[c.red, 'red'], [c.amber, 'amber'], [c.green, 'green']], { cls: 'tall' }) +
+          '<p class="ck-key">' + sceneMark('red', c.red + ' high') + sceneMark('amber', c.amber + ' medium') + sceneMark('green', c.green + ' low') + '</p>' +
+          '<h2 class="ck-h">' + head + '</h2>' +
+          '<div class="ck-cta"><button class="btn primary" id="ckPortal">Show ' + name + '\'s portal</button><button class="sc-btn" id="ckAudit">Open the audit report</button></div></div></div>' +
+      '</section>';
+    /* the yard takes its colours: each outline by its own tyre watch, the axle named at test lit */
+    list.forEach(function (x) { var yv = $('#ckYard [data-reg="' + regKey(x.v.reg) + '"]'); if (yv) { yv.setAttribute('data-s', 'ok'); yv.setAttribute('data-w', x.i.watch); yv.innerHTML = vehicleArt(x.v.type, x.i.axle ? { axle: x.i.axle, level: x.i.watch === 'green' ? 'amber' : x.i.watch } : null, 200) + '<i></i>'; } });
+    lastList = list; yardTags();
+    more.innerHTML =
           '<div class="kpis ck-kpis">' +
-            '<div class="kpi" data-tone="' + (F.hi ? 'red' : 'accent') + '"><span class="kpi-l">High tyre watch</span><span class="kpi-v">' + F.hi + '<small>of ' + list.length + '</small></span><span class="kpi-s">vehicles to see first</span></div>' +
-            '<div class="kpi"><span class="kpi-l">Tyre items at test</span><span class="kpi-v">' + F.advTotal + '</span><span class="kpi-s">advisories and failures</span></div>' +
+          '<div class="kpi"><span class="kpi-l">Tyre items at test</span><span class="kpi-v">' + F.advTotal + '</span><span class="kpi-s">advisories and failures</span></div>' +
             '<div class="kpi"><span class="kpi-l">Edge wear</span><span class="kpi-v">' + F.edge + '</span><span class="kpi-s">' + plural(F.edge, 'vehicle', 'vehicles') + ': alignment worth checking</span></div>' +
             '<div class="kpi"><span class="kpi-l">Tests within 90 days</span><span class="kpi-v">' + F.due90 + '</span><span class="kpi-s">tyres checked before each</span></div>' +
             '<div class="kpi"><span class="kpi-l">Average mileage</span><span class="kpi-v">' + n(Math.round(F.avg / 100) * 100) + '</span><span class="kpi-s">miles a year, from tests</span></div>' +
-          '</div></div>' +
+          '</div>' +
         '<section class="pane ck-vehs"><div class="pane-h"><h2>Vehicle by vehicle</h2><span class="meta">Highest tyre watch first · open a row for its test history</span></div>' + ckBar(list) + '<div class="pane-b flush"><table class="dt ck-tbl"><thead><tr><th>Vehicle</th><th>Tyre watch</th><th>What the test history shows</th><th>Next annual test</th><th>Miles a year</th><th><span class="sr-only">Open</span></th></tr></thead><tbody>' +
           list.slice().sort(function (x, y) { var o = { red: 0, amber: 1, green: 2 }; return o[x.i.watch] - o[y.i.watch] || (x.i.due === null ? 1e9 : x.i.due) - (y.i.due === null ? 1e9 : y.i.due); }).map(function (x, k) {
             var v = x.v, I = x.i, mx = Math.max.apply(null, I.miles.map(function (m) { return m.mi; }).concat([1]));
@@ -148,19 +204,19 @@ VIEWS.check = function (el) {
               '</div></td></tr>';
           }).join('') + '</tbody></table></div></section>' +
         '<div id="ckBase"></div>' +
-        '<div id="ckPrev"></div>' +
-      '</section>';
-    $('#ckPortal').addEventListener('click', function () { portalPreview(list); });
-    if (secs > 0.05) countUp($('.ck-kpis .kpi:first-child .kpi-v', out));
+        '<div id="ckPrev"></div>';
+    /* the line-up folds down and the same vehicles open as the fleet's own portal */
+    $('#ckPortal').addEventListener('click', function () { $('#ckScene').classList.add('is-folded'); portalPreview(list); });
+    if (secs > 0.05) countUp($('#ckHi'));
     var toggle = function (tr, force) { var d = $('#' + tr.getAttribute('aria-controls')), open = force === undefined ? tr.getAttribute('aria-expanded') !== 'true' : force; tr.setAttribute('aria-expanded', open); d.hidden = !open; syncAll(); };
-    var syncAll = function () { var vis = $all('.ck-row', out).filter(function (r) { return !r.hidden; }), all = vis.length && vis.every(function (r) { return r.getAttribute('aria-expanded') === 'true'; }), b = $('#ckOpenAll'); if (b) { b.textContent = all ? 'Close all' : 'Open all'; b.setAttribute('aria-pressed', !!all); } };
-    $('#ckOpenAll').addEventListener('click', function () { var open = this.getAttribute('aria-pressed') !== 'true'; $all('.ck-row', out).forEach(function (r) { if (!r.hidden) toggle(r, open); }); });
-    $all('[data-ckf]', out).forEach(function (b) { b.addEventListener('click', function () {
-      var f = b.getAttribute('data-ckf'); $all('[data-ckf]', out).forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
-      $all('.ck-row', out).forEach(function (r) { var hide = f !== 'all' && r.getAttribute('data-w') !== f, d = $('#' + r.getAttribute('aria-controls')); r.hidden = hide; if (hide) { d.hidden = true; r.setAttribute('aria-expanded', 'false'); } else d.hidden = r.getAttribute('aria-expanded') !== 'true'; });
+    var syncAll = function () { var vis = $all('.ck-row', more).filter(function (r) { return !r.hidden; }), all = vis.length && vis.every(function (r) { return r.getAttribute('aria-expanded') === 'true'; }), b = $('#ckOpenAll'); if (b) { b.textContent = all ? 'Close all' : 'Open all'; b.setAttribute('aria-pressed', !!all); } };
+    $('#ckOpenAll').addEventListener('click', function () { var open = this.getAttribute('aria-pressed') !== 'true'; $all('.ck-row', more).forEach(function (r) { if (!r.hidden) toggle(r, open); }); });
+    $all('[data-ckf]', more).forEach(function (b) { b.addEventListener('click', function () {
+      var f = b.getAttribute('data-ckf'); $all('[data-ckf]', more).forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
+      $all('.ck-row', more).forEach(function (r) { var hide = f !== 'all' && r.getAttribute('data-w') !== f, d = $('#' + r.getAttribute('aria-controls')); r.hidden = hide; if (hide) { d.hidden = true; r.setAttribute('aria-expanded', 'false'); } else d.hidden = r.getAttribute('aria-expanded') !== 'true'; });
       syncAll();
     }); });
-    $all('.ck-row', out).forEach(function (tr) { tr.addEventListener('click', function () { toggle(tr); }); tr.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(tr); } }); });
+    $all('.ck-row', more).forEach(function (tr) { tr.addEventListener('click', function () { toggle(tr); }); tr.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(tr); } }); });
     $('#ckAudit').addEventListener('click', function () { auditSheet(list, F); });
     baselineBox(list);
   }
