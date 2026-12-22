@@ -38,7 +38,7 @@ VIEWS.triage = function (el, q) {
       '<p class="statline" aria-label="Callouts so far"><span><b>' + whyBtn('dx-n', String(CO.length)) + '</b> callouts since ' + dShort(D.meta.opened) + '</span>' +
         '<span><b>' + whyBtn('dx-ooh', Math.round(ooh / Math.max(1, CO.length) * 100) + '%') + '</b> out of hours (' + ooh + ' of ' + CO.length + ')</span>' +
         '<span>typical drive <b>' + whyBtn('dx-med', driveTxtMin(med)) + '</b> on real roads</span>' +
-        '<span><b>' + VANS.count + ' of 4</b> vans out, positions simulated</span>' +
+        (inHours(TODAY, Math.floor(CLOCK.min / 60)) ? '<span><b>' + VANS.count + ' of 4</b> vans out, positions simulated</span>' : '<span><b>workshop closed</b>, the on-call technician covers</span>') +
         '<span>on call tonight: <b>' + esc(onCall.name.split(' ')[0]) + '</b>, ' + esc((onCall.role || 'Fitter').toLowerCase()) + '</span></p>' +
       (TRI.reported && TRI.reported.asset === TRI.asset ? '<p class="dx-rep">' + statusWord('amber', 'Reported from the Fleet Portal') + '<span>' + esc(TRI.reported.by) + ', ' + esc(TRI.reported.client) + ', at ' + esc(TRI.reported.at) + '. Location given: ' + esc(TRI.reported.where) + '</span></p>' : '') + '</div>' +
       '<div class="ws-act"><a class="btn small" href="#/map">Live Operations</a></div></header>' +

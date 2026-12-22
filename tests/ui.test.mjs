@@ -870,3 +870,17 @@ test('walkthrough: Next is always within reach, on a phone and a laptop, also wh
     }
   } finally { await browser.close(); srv.close(); }
 });
+
+test('callout dispatch: the map looks the same in both themes, and after hours nothing says the vans are out', async () => {
+  const { srv, url } = await startServer(); const browser = await chromium.launch(); const bright = {};
+  try {
+    for (const theme of ['light', 'dark']) {
+      const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' }); await prepareContext(ctx, { now: '2026-12-22T17:22' }); await ctx.addInitScript((t) => { try { localStorage.setItem('cairn-theme', t); } catch (e) {} }, theme);
+      const page = await ctx.newPage(); await page.goto(url + '/#/triage'); await page.waitForSelector('#dxMap .flat-cv'); await page.waitForTimeout(2500);
+      bright[theme] = await page.evaluate(() => { const c = document.querySelector('#dxMap .flat-cv'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let s = 0; for (let i = 0; i < d.length; i += 16) s += d[i]; return s / (d.length / 16); });
+      const line = await page.textContent('.dx-top .statline'); assert.ok(!/vans out/.test(line) && /on-call technician/.test(line), line);
+      await page.evaluate(() => { location.hash = '#/map'; }); await page.waitForSelector('#crLegend .lg-i'); assert.match(await page.textContent('#crLegend'), /Vans as at 09:42/); await ctx.close();
+    }
+    assert.ok(Math.abs(bright.light - bright.dark) < 1, `average brightness ${bright.light.toFixed(1)} and ${bright.dark.toFixed(1)}`);
+  } finally { await browser.close(); srv.close(); }
+});

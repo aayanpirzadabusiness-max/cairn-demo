@@ -275,7 +275,7 @@ function FlatMap(host, opt) {
   var attr = document.createElement('p'); attr.className = 'flat-attr'; attr.textContent = '© OpenStreetMap contributors · elevation SRTM, EU-DEM';
   host.appendChild(attr);
   var S = { mx: 0, my: 0, z: opt.zoom || 7 }, W = 0, H = 0, dpr = 1, dirty = true, alive = true, raf = 0;
-  var tiles = {}, tOrder = [], light = document.documentElement.getAttribute('data-theme') === 'light';
+  var tiles = {}, tOrder = [], light = mapLight(); /* the scenes stay dark in both themes: lochs must not turn pale on them */
   var P = mapPalette(), O = osmPalette(light);
   function mx(lon) { return (lon + 180) / 360; }
   function my(lat) { var r = lat * Math.PI / 180; return (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2; }

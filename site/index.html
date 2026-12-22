@@ -3095,7 +3095,7 @@ button.sv-plan .sv-plan-say { margin: 0; padding-top: 12px; border-top: 1px soli
 .dx-grid.scene .dxv-facts dt { color: var(--lab); }
 .dx-grid.scene .tr-hard li { border-radius: 0; background: rgba(255,107,94,.16); border-left: 2px solid var(--risk-red); }
 /* the vans */
-.dx-grid.scene .dx-match > .pane-h { grid-column: 3; grid-row: 3; z-index: 2; padding: 10px 14px; min-height: 0; align-items: baseline; border: 1px solid; border-color: rgba(255,255,255,.22) rgba(255,255,255,.06) rgba(0,0,0,.5) rgba(255,255,255,.14); background: rgba(10,12,14,.86); }
+.dx-grid.scene .dx-match > .pane-h { grid-column: 3; grid-row: 3; z-index: 2; padding: 10px 14px; min-height: 0; align-items: baseline; border: 1px solid; border-color: rgba(255,255,255,.22) rgba(255,255,255,.06) rgba(0,0,0,.5) rgba(255,255,255,.14); background: #0B0D0F; }
 .dx-grid.scene .dx-match > .pane-h h2 { flex: none; }
 .dx-grid.scene .dx-match > .pane-h h2 { font: var(--display-weight) var(--fs-17)/1.2 var(--font-display); font-stretch: var(--display-stretch); letter-spacing: var(--display-track); }
 .dx-grid.scene .dx-match > .pane-h .meta { color: var(--lab); }
@@ -3106,7 +3106,7 @@ button.sv-plan .sv-plan-say { margin: 0; padding-top: 12px; border-top: 1px soli
 .dx-grid.scene .dxc-nums b { font-size: var(--fs-17); }
 .dx-grid.scene .dxc.is-best .dxc-nums div:first-child b { font-family: var(--font-big); font-weight: 800; font-stretch: var(--big-stretch); font-size: 26px; line-height: .9; letter-spacing: -.03em; }
 .dx-grid.scene .dxc.is-best .dxc-nums { grid-template-columns: 1.55fr 1fr 1.1fr 1fr; align-items: end; }
-.dx-grid.scene .dx-match > .pane-f { grid-column: 3; grid-row: 5; z-index: 2; margin: 0; padding: 12px 14px; border: 1px solid; border-color: rgba(255,255,255,.22) rgba(255,255,255,.06) rgba(0,0,0,.5) rgba(255,255,255,.14); background: rgba(10,12,14,.82); }
+.dx-grid.scene .dx-match > .pane-f { grid-column: 3; grid-row: 5; z-index: 2; margin: 0; padding: 12px 14px; border: 1px solid; border-color: rgba(255,255,255,.22) rgba(255,255,255,.06) rgba(0,0,0,.5) rgba(255,255,255,.14); background: #0B0D0F; }
 .dx > .dx-recent { margin-top: var(--s-2); }
 @media (min-width: 1600px) { .dx-grid.scene { padding-inline: 56px; grid-template-columns: 380px minmax(0, 1fr) 410px; } .dx-grid.scene .dx-map { margin-inline: -56px; } .dx-grid.scene .flat-zoom { left: 456px; } }
 @media (max-width: 1240px) and (min-width: 1101px) { .dx-grid.scene { padding-inline: 28px; grid-template-columns: 320px minmax(0, 1fr) 336px; column-gap: 16px; } .dx-grid.scene .dx-map { margin-inline: -28px; } .dx-grid.scene .flat-zoom { left: 364px; } }
@@ -6177,7 +6177,7 @@ VIEWS.map = function (el, q) {
   }
   function legend() {
     var L = CR.layers, parts = [];
-    if (L.vans) parts.push('<span class="lg-i"><i class="lg-van"></i>Vans (simulated)</span>');
+    if (L.vans) parts.push('<span class="lg-i"><i class="lg-van"></i>' + (CLOCK.live || CR.sim ? 'Vans (simulated)' : 'Vans as at ' + (CLOCK.opsDay === TODAY ? '' : dayName(CLOCK.opsDay).slice(0, 3) + ' ') + hm(SHOW_AT) + ' (simulated)') + '</span>');
     if (L.vehicles) parts.push('<span class="lg-i"><i class="lg-dot r"></i>Act now</span><span class="lg-i"><i class="lg-dot a"></i>Plan</span><span class="lg-i"><i class="lg-dot g"></i>Clear</span><span class="crs-look"><label for="tmRange">Look ahead</label><input type="range" id="tmRange" min="0" max="90" step="1" value="' + (lookOff || 0) + '" aria-valuetext="' + (lookOff ? '+' + lookOff + ' days' : 'Today') + '"><output id="tmOut" for="tmRange">' + (lookOff ? '+' + lookOff + ' days, ' + dateIn(lookOff) : 'Today') + '</output></span>');
     if (L.signal) parts.push('<span class="lg-i"><i class="lg-sq s0"></i>No usable 4G</span><span class="lg-i"><i class="lg-sq s1"></i>One network only</span><span class="lg-i"><i class="lg-sq s2"></i>Good</span><span class="lg-src">Ofcom measured, 2024; blank roads were not measured</span>');
     if (L.drive) parts.push('<span class="lg-i"><b class="lg-t t0">30</b>under 30 min</span><span class="lg-i"><b class="lg-t t2">1 h+</b>over an hour</span><span class="lg-i"><b class="lg-t t3">2 h+</b>over two hours from Invergordon</span>');
@@ -7000,7 +7000,7 @@ function FlatMap(host, opt) {
   var attr = document.createElement('p'); attr.className = 'flat-attr'; attr.textContent = '© OpenStreetMap contributors · elevation SRTM, EU-DEM';
   host.appendChild(attr);
   var S = { mx: 0, my: 0, z: opt.zoom || 7 }, W = 0, H = 0, dpr = 1, dirty = true, alive = true, raf = 0;
-  var tiles = {}, tOrder = [], light = document.documentElement.getAttribute('data-theme') === 'light';
+  var tiles = {}, tOrder = [], light = mapLight(); /* the scenes stay dark in both themes: lochs must not turn pale on them */
   var P = mapPalette(), O = osmPalette(light);
   function mx(lon) { return (lon + 180) / 360; }
   function my(lat) { var r = lat * Math.PI / 180; return (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2; }
@@ -8954,7 +8954,7 @@ VIEWS.triage = function (el, q) {
       '<p class="statline" aria-label="Callouts so far"><span><b>' + whyBtn('dx-n', String(CO.length)) + '</b> callouts since ' + dShort(D.meta.opened) + '</span>' +
         '<span><b>' + whyBtn('dx-ooh', Math.round(ooh / Math.max(1, CO.length) * 100) + '%') + '</b> out of hours (' + ooh + ' of ' + CO.length + ')</span>' +
         '<span>typical drive <b>' + whyBtn('dx-med', driveTxtMin(med)) + '</b> on real roads</span>' +
-        '<span><b>' + VANS.count + ' of 4</b> vans out, positions simulated</span>' +
+        (inHours(TODAY, Math.floor(CLOCK.min / 60)) ? '<span><b>' + VANS.count + ' of 4</b> vans out, positions simulated</span>' : '<span><b>workshop closed</b>, the on-call technician covers</span>') +
         '<span>on call tonight: <b>' + esc(onCall.name.split(' ')[0]) + '</b>, ' + esc((onCall.role || 'Fitter').toLowerCase()) + '</span></p>' +
       (TRI.reported && TRI.reported.asset === TRI.asset ? '<p class="dx-rep">' + statusWord('amber', 'Reported from the Fleet Portal') + '<span>' + esc(TRI.reported.by) + ', ' + esc(TRI.reported.client) + ', at ' + esc(TRI.reported.at) + '. Location given: ' + esc(TRI.reported.where) + '</span></p>' : '') + '</div>' +
       '<div class="ws-act"><a class="btn small" href="#/map">Live Operations</a></div></header>' +

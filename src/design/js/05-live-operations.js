@@ -203,7 +203,7 @@ VIEWS.map = function (el, q) {
   }
   function legend() {
     var L = CR.layers, parts = [];
-    if (L.vans) parts.push('<span class="lg-i"><i class="lg-van"></i>Vans (simulated)</span>');
+    if (L.vans) parts.push('<span class="lg-i"><i class="lg-van"></i>' + (CLOCK.live || CR.sim ? 'Vans (simulated)' : 'Vans as at ' + (CLOCK.opsDay === TODAY ? '' : dayName(CLOCK.opsDay).slice(0, 3) + ' ') + hm(SHOW_AT) + ' (simulated)') + '</span>');
     if (L.vehicles) parts.push('<span class="lg-i"><i class="lg-dot r"></i>Act now</span><span class="lg-i"><i class="lg-dot a"></i>Plan</span><span class="lg-i"><i class="lg-dot g"></i>Clear</span><span class="crs-look"><label for="tmRange">Look ahead</label><input type="range" id="tmRange" min="0" max="90" step="1" value="' + (lookOff || 0) + '" aria-valuetext="' + (lookOff ? '+' + lookOff + ' days' : 'Today') + '"><output id="tmOut" for="tmRange">' + (lookOff ? '+' + lookOff + ' days, ' + dateIn(lookOff) : 'Today') + '</output></span>');
     if (L.signal) parts.push('<span class="lg-i"><i class="lg-sq s0"></i>No usable 4G</span><span class="lg-i"><i class="lg-sq s1"></i>One network only</span><span class="lg-i"><i class="lg-sq s2"></i>Good</span><span class="lg-src">Ofcom measured, 2024; blank roads were not measured</span>');
     if (L.drive) parts.push('<span class="lg-i"><b class="lg-t t0">30</b>under 30 min</span><span class="lg-i"><b class="lg-t t2">1 h+</b>over an hour</span><span class="lg-i"><b class="lg-t t3">2 h+</b>over two hours from Invergordon</span>');

@@ -470,7 +470,7 @@
 .dx-grid.scene .dxv-facts dt { color: var(--lab); }
 .dx-grid.scene .tr-hard li { border-radius: 0; background: rgba(255,107,94,.16); border-left: 2px solid var(--risk-red); }
 /* the vans */
-.dx-grid.scene .dx-match > .pane-h { grid-column: 3; grid-row: 3; z-index: 2; padding: 10px 14px; min-height: 0; align-items: baseline; border: 1px solid; border-color: rgba(255,255,255,.22) rgba(255,255,255,.06) rgba(0,0,0,.5) rgba(255,255,255,.14); background: rgba(10,12,14,.86); }
+.dx-grid.scene .dx-match > .pane-h { grid-column: 3; grid-row: 3; z-index: 2; padding: 10px 14px; min-height: 0; align-items: baseline; border: 1px solid; border-color: rgba(255,255,255,.22) rgba(255,255,255,.06) rgba(0,0,0,.5) rgba(255,255,255,.14); background: #0B0D0F; }
 .dx-grid.scene .dx-match > .pane-h h2 { flex: none; }
 .dx-grid.scene .dx-match > .pane-h h2 { font: var(--display-weight) var(--fs-17)/1.2 var(--font-display); font-stretch: var(--display-stretch); letter-spacing: var(--display-track); }
 .dx-grid.scene .dx-match > .pane-h .meta { color: var(--lab); }
@@ -481,7 +481,7 @@
 .dx-grid.scene .dxc-nums b { font-size: var(--fs-17); }
 .dx-grid.scene .dxc.is-best .dxc-nums div:first-child b { font-family: var(--font-big); font-weight: 800; font-stretch: var(--big-stretch); font-size: 26px; line-height: .9; letter-spacing: -.03em; }
 .dx-grid.scene .dxc.is-best .dxc-nums { grid-template-columns: 1.55fr 1fr 1.1fr 1fr; align-items: end; }
-.dx-grid.scene .dx-match > .pane-f { grid-column: 3; grid-row: 5; z-index: 2; margin: 0; padding: 12px 14px; border: 1px solid; border-color: rgba(255,255,255,.22) rgba(255,255,255,.06) rgba(0,0,0,.5) rgba(255,255,255,.14); background: rgba(10,12,14,.82); }
+.dx-grid.scene .dx-match > .pane-f { grid-column: 3; grid-row: 5; z-index: 2; margin: 0; padding: 12px 14px; border: 1px solid; border-color: rgba(255,255,255,.22) rgba(255,255,255,.06) rgba(0,0,0,.5) rgba(255,255,255,.14); background: #0B0D0F; }
 .dx > .dx-recent { margin-top: var(--s-2); }
 @media (min-width: 1600px) { .dx-grid.scene { padding-inline: 56px; grid-template-columns: 380px minmax(0, 1fr) 410px; } .dx-grid.scene .dx-map { margin-inline: -56px; } .dx-grid.scene .flat-zoom { left: 456px; } }
 @media (max-width: 1240px) and (min-width: 1101px) { .dx-grid.scene { padding-inline: 28px; grid-template-columns: 320px minmax(0, 1fr) 336px; column-gap: 16px; } .dx-grid.scene .dx-map { margin-inline: -28px; } .dx-grid.scene .flat-zoom { left: 364px; } }
