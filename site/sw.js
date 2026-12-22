@@ -7,8 +7,8 @@ const CORE = ['./', './index.html', './manifest.json', './vendor/cairn3d.js', '.
 const LIB = ['https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js', 'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css'];
 self.addEventListener('install', (e) => {
   // the lit land: the whole Highlands from far out goes in with the page; nearer pictures follow quietly, then as each area is viewed
-  const land = (c, re) => c.match('./data/land/index.json').then((r) => r.json()).then((j) => Promise.all(j.t.filter((t) => re.test(t)).map((t) => c.add('./data/land/' + t + '.webp?v=' + j.v).catch(() => {}))));
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE).then(() => land(c, /^(d[5-8]|n[6-8])\//)).then(() => { land(c, /^(d9|n9)\//); }).then(() => Promise.all(LIB.map((u) => fetch(u, { mode: 'cors' }).then((r) => r.ok && c.put(u, r)).catch(() => {}))))).then(() => self.skipWaiting()));
+  const land = (c, re) => c.match('./data/land/index.json').then((r) => r.json()).then((j) => Promise.all(Object.keys(j.p).filter((n) => re.test(n)).map((n) => c.add('./data/land/' + n + '.webp?v=' + j.v).catch(() => {}))));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE).then(() => land(c, /^(far|d8|n8)/)).then(() => { land(c, /^(d9|n9)/); }).then(() => Promise.all(LIB.map((u) => fetch(u, { mode: 'cors' }).then((r) => r.ok && c.put(u, r)).catch(() => {}))))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));

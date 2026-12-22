@@ -927,10 +927,10 @@ test('live operations: dragging the day past sunset brings the dusk, and one pre
 test('the lit land: every picture the index lists is there, and the overview goes in with the page for offline', async () => {
   const { srv, url } = await startServer();
   try {
-    const idx = await (await fetch(url + '/data/land/index.json')).json(); assert.ok(idx.t.length > 250, 'tiles listed');
+    const idx = await (await fetch(url + '/data/land/index.json')).json(), names = Object.keys(idx.p); assert.ok(names.reduce((n, k) => n + idx.p[k].length, 0) > 250, 'tiles listed');
     const { readdirSync } = await import('node:fs'); const root = new URL('../site/data/land/', import.meta.url);
-    const on = readdirSync(root).filter((d) => !d.includes('.')).flatMap((d) => readdirSync(new URL(d + '/', root)).map((f) => d + '/' + f.replace('.webp', '')));
-    assert.deepEqual(on.sort(), idx.t.slice().sort(), 'index and folder agree');
+    assert.deepEqual(readdirSync(root).filter((f) => f.endsWith('.webp')).sort(), names.map((n) => n + '.webp').sort(), 'index and folder agree');
+    for (const n of names) { const b = readFileSync(new URL(n + '.webp', root)), l = idx.p[n]; assert.equal(l.at(-1)[1] + l.at(-1)[2], b.length, n + ' is whole'); l.forEach((t) => assert.equal(b.toString('latin1', t[1], t[1] + 4) + b.toString('latin1', t[1] + 8, t[1] + 12), 'RIFFWEBP', t[0])); }
     assert.match(readFileSync(new URL('../site/sw.js', import.meta.url), 'utf8'), /data\/land\/index\.json/);
   } finally { srv.close(); }
 });

@@ -7283,15 +7283,20 @@ window.CAIRN.map = { data: MAPDATA, decode: decodeMVT, dem: DEMTILE, land: LAND 
 /* The lit satellite land under Live Operations (tools/land). The index says which tiles exist, so nothing is asked for that is not there:
    open sea and quiet hills are drawn from the coarser tile above them. */
 var LAND = (function () {
-  var set = null, v = 1, p = null;
+  var at = null, v = 1, p = null, packs = {}, used = [];
   function load() {
-    return p || (p = fetch('data/land/index.json').then(function (r) { if (!r.ok) throw new Error('land'); return r.json(); }).then(function (j) { set = {}; v = j.v; j.t.forEach(function (k) { set[k] = 1; }); return true; }).catch(function () { p = null; return false; }));
+    return p || (p = fetch('data/land/index.json').then(function (r) { if (!r.ok) throw new Error('land'); return r.json(); }).then(function (j) { at = {}; v = j.v; Object.keys(j.p).forEach(function (n) { j.p[n].forEach(function (t) { at[t[0]] = [n, t[1], t[2]]; }); }); return true; }).catch(function () { p = null; return false; }));
+  }
+  /* neighbouring tiles share a file; the last few stay in memory so the next tile from the same file is instant */
+  function pack(n) {
+    if (!packs[n]) { packs[n] = fetch('data/land/' + n + '.webp?v=' + v).then(function (r) { if (!r.ok) { var e = new Error('land tile'); e.status = r.status; throw e; } return r.arrayBuffer(); }); packs[n].catch(function () { delete packs[n]; }); }
+    used = used.filter(function (x) { return x !== n; }); used.push(n); if (used.length > 14) delete packs[used.shift()];
+    return packs[n];
   }
   function get(kind, z, x, y) {
-    var k = kind + z + '/' + x + '-' + y;
     return load().then(function () {
-      if (!set || !set[k]) { var e = new Error('no tile'); e.status = 404; throw e; }
-      return fetch('data/land/' + k + '.webp?v=' + v).then(function (r) { if (!r.ok) { var e = new Error('land tile'); e.status = r.status; throw e; } return r.arrayBuffer(); });
+      var t = at && at[kind + z + '/' + x + '-' + y]; if (!t) { var e = new Error('no tile'); e.status = 404; throw e; }
+      return pack(t[0]).then(function (b) { return b.slice(t[1], t[1] + t[2]); });
     });
   }
   return { load: load, get: get };

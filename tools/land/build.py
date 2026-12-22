@@ -1,11 +1,11 @@
 """Builds site/data/land: real satellite land for Live Operations, lit by a low winter sun.
 Sources: Copernicus Sentinel-2 (free to use with a credit line), ESA WorldCover 2021 (CC BY 4.0), the project's own elevation packs.
 Run fetch.py first (it leaves its pictures in /tmp/land), then: gcc -O3 -march=native -ffast-math -fopenmp light.c -o /tmp/land/light -lm
-Output: 1024 px WebP tiles used at tileSize 512, z5 to z10 (20 m a pixel), z11 (10 m) for the land nearest the camera, plus n6 to n9 for after dark.
+Output (out/land, then bundled into site/data/land by pack.py): 1024 px WebP tiles used at tileSize 512, z5 to z10 (20 m a pixel), z11 (10 m) for the land nearest the camera, plus n6 to n9 for after dark.
 python3 build.py = everything; python3 build.py near = only the z11 tiles."""
 import cv2, numpy as np, os, sys, json, math, shutil, subprocess
 from fetch import NEAR
-W='/tmp/land/'; OUT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','site','data','land'); N=12288; X0,Y0=493,304
+W='/tmp/land/'; OUT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','out','land'); N=12288; X0,Y0=493,304
 ORD=['30VVJ','30VWJ','30VUJ','30VUK','30VVK','30VUH','29VPD','29VPC','30VVH','30VWH','30VVL','30VUL','29VPE','30VWK','30VWL','29VPF']
 os.chdir(W); subprocess.run([W+'light','3072','3072'],check=True)
 L=np.fromfile('light2.rgba',np.uint8).reshape(3072,3072,4)[...,2::-1].copy(); hh=np.fromfile('clean.f32',np.float32).reshape(3072,3072); wide=np.fromfile('wide.f32',np.float32).reshape(3072,3072)
@@ -117,4 +117,4 @@ def near():
         print(tag,len(names),flush=True); del Q
 if not NEAR_ONLY: region()
 near()
-json.dump({'v':1,'t':sorted(names)},open(OUT+'/index.json','w'),separators=(',',':')); print(len(names),'tiles')
+json.dump({'v':1,'t':sorted(names)},open(OUT+'/index.json','w'),separators=(',',':')) # then: python3 pack.py out/land site/data/land; print(len(names),'tiles')
