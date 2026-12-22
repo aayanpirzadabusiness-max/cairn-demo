@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CAIRN Spatial: design system preview</title>
+<link rel="stylesheet" href="../fonts.css">
+<style>
+:root {
+  /* CAIRN Spatial tokens: HTS brand (charcoal #404041, red #CD1627, steel #B0B5B7) carried into a dark operating scene */
+  --ground: #0B0D0F; --ground-2: #111417; --panel: rgba(19, 22, 25, .86); --panel-solid: #15181B;
+  --line: rgba(176, 181, 183, .14); --line-2: rgba(176, 181, 183, .30); --rim: rgba(255, 255, 255, .10);
+  --text: #F4F5F6; --text-2: #B0B5B7; --text-3: #8C9297;
+  --charcoal: #404041; --steel: #B0B5B7; --hts-red: #CD1627; --hts-red-hi: #DE2234;
+  --act: #FF5A4F; --plan: #FFB020; --clear: #3DD68C;
+  --display: "Archivo", "Arial Black", sans-serif; --ui: "IBM Plex Sans", system-ui, sans-serif; --mono: "IBM Plex Mono", ui-monospace, monospace;
+  --cut: 14px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--ground); color: var(--text); font: 400 15px/1.5 var(--ui); -webkit-font-smoothing: antialiased; }
+.display { font-family: var(--display); font-stretch: 125%; font-weight: 800; letter-spacing: -.01em; }
+.fig { font-family: var(--display); font-stretch: 125%; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -.02em; line-height: .95; }
+.fig small { font-size: .42em; font-weight: 600; letter-spacing: 0; margin-left: .12em; color: var(--text-2); }
+
+/* ---------- the scene ---------- */
+.scene { position: relative; width: 1440px; height: 900px; overflow: hidden; isolation: isolate;
+  background: radial-gradient(70% 60% at 62% 58%, #1A1E22 0%, #0E1114 55%, #0A0C0E 100%); }
+.scene .floor { position: absolute; inset: 0; z-index: -1; }
+.scene .floor line { stroke: rgba(176,181,183,.07); stroke-width: 1; }
+.scene .pool { position: absolute; left: 440px; top: 540px; width: 780px; height: 170px; border-radius: 50%; background: radial-gradient(closest-side, rgba(176,181,183,.16), transparent); filter: blur(6px); z-index: -1; }
+.top { position: absolute; inset: 0 0 auto 0; height: 68px; display: flex; align-items: center; gap: 18px; padding: 0 32px; border-bottom: 1px solid var(--line); background: rgba(11,13,15,.6); backdrop-filter: blur(12px); }
+.top img { height: 30px; display: block; }
+.top .prod { padding-left: 18px; border-left: 1px solid var(--line-2); font: 600 13px/1.2 var(--ui); color: var(--text-2); }
+.top .prod b { display: block; color: var(--text); font: 800 15px/1.1 var(--display); font-stretch: 125%; letter-spacing: .02em; }
+.top .sp { flex: 1; }
+.pill { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 14px; border: 1px solid var(--line-2); font: 500 13px var(--ui); color: var(--text-2); background: rgba(21,24,27,.7); }
+.pill i { width: 7px; height: 7px; border-radius: 50%; background: var(--clear); }
+.pill.sel { color: var(--text); }
+.pill svg { width: 12px; height: 12px; stroke: currentColor; fill: none; stroke-width: 1.8; }
+
+.lead { position: absolute; left: 40px; top: 108px; width: 440px; }
+.lead h1 { margin: 0; font: 800 34px/1.02 var(--display); font-stretch: 125%; letter-spacing: -.01em; }
+.lead p.sub { margin: 10px 0 0; color: var(--text-2); font-size: 14px; }
+.lead .vehicle { margin-top: 30px; padding-top: 18px; border-top: 1px solid var(--line); }
+.lead .vehicle .reg { display: inline-block; font: 600 15px/1 var(--mono); letter-spacing: .04em; color: #111; background: #F2D21B; padding: 6px 9px 5px; }
+.lead .vehicle h2 { margin: 12px 0 4px; font: 600 18px/1.25 var(--ui); }
+.lead .vehicle p { margin: 0; color: var(--text-2); font-size: 13.5px; }
+
+/* glass card with one cut corner: border layer + inner layer share the polygon */
+.card { position: absolute; padding: 1px; background: linear-gradient(180deg, var(--line-2), var(--line)); clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%); }
+.card > .in { position: relative; background: var(--panel); backdrop-filter: blur(16px) saturate(120%); padding: 18px 20px 18px; clip-path: polygon(0 0, calc(100% - var(--cut) + .5px) 0, 100% calc(var(--cut) - .5px), 100% 100%, 0 100%); }
+.card > .in::before { content: ""; position: absolute; left: 0; right: var(--cut); top: 0; height: 1px; background: var(--rim); }
+.card .lab { font: 500 12.5px/1.3 var(--ui); color: var(--text-2); }
+.card .lab b { color: var(--text); font-weight: 600; }
+.card .note { margin: 8px 0 0; font-size: 13px; color: var(--text-2); line-height: 1.45; }
+.card .note b { color: var(--text); font-weight: 500; }
+.st { display: inline-flex; align-items: center; gap: 6px; font: 600 12px/1 var(--ui); padding: 5px 8px; }
+.st svg { width: 12px; height: 12px; }
+.st.plan { color: var(--plan); background: rgba(255,176,32,.12); }
+.st.act { color: var(--act); background: rgba(255,90,79,.12); }
+.st.clear { color: var(--clear); background: rgba(61,214,140,.12); }
+
+.money { left: 40px; top: 470px; width: 400px; }
+.money .fig { font-size: 52px; margin: 10px 0 4px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; height: 44px; padding: 0 18px; font: 600 14px var(--ui); border: 0; cursor: pointer; }
+.btn.primary { background: var(--hts-red); color: #fff; clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%); }
+.btn.ghost { background: transparent; color: var(--text); box-shadow: inset 0 0 0 1px var(--line-2); }
+.money .acts { display: flex; gap: 10px; margin-top: 16px; }
+
+.tyre-card { left: 1045px; top: 96px; width: 340px; }
+.tyre-card .row { display: flex; align-items: flex-end; gap: 16px; margin-top: 10px; }
+.tyre-card .fig { font-size: 56px; }
+.press-card { left: 1045px; top: 628px; width: 340px; }
+.press-card .fig { font-size: 34px; margin-top: 8px; }
+
+.health { position: absolute; left: 40px; top: 770px; display: flex; gap: 0; }
+.health div { padding: 0 26px 0 0; margin-right: 26px; border-right: 1px solid var(--line); }
+.health div:last-child { border: 0; }
+.health .fig { font-size: 30px; }
+.health span { display: block; margin-top: 6px; font-size: 12.5px; color: var(--text-2); }
+
+.strip { position: absolute; right: 40px; bottom: 34px; display: flex; gap: 8px; }
+.strip .v { width: 112px; padding: 8px 10px 9px; border: 1px solid var(--line); background: rgba(19,22,25,.7); font: 600 12px/1.2 var(--mono); color: var(--text-2); }
+.strip .v.on { border-color: var(--steel); color: var(--text); background: rgba(176,181,183,.08); }
+.strip .v i { display: block; height: 3px; margin-top: 7px; }
+
+/* the vehicle: line drawing with a soft glow; becomes the 3D model in step 2 */
+.truck { position: absolute; left: 478px; top: 372px; width: 690px; transform: scaleX(-1); filter: drop-shadow(0 0 10px rgba(176,181,183,.16)); }
+.truck .vehicle-art { width: 690px; height: auto; overflow: visible; }
+.truck .ground { stroke: none; }
+.truck .body { fill: rgba(255,255,255,.035); stroke: rgba(236,239,240,.95); stroke-width: 1.4; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.truck .detail { fill: none; stroke: rgba(196,201,203,.7); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.truck .fine { fill: none; stroke: rgba(176,181,183,.45); stroke-width: .8; vector-effect: non-scaling-stroke; }
+.truck .glass { fill: rgba(176,200,214,.14); stroke: none; }
+.truck .guard { fill: none; stroke: rgba(222,226,228,.8); stroke-width: 1.2; vector-effect: non-scaling-stroke; }
+.truck .wheel { fill: #0D1013; stroke: rgba(222,226,228,.7); stroke-width: .8; vector-effect: non-scaling-stroke; }
+.truck .tread { fill: none; stroke: rgba(176,181,183,.35); stroke-width: .7; stroke-dasharray: .9 1.1; }
+.truck .rim { fill: none; stroke: rgba(176,181,183,.55); stroke-width: .6; vector-effect: non-scaling-stroke; }
+.truck .nut, .truck .hub { fill: rgba(176,181,183,.6); }
+.truck .lit-amber .wheel { stroke: var(--plan); stroke-width: 1.4; filter: drop-shadow(0 0 6px rgba(255,176,32,.7)); }
+.truck .lit-amber .tread { stroke: var(--plan); opacity: .9; }
+.leaders { position: absolute; inset: 0; pointer-events: none; }
+.leaders path { fill: none; stroke: rgba(176,181,183,.55); stroke-width: 1; stroke-dasharray: 3 4; }
+.leaders .node { fill: var(--ground); stroke: var(--text); stroke-width: 1.2; }
+.leaders .hot { stroke: var(--plan); }
+.flag { position: absolute; font: 500 12px var(--mono); color: var(--text-3); }
+
+/* ---------- token sheet ---------- */
+.sheet { width: 1440px; padding: 56px 64px 64px; background: var(--ground); border-top: 1px solid var(--line); display: grid; grid-template-columns: 1.15fr 1fr; gap: 48px 64px; }
+.sheet h2 { margin: 0 0 18px; font: 800 20px/1.1 var(--display); font-stretch: 125%; }
+.sheet h3 { margin: 0 0 10px; font: 600 14px var(--ui); color: var(--text-2); }
+.sw { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.sw div { border: 1px solid var(--line); }
+.sw i { display: block; height: 64px; }
+.sw p { margin: 0; padding: 8px 10px 10px; font-size: 12.5px; line-height: 1.35; color: var(--text-2); }
+.sw p b { display: block; color: var(--text); font-weight: 600; }
+.sw code { font: 500 12px var(--mono); }
+.typ > div { display: grid; grid-template-columns: 150px 1fr; align-items: baseline; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.typ > div > span:first-child { font: 500 12px var(--mono); color: var(--text-3); }
+.comp { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 22px; }
+.chip { height: 34px; padding: 0 14px; display: inline-flex; align-items: center; gap: 8px; font: 500 13px var(--ui); border: 1px solid var(--line-2); color: var(--text-2); }
+.chip.on { color: var(--text); border-color: var(--steel); background: rgba(176,181,183,.08); }
+.rules { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.rules li { padding-left: 18px; position: relative; color: var(--text-2); font-size: 14px; }
+.rules li::before { content: ""; position: absolute; left: 0; top: 9px; width: 7px; height: 7px; transform: rotate(45deg); border: 1.2px solid var(--steel); }
+.rules b { color: var(--text); font-weight: 600; }
+.mini { position: relative; height: 150px; }
+</style>
+</head>
+<body>
+<section class="scene" aria-label="Fleet Portal, CAIRN Spatial preview">
+  <svg class="floor" viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true" id="floor"></svg>
+  <div class="pool"></div>
+  <header class="top">
+    <img src="hts-logo-dark.png" alt="Highland Tyre Services">
+    <span class="prod"><b>CAIRN</b>Fleet Portal</span>
+    <span class="sp"></span>
+    <span class="pill"><i></i>Sample data</span>
+    <span class="pill sel">Ardvane Haulage Ltd <svg viewBox="0 0 12 12"><path d="M3 4.5l3 3 3-3"/></svg></span>
+    <span class="pill">Mon 14 Dec 09:42</span>
+  </header>
+
+  <div class="lead">
+    <h1>Ardvane Haulage</h1>
+    <p class="sub">Haulier, Invergordon · HTS client since 19 Oct 2026 · 17 vehicles</p>
+    <div class="vehicle">
+      <span class="reg">SY73 ABT</span>
+      <h2>HGV tractor unit 6x2</h2>
+      <p>Fleet no. U01 · 8 tyres · next HTS visit 15 Dec</p>
+    </div>
+  </div>
+
+  <div class="card money"><div class="in">
+    <span class="lab"><b>Cost of doing nothing</b>, next 30 days</span>
+    <div class="fig">£8,970</div>
+    <p class="note">8 tyres on 7 vehicles could fail on the road. Changed on a planned HTS visit instead: <b>£3,460</b>.</p>
+    <div class="acts"><button class="btn primary">Approve 8 tyre changes</button><button class="btn ghost">See the figures</button></div>
+  </div></div>
+
+  <div class="truck" id="truck"></div>
+  <svg class="leaders" viewBox="0 0 1440 900" aria-hidden="true" id="leaders"></svg>
+
+  <div class="card tyre-card"><div class="in">
+    <span class="lab"><b>Axle 1 nearside</b> · steer · Michelin X Multi Z2</span>
+    <div class="row"><div class="fig">2.9<small>mm</small></div><svg id="gauge" width="150" height="92" viewBox="0 0 120 74" aria-label="Tread 2.9 mm: 16 mm new, 3 mm HTS replacement point, 1 mm legal limit"></svg></div>
+    <p class="note" style="margin-top:12px"><span class="st plan"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 1.5 11 10.5H1z"/><path d="M6 5v2.4"/><circle cx="6" cy="8.9" r=".5" fill="currentColor"/></svg>Replace on the next visit</span></p>
+    <p class="note">At HTS's 3 mm replacement point. About <b>14 weeks</b> to the 1 mm legal limit, based on 1 reading and similar tyres.</p>
+  </div></div>
+
+  <div class="card press-card"><div class="in">
+    <span class="lab"><b>Axle 2 nearside inner</b> · drive</span>
+    <div class="fig">104<small>psi</small></div>
+    <p class="note">Target 110 psi, 5% low. Checked again at the next visit.</p>
+  </div></div>
+
+  <div class="health" aria-label="Fleet health">
+    <div><span class="fig" style="color:var(--text-2)">0</span><span>act now</span></div>
+    <div><span class="fig" style="color:var(--plan)">6</span><span>to plan</span></div>
+    <div><span class="fig" style="color:var(--clear)">11</span><span>all clear</span></div>
+    <div><span class="fig">82%</span><span>inspections on schedule</span></div>
+  </div>
+
+  <nav class="strip" aria-label="Vehicles">
+    <span class="v on">SY73 ABT<i style="background:var(--plan)"></i></span>
+    <span class="v">SX21 NJT<i style="background:var(--plan)"></i></span>
+    <span class="v">SW21 BPB<i style="background:var(--plan)"></i></span>
+    <span class="v">SX72 AUN<i style="background:var(--clear)"></i></span>
+    <span class="v">C139308<i style="background:var(--clear)"></i></span>
+  </nav>
+</section>
+
+<section class="sheet" aria-label="Design system">
+  <div>
+    <h2>Colour</h2>
+    <div class="sw">
+      <div><i style="background:#0B0D0F;border-bottom:1px solid var(--line)"></i><p><b>Ground</b><code>#0B0D0F</code></p></div>
+      <div><i style="background:#15181B"></i><p><b>Glass panel</b><code>#15181B · 86%</code></p></div>
+      <div><i style="background:#404041"></i><p><b>HTS charcoal</b><code>#404041</code> lines, rails</p></div>
+      <div><i style="background:#B0B5B7"></i><p><b>HTS steel</b><code>#B0B5B7</code> labels, vehicle</p></div>
+      <div><i style="background:#CD1627"></i><p><b>HTS red</b><code>#CD1627</code> brand and the one action</p></div>
+      <div><i style="background:#FF5A4F"></i><p><b>Act now</b><code>#FF5A4F</code> with icon and words</p></div>
+      <div><i style="background:#FFB020"></i><p><b>To plan</b><code>#FFB020</code> with icon and words</p></div>
+      <div><i style="background:#3DD68C"></i><p><b>All clear</b><code>#3DD68C</code> with icon and words</p></div>
+    </div>
+    <h2 style="margin-top:40px">Type</h2>
+    <div class="typ">
+      <div><span>Figure · Archivo 125% 800</span><span class="fig" style="font-size:48px">2.9<small>mm</small></span></div>
+      <div><span>Title · Archivo 125% 800</span><span class="display" style="font-size:30px">Ardvane Haulage</span></div>
+      <div><span>Body · IBM Plex Sans</span><span style="font-size:15px;color:var(--text-2)">At HTS's 3 mm replacement point. About 14 weeks to the legal limit.</span></div>
+      <div><span>Data · IBM Plex Mono</span><span style="font:500 14px var(--mono);color:var(--text-2)">SY73 ABT · DOT 4823 · 315/80 R22.5</span></div>
+    </div>
+  </div>
+  <div>
+    <h2>Components</h2>
+    <h3>Actions and filters</h3>
+    <div class="comp"><button class="btn primary">Approve 8 tyre changes</button><button class="btn ghost">See the figures</button><span class="chip on">Tractor units 7</span><span class="chip">Trailers 9</span></div>
+    <h3>Status: colour, icon and words, never colour alone</h3>
+    <div class="comp">
+      <span class="st act"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="6" cy="6" r="4.6"/><path d="M6 3.6v3"/><circle cx="6" cy="8.4" r=".5" fill="currentColor"/></svg>Act now</span>
+      <span class="st plan"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 1.5 11 10.5H1z"/><path d="M6 5v2.4"/><circle cx="6" cy="8.9" r=".5" fill="currentColor"/></svg>To plan</span>
+      <span class="st clear"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2.5 6.4l2.3 2.3 4.7-5"/></svg>All clear</span>
+    </div>
+    <h3>Card with guide line, and the tread gauge from the HTS tyre mark</h3>
+    <div class="mini" id="mini"></div>
+    <h2 style="margin-top:30px">Rules</h2>
+    <ul class="rules">
+      <li><b>One subject per screen.</b> The vehicle or the Highlands; cards sit around it, the centre stays clear.</li>
+      <li><b>Every card points at its tyre or van</b> with a dotted guide line; tap one and the other lights.</li>
+      <li><b>HTS red means HTS:</b> the logo and the one action on a page. Danger uses its own coral, with an icon.</li>
+      <li><b>Square corners, one cut corner</b>, as on HTS's own site. Glass is tinted solid enough to read.</li>
+      <li><b>Real figures only</b>, each one tappable to show how it was worked out.</li>
+    </ul>
+  </div>
+</section>
+
+<script src="vehicle-art.js"></script>
+<script>
+/* floor: perspective lines towards a horizon behind the vehicle */
+(function () {
+  var f = document.getElementById('floor'), o = '', hx = 820, hy = 470;
+  for (var i = -14; i <= 14; i++) o += '<line x1="' + (hx + i * 22) + '" y1="' + hy + '" x2="' + (hx + i * 160) + '" y2="900"/>';
+  for (var k = 0; k < 9; k++) { var y = hy + Math.pow(k / 8, 1.8) * 430; o += '<line x1="0" x2="1440" y1="' + y.toFixed(1) + '" y2="' + y.toFixed(1) + '"/>'; }
+  f.innerHTML = o;
+})();
+/* the vehicle, mirrored so the nearside faces the viewer; axle 1 lit for the lead tyre */
+document.getElementById('truck').innerHTML = vehicleArt('unit', { axle: 1, level: 'amber' }, 690);
+/* guide lines: from each card to its tyre (positions read from the drawn wheels) */
+(function () {
+  var L = document.getElementById('leaders'), sc = document.querySelector('.scene').getBoundingClientRect();
+  var ws = document.querySelectorAll('#truck .wheel');
+  function c(el) { var r = el.getBoundingClientRect(); return [r.left - sc.left + r.width / 2, r.top - sc.top + r.height / 2, r.height / 2]; }
+  var w1 = c(ws[0]), w2 = c(ws[1]);
+  var t = document.querySelector('.tyre-card').getBoundingClientRect(), p = document.querySelector('.press-card').getBoundingClientRect();
+  var a = [t.left - sc.left, t.top - sc.top + 70], b = [p.left - sc.left, p.top - sc.top + 44];
+  function path(from, to, r, hot) {
+    var tx = to[0], ty = to[1] - r - 6, mx = from[0] - 60;
+    return '<path class="' + (hot ? 'hot' : '') + '" d="M' + from[0] + ' ' + from[1] + 'H' + mx + 'L' + tx + ' ' + ty + '"/>' +
+      '<rect class="node' + (hot ? ' hot' : '') + '" x="' + (mx - 4) + '" y="' + (from[1] - 4) + '" width="8" height="8" transform="rotate(45 ' + mx + ' ' + from[1] + ')"/>' +
+      '<circle class="node' + (hot ? ' hot' : '') + '" cx="' + tx + '" cy="' + ty + '" r="3.5"/>';
+  }
+  var cb = t.bottom - sc.top, x1 = w1[0], top1 = w1[1] - w1[2] - 6;
+  var down = '<path class="hot" d="M' + x1 + ' ' + cb + 'V' + top1 + '"/><rect class="node hot" x="' + (x1 - 4) + '" y="' + (cb - 4) + '" width="8" height="8" transform="rotate(45 ' + x1 + ' ' + cb + ')"/><circle class="node hot" cx="' + x1 + '" cy="' + top1 + '" r="3.5"/>';
+  L.innerHTML = down + path(b, w2, w2[2], false);
+})();
+/* tread gauge: an arc of tread blocks like the HTS tyre mark; lit blocks = tread above the legal limit */
+function gauge(el, mm, newMm, legal, hts, colour) {
+  var cx = 60, cy = 66, R = 52, n = 22, a0 = Math.PI * 1.08, a1 = Math.PI * 1.92, o = '';
+  var lit = Math.max(0, Math.min(n, Math.round((mm - legal) / (newMm - legal) * n)));
+  var ht = Math.round((hts - legal) / (newMm - legal) * n);
+  for (var i = 0; i < n; i++) {
+    var a = a0 + (a1 - a0) * (i + 0.5) / n, x = cx + R * Math.cos(a), y = cy + R * Math.sin(a), deg = a * 180 / Math.PI + 90;
+    o += '<rect x="' + (x - 2.4).toFixed(1) + '" y="' + (y - 6).toFixed(1) + '" width="4.8" height="12" transform="rotate(' + deg.toFixed(1) + ' ' + x.toFixed(1) + ' ' + y.toFixed(1) + ')" fill="' + (i < lit ? colour : 'rgba(176,181,183,.18)') + '"/>';
+  }
+  var am = a0 + (a1 - a0) * ht / n;
+  o += '<line x1="' + (cx + (R - 12) * Math.cos(am)).toFixed(1) + '" y1="' + (cy + (R - 12) * Math.sin(am)).toFixed(1) + '" x2="' + (cx + (R + 10) * Math.cos(am)).toFixed(1) + '" y2="' + (cy + (R + 10) * Math.sin(am)).toFixed(1) + '" stroke="#F4F5F6" stroke-width="1.2"/>';
+  o += '<text x="' + cx + '" y="' + (cy - 14) + '" text-anchor="middle" fill="#8C9297" font-family="IBM Plex Mono" font-size="10.5">3 mm HTS</text>';
+  el.innerHTML = o;
+}
+gauge(document.getElementById('gauge'), 2.9, 16, 1, 3, '#FFB020');
+/* mini anatomy */
+document.getElementById('mini').innerHTML =
+  '<div class="card" style="left:0;top:8px;width:250px"><div class="in"><span class="lab"><b>Axle 2 offside outer</b> · drive</span><div class="fig" style="font-size:34px;margin-top:6px">10.6<small>mm</small></div><p class="note">About 9 months to the 3 mm point.</p></div></div>' +
+  '<svg style="position:absolute;left:250px;top:0;width:150px;height:150px" viewBox="0 0 150 150"><path d="M0 50H40L104 112" fill="none" stroke="rgba(176,181,183,.55)" stroke-dasharray="3 4"/><rect x="36" y="46" width="8" height="8" transform="rotate(45 40 50)" fill="#0B0D0F" stroke="#F4F5F6"/><circle cx="112" cy="120" r="14" fill="#0D1013" stroke="rgba(222,226,228,.7)"/><circle cx="112" cy="120" r="4" fill="rgba(176,181,183,.6)"/></svg>' +
+  '<svg style="position:absolute;left:420px;top:20px" width="120" height="74" viewBox="0 0 120 74" id="g2"></svg>';
+gauge(document.getElementById('g2'), 10.6, 16, 1, 3, '#3DD68C');
+</script>
+</body>
+</html>
