@@ -300,3 +300,13 @@ Chosen by Aayan from three mockups (`comps/`): direction A, Night shift, with di
 - Overview (relief hero), Live Operations (the map is the stage) and Inspections (fitter tablet) keep their own openings.
 
 **Checks.** 28 UI tests pass; axe WCAG 2.2 AA is clean on all nine sections in both themes at 1440 px and 390 px; no section is wider than a 375 px phone; Impeccable's detector reports only the countdown tick stripes (they mark the time scale).
+
+## 22. Scroll motion (22 Dec 2026)
+On a first visit to a section, motion follows the scroll instead of all playing at load:
+- **Blocks:** below the fold they rise in (22 px, 98.5% scale, 340 ms fade, 560 ms settle) as they reach the screen. Blocks side by side arrive 70 ms apart.
+- **Long lists:** lists taller than the screen (Clients, Fleet Portal vehicles) reveal row by row, 24 ms apart.
+- **Bars and figures:** bars inside a revealing block grow from their baseline, and its figures count up when reached.
+- **Top bar:** firms up (denser glass, soft edge) once the page moves under it.
+- **Overview:** the relief drifts and fades over the first screen of scroll (CSS scroll timeline, where supported).
+- **When motion is off:** nothing is hidden on a revisit, a keyboard jump or with reduced motion. Only transforms and opacity move.
+- **Code:** `scrollMotion()` and `srIn()` in the app; CSS under "Scroll motion".

@@ -2543,6 +2543,30 @@ body.ops .crumb { display: none; }
 :root:not([data-theme="light"]) { --lift-sh-accent: 0 1px 0 rgba(255,255,255,.06) inset, 0 14px 28px -12px rgba(0,0,0,.85); }
 /* No one-word last lines in running text */
 p, li, dd, .kpi-s, .rs-l { text-wrap: pretty; }
+
+/* ---------- Scroll motion (DESIGN.md §22) ---------- */
+.topbar { transition: box-shadow 200ms var(--ease-out), background-color 200ms var(--ease-out); }
+.topbar.is-scrolled { background: color-mix(in oklab, var(--bg) 93%, transparent); box-shadow: 0 10px 24px -20px rgba(0,0,0,.55); }
+@media (prefers-reduced-motion: no-preference) {
+  .sr { opacity: 0; transform: translateY(22px) scale(.985); }
+  .sr-r { opacity: 0; transform: translateY(10px); }
+  .sr.sr-in, .sr-r.sr-in { opacity: 1; transform: none; transition: opacity 340ms var(--ease-out) var(--sr-d, 0ms), transform 560ms var(--ease-settle) var(--sr-d, 0ms); }
+  .sr-r.sr-in { transition-duration: 240ms, 360ms; }
+  .view.enter .sr, .view.enter .sr-r { animation: none !important; }
+  .sr .dbc-bar i, .sr .sv-bar i, .sr .gauge > i, .sr .pw-bars .p, .sr .cvm-bars i { animation: none !important; }
+  .sr .dbc-bar i, .sr .cvm-bars i { transform: scaleY(0); transform-origin: 50% 100%; }
+  .sr .sv-bar i, .sr .gauge > i, .sr .pw-bars .p { transform: scaleX(0); transform-origin: 0 50%; }
+  .sr.sr-in .dbc-bar i, .sr.sr-in .cvm-bars i, .sr.sr-in .sv-bar i, .sr.sr-in .gauge > i, .sr.sr-in .pw-bars .p { transform: none; transition: transform 620ms var(--ease-settle) calc(var(--sr-d, 0ms) + 140ms + var(--i, 0) * 22ms); }
+}
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .ph-stage { animation: ph-depth linear both; animation-timeline: scroll(root); animation-range: 0 90vh; }
+    .ph-now { animation: ph-lift linear both; animation-timeline: scroll(root); animation-range: 0 90vh; }
+    @keyframes ph-depth { to { transform: translateY(14vh) scale(1.05); opacity: .4; } }
+    @keyframes ph-lift { to { transform: translateY(-5vh); } }
+    .view.enter .ph-now { animation: ph-rise 620ms var(--ease-out) 340ms backwards; }
+  }
+}
 </style>
 </head>
 <body>
@@ -4155,8 +4179,55 @@ function countUp(host) {
 }
 function motionIn(v, fresh) {
   if (!fresh || REDUCED) return;
-  $all('.kpis > .kpi:first-child .kpi-v, [data-count]', v).slice(0, 4).forEach(function (n) { countUp(n); });
+  $all('.kpis > .kpi:first-child .kpi-v, [data-count]', v).filter(function (n) { return !n.hasAttribute('data-count-wait'); }).slice(0, 4).forEach(function (n) { n.setAttribute('data-counted', ''); countUp(n); });
 }
+/* ---------- Scroll motion (DESIGN.md §22) ----------
+   On a first visit, blocks below the fold rise in as they reach the screen (side-by-side blocks
+   one after another), long lists reveal row by row, bars grow and figures count when reached.
+   Nothing is hidden on a revisit, a keyboard jump or with reduced motion. Transforms only. */
+var SR = { io: null };
+function srIn(els, step, cap) {
+  els.sort(function (a, b) { var ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect(); return (ra.top - rb.top) || (ra.left - rb.left); });
+  els.forEach(function (el, i) {
+    el.style.setProperty('--sr-d', Math.min(i, cap) * step + 'ms');
+    el.classList.add('sr-in');
+    if (el.classList.contains('sr')) $all('[data-count]:not([data-counted])', el).slice(0, 3).forEach(function (n) { n.setAttribute('data-counted', ''); countUp(n); });
+    setTimeout(function () { el.classList.remove('sr', 'sr-r', 'sr-in'); el.style.removeProperty('--sr-d'); }, 900 + Math.min(i, cap) * step);
+  });
+}
+function scrollMotion(v, fresh) {
+  if (SR.io) { SR.io.disconnect(); SR.io = null; }
+  if (!fresh || REDUCED || !('IntersectionObserver' in window)) return;
+  var vh = window.innerHeight, fold = vh * 0.94, blocks = [], rows = [];
+  var cand = $all('.pane, .panel, .kpis > .kpi, .sv-plan, section', v).filter(function (el) {
+    if (el.closest('.ws-head, .page-head, .ph-hero, .tb, dialog, .next-step')) return false;
+    return !el.querySelector('.pane, .panel, .kpi, .sv-plan');
+  });
+  cand.forEach(function (el) {
+    var r = el.getBoundingClientRect();
+    if (!r.height) return;
+    if (r.height > vh * 1.2) { $all('tbody > tr, .vh-row, .pt-row', el).forEach(function (tr) { if (tr.getBoundingClientRect().top > fold) rows.push(tr); }); return; }
+    if (r.top > fold) blocks.push(el);
+  });
+  if (!blocks.length && !rows.length) return;
+  blocks.forEach(function (el) { el.classList.add('sr'); });
+  rows.forEach(function (el) { el.classList.add('sr-r'); });
+  $all('[data-count]', v).forEach(function (n) { if (n.closest('.sr')) n.setAttribute('data-count-wait', ''); });
+  SR.io = new IntersectionObserver(function (es) {
+    var b = [], r = [];
+    es.forEach(function (e) { if (!e.isIntersecting) return; SR.io.unobserve(e.target); (e.target.classList.contains('sr') ? b : r).push(e.target); });
+    if (b.length) srIn(b, 70, 3);
+    if (r.length) srIn(r, 24, 9);
+  }, { rootMargin: '0px 0px -6% 0px' });
+  blocks.concat(rows).forEach(function (el) { SR.io.observe(el); });
+}
+/* the top bar firms up once the page slides under it */
+(function () {
+  var q = 0, on = false;
+  function tick() { q = 0; var y = window.scrollY > 6; if (y !== on) { on = y; var t = $('.topbar'); if (t) t.classList.toggle('is-scrolled', y); } }
+  window.addEventListener('scroll', function () { if (!q) q = requestAnimationFrame(tick); }, { passive: true });
+})();
+
 /* segmented switches: one highlight that slides between the options */
 function segSync() {
   $all('.seg').forEach(function (sg) {
@@ -4198,7 +4269,7 @@ function route() {
   v.classList.toggle('enter', fresh); clearTimeout(route.enterT); if (fresh) route.enterT = setTimeout(function () { v.classList.remove('enter'); }, 1600);
   VIEWS[sec.id](v, r.q);
   if (sec.id !== 'map') v.insertAdjacentHTML('beforeend', nextStepHTML(sec.id));
-  motionIn(v, fresh); segSoon();
+  scrollMotion(v, fresh); motionIn(v, fresh); segSoon();
   closeMore();
 }
 /* Phone tables stack into labelled rows: copy each header onto its cells */
