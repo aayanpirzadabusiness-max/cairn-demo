@@ -2588,58 +2588,65 @@ button.sv-plan .sv-plan-say { margin: 0; padding-top: 12px; border-top: 1px soli
   .sr .mo-s, .sr .mo-v { animation: none !important; transform: scaleY(0); }
   .sr.sr-in .mo-s, .sr.sr-in .mo-v { transform: none; transition: transform 560ms var(--ease-settle) calc(var(--sr-d, 0ms) + 120ms + var(--i, 0) * 26ms); }
 }
-/* ---------- 3D vehicle viewer (DESIGN.md §24): a dark stage in both themes, HTS colours ---------- */
-.v3 { --v-bg: var(--bg); --v-line: var(--hair); --v-line2: var(--hair-strong); --v-t1: var(--text); --v-t2: var(--text-2); --v-t3: var(--text-3); --v-red: var(--risk-red); --v-amber: var(--risk-amber); --v-green: var(--risk-green); --v-none: #8C9297; --v-focus: var(--focus);
-  --glass-sh: inset 0 1px 0 rgba(255,255,255,.12), inset 1px 0 0 rgba(255,255,255,.04);
-  position: relative; isolation: isolate; overflow: hidden; width: calc(100vw - var(--side-w)); margin: calc(var(--pad-t) * -1) 0 28px calc((100% - 100vw + var(--side-w)) / 2); padding: 22px 40px 0;
-  display: grid; grid-template-columns: minmax(0, 1fr) 372px; grid-template-rows: auto auto minmax(230px, 1fr) auto auto auto; grid-template-areas: "client client" "head side" ". side" "rail side" "dock dock" "strip strip"; column-gap: 24px;
-  background: radial-gradient(70% 60% at 34% 52%, #1C2226 0%, transparent 70%), var(--bg); }
-@supports (width: 100dvw) { .v3 { --vw: 100dvw; } }
+/* ---------- Fleet Portal (DESIGN-BRIEF.md): the client's vehicle fills the first view, in 3D.
+   Glass floats round the edges of open space. The selected tyre is tethered to its card, two more
+   tyres to small tags. Glass, rim light, guide lines and instruments come from 13-scene.css. ---------- */
+.v3 { --v-bg: #07090A; --v-line: rgba(200,207,211,.12); --v-line2: rgba(200,207,211,.3); --v-t1: var(--text); --v-t2: var(--text-2); --v-t3: var(--text-3); --v-red: var(--risk-red); --v-amber: var(--risk-amber); --v-green: var(--risk-green); --v-none: #8C9297; --v-focus: var(--focus);
+  position: relative; isolation: isolate; overflow: hidden; width: calc(100vw - var(--side-w)); margin: calc(var(--pad-t) * -1) 0 32px calc((100% - 100vw + var(--side-w)) / 2); padding: 0 40px;
+  display: grid; grid-template-columns: minmax(0, 1fr) 384px; grid-template-rows: auto auto minmax(150px, 1fr) auto auto auto; grid-template-areas: "client client" "head side" ". side" "rail side" "strip strip" "dock dock"; column-gap: 28px;
+  min-height: calc(100vh - var(--top-h)); min-height: calc(100dvh - var(--top-h));
+  background: radial-gradient(44% 26% at 34% 64%, rgba(221,225,227,.11), transparent 72%), radial-gradient(86% 70% at 30% 44%, #1A1F23 0%, transparent 74%), var(--v-bg); }
 .v3 :focus-visible { outline: 2px solid var(--v-focus); outline-offset: 2px; }
-/* glass: a solid enough tint that text always passes contrast, blur behind, a bright top edge, one cut corner */
-.v3-card, .v3-glass, .v3-dock { background: var(--glass); -webkit-backdrop-filter: blur(var(--panel-blur)); backdrop-filter: blur(var(--panel-blur)); border: 1px solid var(--hair-strong); box-shadow: var(--glass-sh); clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%); }
-.v3 .pt-head { grid-area: client; position: relative; z-index: 2; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 14px 32px; padding-bottom: 16px; }
-.v3 .pt-head h1 { font-size: clamp(28px, 3.1vw, 44px); font-weight: 800; font-stretch: 125%; }
-.v3 .pt-head > div:first-child { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; } .v3 .pt-head h1 { flex: 1 0 100%; }
+.v3 .sc-vignette { z-index: 1; }
+/* client: status strip, then the name in the wide face */
+.v3 .pt-head { grid-area: client; position: relative; z-index: 2; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 14px 32px; padding: 0 0 18px; margin: 0; }
+.v3 .pt-head .sc-strip { grid-column: 1 / -1; }
+.v3 .pt-head h1 { font-size: clamp(30px, 3.4vw, 50px); font-weight: 800; font-stretch: 125%; letter-spacing: -.03em; line-height: .98; }
+.v3 .pt-id { display: grid; gap: 8px; min-width: 0; }
+.v3 .pt-id .stamp { color: var(--lab); }
 .v3 .pt-ready { margin: 0; }
 .v3 .pt-switch { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 10px; }
 .v3 .pt-switch .label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-.v3 .pt-switch .input { width: 262px; background: var(--glass); }
-.v3 .pt-driver { width: auto; margin: 0; }
-.v3-head { grid-area: head; position: relative; z-index: 2; align-self: start; justify-self: start; display: grid; gap: 8px; justify-items: start; min-width: 0; padding-top: 16px; border-top: 1px solid var(--hair-strong); }
+.v3 .pt-switch .input { width: 268px; height: 40px; min-width: 0; font-size: 14px; }
+.v3 .pt-driver { width: auto; margin: 0; height: 40px; }
+/* the vehicle on show */
+.v3-head { grid-area: head; position: relative; z-index: 2; align-self: start; justify-self: start; display: grid; gap: 9px; justify-items: start; min-width: 0; padding: 0 0 0 14px; border-left: 1px solid rgba(255,255,255,.55); }
 .v3-id { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
-.v3-head h2 { font-stretch: 118%; font-weight: 700; font-size: 18px; color: var(--v-t1); }
-.v3-head p { color: var(--v-t2); font-size: var(--fs-13); }
-.v3-views { display: flex; gap: 6px; margin-top: 4px; }
-.v3-views button { height: 36px; padding: 0 14px; border: 1px solid var(--v-line2); background: transparent; color: var(--v-t2); font: 600 13px/1 var(--font-ui); cursor: pointer; transition: background var(--t-ctl, 150ms) var(--ease-ctl, ease), color var(--t-ctl, 150ms) var(--ease-ctl, ease), border-color var(--t-ctl, 150ms) var(--ease-ctl, ease); }
-.v3-views button:hover { color: var(--v-t1); border-color: rgba(176,181,183,.55); }
-.v3-views button[aria-pressed="true"] { color: var(--v-t1); background: rgba(244,245,246,.08); border-color: var(--v-t2); }
-.v3-stage { grid-row: 1 / 5; grid-column: 1 / -1; position: relative; z-index: 0; margin: -22px -40px 0; min-width: 0; min-height: 0; }
+.v3-head h2 { font-stretch: 122%; font-weight: 750; font-size: 20px; color: var(--v-t1); }
+.v3-head p { margin: 0; color: var(--lab); font-size: var(--fs-13); max-width: 62ch; }
+.v3-views { display: flex; gap: 0; margin-top: 4px; }
+.v3-views button { height: 34px; padding: 0 14px; border: 1px solid var(--v-line2); margin-left: -1px; background: rgba(10,12,14,.5); color: var(--v-t2); font: 600 13px/1 var(--font-ui); cursor: pointer; transition: background var(--t-ctl, 150ms) var(--ease-ctl, ease), color var(--t-ctl, 150ms) var(--ease-ctl, ease), border-color var(--t-ctl, 150ms) var(--ease-ctl, ease); }
+.v3-views button:first-child { margin-left: 0; }
+.v3-views button:hover { color: var(--v-t1); }
+.v3-views button[aria-pressed="true"] { color: var(--on-accent); background: var(--steel); border-color: var(--steel); position: relative; z-index: 1; }
+.v3-stage { grid-row: 1 / 5; grid-column: 1 / -1; position: relative; z-index: 0; margin: 0 -40px; min-width: 0; min-height: 0; }
 .v3-stage canvas { position: absolute; inset: 0; width: 100% !important; height: 100% !important; display: block; }
 .v3-wait { position: absolute; inset: 0; display: grid; place-items: center; color: var(--v-t3); font-size: 13px; }
 .v3-wait svg { width: min(560px, 80%); height: auto; opacity: .5; }
-.v3-wait span { position: absolute; bottom: 18px; left: 24px; }
+.v3-wait span { position: absolute; bottom: 18px; left: 40px; }
 .v3-flat { position: absolute; inset: 0; display: grid; place-items: center; padding: 20px 40px; }
 .v3-flat svg { width: min(620px, 92%); height: auto; }
-.v3-side { grid-area: side; position: relative; z-index: 2; display: grid; gap: 12px; align-content: start; pointer-events: none; }
+/* the selected tyre: one oversized figure, then its instruments */
+.v3-side { grid-area: side; position: relative; z-index: 2; display: grid; gap: 12px; align-content: start; pointer-events: none; padding-bottom: 14px; }
 .v3-side > * { pointer-events: auto; }
-.v3-card { padding: 16px 18px; transition: opacity 120ms var(--ease-ctl, ease); }
-.v3-glass { padding: 16px 18px; }
+.v3-card { padding: 16px 20px 16px; transition: opacity 120ms var(--ease-ctl, ease); }
+.v3-glass { padding: 16px 20px 18px; }
 .v3-card.swap { opacity: .35; }
-.v3c-lab { margin: 0 0 10px; color: var(--v-t2); font-size: 12px; line-height: 1.45; }
+.v3c-lab { margin: 0 0 12px; padding-right: 18px; color: var(--lab); font: 600 12px/1.4 var(--font-ui); letter-spacing: .01em; }
 .v3c-lab b { color: var(--v-t1); font-weight: 600; }
-.v3c-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
-.v3c-fig { font-family: var(--font-big); font-weight: var(--big-weight); font-stretch: var(--big-stretch); font-size: 54px; line-height: .86; letter-spacing: -.02em; font-variant-numeric: tabular-nums; color: var(--v-t1); }
-.v3c-fig .why { color: inherit; font: inherit; border-bottom-color: rgba(244,245,246,.35); }
-.v3c-fig small { font: 600 16px/1 var(--font-ui); letter-spacing: 0; margin-left: 4px; color: var(--v-t2); }
-.v3c-sub { display: block; margin-top: 7px; color: var(--v-t3); font-size: 12px; }
+.v3c-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }
+.v3c-fig { font-family: var(--font-big); font-weight: 800; font-stretch: var(--big-stretch); font-size: 68px; line-height: .8; letter-spacing: -.035em; font-variant-numeric: tabular-nums; color: var(--v-t1); }
+.v3c-fig .why { color: inherit; font: inherit; letter-spacing: inherit; border-bottom: 0; }
+.v3c-fig small { font: 600 17px/1 var(--font-ui); letter-spacing: 0; margin-left: 5px; color: var(--lab); }
+.v3c-sub { display: block; margin-top: 9px; color: var(--lab); font-size: 12px; }
 .v3c-t3 { text-align: right; }
-.v3c-t3 .v3c-sub { margin: 0 0 6px; }
-.v3c-t3v { display: flex; gap: 10px; justify-content: flex-end; }
-.v3c-t3v span { display: grid; gap: 2px; text-align: center; }
+.v3c-t3 .v3c-sub { margin: 0 0 7px; }
+.v3c-t3v { display: flex; gap: 0; justify-content: flex-end; }
+.v3c-t3v span { display: grid; gap: 3px; text-align: center; padding: 0 9px; border-left: 1px solid var(--v-line); }
+.v3c-t3v span:last-child { padding-right: 0; }
 .v3c-t3v b { font: 600 15px/1 var(--font-num); color: var(--v-t1); }
 .v3c-t3v small { font-size: 11px; color: var(--v-t3); }
-.v3-card .status { margin: 10px 0 0; }
+.v3-card .status { margin: 12px 0 0; }
 .v3 .status.red { color: var(--v-red); } .v3 .status.amber { color: var(--v-amber); } .v3 .status.green { color: var(--v-green); } .v3 .status.none { color: var(--v-t2); }
 .v3 .status.none::before { background: transparent; border: 1.5px solid currentColor; border-radius: 50%; width: 6px; height: 6px; }
 .v3c-say { margin: 5px 0 0; color: var(--v-t2); font-size: 13px; line-height: 1.5; }
@@ -2649,89 +2656,136 @@ button.sv-plan .sv-plan-say { margin: 0; padding-top: 12px; border-top: 1px soli
 .v3c-range .tk { left: 0; right: 0; top: 4px; height: 12px; background: repeating-linear-gradient(90deg, var(--hair-strong) 0 1px, transparent 1px calc(100% / 18)); }
 .v3c-range .bd { background: color-mix(in oklab, var(--v-green) 55%, transparent); }
 .v3c-range[data-lv="amber"] .bd { background: color-mix(in oklab, var(--v-amber) 60%, transparent); }
-.v3c-range .dt { top: 5px; width: 3px; height: 12px; margin-left: -1px; background: var(--v-t1); }
-.v3c-axis { display: flex; justify-content: space-between; color: var(--v-t3); font-size: 11px; }
-.v3c-dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 11px 0 0; padding-top: 10px; border-top: 1px solid var(--v-line); }
-.v3c-dl dt { color: var(--v-t3); font-size: 11px; }
-.v3c-dl dd { margin: 3px 0 0; font: 600 14px/1.25 var(--font-num); color: var(--v-t1); }
+.v3c-range .dt { top: 3px; width: 3px; height: 16px; margin-left: -1px; background: #fff; box-shadow: 0 0 10px rgba(255,255,255,.8); }
+.v3c-axis { display: flex; justify-content: space-between; color: var(--v-t3); font: 500 11px/1.3 var(--font-num); }
+.v3c-dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin: 12px 0 0; padding-top: 11px; border-top: 1px solid var(--v-line); }
+.v3c-dl > div { padding-left: 12px; border-left: 1px solid var(--v-line); } .v3c-dl > div:first-child { padding-left: 0; border-left: 0; }
+.v3c-dl dt { color: var(--lab); font-size: 11px; }
+.v3c-dl dd { margin: 4px 0 0; font: 600 14px/1.25 var(--font-num); color: var(--v-t1); }
 .v3c-dl dd small { display: block; font: 500 11px/1.3 var(--font-ui); color: var(--v-amber); }
-.v3c-end { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: 11px; }
+.v3c-end { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: 12px; }
 .v3c-foot { margin: 0; color: var(--v-t3); font-size: 12px; line-height: 1.4; }
 .v3c-act { flex: none; }
-.v3c-act button { height: 38px; padding: 0 14px; border: 1px solid var(--v-line2); background: transparent; color: var(--v-t1); font: 600 13px/1 var(--font-ui); cursor: pointer; }
-.v3c-act button:hover { border-color: var(--v-t2); background: rgba(244,245,246,.06); }
-.v3-rail { grid-area: rail; position: relative; z-index: 2; display: flex; flex-wrap: wrap; gap: 14px 22px; padding: 12px 0 18px; min-width: 0; }
-.v3-ax > span { display: block; margin-bottom: 6px; color: var(--v-t3); font-size: 11px; }
-.v3-ax > div { display: flex; gap: 6px; }
-.v3-tb { position: relative; min-width: 56px; height: 50px; padding: 6px 8px 8px; display: grid; align-content: start; justify-items: start; gap: 2px; background: rgba(22,22,22,.7); border: 1px solid var(--v-line2); color: var(--v-t1); cursor: pointer; text-align: left; transition: border-color var(--t-ctl, 150ms) var(--ease-ctl, ease), background var(--t-ctl, 150ms) var(--ease-ctl, ease); }
+.v3c-act button { height: 36px; padding: 0 14px; border: 1px solid var(--v-line2); background: rgba(10,12,14,.4); color: var(--v-t1); font: 600 13px/1 var(--font-ui); cursor: pointer; }
+.v3c-act button:hover { border-color: var(--v-t2); background: rgba(244,245,246,.08); }
+/* tread gauge: 32 real slices of this tyre's depth over a ruled ladder; legal and replacement points marked */
+.v3-g { margin: 14px 0 0; }
+.v3-gs { display: grid; grid-template-columns: repeat(32, 1fr); gap: 2px; height: 18px; margin-bottom: 4px; }
+.v3-gs i { background: rgba(200,207,211,.13); }
+.v3-gs i.on { background: var(--v-green); } .v3-g[data-lv="amber"] .on { background: var(--v-amber); } .v3-g[data-lv="red"] .on { background: var(--v-red); } .v3-g[data-lv="none"] .on { background: var(--v-none); }
+.v3-gs i.tip { box-shadow: 0 0 12px currentColor; color: var(--v-green); } .v3-g[data-lv="amber"] .tip { color: var(--v-amber); } .v3-g[data-lv="red"] .tip { color: var(--v-red); }
+/* every tyre on this vehicle, by axle: the keyboard way round the 3D */
+.v3-rail { grid-area: rail; position: relative; z-index: 2; display: flex; flex-wrap: wrap; gap: 12px 20px; padding: 10px 0 16px; min-width: 0; align-self: end; }
+.v3-ax > span { display: block; margin-bottom: 6px; color: var(--lab); font-size: 11px; font-weight: 600; }
+.v3-ax > div { display: flex; gap: 4px; }
+.v3-tb { position: relative; min-width: 56px; height: 48px; padding: 7px 8px 8px; display: grid; align-content: start; justify-items: start; gap: 2px; background: rgba(12,14,16,.72); border: 1px solid; border-color: rgba(255,255,255,.34) rgba(255,255,255,.07) rgba(0,0,0,.5) rgba(255,255,255,.2); color: var(--v-t1); cursor: pointer; text-align: left; transition: background var(--t-ctl, 150ms) var(--ease-ctl, ease); }
 .v3-tb b { font: 600 15px/1 var(--font-num); }
 .v3-tb small { font-size: 11px; color: var(--v-t3); }
-.v3-tb i { position: absolute; left: 8px; right: 8px; bottom: 5px; height: 2px; background: var(--v-green); }
+.v3-tb i { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--v-green); }
 .v3-tb[data-lv="amber"] i { background: var(--v-amber); } .v3-tb[data-lv="red"] i { background: var(--v-red); height: 3px; } .v3-tb[data-lv="none"] i { background: transparent; border-top: 1px dashed var(--v-none); }
-.v3-tb:hover { border-color: rgba(176,181,183,.6); }
-.v3-tb[aria-pressed="true"] { border-color: var(--v-t1); background: rgba(244,245,246,.08); }
-.v3-lead { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; transition: opacity 160ms var(--ease-ctl, ease); }
-.v3-lead path { fill: none; stroke-width: 1.2; stroke-dasharray: 2 4; stroke-linecap: round; }
-.v3-lead .node { stroke-width: 1.2; fill: var(--v-bg); }
-.v3-lead [data-lv="red"] { stroke: var(--v-red); } .v3-lead [data-lv="amber"] { stroke: var(--v-amber); } .v3-lead [data-lv="green"] { stroke: var(--v-green); } .v3-lead [data-lv="none"] { stroke: var(--v-t2); }
-.v3-strip { grid-area: strip; display: flex; gap: 8px; margin: 0 -40px; padding: 14px 40px 18px; overflow-x: auto; background: var(--bg-2); position: relative; z-index: 2; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-padding-inline: 40px; border-top: 1px solid var(--v-line); scrollbar-width: thin; scrollbar-color: rgba(176,181,183,.35) transparent; }
-.v3-v { align-content: start; flex: 0 0 auto; scroll-snap-align: start; width: 148px; padding: 8px 10px 10px; display: grid; gap: 6px; justify-items: start; background: transparent; border: 1px solid var(--v-line); color: var(--v-t1); cursor: pointer; text-align: left; transition: border-color var(--t-ctl, 150ms) var(--ease-ctl, ease), background var(--t-ctl, 150ms) var(--ease-ctl, ease); }
-.v3-v:hover { border-color: var(--v-line2); background: rgba(244,245,246,.03); }
-.v3-v[aria-pressed="true"] { border-color: var(--v-t2); background: rgba(244,245,246,.07); }
-.v3-v .va { width: 100%; height: 34px; display: flex; align-items: flex-end; }
-.v3-v .va svg { width: auto; max-width: 100%; height: 34px; }
-.v3-v .va svg .body, .v3-v .va svg path { stroke: rgba(176,181,183,.75); }
-.v3-v .reg { font-size: 11px; padding: 3px 5px; }
-.v3 .reg.id { color: var(--v-t1); border-color: var(--v-line2); }
-.v3-v .status { font-size: 11px; font-weight: 500; gap: 5px; white-space: normal; line-height: 1.2; }
-.v3-v .status::before { width: 6px; height: 6px; flex: none; }
-/* segmented tread gauge: 32 slices of this tyre's depth, with the legal and replacement points marked */
-.v3-g { margin: 12px 0 0; }
-.v3-gs { display: grid; grid-template-columns: repeat(32, 1fr); gap: 2px; height: 16px; }
-.v3-gs i { background: rgba(200,207,211,.14); }
-.v3-gs i.on { background: var(--v-green); } .v3-g[data-lv="amber"] .on { background: var(--v-amber); } .v3-g[data-lv="red"] .on { background: var(--v-red); } .v3-g[data-lv="none"] .on { background: var(--v-none); }
-.v3-gt { position: relative; height: 7px; }
-.v3-gt span { position: absolute; top: 2px; width: 2px; height: 5px; margin-left: -1px; background: var(--v-t1); } .v3-gt .lg { background: var(--v-red); }
-.v3-gl { display: flex; justify-content: space-between; margin-top: 2px; font-size: 11px; color: var(--v-t3); }
+.v3-tb:hover { background: rgba(244,245,246,.09); }
+.v3-tb[aria-pressed="true"] { border-color: #fff; background: radial-gradient(120% 90% at 50% 130%, rgba(221,225,227,.42), transparent 70%), rgba(26,30,33,.9); }
+.v3-tb[aria-pressed="true"] small { color: var(--v-t2); }
+/* the two extra tyre tags */
+.v3-tags { position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; }
+.v3-tag { position: absolute; left: 0; top: 0; width: 190px; padding: 9px 14px 11px 12px; display: grid; gap: 5px; will-change: transform; }
+.v3-tag .sc-fig { line-height: .9; }
+.v3-tag .sc-mark { font-weight: 500; color: var(--text-2); line-height: 1.25; align-items: flex-start; } .v3-tag .sc-mark::before { margin-top: 3px; }
 /* money */
-.v3 .pt-cost { display: grid; gap: 8px; }
-.v3 .pt-big { font-size: 46px; line-height: .9; color: var(--text); }
-.v3 .pt-big .why { font-family: inherit; font-weight: inherit; font-stretch: inherit; font-size: inherit; color: inherit; }
-.v3 .pt-say { font-size: 13px; line-height: 1.5; }
-.v3 .pt-split { display: flex; gap: 2px; height: 6px; margin: 4px 0 0; } .v3 .pt-split i { padding: 0; } .v3 .ps-a { background: var(--text-2); } .v3 .ps-b { background: var(--risk-amber); }
-.v3 .pt-approve { margin-top: 4px; } .v3 .pt-approve .btn { width: 100%; }
+.v3 .pt-cost { display: grid; gap: 9px; }
+.v3 .pt-big { margin: 2px 0 0; font-size: 50px; font-weight: 800; line-height: .86; letter-spacing: -.03em; color: var(--text); }
+.v3 .pt-big .why { font-family: inherit; font-weight: inherit; font-stretch: inherit; font-size: inherit; color: inherit; letter-spacing: inherit; }
+.v3 .pt-say { margin: 0; font-size: 13px; line-height: 1.5; max-width: none; }
+.v3 .pt-split { display: flex; gap: 2px; height: 8px; margin: 3px 0 0; } .v3 .pt-split i { padding: 0; } .v3 .ps-a { background: var(--steel); } .v3 .ps-b { background: repeating-linear-gradient(90deg, var(--risk-amber) 0 3px, transparent 3px 5px); }
+.v3 .pt-approve { margin-top: 2px; } .v3 .pt-approve .btn { width: 100%; }
 .v3 .pt-cost .btn-link { margin: 0; justify-self: start; }
-/* the dock: one glass strip across the scene, one big figure in each part */
-.v3-dock { grid-area: dock; position: relative; z-index: 2; margin: 14px 0 16px; display: grid; grid-template-columns: 1.35fr .9fr 1.1fr 1.25fr; }
-.vd { padding: 14px 18px 16px; display: grid; align-content: start; gap: 8px; min-width: 0; }
-.vd + .vd { border-left: 1px solid var(--hair); }
+/* the dock: one strip of glass across the scene, an instrument in each part */
+.v3-dock { grid-area: dock; position: relative; z-index: 2; margin: 0 0 28px; display: grid; grid-template-columns: 1.3fr .95fr 1.15fr 1.3fr; }
+.vd { padding: 14px 20px 15px; display: grid; align-content: start; gap: 9px; min-width: 0; }
+.vd + .vd { border-left: 1px solid var(--v-line); }
 .vd-n { display: flex; gap: 26px; }
-.vd-n div { display: grid; gap: 5px; }
-.vd b { font-family: var(--font-big); font-weight: var(--big-weight); font-stretch: var(--big-stretch); font-size: 32px; line-height: .9; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.vd-n div { display: grid; gap: 6px; }
+.vd b { font-family: var(--font-big); font-weight: 800; font-stretch: var(--big-stretch); font-size: 34px; line-height: .86; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
 .vd span { font-size: 12px; color: var(--text-2); }
-.vd-n [data-lv="red"] b { color: var(--risk-red); } .vd-n [data-lv="amber"] b { color: var(--risk-amber); } .vd-n [data-lv="green"] b { color: var(--risk-green); } .vd-n .zero b { color: var(--text-3); }
-.vd-v { display: grid; gap: 5px; }
-.vd-r { font: inherit; color: inherit; text-align: left; background: transparent; border: 0; border-left: 1px solid var(--hair); cursor: pointer; display: flex; align-items: center; gap: 14px; transition: background var(--t-1); }
+.vd .sc-mark { font-weight: 500; }
+.vd-n .zero b { color: var(--text-3); }
+.vd-v { display: flex; align-items: flex-end; gap: 10px; margin: 0; } .vd-v span { padding-bottom: 1px; line-height: 1.3; }
+.vd .segs { height: 6px; } .vd .segs.thin { height: 5px; }
+.vd-arc { display: flex; align-items: center; gap: 14px; margin: -6px 0 -8px; } .vd-arc > span { line-height: 1.4; }
+.vd-arc .arc-w > b { font-size: 20px; }
+.vd-r { font: inherit; color: inherit; text-align: left; background: transparent; border: 0; border-left: 1px solid var(--v-line); cursor: pointer; display: flex; align-items: center; gap: 14px; padding-right: 26px; transition: background var(--t-1); }
 .vd-r:hover { background: rgba(221,225,227,.07); }
 .vd-r:focus-visible { outline-offset: -4px; }
 .vd-qr { flex: none; padding: 5px; background: #fff; line-height: 0; }
 .vd-rt { display: grid; gap: 2px; min-width: 0; }
-.vd-rt b { font-size: 15px; line-height: 1.2; letter-spacing: 0; font-stretch: 112%; }
+.vd-rt b { font-size: 16px; line-height: 1.2; letter-spacing: -.01em; font-stretch: 116%; font-weight: 750; }
 .v3 .rm-ok { color: var(--risk-green); }
-@media (min-width: 1600px) { .v3 { padding-inline: 56px; grid-template-columns: minmax(0, 1fr) 400px; } .v3-stage { margin-inline: -56px; } .v3-strip { margin-inline: -56px !important; padding-inline: 56px !important; } }
-@media (max-width: 1240px) and (min-width: 1000px) { .v3 { padding-inline: 28px; grid-template-columns: minmax(0, 1fr) 340px; } .v3-stage { margin-inline: -28px; } .vd { padding-inline: 14px; } .vd-n { gap: 16px; } .vd-qr { display: none; } }
+/* the client's vehicles along the bottom: the one on show is lit from underneath */
+.v3-strip { grid-area: strip; display: flex; gap: 8px; margin: 0 -40px; padding: 2px 40px 16px; overflow-x: auto; position: relative; z-index: 2; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-padding-inline: 40px; scrollbar-width: thin; scrollbar-color: rgba(176,181,183,.35) transparent; }
+.v3-v { align-content: start; flex: 0 0 auto; scroll-snap-align: start; width: 150px; padding: 9px 12px 11px; display: grid; gap: 6px; justify-items: start; }
+.v3-v .va { width: 100%; height: 34px; display: flex; align-items: flex-end; }
+.v3-v .va svg { width: auto; max-width: 100%; height: 34px; }
+.v3-v .va svg .body, .v3-v .va svg path { stroke: rgba(176,181,183,.7); }
+.v3-v[aria-pressed="true"] .va svg .body, .v3-v[aria-pressed="true"] .va svg path { stroke: #fff; }
+.v3-v .reg { font-size: 11px; padding: 3px 5px; }
+.v3 .reg.id { color: var(--v-t1); border-color: var(--v-line2); }
+.v3-v .status { font-size: 11px; font-weight: 500; gap: 5px; white-space: normal; line-height: 1.2; }
+.v3-v .status::before { width: 6px; height: 6px; flex: none; }
+@media (min-width: 1600px) { .v3 { padding-inline: 56px; grid-template-columns: minmax(0, 1fr) 410px; } .v3-stage { margin-inline: -56px; } .v3-strip { margin-inline: -56px !important; padding-inline: 56px !important; } .v3c-fig { font-size: 76px; } }
+@media (max-width: 1240px) and (min-width: 1000px) { .v3 { padding-inline: 28px; grid-template-columns: minmax(0, 1fr) 344px; } .v3-stage { margin-inline: -28px; } .vd { padding-inline: 14px; } .vd-n { gap: 16px; } .vd-qr { display: none; } .v3-strip { margin-inline: -28px; padding-inline: 28px; } }
+@media (max-height: 860px) and (min-width: 1000px) { .v3c-say { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; } .v3c-fig { font-size: 60px; } .v3 .pt-big { font-size: 44px; } }
 @media (max-width: 999px) {
-  .v3 { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-template-areas: "client" "head" "stage" "rail" "side" "dock" "strip"; padding: 20px var(--pad-x) 0; }
-  .v3-stage { grid-area: stage; height: 300px; margin: 4px calc(var(--pad-x) * -1) 0; }
-  .v3 .pt-head { grid-template-columns: minmax(0, 1fr); padding-bottom: 14px; } .v3 .pt-switch { width: 100%; } .v3 .pt-switch .input { flex: 1 1 200px; width: auto; min-width: 0; }
+  .v3 { min-height: 0; grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-template-areas: "client" "head" "stage" "card" "rail" "strip" "cost" "dock"; padding: 0 var(--pad-x); }
+  .v3-side { display: contents; } .v3-card { grid-area: card; margin-top: 18px; } .v3 .pt-cost { grid-area: cost; margin: 4px 0 12px; }
+  .v3-stage { grid-area: stage; height: 300px; margin: 6px calc(var(--pad-x) * -1) 0; }
+  .v3 .sc-vignette { display: none; }
+  .v3 .pt-head { grid-template-columns: minmax(0, 1fr); padding-bottom: 16px; } .v3 .pt-switch { width: 100%; } .v3 .pt-switch .input { flex: 1 1 200px; width: auto; height: 44px; font-size: 16px; } .v3 .pt-driver { height: 44px; flex: 1 1 auto; justify-content: center; }
+  .v3 .sc-strip { gap: 4px 18px; } .v3 .sc-strip > p:last-child { display: none; }
   .v3-head { justify-self: stretch; }
-  .v3-rail { flex-wrap: nowrap; overflow-x: auto; margin: 0 calc(var(--pad-x) * -1); padding: 10px var(--pad-x) 14px; scroll-snap-type: x proximity; scroll-padding-inline: var(--pad-x); }
+  .v3-views button { height: 44px; flex: 1; }
+  .v3-views { width: 100%; }
+  .v3-rail { flex-wrap: nowrap; overflow-x: auto; margin: 0 calc(var(--pad-x) * -1); padding: 14px var(--pad-x) 14px; scroll-snap-type: x proximity; scroll-padding-inline: var(--pad-x); }
   .v3-ax { flex: none; scroll-snap-align: start; }
-  .v3-dock { grid-template-columns: 1fr 1fr; } .vd-h, .vd-r { grid-column: 1 / -1; } .vd + .vd { border-left: 0; border-top: 1px solid var(--hair); } .vd-h + .vd + .vd { border-left: 1px solid var(--hair); }
-  .v3-strip { margin: 0 calc(var(--pad-x) * -1) !important; padding: 12px var(--pad-x) 16px !important; scroll-padding-inline: var(--pad-x); }
-  .v3-lead { display: none; }
+  .v3-tb { height: 52px; min-width: 60px; }
+  .v3c-fig { font-size: 60px; }
+  .v3-dock { grid-template-columns: 1fr 1fr; } .vd-h, .vd-r { grid-column: 1 / -1; } .vd + .vd { border-left: 0; border-top: 1px solid var(--v-line); } .vd-h + .vd + .vd { border-left: 1px solid var(--v-line); }
+  .vd-arc { flex-direction: column; align-items: flex-start; gap: 4px; margin: 0; }
+  .v3-strip { margin: 0 calc(var(--pad-x) * -1) !important; padding: 2px var(--pad-x) 18px !important; scroll-padding-inline: var(--pad-x); }
+  .v3-tags { display: none; }
 }
-@media (prefers-reduced-motion: reduce) { .v3-card, .v3-lead, .v3-tb, .v3-v, .v3-views button { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .v3-card, .v3-tb, .v3-v, .v3-views button { transition: none; } }
+/* ---------- Fleet Portal, below the scene: the vehicle list is a manifest of plates, not a table ---------- */
+.pt-veh { background: transparent; border: 0; box-shadow: none; }
+.pt-veh .pane-h { padding: 0 0 12px; border-bottom: 0; }
+.pt-veh .pane-h h2 { font: var(--display-weight) var(--fs-20)/1.1 var(--font-display); font-stretch: var(--display-stretch); letter-spacing: var(--display-track); }
+.pv-tbl, .pv-tbl thead, .pv-tbl tbody { display: block; }
+.pv-tbl tr { display: grid; grid-template-columns: minmax(236px, 1.25fr) 118px 150px minmax(0, 1.7fr) 124px 92px; align-items: center; column-gap: 18px; padding: 0 18px 0 20px; }
+.pt-veh .pv-tbl th, .pt-veh .pv-tbl td { display: block; padding: 0; border: 0; min-width: 0; }
+.pv-tbl thead tr { min-height: 30px; }
+.pv-tbl tbody tr { position: relative; min-height: 60px; margin-top: 4px; background: linear-gradient(90deg, var(--panel-raised), var(--panel) 38%); border-top: 1px solid var(--hair-strong); clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%); }
+.pv-tbl tbody tr::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--risk-green); }
+.pv-tbl tbody tr[data-lv="amber"]::before { background: var(--risk-amber); } .pv-tbl tbody tr[data-lv="red"]::before { background: var(--risk-red); }
+.pv-tbl tbody tr[hidden] { display: none; }
+.pt-veh .dt tbody tr[tabindex]:hover { background: linear-gradient(90deg, color-mix(in oklab, var(--text) 13%, var(--panel)), var(--panel) 60%); }
+.pv-tbl tbody tr:focus-visible { outline: 2px solid var(--focus); outline-offset: -3px; }
+.pt-veh .pv-tbl td.pv-rk { display: flex; align-items: center; gap: 10px; }
+.pv-rk .segs { flex: 1; height: 8px; } .pv-rk .segs i.on { background: var(--text-2); } .pv-rk .segs[data-lv="amber"] i.on { background: var(--risk-amber); } .pv-rk .segs[data-lv="red"] i.on { background: var(--risk-red); } .pv-rk .segs i.on:last-of-type { box-shadow: none; }
+.pv-rk .segs i { background: var(--hair-strong); }
+.pv-rk b { width: 2.2ch; text-align: right; font: 600 15px/1 var(--font-num); color: var(--text); }
+.pv-fc { font-size: var(--fs-13); } .pv-fc .status { white-space: normal; }
+@media (max-width: 1240px) { .pv-tbl tr { grid-template-columns: minmax(200px, 1.2fr) 112px 120px minmax(0, 1.5fr) 112px; } .pt-veh .pv-tbl th:nth-child(6), .pt-veh .pv-tbl td:nth-child(6) { display: none; } }
+@media (max-width: 767px) {
+  .pv-tbl thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .pv-tbl tr { grid-template-columns: minmax(0, 1fr) auto; row-gap: 8px; padding: 12px 14px 12px 16px; align-items: start; }
+  .pt-veh .pv-tbl td:nth-child(n) { display: block; }
+  .pt-veh .pv-tbl td:nth-child(2) { justify-self: end; }
+  .pt-veh .pv-tbl td.pv-fc { grid-column: 1 / -1; }
+  .pt-veh .pv-tbl td.pv-rk { display: flex; grid-column: 1 / -1; }
+  .pt-veh .pv-tbl td[data-l]:not(:nth-child(2))::before { content: attr(data-l); display: block; font: 500 11px/1.3 var(--font-ui); color: var(--text-2); margin-bottom: 2px; }
+  .pt-veh .pv-tbl td.pv-rk::before { margin: 0; flex: none; width: 34px; }
+  .pv-tbl td small { display: inline; margin-left: 6px; }
+  .pv-tbl td:first-child small { display: block; margin-left: 0; }
+}
 /* ---------- Live Operations: telemetry tags pinned to the vans (DESIGN.md §25) ---------- */
 .van-tags { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 .van-tags[hidden] { display: none; }
@@ -2759,6 +2813,135 @@ button.sv-plan .sv-plan-say { margin: 0; padding-top: 12px; border-top: 1px soli
   @keyframes cam-fwd { from { opacity: 0; transform: perspective(1600px) translate3d(0, 26px, -110px) rotateX(4deg); } }
   @keyframes cam-back { from { opacity: 0; transform: perspective(1600px) translate3d(0, -18px, -110px) rotateX(-3deg); } }
 }
+/* ==========================================================================
+   SCENE KIT (DESIGN-BRIEF.md quality bar). Shared by every screen.
+   - .gx            thick smoked acrylic: tint, blur, one bold chamfer, directional rim light
+   - .tether        razor-thin guide lines from a panel to an exact point on the subject
+   - .arc .segs .ladder .sc-strip   instruments; each one shows a real value
+   - .scene         the dark stage, in both themes
+   Light comes from the top left. Edges facing it are bright, edges facing away fall into shadow.
+   ========================================================================== */
+.scene {
+  --steel: #DDE1E3; --steel-dim: rgba(221,225,227,.42);
+  --gx-cut: 20px; --gx-blur: 22px;
+  --gx-tint: linear-gradient(180deg, rgba(255,255,255,.06) 0, rgba(255,255,255,0) 34%), linear-gradient(158deg, rgba(40,46,50,.82) 0%, rgba(19,22,25,.88) 46%, rgba(9,11,13,.92) 100%);
+  --rim: linear-gradient(135deg, rgba(255,255,255,.78) 0%, rgba(255,255,255,.30) 22%, rgba(255,255,255,.07) 50%, rgba(0,0,0,.35) 78%, rgba(0,0,0,.6) 100%);
+  --lab: #C3C8CB;
+}
+/* --- glass ------------------------------------------------------------- */
+.gx, .v3-card, .v3-glass, .v3-dock, .vt, .scene .panel.gx {
+  --c: var(--gx-cut);
+  isolation: isolate; border: 0; border-radius: 0; color: var(--text);
+  background: var(--gx-tint);
+  -webkit-backdrop-filter: blur(var(--gx-blur)) saturate(118%); backdrop-filter: blur(var(--gx-blur)) saturate(118%);
+  clip-path: polygon(0 0, calc(100% - var(--c)) 0, 100% var(--c), 100% 100%, 0 100%);
+  box-shadow: inset 0 -30px 38px -30px rgba(0,0,0,.62), inset -30px 0 38px -32px rgba(0,0,0,.5), inset 5px 5px 0 -4px rgba(255,255,255,.045);
+}
+:where(.gx, .v3-card, .v3-glass, .v3-dock, .vt) { position: relative; }
+/* the rim: a 1px ring that follows the chamfer, lit from the top left; the chamfer itself catches a glint */
+.gx::before, .v3-card::before, .v3-glass::before, .v3-dock::before, .vt::before {
+  content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none;
+  background: radial-gradient(calc(var(--c) * 2.2) calc(var(--c) * 2.2) at 100% 0, rgba(255,255,255,.7), rgba(255,255,255,0) 72%), var(--rim);
+  clip-path: polygon(evenodd, 0 0, calc(100% - var(--c)) 0, 100% var(--c), 100% 100%, 0 100%, 0 0,
+    1px 1px, 1px calc(100% - 1px), calc(100% - 1px) calc(100% - 1px), calc(100% - 1px) calc(var(--c) + .42px), calc(100% - var(--c) - .42px) 1px, 1px 1px);
+}
+.gx.cut-sm, .vt { --c: 12px; }
+.gx.cut-bl { clip-path: polygon(0 0, 100% 0, 100% 100%, var(--c) 100%, 0 calc(100% - var(--c))); }
+.gx.cut-bl::before { background: var(--rim); clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, var(--c) 100%, 0 calc(100% - var(--c)), 0 0, 1px 1px, 1px calc(100% - var(--c) - .42px), calc(var(--c) + .42px) calc(100% - 1px), calc(100% - 1px) calc(100% - 1px), calc(100% - 1px) 1px, 1px 1px); }
+/* soft light under whatever is active: it sits inside the glass, because clip-path would cut an outer glow */
+.gx.is-live, .gx[aria-pressed="true"], .gx[aria-current="true"] { background: radial-gradient(120% 70% at 50% 118%, rgba(221,225,227,.26), rgba(221,225,227,0) 62%), var(--gx-tint); }
+.gx-pad { padding: 16px 18px 18px; }
+button.gx { font: inherit; text-align: left; cursor: pointer; }
+button.gx:hover { background: radial-gradient(120% 70% at 50% 118%, rgba(221,225,227,.14), rgba(221,225,227,0) 62%), var(--gx-tint); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .gx, .v3-card, .v3-glass, .v3-dock, .vt { background: linear-gradient(158deg, #262B2F, #101315 60%, #0A0C0E); } }
+/* solid variant for daylight and gloves (Inspections): same chamfer and rim, no blur, no tint */
+.gx.solid { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--panel-solid); }
+
+/* --- type inside a panel: one oversized figure in the wide face, one crisp label ----------- */
+.sc-lab { margin: 0; font: 600 12px/1.3 var(--font-ui); letter-spacing: .01em; color: var(--lab); }
+.sc-lab b { color: var(--text); font-weight: 600; }
+.sc-fig { margin: 0; font-family: var(--font-big); font-weight: var(--big-weight); font-stretch: var(--big-stretch); font-size: clamp(40px, 4.2vw, 60px); line-height: .86; letter-spacing: -.025em; font-variant-numeric: tabular-nums; color: var(--text); }
+.sc-fig small { font: 600 .3em/1 var(--font-ui); letter-spacing: 0; margin-left: .22em; color: var(--text-2); }
+.sc-fig .why { font: inherit; color: inherit; letter-spacing: inherit; }
+.sc-fig.md { font-size: 34px; } .sc-fig.sm { font-size: 24px; } .sc-fig.sm small, .sc-fig.md small { font-size: 12px; }
+.sc-note { margin: 0; font-size: 13px; line-height: 1.45; color: var(--text-2); }
+.sc-note b { color: var(--text); font-weight: 600; }
+
+/* --- guide lines -------------------------------------------------------- */
+.tether { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 3; }
+.tether .tl { fill: none; stroke: var(--steel); stroke-width: 1; opacity: .82; shape-rendering: geometricPrecision; }
+.tether .tl.dim { opacity: .34; }
+.tether .tn { fill: #0B0D0F; stroke: var(--steel); stroke-width: 1.1; }
+.tether .td { fill: var(--steel); stroke: none; }
+.tether .th { fill: none; stroke: var(--steel); stroke-width: 1; opacity: .28; }
+.tether [data-lv="red"].tn, .tether [data-lv="red"].th { stroke: var(--risk-red); } .tether [data-lv="red"].td { fill: var(--risk-red); }
+.tether [data-lv="amber"].tn, .tether [data-lv="amber"].th { stroke: var(--risk-amber); } .tether [data-lv="amber"].td { fill: var(--risk-amber); }
+.tether [data-lv="green"].tn, .tether [data-lv="green"].th { stroke: var(--risk-green); } .tether [data-lv="green"].td { fill: var(--risk-green); }
+
+/* --- instruments -------------------------------------------------------- */
+/* segmented bar: one segment is one real thing (a vehicle, a tyre, a week) */
+.segs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(2px, 1fr); gap: 2px; height: 10px; min-width: 0; }
+.segs i { background: rgba(200,207,211,.16); }
+.segs i.on { background: var(--steel); }
+.segs[data-lv="red"] i.on, .segs i.red { background: var(--risk-red); } .segs[data-lv="amber"] i.on, .segs i.amber { background: var(--risk-amber); } .segs[data-lv="green"] i.on, .segs i.green { background: var(--risk-green); }
+.segs i.on:last-of-type, .segs i.tip { box-shadow: 0 0 10px rgba(221,225,227,.55); }
+.segs.tall { height: 16px; } .segs.thin { height: 5px; gap: 1px; }
+/* tick ladder: a ruled scale under a bar */
+.ladder { position: relative; height: 8px; background: repeating-linear-gradient(90deg, rgba(200,207,211,.5) 0 1px, transparent 1px 10%), repeating-linear-gradient(90deg, rgba(200,207,211,.22) 0 1px, transparent 1px 2%); background-size: 100% 8px, 100% 4px; background-repeat: no-repeat; border-right: 1px solid rgba(200,207,211,.5); }
+.ladder b { position: absolute; top: -3px; width: 1px; height: 11px; background: var(--text); }
+.ladder b.lg { background: var(--risk-red); width: 2px; margin-left: -1px; }
+.ladder-l { display: flex; justify-content: space-between; margin-top: 3px; font: 500 11px/1.2 var(--font-num); color: var(--text-3); }
+/* curved arc with a soft glow at the active point */
+.arc { display: block; flex: none; overflow: visible; }
+.arc .ak { fill: none; stroke: rgba(200,207,211,.4); stroke-width: 1; }
+.arc .at { fill: none; stroke: rgba(200,207,211,.14); stroke-width: 3; }
+.arc .av { fill: none; stroke: var(--steel); stroke-width: 3; }
+.arc .ad { fill: #fff; filter: drop-shadow(0 0 5px rgba(255,255,255,.95)) drop-shadow(0 0 12px rgba(221,225,227,.7)); }
+.arc[data-lv="red"] .av { stroke: var(--risk-red); } .arc[data-lv="amber"] .av { stroke: var(--risk-amber); } .arc[data-lv="green"] .av { stroke: var(--risk-green); }
+.arc-w { position: relative; display: inline-grid; place-items: center; flex: none; }
+.arc-w > b { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-46%); text-align: center; font-family: var(--font-big); font-weight: var(--big-weight); font-stretch: var(--big-stretch); font-size: 22px; line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; color: var(--text); }
+.arc-w > b small { font: 600 11px/1 var(--font-ui); color: var(--text-2); margin-left: 1px; }
+.arc-w > b .why { font: inherit; color: inherit; }
+/* slim status strip along the top of a scene */
+.sc-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 26px; min-height: 30px; padding: 7px 0 8px; border-bottom: 1px solid rgba(200,207,211,.14); font: 500 12px/1.3 var(--font-ui); color: var(--lab); position: relative; }
+.sc-strip::after { content: ""; position: absolute; left: 0; bottom: -1px; width: 88px; height: 1px; background: linear-gradient(90deg, #fff, rgba(255,255,255,0)); }
+.sc-strip > * { display: inline-flex; align-items: center; gap: 9px; margin: 0; min-width: 0; }
+.sc-strip b { color: var(--text); font-weight: 600; }
+.sc-strip .tnum, .sc-strip .num { font-family: var(--font-num); color: var(--text); }
+.sc-strip .segs { width: 132px; height: 9px; }
+.sc-strip .why b { font-family: var(--font-num); }
+/* condition mark: a shape and a word, never colour alone */
+.sc-mark { display: inline-flex; align-items: center; gap: 7px; font: 600 12px/1.25 var(--font-ui); color: var(--text); }
+.sc-mark::before { content: ""; flex: none; width: 9px; height: 9px; background: var(--risk-green); border-radius: 50%; }
+.sc-mark[data-lv="amber"]::before { background: var(--risk-amber); border-radius: 0; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.sc-mark[data-lv="red"]::before { background: var(--risk-red); border-radius: 0; transform: rotate(45deg) scale(.86); }
+.sc-mark[data-lv="none"]::before { background: transparent; border: 1.5px solid var(--text-2); }
+
+/* --- the stage ---------------------------------------------------------- */
+/* a faintly lit perspective ground grid for scenes that are not drawn in WebGL */
+.sc-ground { position: absolute; left: -20%; right: -20%; bottom: 0; height: 62%; pointer-events: none; z-index: 0; overflow: hidden; -webkit-mask-image: radial-gradient(60% 90% at 50% 100%, #000 0, rgba(0,0,0,.55) 46%, transparent 78%); mask-image: radial-gradient(60% 90% at 50% 100%, #000 0, rgba(0,0,0,.55) 46%, transparent 78%); }
+.sc-ground::before { content: ""; position: absolute; left: -30%; right: -30%; top: 0; height: 240%; transform-origin: 50% 0; transform: perspective(520px) rotateX(64deg);
+  background-image: linear-gradient(rgba(221,225,227,.16) 1px, transparent 1px), linear-gradient(90deg, rgba(221,225,227,.16) 1px, transparent 1px); background-size: 56px 56px; background-position: 50% 0; }
+.sc-vignette { position: absolute; inset: 0; pointer-events: none; z-index: 1; background: radial-gradient(120% 90% at 50% 40%, transparent 52%, rgba(5,6,7,.72) 100%), linear-gradient(180deg, rgba(8,10,12,.66) 0, transparent 20%); }
+/* one slow camera move when a scene opens; nothing moves with reduced motion */
+@media (prefers-reduced-motion: no-preference) {
+  .sc-open { animation: sc-open 1500ms cubic-bezier(.16, 1, .3, 1) both; transform-origin: 50% 70%; }
+  @keyframes sc-open { from { opacity: 0; transform: perspective(1400px) translate3d(0, 34px, -160px) rotateX(7deg); } }
+  .sc-rise > * { animation: sc-rise 520ms var(--ease-out) both; animation-delay: calc(700ms + var(--i, 0) * 70ms); }
+  @keyframes sc-rise { from { opacity: 0; transform: translateY(10px); } }
+  .tether .tl { stroke-dasharray: var(--len, 0); animation: none; }
+}
+/* square every stray rounded toggle and chart bar in a scene (brief: known rough edges) */
+.scene .seg, .scene .seg button, .scene .chip, .scene .toggle, .scene .switch, .scene input[type="range"] { border-radius: 0; }
+
+/* --- buttons and inputs on glass ---------------------------------------- */
+.scene .input { background: rgba(10,12,14,.66); border-color: rgba(200,207,211,.3); color: var(--text); }
+.sc-btn { height: 38px; padding: 0 14px; border: 1px solid rgba(200,207,211,.34); background: rgba(10,12,14,.4); color: var(--text); font: 600 13px/1 var(--font-ui); cursor: pointer; display: inline-flex; align-items: center; gap: 8px; text-decoration: none; transition: background var(--t-1), border-color var(--t-1); }
+.sc-btn:hover { border-color: var(--text-2); background: rgba(244,245,246,.08); }
+.sc-btn[aria-pressed="true"] { color: var(--on-accent); background: var(--steel); border-color: var(--steel); }
+.sc-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+@media (max-width: 767px) { .sc-btn { min-height: 44px; } }
+@media (prefers-reduced-motion: reduce) { .sc-btn { transition: none; } }
 </style>
 </head>
 <body>
@@ -6735,7 +6918,9 @@ function v3Card(t) {
 function v3HTML(assets, x) {
   return '<section class="v3 scene" id="v3" aria-labelledby="v3h">' +
     '<div class="v3-stage" id="v3Stage"><div class="v3-wait" id="v3Wait"><span>Loading the 3D view</span></div></div>' +
-    '<svg class="v3-lead" id="v3Lead" aria-hidden="true"></svg>' +
+    '<div class="sc-vignette" aria-hidden="true"></div>' +
+    '<svg class="v3-lead tether" id="v3Lead" aria-hidden="true"></svg>' +
+    '<div class="v3-tags" id="v3Tags" aria-hidden="true"></div>' +
     x.head +
     '<div class="v3-head"><div class="v3-id"><span id="v3Plate"></span><h2 id="v3h">Vehicle</h2></div><p id="v3Meta"></p>' +
       '<div class="v3-views" role="group" aria-label="View the vehicle from"><button type="button" data-v3view="nearside" aria-pressed="true">Nearside</button><button type="button" data-v3view="offside" aria-pressed="false">Offside</button><button type="button" data-v3view="above" aria-pressed="false">From above</button></div></div>' +
@@ -6744,17 +6929,17 @@ function v3HTML(assets, x) {
     x.dock +
     '<nav class="v3-strip" id="v3Strip" aria-label="Choose a vehicle">' + assets.map(function (a) {
       var st = v3VehState(a);
-      return '<button type="button" class="v3-v" data-v3a="' + a.id + '" aria-pressed="false"><span class="va" aria-hidden="true">' + vehicleArt(a.type, null, 92) + '</span>' + plate(a) + statusWord(st.lv, st.word) + '</button>';
+      return '<button type="button" class="v3-v gx cut-sm" data-v3a="' + a.id + '" data-lv="' + st.lv + '" aria-pressed="false"><span class="va" aria-hidden="true">' + vehicleArt(a.type, null, 92) + '</span>' + plate(a) + statusWord(st.lv, st.word) + '</button>';
     }).join('') + '</nav>' +
   '</section>';
 }
 /* tread left as a segmented gauge, new on the right: every segment is a real slice of this tyre's depth */
 function treadGauge(t, mm, lv) {
   var N = 32, on = Math.round(mm / t.newMm * N), pc = function (v) { return (v / t.newMm * 100).toFixed(1); }, seg = '';
-  for (var i = 0; i < N; i++) seg += '<i' + (i < on ? ' class="on"' : '') + '></i>';
+  for (var i = 0; i < N; i++) seg += '<i' + (i < on ? ' class="on' + (i === on - 1 ? ' tip' : '') + '"' : '') + '></i>';
   return '<div class="v3-g" data-lv="' + lv + '" aria-hidden="true"><div class="v3-gs">' + seg + '</div>' +
-    '<div class="v3-gt">' + (t.legalMm !== null ? '<span class="lg" style="left:' + pc(t.legalMm) + '%"></span>' : '') + '<span class="rp" style="left:' + pc(t.policyMm) + '%"></span></div>' +
-    '<div class="v3-gl"><span>' + (t.legalMm !== null ? 'Legal ' + t.legalMm + ', replace ' + t.policyMm : 'Replace ' + t.policyMm) + ' mm</span><span>New ' + t.newMm + ' mm</span></div></div>';
+    '<div class="ladder">' + (t.legalMm !== null ? '<b class="lg" style="left:' + pc(t.legalMm) + '%"></b>' : '') + '<b style="left:' + pc(t.policyMm) + '%"></b></div>' +
+    '<div class="ladder-l"><span>' + (t.legalMm !== null ? 'Legal ' + t.legalMm + ' · replace ' + t.policyMm : 'Replace ' + t.policyMm) + ' mm</span><span>New ' + t.newMm + ' mm</span></div></div>';
 }
 function portal3d(el, assets, firstId) {
   var root = $('#v3', el); if (!root) return;
@@ -6774,17 +6959,54 @@ function portal3d(el, assets, firstId) {
       }).join('') + '</div></div>';
     }).join('');
   }
+  var tagBox = $('#v3Tags', root), tagKey = '';
+  /* up to two more tyres worth a label: the worst first, one per axle, on the side facing the camera */
+  function tagPick() {
+    if (!pos || !S.a || S.view === 'above') return [];
+    var rank = { red: 3, amber: 2, green: 1, none: 0 }, ax = {}, out = [];
+    ax[D.tyreById[S.t].axle] = 1;
+    S.a.tyreIds.filter(function (id) { var p = pos[id]; return id !== S.t && p && p.facing && !p.inner; })
+      .map(function (id) { var t = D.tyreById[id]; return { t: t, st: tyreState(t), f: FC.tyre(id) }; })
+      .filter(function (x) { return !x.f.none; })
+      .sort(function (x, y) { return rank[y.st.lv] - rank[x.st.lv] || x.f.mmNow - y.f.mmNow; })
+      .forEach(function (x) { if (out.length < 2 && !ax[x.t.axle]) { ax[x.t.axle] = 1; out.push(x); } });
+    return out.sort(function (x, y) { return pos[x.t.id].x - pos[y.t.id].x; });
+  }
   function drawLead() {
     if (!alive) return;
     var p = pos && pos[S.t];
-    if (!p || innerWidth < 1000 || !api) { lead.innerHTML = ''; return; }
+    if (!p || !api) { lead.innerHTML = ''; tagBox.innerHTML = ''; tagKey = ''; return; }
     var R = root.getBoundingClientRect(), sr = stage.getBoundingClientRect(), cr = card.getBoundingClientRect(), lv = tyreState(D.tyreById[S.t]).lv;
-    lead.setAttribute('viewBox', '0 0 ' + R.width + ' ' + R.height);
-    var tx = sr.left - R.left + p.x, ty = sr.top - R.top + p.topY - 6, sx = cr.left - R.left, sy = cr.top - R.top + 64, mx = sx - 40;
-    lead.style.opacity = p.facing ? 1 : 0.35;
-    lead.innerHTML = '<path data-lv="' + lv + '" d="M' + sx + ' ' + sy + 'H' + mx + 'L' + tx + ' ' + ty + '"/>' +
-      '<rect class="node" data-lv="' + lv + '" x="' + (mx - 4) + '" y="' + (sy - 4) + '" width="8" height="8" transform="rotate(45 ' + mx + ' ' + sy + ')"/>' +
-      '<circle class="node" data-lv="' + lv + '" cx="' + tx + '" cy="' + ty + '" r="3.5"/>';
+    var ox = sr.left - R.left, oy = sr.top - R.top, links = [];
+    if (innerWidth < 1000) {
+      /* phones: the card sits under the vehicle, so one line drops from the tyre to the card's top edge */
+      tagBox.innerHTML = ''; tagKey = '';
+      var by0 = oy + p.y + (p.y - p.topY) + 5, cy = cr.top - R.top;
+      if (cy > by0 + 14) links.push({ a: [Math.max(26, Math.min(R.width - 26, ox + p.x + (p.x > sr.width / 2 ? -34 : 34))), cy], b: [ox + p.x, by0], lv: lv, v: true, run: Math.min(18, (cy - by0) / 2), dim: !p.facing });
+      sceneTether(lead, R.width, R.height, links); return;
+    }
+    links.push({ a: [cr.left - R.left, cr.top - R.top + 58], b: [ox + p.x, oy + p.topY - 6], lv: lv, run: 44, dim: !p.facing });
+    var picks = tagPick(), key = picks.map(function (x) { return x.t.id; }).join();
+    if (key !== tagKey) {
+      tagKey = key;
+      tagBox.innerHTML = picks.map(function (x) {
+        var role = ROLE_WORD[x.t.role];
+        return '<div class="v3-tag gx cut-sm" data-lv="' + x.st.lv + '"><span class="sc-lab">Axle ' + x.t.axle + (role ? ' ' + role : '') + ' · ' + tyreShort(x.t).toLowerCase() + '</span><b class="sc-fig sm">' + x.f.mmNow.toFixed(1) + '<small>mm</small></b>' + sceneMark(x.st.lv, x.st.word) + '</div>';
+      }).join('');
+    }
+    /* tags sit in a row under the vehicle in the same left-to-right order as their tyres, each line leaving
+       from the tag's top edge, so two lines can never cross */
+    var rail = $('#v3Rail', root).getBoundingClientRect(), sideL = $('.v3-side', root).getBoundingClientRect().left - R.left, prevR = 0;
+    $all('.v3-tag', tagBox).forEach(function (el2, i) {
+      var q = pos[picks[i].t.id], w = el2.offsetWidth, h = el2.offsetHeight, bx = ox + q.x, by = oy + q.y + (q.y - q.topY) + 5;
+      var top = Math.min(by + 46 + i * 10, rail.top - R.top - h - 14);
+      var left = i === 0 ? Math.max(20, bx - w - 6) : Math.max(prevR + 14, bx + 26);
+      if (top < by + 12 || left + w > sideL - 16) { el2.style.visibility = 'hidden'; return; }
+      prevR = left + w;
+      el2.style.visibility = ''; el2.style.transform = 'translate(' + Math.round(left) + 'px,' + Math.round(top) + 'px)';
+      links.push({ a: [i === 0 ? Math.min(left + w - 30, Math.max(left + 14, bx - 22)) : Math.max(left + 14, Math.min(left + w - 30, bx + 22)), top], b: [bx, by], lv: picks[i].st.lv, v: true, run: Math.min(12, (top - by) / 3) });
+    });
+    sceneTether(lead, R.width, R.height, links);
   }
   function pickTyre(id, turnTo) {
     var t = D.tyreById[id]; if (!t) return;
@@ -6861,21 +7083,21 @@ VIEWS.portal = function (el, q) {
   var month = '2026-11', R = reportRecords(c, month);
   why('pt-risk', 'Cost of doing nothing this month', '<p>Tyres on ' + esc(c.name) + ' vehicles that could reach the replacement point in the next 30 days, or already break a fixed rule, priced as if each one fails on the road: the tyre and fitting, an emergency callout and a day off the road. Uses your figures, which you can change.</p><table>' + risk.rows.map(function (r) { return '<tr><td>' + esc(r.a.ident) + ' · ' + r.hit.length + ' ' + plural(r.hit.length, 'tyre') + '</td><td>' + fmtGBP(r.v) + '</td></tr>'; }).join('') + '<tr><td>Total</td><td>' + fmtGBP(risk.total) + '</td></tr><tr><td>Same tyres changed on a planned visit</td><td>' + fmtGBP(planned) + '</td></tr></table>');
   var byRisk = assets.slice().sort(function (x, y) { return g.byAsset[y.id].score - g.byAsset[x.id].score; });
-  var headHTML = '<header class="pt-head"><div><h1>' + esc(c.name) + '</h1>' +
-      '<p class="stamp">' + esc(c.segmentLabel) + ', ' + esc(c.town) + '. HTS client since ' + dLong(c.joined) + '</p>' +
-      (function () { var rd = readiness(assets), lv = rd.pct >= 90 ? 'green' : rd.pct >= 70 ? 'amber' : 'red'; why('pt-ready', 'DVSA readiness', '<p>Vehicles with no tyre breaking a fixed safety rule and their safety inspection not overdue, against the whole fleet. Aligned with DVSA guidance.</p><table><tr><td>Ready</td><td>' + rd.ok + '</td></tr><tr><td>Fleet</td><td>' + rd.total + '</td></tr></table>'); return '<p class="pt-ready" data-lv="' + lv + '"><span>DVSA readiness ' + whyBtn('pt-ready', '<b>' + rd.pct + '%</b>') + ', ' + rd.ok + ' of ' + rd.total + ' vehicles ready</span> ' + tag('live') + '</p>'; })() + '</div>' +
-      '<div class="pt-switch"><label for="ptClient" class="label">Viewing as</label><select class="input" id="ptClient">' + D.clients.slice().sort(function (x, y) { return x.name.localeCompare(y.name); }).map(function (x) { return '<option value="' + x.id + '"' + (x.id === c.id ? ' selected' : '') + '>' + esc(x.name) + ' (' + x.assetIds.length + ')</option>'; }).join('') + '</select><button class="btn pt-driver" id="ptDriver">Report a tyre problem</button></div></header>';
-  var costHTML = '<div class="v3-glass pt-cost"><p class="label">Cost of doing nothing, next 30 days</p>' +
+  var rdHTML = (function () { var rd = readiness(assets), lv = rd.pct >= 90 ? 'green' : rd.pct >= 70 ? 'amber' : 'red'; why('pt-ready', 'DVSA readiness', '<p>Vehicles with no tyre breaking a fixed safety rule and their safety inspection not overdue, against the whole fleet. Aligned with DVSA guidance.</p><table><tr><td>Ready</td><td>' + rd.ok + '</td></tr><tr><td>Fleet</td><td>' + rd.total + '</td></tr></table>'); return '<p class="pt-ready" data-lv="' + lv + '"><span>DVSA readiness</span> ' + sceneSegs(rd.total, rd.ok, { lv: lv }) + ' <span>' + whyBtn('pt-ready', '<b>' + rd.pct + '%</b>') + ', ' + rd.ok + ' of ' + rd.total + ' vehicles ready</span></p>'; })();
+  var headHTML = '<header class="pt-head"><div class="sc-strip">' + rdHTML + '<p>Next HTS visit <b>' + dLong(nextVisit) + '</b></p><p>Aligned with DVSA guidance</p></div>' +
+      '<div class="pt-id"><h1>' + esc(c.name) + '</h1><p class="stamp">' + esc(c.segmentLabel) + ', ' + esc(c.town) + '. HTS client since ' + dLong(c.joined) + '</p></div>' +
+      '<div class="pt-switch"><label for="ptClient" class="label">Viewing as</label><select class="input" id="ptClient">' + D.clients.slice().sort(function (x, y) { return x.name.localeCompare(y.name); }).map(function (x) { return '<option value="' + x.id + '"' + (x.id === c.id ? ' selected' : '') + '>' + esc(x.name) + ' (' + x.assetIds.length + ')</option>'; }).join('') + '</select><button class="sc-btn pt-driver" id="ptDriver">Report a tyre problem</button></div></header>';
+  var costHTML = '<div class="v3-glass pt-cost"><p class="sc-lab">Cost of doing nothing, next 30 days</p>' +
       '<p class="pt-big">' + whyBtn('pt-risk', fmtGBP(risk.total)) + '</p>' +
       (risk.tyres ? '<div class="pt-split" aria-hidden="true"><i class="ps-a" style="flex:' + planned + '"></i><i class="ps-b" style="flex:' + (risk.total - planned) + '"></i></div>' : '') +
       '<p class="pt-say">' + (risk.tyres ? risk.tyres + ' ' + plural(risk.tyres, 'tyre') + ' on ' + risk.vehicles + ' ' + plural(risk.vehicles, 'vehicle') + ' could fail on the road. Changed on a planned visit: <b>' + fmtGBP(planned) + '</b>.' : 'Nothing is due in the next 30 days.') + '</p>' +
       (risk.tyres ? '<div class="pt-approve" id="ptApprove"></div>' : '') +
       '<button class="btn-link" id="ptAssume">Change the figures behind this</button></div>';
-  var hN = function (k, w) { return '<div data-lv="' + k + '"' + (cnt[k] ? '' : ' class="zero"') + '><b>' + cnt[k] + '</b><span>' + w + '</span></div>'; };
-  var dockHTML = '<div class="v3-dock"><div class="vd vd-h"><p class="label">Fleet health</p><div class="vd-n">' + hN('red', 'act now') + hN('amber', 'to plan') + hN('green', 'all clear') + '</div></div>' +
-      '<div class="vd"><p class="label">Tyres due in 90 days</p><p class="vd-v"><b>' + due90 + '</b><span>most likely, of ' + tyres.length + ' tyres</span></p></div>' +
-      '<div class="vd"><p class="label">Inspections on schedule</p><p class="vd-v"><b>' + pct + '%</b><span>next HTS visit ' + dLong(nextVisit) + '</span></p></div>' +
-      '<button type="button" class="vd vd-r" id="ptReport" aria-label="Open the November 2026 compliance report"><span class="vd-qr" aria-hidden="true">' + qrSvg('CAIRN-VERIFY|' + c.id + '|' + month + '|' + R.fingerprint.slice(0, 32), 52) + '</span><span class="vd-rt"><span class="label">Compliance report</span><b>November 2026</b><span>' + R.recs.length + ' records, fingerprint ' + fpShort(R.fingerprint).slice(0, 9) + '</span><span class="rm-ok">No changes since issue</span></span></button></div>';
+  var hN = function (k, w) { return '<div data-lv="' + k + '"' + (cnt[k] ? '' : ' class="zero"') + '><b>' + cnt[k] + '</b>' + sceneMark(k, w) + '</div>'; };
+  var dockHTML = '<div class="v3-dock"><div class="vd vd-h"><p class="sc-lab">Fleet health, ' + assets.length + ' ' + plural(assets.length, 'vehicle') + '</p><div class="vd-n">' + hN('red', 'act now') + hN('amber', 'to plan') + hN('green', 'all clear') + '</div>' + sceneSplit([[cnt.red, 'red'], [cnt.amber, 'amber'], [cnt.green, 'green']]) + '</div>' +
+      '<div class="vd"><p class="sc-lab">Tyres due in 90 days</p><p class="vd-v"><b>' + due90 + '</b><span>most likely, of ' + tyres.length + ' tyres</span></p>' + sceneSegs(tyres.length, due90, { cls: 'thin', cap: 60 }) + '</div>' +
+      '<div class="vd vd-a"><p class="sc-lab">Inspections on schedule</p><div class="vd-arc">' + sceneArc(pct, 100, { size: 78, inner: pct + '<small>%</small>' }) + '<span>' + onSch + ' of ' + assets.length + ' vehicles on schedule</span></div></div>' +
+      '<button type="button" class="vd vd-r" id="ptReport" aria-label="Open the November 2026 compliance report"><span class="vd-qr" aria-hidden="true">' + qrSvg('CAIRN-VERIFY|' + c.id + '|' + month + '|' + R.fingerprint.slice(0, 32), 52) + '</span><span class="vd-rt"><span class="sc-lab">Compliance report</span><b>November 2026</b><span>' + R.recs.length + ' records, fingerprint ' + fpShort(R.fingerprint).slice(0, 9) + '</span><span class="rm-ok">No changes since issue</span></span></button></div>';
   el.innerHTML = v3HTML(byRisk, { head: headHTML, cost: costHTML, dock: dockHTML }) +
     '<section class="panel pt-count" aria-labelledby="cdh"><div class="list-head"><h2 id="cdh">Tyre countdown</h2><span class="stamp">Soonest first. Bar shows the likely range; the dot is most likely.</span></div>' +
       (read.length ? countdownRows(read.slice(0, 10)) : '<p class="list-empty">No readings yet. Countdowns start after the first HTS inspection.</p>') +
@@ -6885,17 +7107,17 @@ VIEWS.portal = function (el, q) {
       var cnt = { red: 0, amber: 0, green: 0 }; assets.forEach(function (a) { cnt[levelOf(a.id)]++; });
       return '<section class="pane pt-veh" aria-labelledby="pvh"><div class="pane-h"><h2 id="pvh">Vehicles</h2><div class="seg pv-filter" role="group" aria-label="Show">' +
         [['all', 'All', assets.length], ['red', 'Act now', cnt.red], ['amber', 'Plan', cnt.amber], ['green', 'Clear', cnt.green]].map(function (f, i) { return '<button data-pvf="' + f[0] + '" aria-pressed="' + (i === 0) + '">' + f[1] + ' <b class="tnum">' + f[2] + '</b></button>'; }).join('') + '</div></div>' +
-        '<div class="pane-b flush"><table class="dt pv-tbl"><thead><tr><th>Vehicle</th><th>At last inspection</th><th class="num">Risk</th><th>Worst tyre or forecast</th><th>Next inspection</th><th>Last reading</th></tr></thead><tbody>' +
+        '<div class="pane-b flush"><table class="dt pv-tbl" role="table"><thead role="rowgroup"><tr role="row"><th role="columnheader">Vehicle</th><th role="columnheader">At last inspection</th><th role="columnheader">Risk</th><th role="columnheader">Worst tyre or forecast</th><th role="columnheader">Next inspection</th><th role="columnheader">Last reading</th></tr></thead><tbody role="rowgroup">' +
         assets.slice().sort(function (x, y) { return g.byAsset[y.id].score - g.byAsset[x.id].score; }).map(function (a) {
           var w = worstOf(a.id), fa = g.byAsset[a.id], f = fa.worst, lv = levelOf(a.id), last = null;
           a.tyreIds.forEach(function (id) { var r = lastReading(D.tyreById[id]); if (r && (!last || r.date > last)) last = r.date; });
           var line = w ? ISSUE[w.key].short : (f && !f.none ? (f.p50 <= 0 ? 'Forecast at 3 mm by now: replace on the next visit' : 'Next tyre due in ' + daysTxt(f.p50) + ', ' + dateIn(f.p50)) : last ? 'No tyre due in the next 4 months' : 'Awaiting first HTS inspection');
           var od = U.day(a.inspectionDue) < TODAY;
-          return '<tr class="pv-row" data-asset="' + a.id + '" data-lv="' + lv + '" tabindex="0"><td><span class="pv-v"><span class="pv-thumb">' + vehicleArt(a.type, litFor(a.id), 96) + '</span><span>' + plate(a) + '<small>' + esc(a.typeLabel) + '</small></span></span></td>' +
-            '<td>' + sPill(lv) + '</td><td class="num">' + (fa.score ? '<span class="pv-risk"><i style="width:' + fa.score + '%"></i></span>' + fa.score : last ? '<small>Low</small>' : '<small>n/a</small>') + '</td>' +
-            '<td>' + (w ? statusWord(lv, line) : '<span class="pv-next' + (f && !f.none && f.p50 <= 0 ? ' due' : '') + '">' + esc(line) + '</span>') + '</td>' +
-            '<td class="tnum">' + (od ? '<span class="pv-od">Overdue</span><small>since ' + dShort(a.inspectionDue) + '</small>' : dShort(a.inspectionDue) + '<small>' + esc(a.interval.label.toLowerCase()) + '</small>') + '</td>' +
-            '<td class="tnum">' + (last ? dShort(last) : '<small>None yet</small>') + '</td></tr>';
+          return '<tr class="pv-row" role="row" data-asset="' + a.id + '" data-lv="' + lv + '" tabindex="0"><td role="cell"><span class="pv-v"><span class="pv-thumb">' + vehicleArt(a.type, litFor(a.id), 96) + '</span><span>' + plate(a) + '<small>' + esc(a.typeLabel) + '</small></span></span></td>' +
+            '<td role="cell" data-l="At last inspection">' + sPill(lv) + '</td><td role="cell" class="pv-rk" data-l="Risk">' + (fa.score ? sceneSegs(100, fa.score, { cap: 20, lv: lv === 'green' ? '' : lv }) + '<b>' + fa.score + '</b>' : last ? '<small>Low</small>' : '<small>n/a</small>') + '</td>' +
+            '<td role="cell" class="pv-fc">' + (w ? statusWord(lv, line) : '<span class="pv-next' + (f && !f.none && f.p50 <= 0 ? ' due' : '') + '">' + esc(line) + '</span>') + '</td>' +
+            '<td role="cell" class="tnum" data-l="Next inspection">' + (od ? '<span class="pv-od">Overdue</span><small>since ' + dShort(a.inspectionDue) + '</small>' : dShort(a.inspectionDue) + '<small>' + esc(a.interval.label.toLowerCase()) + '</small>') + '</td>' +
+            '<td role="cell" class="tnum" data-l="Last reading">' + (last ? dShort(last) : '<small>None yet</small>') + '</td></tr>';
         }).join('') + '</tbody></table><p class="pv-empty" hidden>No vehicles in this group. Choose All to see the whole fleet.</p></div></section>';
     })();
 
@@ -8346,6 +8568,52 @@ document.addEventListener('keydown', function (e) {
   if (e.key === 'Escape') endPresenter();
 });
 
+/* ======================================================================
+   SCENE KIT (DESIGN-BRIEF.md): instruments and guide lines shared by every screen.
+   Each instrument is drawn from a value passed in; nothing here makes a figure up.
+   ====================================================================== */
+/* curved arc: v out of max over a 240 degree sweep, ticked every 5%, with a lit point at the value */
+function sceneArc(v, max, o) {
+  o = o || {};
+  var s = o.size || 92, c = s / 2, r = c - 10, a0 = 150, sw = 240, f = max > 0 ? Math.max(0, Math.min(1, v / max)) : 0;
+  var pt = function (deg, rad) { var t = deg * Math.PI / 180; return (c + rad * Math.cos(t)).toFixed(2) + ' ' + (c + rad * Math.sin(t)).toFixed(2); };
+  var arc = function (from, to) { return 'M' + pt(from, r) + 'A' + r + ' ' + r + ' 0 ' + (to - from > 180 ? 1 : 0) + ' 1 ' + pt(to, r); };
+  var ticks = '';
+  for (var i = 0; i <= 20; i++) { var d = a0 + sw * i / 20; ticks += 'M' + pt(d, r + 5) + 'L' + pt(d, r + (i % 5 ? 7.5 : 10)); }
+  var svg = '<svg class="arc" viewBox="0 0 ' + s + ' ' + s + '" width="' + s + '" height="' + s + '"' + (o.lv ? ' data-lv="' + o.lv + '"' : '') + ' aria-hidden="true"><path class="ak" d="' + ticks + '"/><path class="at" d="' + arc(a0, a0 + sw) + '"/>' +
+    (f > 0.004 ? '<path class="av" d="' + arc(a0, a0 + sw * f) + '"/>' : '') + '<circle class="ad" r="2.6" transform="translate(' + pt(a0 + sw * f, r) + ')"/></svg>';
+  return o.inner === undefined ? svg : '<span class="arc-w">' + svg + '<b>' + o.inner + '</b></span>';
+}
+/* segmented bar: total segments, the first `on` lit. Over `cap` segments it is drawn to scale instead of one each. */
+function sceneSegs(total, on, o) {
+  o = o || {};
+  var cap = o.cap || 40, n = Math.min(total, cap), lit = total > cap ? Math.round(on / total * n) : on, h = '';
+  if (total > cap && on > 0 && lit === 0) lit = 1;
+  for (var i = 0; i < n; i++) h += '<i' + (i < lit ? ' class="on"' : '') + '></i>';
+  return '<span class="segs' + (o.cls ? ' ' + o.cls : '') + '"' + (o.lv ? ' data-lv="' + o.lv + '"' : '') + ' aria-hidden="true">' + h + '</span>';
+}
+/* segmented bar in condition groups: parts = [[count, 'red'], [count, 'amber'], ...] */
+function sceneSplit(parts, o) {
+  o = o || {};
+  var total = parts.reduce(function (s, p) { return s + p[0]; }, 0), cap = o.cap || 48, k = total > cap ? cap / total : 1, h = '';
+  parts.forEach(function (p) { var n = p[0] ? Math.max(1, Math.round(p[0] * k)) : 0; for (var i = 0; i < n; i++) h += '<i class="' + p[1] + '"></i>'; });
+  return '<span class="segs' + (o.cls ? ' ' + o.cls : '') + '" aria-hidden="true">' + h + '</span>';
+}
+/* condition as a shape and a word */
+function sceneMark(lv, word) { return '<span class="sc-mark" data-lv="' + lv + '">' + esc(word) + '</span>'; }
+/* guide lines. links = [{ a: [x, y] panel end, b: [x, y] point on the subject, lv, dim, run, v }]
+   Each line leaves the panel straight (run px, sideways unless v), then goes direct to the point. */
+function sceneTether(svg, w, h, links) {
+  svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+  svg.innerHTML = links.map(function (k) {
+    var ax = k.a[0], ay = k.a[1], bx = k.b[0], by = k.b[1], run = k.run === undefined ? 34 : k.run;
+    var ex = k.v ? ax : ax + (bx < ax ? -run : run), ey = k.v ? ay + (by < ay ? -run : run) : ay, lv = k.lv ? ' data-lv="' + k.lv + '"' : '';
+    var f = function (x) { return (Math.round(x * 2) / 2).toFixed(1); };
+    return '<path class="tl' + (k.dim ? ' dim' : '') + '" d="M' + f(ax) + ' ' + f(ay) + 'L' + f(ex) + ' ' + f(ey) + 'L' + f(bx) + ' ' + f(by) + '"/>' +
+      '<path class="tn" d="M' + f(ax) + ' ' + f(ay - 4.5) + 'l4.5 4.5 -4.5 4.5 -4.5 -4.5z"/>' +
+      '<circle class="th"' + lv + ' cx="' + f(bx) + '" cy="' + f(by) + '" r="9"/><circle class="tn"' + lv + ' cx="' + f(bx) + '" cy="' + f(by) + '" r="4"/><circle class="td"' + lv + ' cx="' + f(bx) + '" cy="' + f(by) + '" r="1.5"/>';
+  }).join('');
+}
 /* ---------- Offline: service worker on the hosted site (not inside previews, which do not allow it) ---------- */
 (function () { try { if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1') && window.self === window.top && !/^(id-preview|preview)(-[a-z0-9]+)?--/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(function () {}); } catch {} })();
 /* ---------- Boot ---------- */

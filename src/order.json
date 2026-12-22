@@ -12,6 +12,7 @@
  "design/css/10-interaction-motion.css",
  "design/css/11-savings-plans.css",
  "design/css/12-spatial.css",
+ "design/css/13-scene.css",
  "design/shell.html",
  "locked/data.html",
  "locked/js/engine.js",
@@ -30,5 +31,6 @@
  "design/js/12-dispatch.js",
  "design/js/13-analytics.js",
  "design/js/14-overview-presenter.js",
+ "design/js/15-scene-kit.js",
  "locked/js/boot.js"
 ]

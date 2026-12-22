@@ -72,7 +72,9 @@ function v3Card(t) {
 function v3HTML(assets, x) {
   return '<section class="v3 scene" id="v3" aria-labelledby="v3h">' +
     '<div class="v3-stage" id="v3Stage"><div class="v3-wait" id="v3Wait"><span>Loading the 3D view</span></div></div>' +
-    '<svg class="v3-lead" id="v3Lead" aria-hidden="true"></svg>' +
+    '<div class="sc-vignette" aria-hidden="true"></div>' +
+    '<svg class="v3-lead tether" id="v3Lead" aria-hidden="true"></svg>' +
+    '<div class="v3-tags" id="v3Tags" aria-hidden="true"></div>' +
     x.head +
     '<div class="v3-head"><div class="v3-id"><span id="v3Plate"></span><h2 id="v3h">Vehicle</h2></div><p id="v3Meta"></p>' +
       '<div class="v3-views" role="group" aria-label="View the vehicle from"><button type="button" data-v3view="nearside" aria-pressed="true">Nearside</button><button type="button" data-v3view="offside" aria-pressed="false">Offside</button><button type="button" data-v3view="above" aria-pressed="false">From above</button></div></div>' +
@@ -81,17 +83,17 @@ function v3HTML(assets, x) {
     x.dock +
     '<nav class="v3-strip" id="v3Strip" aria-label="Choose a vehicle">' + assets.map(function (a) {
       var st = v3VehState(a);
-      return '<button type="button" class="v3-v" data-v3a="' + a.id + '" aria-pressed="false"><span class="va" aria-hidden="true">' + vehicleArt(a.type, null, 92) + '</span>' + plate(a) + statusWord(st.lv, st.word) + '</button>';
+      return '<button type="button" class="v3-v gx cut-sm" data-v3a="' + a.id + '" data-lv="' + st.lv + '" aria-pressed="false"><span class="va" aria-hidden="true">' + vehicleArt(a.type, null, 92) + '</span>' + plate(a) + statusWord(st.lv, st.word) + '</button>';
     }).join('') + '</nav>' +
   '</section>';
 }
 /* tread left as a segmented gauge, new on the right: every segment is a real slice of this tyre's depth */
 function treadGauge(t, mm, lv) {
   var N = 32, on = Math.round(mm / t.newMm * N), pc = function (v) { return (v / t.newMm * 100).toFixed(1); }, seg = '';
-  for (var i = 0; i < N; i++) seg += '<i' + (i < on ? ' class="on"' : '') + '></i>';
+  for (var i = 0; i < N; i++) seg += '<i' + (i < on ? ' class="on' + (i === on - 1 ? ' tip' : '') + '"' : '') + '></i>';
   return '<div class="v3-g" data-lv="' + lv + '" aria-hidden="true"><div class="v3-gs">' + seg + '</div>' +
-    '<div class="v3-gt">' + (t.legalMm !== null ? '<span class="lg" style="left:' + pc(t.legalMm) + '%"></span>' : '') + '<span class="rp" style="left:' + pc(t.policyMm) + '%"></span></div>' +
-    '<div class="v3-gl"><span>' + (t.legalMm !== null ? 'Legal ' + t.legalMm + ', replace ' + t.policyMm : 'Replace ' + t.policyMm) + ' mm</span><span>New ' + t.newMm + ' mm</span></div></div>';
+    '<div class="ladder">' + (t.legalMm !== null ? '<b class="lg" style="left:' + pc(t.legalMm) + '%"></b>' : '') + '<b style="left:' + pc(t.policyMm) + '%"></b></div>' +
+    '<div class="ladder-l"><span>' + (t.legalMm !== null ? 'Legal ' + t.legalMm + ' · replace ' + t.policyMm : 'Replace ' + t.policyMm) + ' mm</span><span>New ' + t.newMm + ' mm</span></div></div>';
 }
 function portal3d(el, assets, firstId) {
   var root = $('#v3', el); if (!root) return;
@@ -111,17 +113,54 @@ function portal3d(el, assets, firstId) {
       }).join('') + '</div></div>';
     }).join('');
   }
+  var tagBox = $('#v3Tags', root), tagKey = '';
+  /* up to two more tyres worth a label: the worst first, one per axle, on the side facing the camera */
+  function tagPick() {
+    if (!pos || !S.a || S.view === 'above') return [];
+    var rank = { red: 3, amber: 2, green: 1, none: 0 }, ax = {}, out = [];
+    ax[D.tyreById[S.t].axle] = 1;
+    S.a.tyreIds.filter(function (id) { var p = pos[id]; return id !== S.t && p && p.facing && !p.inner; })
+      .map(function (id) { var t = D.tyreById[id]; return { t: t, st: tyreState(t), f: FC.tyre(id) }; })
+      .filter(function (x) { return !x.f.none; })
+      .sort(function (x, y) { return rank[y.st.lv] - rank[x.st.lv] || x.f.mmNow - y.f.mmNow; })
+      .forEach(function (x) { if (out.length < 2 && !ax[x.t.axle]) { ax[x.t.axle] = 1; out.push(x); } });
+    return out.sort(function (x, y) { return pos[x.t.id].x - pos[y.t.id].x; });
+  }
   function drawLead() {
     if (!alive) return;
     var p = pos && pos[S.t];
-    if (!p || innerWidth < 1000 || !api) { lead.innerHTML = ''; return; }
+    if (!p || !api) { lead.innerHTML = ''; tagBox.innerHTML = ''; tagKey = ''; return; }
     var R = root.getBoundingClientRect(), sr = stage.getBoundingClientRect(), cr = card.getBoundingClientRect(), lv = tyreState(D.tyreById[S.t]).lv;
-    lead.setAttribute('viewBox', '0 0 ' + R.width + ' ' + R.height);
-    var tx = sr.left - R.left + p.x, ty = sr.top - R.top + p.topY - 6, sx = cr.left - R.left, sy = cr.top - R.top + 64, mx = sx - 40;
-    lead.style.opacity = p.facing ? 1 : 0.35;
-    lead.innerHTML = '<path data-lv="' + lv + '" d="M' + sx + ' ' + sy + 'H' + mx + 'L' + tx + ' ' + ty + '"/>' +
-      '<rect class="node" data-lv="' + lv + '" x="' + (mx - 4) + '" y="' + (sy - 4) + '" width="8" height="8" transform="rotate(45 ' + mx + ' ' + sy + ')"/>' +
-      '<circle class="node" data-lv="' + lv + '" cx="' + tx + '" cy="' + ty + '" r="3.5"/>';
+    var ox = sr.left - R.left, oy = sr.top - R.top, links = [];
+    if (innerWidth < 1000) {
+      /* phones: the card sits under the vehicle, so one line drops from the tyre to the card's top edge */
+      tagBox.innerHTML = ''; tagKey = '';
+      var by0 = oy + p.y + (p.y - p.topY) + 5, cy = cr.top - R.top;
+      if (cy > by0 + 14) links.push({ a: [Math.max(26, Math.min(R.width - 26, ox + p.x + (p.x > sr.width / 2 ? -34 : 34))), cy], b: [ox + p.x, by0], lv: lv, v: true, run: Math.min(18, (cy - by0) / 2), dim: !p.facing });
+      sceneTether(lead, R.width, R.height, links); return;
+    }
+    links.push({ a: [cr.left - R.left, cr.top - R.top + 58], b: [ox + p.x, oy + p.topY - 6], lv: lv, run: 44, dim: !p.facing });
+    var picks = tagPick(), key = picks.map(function (x) { return x.t.id; }).join();
+    if (key !== tagKey) {
+      tagKey = key;
+      tagBox.innerHTML = picks.map(function (x) {
+        var role = ROLE_WORD[x.t.role];
+        return '<div class="v3-tag gx cut-sm" data-lv="' + x.st.lv + '"><span class="sc-lab">Axle ' + x.t.axle + (role ? ' ' + role : '') + ' · ' + tyreShort(x.t).toLowerCase() + '</span><b class="sc-fig sm">' + x.f.mmNow.toFixed(1) + '<small>mm</small></b>' + sceneMark(x.st.lv, x.st.word) + '</div>';
+      }).join('');
+    }
+    /* tags sit in a row under the vehicle in the same left-to-right order as their tyres, each line leaving
+       from the tag's top edge, so two lines can never cross */
+    var rail = $('#v3Rail', root).getBoundingClientRect(), sideL = $('.v3-side', root).getBoundingClientRect().left - R.left, prevR = 0;
+    $all('.v3-tag', tagBox).forEach(function (el2, i) {
+      var q = pos[picks[i].t.id], w = el2.offsetWidth, h = el2.offsetHeight, bx = ox + q.x, by = oy + q.y + (q.y - q.topY) + 5;
+      var top = Math.min(by + 46 + i * 10, rail.top - R.top - h - 14);
+      var left = i === 0 ? Math.max(20, bx - w - 6) : Math.max(prevR + 14, bx + 26);
+      if (top < by + 12 || left + w > sideL - 16) { el2.style.visibility = 'hidden'; return; }
+      prevR = left + w;
+      el2.style.visibility = ''; el2.style.transform = 'translate(' + Math.round(left) + 'px,' + Math.round(top) + 'px)';
+      links.push({ a: [i === 0 ? Math.min(left + w - 30, Math.max(left + 14, bx - 22)) : Math.max(left + 14, Math.min(left + w - 30, bx + 22)), top], b: [bx, by], lv: picks[i].st.lv, v: true, run: Math.min(12, (top - by) / 3) });
+    });
+    sceneTether(lead, R.width, R.height, links);
   }
   function pickTyre(id, turnTo) {
     var t = D.tyreById[id]; if (!t) return;

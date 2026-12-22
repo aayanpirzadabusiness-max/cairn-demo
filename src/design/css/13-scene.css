@@ -1,0 +1,129 @@
+/* ==========================================================================
+   SCENE KIT (DESIGN-BRIEF.md quality bar). Shared by every screen.
+   - .gx            thick smoked acrylic: tint, blur, one bold chamfer, directional rim light
+   - .tether        razor-thin guide lines from a panel to an exact point on the subject
+   - .arc .segs .ladder .sc-strip   instruments; each one shows a real value
+   - .scene         the dark stage, in both themes
+   Light comes from the top left. Edges facing it are bright, edges facing away fall into shadow.
+   ========================================================================== */
+.scene {
+  --steel: #DDE1E3; --steel-dim: rgba(221,225,227,.42);
+  --gx-cut: 20px; --gx-blur: 22px;
+  --gx-tint: linear-gradient(180deg, rgba(255,255,255,.06) 0, rgba(255,255,255,0) 34%), linear-gradient(158deg, rgba(40,46,50,.82) 0%, rgba(19,22,25,.88) 46%, rgba(9,11,13,.92) 100%);
+  --rim: linear-gradient(135deg, rgba(255,255,255,.78) 0%, rgba(255,255,255,.30) 22%, rgba(255,255,255,.07) 50%, rgba(0,0,0,.35) 78%, rgba(0,0,0,.6) 100%);
+  --lab: #C3C8CB;
+}
+/* --- glass ------------------------------------------------------------- */
+.gx, .v3-card, .v3-glass, .v3-dock, .vt, .scene .panel.gx {
+  --c: var(--gx-cut);
+  isolation: isolate; border: 0; border-radius: 0; color: var(--text);
+  background: var(--gx-tint);
+  -webkit-backdrop-filter: blur(var(--gx-blur)) saturate(118%); backdrop-filter: blur(var(--gx-blur)) saturate(118%);
+  clip-path: polygon(0 0, calc(100% - var(--c)) 0, 100% var(--c), 100% 100%, 0 100%);
+  box-shadow: inset 0 -30px 38px -30px rgba(0,0,0,.62), inset -30px 0 38px -32px rgba(0,0,0,.5), inset 5px 5px 0 -4px rgba(255,255,255,.045);
+}
+:where(.gx, .v3-card, .v3-glass, .v3-dock, .vt) { position: relative; }
+/* the rim: a 1px ring that follows the chamfer, lit from the top left; the chamfer itself catches a glint */
+.gx::before, .v3-card::before, .v3-glass::before, .v3-dock::before, .vt::before {
+  content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none;
+  background: radial-gradient(calc(var(--c) * 2.2) calc(var(--c) * 2.2) at 100% 0, rgba(255,255,255,.7), rgba(255,255,255,0) 72%), var(--rim);
+  clip-path: polygon(evenodd, 0 0, calc(100% - var(--c)) 0, 100% var(--c), 100% 100%, 0 100%, 0 0,
+    1px 1px, 1px calc(100% - 1px), calc(100% - 1px) calc(100% - 1px), calc(100% - 1px) calc(var(--c) + .42px), calc(100% - var(--c) - .42px) 1px, 1px 1px);
+}
+.gx.cut-sm, .vt { --c: 12px; }
+.gx.cut-bl { clip-path: polygon(0 0, 100% 0, 100% 100%, var(--c) 100%, 0 calc(100% - var(--c))); }
+.gx.cut-bl::before { background: var(--rim); clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, var(--c) 100%, 0 calc(100% - var(--c)), 0 0, 1px 1px, 1px calc(100% - var(--c) - .42px), calc(var(--c) + .42px) calc(100% - 1px), calc(100% - 1px) calc(100% - 1px), calc(100% - 1px) 1px, 1px 1px); }
+/* soft light under whatever is active: it sits inside the glass, because clip-path would cut an outer glow */
+.gx.is-live, .gx[aria-pressed="true"], .gx[aria-current="true"] { background: radial-gradient(120% 70% at 50% 118%, rgba(221,225,227,.26), rgba(221,225,227,0) 62%), var(--gx-tint); }
+.gx-pad { padding: 16px 18px 18px; }
+button.gx { font: inherit; text-align: left; cursor: pointer; }
+button.gx:hover { background: radial-gradient(120% 70% at 50% 118%, rgba(221,225,227,.14), rgba(221,225,227,0) 62%), var(--gx-tint); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .gx, .v3-card, .v3-glass, .v3-dock, .vt { background: linear-gradient(158deg, #262B2F, #101315 60%, #0A0C0E); } }
+/* solid variant for daylight and gloves (Inspections): same chamfer and rim, no blur, no tint */
+.gx.solid { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--panel-solid); }
+
+/* --- type inside a panel: one oversized figure in the wide face, one crisp label ----------- */
+.sc-lab { margin: 0; font: 600 12px/1.3 var(--font-ui); letter-spacing: .01em; color: var(--lab); }
+.sc-lab b { color: var(--text); font-weight: 600; }
+.sc-fig { margin: 0; font-family: var(--font-big); font-weight: var(--big-weight); font-stretch: var(--big-stretch); font-size: clamp(40px, 4.2vw, 60px); line-height: .86; letter-spacing: -.025em; font-variant-numeric: tabular-nums; color: var(--text); }
+.sc-fig small { font: 600 .3em/1 var(--font-ui); letter-spacing: 0; margin-left: .22em; color: var(--text-2); }
+.sc-fig .why { font: inherit; color: inherit; letter-spacing: inherit; }
+.sc-fig.md { font-size: 34px; } .sc-fig.sm { font-size: 24px; } .sc-fig.sm small, .sc-fig.md small { font-size: 12px; }
+.sc-note { margin: 0; font-size: 13px; line-height: 1.45; color: var(--text-2); }
+.sc-note b { color: var(--text); font-weight: 600; }
+
+/* --- guide lines -------------------------------------------------------- */
+.tether { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 3; }
+.tether .tl { fill: none; stroke: var(--steel); stroke-width: 1; opacity: .82; shape-rendering: geometricPrecision; }
+.tether .tl.dim { opacity: .34; }
+.tether .tn { fill: #0B0D0F; stroke: var(--steel); stroke-width: 1.1; }
+.tether .td { fill: var(--steel); stroke: none; }
+.tether .th { fill: none; stroke: var(--steel); stroke-width: 1; opacity: .28; }
+.tether [data-lv="red"].tn, .tether [data-lv="red"].th { stroke: var(--risk-red); } .tether [data-lv="red"].td { fill: var(--risk-red); }
+.tether [data-lv="amber"].tn, .tether [data-lv="amber"].th { stroke: var(--risk-amber); } .tether [data-lv="amber"].td { fill: var(--risk-amber); }
+.tether [data-lv="green"].tn, .tether [data-lv="green"].th { stroke: var(--risk-green); } .tether [data-lv="green"].td { fill: var(--risk-green); }
+
+/* --- instruments -------------------------------------------------------- */
+/* segmented bar: one segment is one real thing (a vehicle, a tyre, a week) */
+.segs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(2px, 1fr); gap: 2px; height: 10px; min-width: 0; }
+.segs i { background: rgba(200,207,211,.16); }
+.segs i.on { background: var(--steel); }
+.segs[data-lv="red"] i.on, .segs i.red { background: var(--risk-red); } .segs[data-lv="amber"] i.on, .segs i.amber { background: var(--risk-amber); } .segs[data-lv="green"] i.on, .segs i.green { background: var(--risk-green); }
+.segs i.on:last-of-type, .segs i.tip { box-shadow: 0 0 10px rgba(221,225,227,.55); }
+.segs.tall { height: 16px; } .segs.thin { height: 5px; gap: 1px; }
+/* tick ladder: a ruled scale under a bar */
+.ladder { position: relative; height: 8px; background: repeating-linear-gradient(90deg, rgba(200,207,211,.5) 0 1px, transparent 1px 10%), repeating-linear-gradient(90deg, rgba(200,207,211,.22) 0 1px, transparent 1px 2%); background-size: 100% 8px, 100% 4px; background-repeat: no-repeat; border-right: 1px solid rgba(200,207,211,.5); }
+.ladder b { position: absolute; top: -3px; width: 1px; height: 11px; background: var(--text); }
+.ladder b.lg { background: var(--risk-red); width: 2px; margin-left: -1px; }
+.ladder-l { display: flex; justify-content: space-between; margin-top: 3px; font: 500 11px/1.2 var(--font-num); color: var(--text-3); }
+/* curved arc with a soft glow at the active point */
+.arc { display: block; flex: none; overflow: visible; }
+.arc .ak { fill: none; stroke: rgba(200,207,211,.4); stroke-width: 1; }
+.arc .at { fill: none; stroke: rgba(200,207,211,.14); stroke-width: 3; }
+.arc .av { fill: none; stroke: var(--steel); stroke-width: 3; }
+.arc .ad { fill: #fff; filter: drop-shadow(0 0 5px rgba(255,255,255,.95)) drop-shadow(0 0 12px rgba(221,225,227,.7)); }
+.arc[data-lv="red"] .av { stroke: var(--risk-red); } .arc[data-lv="amber"] .av { stroke: var(--risk-amber); } .arc[data-lv="green"] .av { stroke: var(--risk-green); }
+.arc-w { position: relative; display: inline-grid; place-items: center; flex: none; }
+.arc-w > b { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-46%); text-align: center; font-family: var(--font-big); font-weight: var(--big-weight); font-stretch: var(--big-stretch); font-size: 22px; line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; color: var(--text); }
+.arc-w > b small { font: 600 11px/1 var(--font-ui); color: var(--text-2); margin-left: 1px; }
+.arc-w > b .why { font: inherit; color: inherit; }
+/* slim status strip along the top of a scene */
+.sc-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 26px; min-height: 30px; padding: 7px 0 8px; border-bottom: 1px solid rgba(200,207,211,.14); font: 500 12px/1.3 var(--font-ui); color: var(--lab); position: relative; }
+.sc-strip::after { content: ""; position: absolute; left: 0; bottom: -1px; width: 88px; height: 1px; background: linear-gradient(90deg, #fff, rgba(255,255,255,0)); }
+.sc-strip > * { display: inline-flex; align-items: center; gap: 9px; margin: 0; min-width: 0; }
+.sc-strip b { color: var(--text); font-weight: 600; }
+.sc-strip .tnum, .sc-strip .num { font-family: var(--font-num); color: var(--text); }
+.sc-strip .segs { width: 132px; height: 9px; }
+.sc-strip .why b { font-family: var(--font-num); }
+/* condition mark: a shape and a word, never colour alone */
+.sc-mark { display: inline-flex; align-items: center; gap: 7px; font: 600 12px/1.25 var(--font-ui); color: var(--text); }
+.sc-mark::before { content: ""; flex: none; width: 9px; height: 9px; background: var(--risk-green); border-radius: 50%; }
+.sc-mark[data-lv="amber"]::before { background: var(--risk-amber); border-radius: 0; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.sc-mark[data-lv="red"]::before { background: var(--risk-red); border-radius: 0; transform: rotate(45deg) scale(.86); }
+.sc-mark[data-lv="none"]::before { background: transparent; border: 1.5px solid var(--text-2); }
+
+/* --- the stage ---------------------------------------------------------- */
+/* a faintly lit perspective ground grid for scenes that are not drawn in WebGL */
+.sc-ground { position: absolute; left: -20%; right: -20%; bottom: 0; height: 62%; pointer-events: none; z-index: 0; overflow: hidden; -webkit-mask-image: radial-gradient(60% 90% at 50% 100%, #000 0, rgba(0,0,0,.55) 46%, transparent 78%); mask-image: radial-gradient(60% 90% at 50% 100%, #000 0, rgba(0,0,0,.55) 46%, transparent 78%); }
+.sc-ground::before { content: ""; position: absolute; left: -30%; right: -30%; top: 0; height: 240%; transform-origin: 50% 0; transform: perspective(520px) rotateX(64deg);
+  background-image: linear-gradient(rgba(221,225,227,.16) 1px, transparent 1px), linear-gradient(90deg, rgba(221,225,227,.16) 1px, transparent 1px); background-size: 56px 56px; background-position: 50% 0; }
+.sc-vignette { position: absolute; inset: 0; pointer-events: none; z-index: 1; background: radial-gradient(120% 90% at 50% 40%, transparent 52%, rgba(5,6,7,.72) 100%), linear-gradient(180deg, rgba(8,10,12,.66) 0, transparent 20%); }
+/* one slow camera move when a scene opens; nothing moves with reduced motion */
+@media (prefers-reduced-motion: no-preference) {
+  .sc-open { animation: sc-open 1500ms cubic-bezier(.16, 1, .3, 1) both; transform-origin: 50% 70%; }
+  @keyframes sc-open { from { opacity: 0; transform: perspective(1400px) translate3d(0, 34px, -160px) rotateX(7deg); } }
+  .sc-rise > * { animation: sc-rise 520ms var(--ease-out) both; animation-delay: calc(700ms + var(--i, 0) * 70ms); }
+  @keyframes sc-rise { from { opacity: 0; transform: translateY(10px); } }
+  .tether .tl { stroke-dasharray: var(--len, 0); animation: none; }
+}
+/* square every stray rounded toggle and chart bar in a scene (brief: known rough edges) */
+.scene .seg, .scene .seg button, .scene .chip, .scene .toggle, .scene .switch, .scene input[type="range"] { border-radius: 0; }
+
+/* --- buttons and inputs on glass ---------------------------------------- */
+.scene .input { background: rgba(10,12,14,.66); border-color: rgba(200,207,211,.3); color: var(--text); }
+.sc-btn { height: 38px; padding: 0 14px; border: 1px solid rgba(200,207,211,.34); background: rgba(10,12,14,.4); color: var(--text); font: 600 13px/1 var(--font-ui); cursor: pointer; display: inline-flex; align-items: center; gap: 8px; text-decoration: none; transition: background var(--t-1), border-color var(--t-1); }
+.sc-btn:hover { border-color: var(--text-2); background: rgba(244,245,246,.08); }
+.sc-btn[aria-pressed="true"] { color: var(--on-accent); background: var(--steel); border-color: var(--steel); }
+.sc-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+@media (max-width: 767px) { .sc-btn { min-height: 44px; } }
+@media (prefers-reduced-motion: reduce) { .sc-btn { transition: none; } }
