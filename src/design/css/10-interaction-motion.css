@@ -135,7 +135,7 @@
 
 /* Figures at headline size (24 px and up) */
 .vs-n, .fm-v, .vc-num, .kpi-v, .crs-clock b {
-  font-family: var(--font-big); font-weight: var(--big-weight); font-stretch: var(--big-stretch); font-variant-numeric: tabular-nums lining-nums; letter-spacing: -0.02em; }
+  font-family: var(--font-big); font-weight: 500; font-variant-numeric: tabular-nums lining-nums; letter-spacing: -0.02em; }
 /* a unit after a figure keeps a word space: "4.0 a year", "3 of 4" */
 .kpi-v > small, .kpi-v > .why + small { margin-inline-start: .3em; }
 

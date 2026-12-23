@@ -3,7 +3,7 @@
 .tb { display: grid; gap: var(--s-4); padding-bottom: var(--s-8); }
 .tb-bar { position: sticky; top: calc(var(--top-h) + 8px); z-index: 6; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--s-3) var(--s-4); padding: 10px 12px 10px 10px; border-radius: var(--r-3); background: var(--glass); border: 1px solid var(--hair-strong); box-shadow: var(--e-1); }
 .tb-who { display: flex; align-items: center; gap: var(--s-3); min-width: 0; flex-wrap: wrap; }
-.tb-av { width: 44px; height: 44px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--on-accent); font: 600 15px var(--font-display); letter-spacing: .02em; }
+.tb-av { width: 44px; height: 44px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--on-accent); font: 500 15px var(--font-display); letter-spacing: .02em; }
 .tb-sel { appearance: none; -webkit-appearance: none; border: 1px solid transparent; background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23536268' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 8px center / 18px; color: var(--text); font: 600 var(--fs-17) var(--font-ui); height: 48px; padding: 0 34px 0 8px; border-radius: var(--r-2); cursor: pointer; max-width: 100%; }
 .tb-sel:hover { border-color: var(--hair-strong); }
 .tb-sel:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
@@ -137,7 +137,7 @@
 .fm-body { display: grid; grid-template-columns: minmax(220px, 280px) minmax(0,1fr); gap: var(--s-6); align-items: start; }
 .fm-tip { font-size: 12px; color: var(--text-3); text-align: center; margin-top: 4px; }
 .fm-edit { display: grid; gap: var(--s-4); }
-.fm-pos { font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: var(--display-weight); font-size: var(--fs-30); color: var(--text); display: grid; gap: 2px; }
+.fm-pos { font-family: var(--font-display); font-weight: 400; font-size: var(--fs-30); color: var(--text); display: grid; gap: 2px; }
 .fm-pos small { font-family: var(--font-ui); font-size: var(--fs-13); color: var(--text-2); font-weight: 400; }
 .fm-tread { display: grid; gap: var(--s-2); }
 .fm-step { display: grid; grid-template-columns: 80px 60px minmax(0,1fr) 60px; gap: 10px; align-items: center; }
@@ -152,7 +152,7 @@
 .chip.big { min-height: 48px; padding: 10px 16px; font-size: var(--fs-14); }
 .fm-row { display: flex; flex-wrap: wrap; gap: var(--s-4); align-items: end; }
 .fm-dot { display: grid; gap: 4px; font-size: var(--fs-13); color: var(--text-2); }
-.fm-dot .input { width: 110px; height: 48px; font: 600 20px var(--font-display); letter-spacing: .1em; text-align: center; }
+.fm-dot .input { width: 110px; height: 48px; font: 500 20px var(--font-display); letter-spacing: .1em; text-align: center; }
 .fm-fit { display: flex; gap: 10px; align-items: center; font-size: var(--fs-15); color: var(--text); min-height: 48px; }
 .fm-fit input { width: 26px; height: 26px; accent-color: var(--accent); }
 .fm-rules { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }

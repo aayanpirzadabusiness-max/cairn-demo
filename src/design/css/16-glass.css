@@ -1,0 +1,26 @@
+/* ==========================================================================
+   THE GLASS LOOK (23 Dec 2026): light wide type, clear smoked glass, see-through vehicles on a dark studio floor.
+   One layer over the shared scene kit, so every screen wears it and no screen loses a control.
+   ========================================================================== */
+.world, .map-stage, .scene { --lg-tint: linear-gradient(180deg, rgba(70,84,92,.44), rgba(32,42,49,.56) 40%, rgba(20,27,33,.68)); --lg-solid: linear-gradient(180deg, #35424B, #1D272E 40%, #141B21);
+  --lg-rim: linear-gradient(180deg, rgba(255,255,255,.42), rgba(255,255,255,.10) 2px, rgba(255,255,255,.07)); --lg-line: rgba(255,255,255,.13); --base: #0A1016; }
+.w-glass { -webkit-backdrop-filter: blur(24px) saturate(1.35); backdrop-filter: blur(24px) saturate(1.35); }
+.w-h1 { font-weight: 300; font-size: clamp(40px, 5.2vw, 82px); line-height: 1; letter-spacing: -.035em; margin-left: -.04em; }
+.w-h2 { font-weight: 400; letter-spacing: -.025em; }
+.w-fig { font-weight: 300; letter-spacing: -.045em; }
+.w-pic[data-pic="yard"], .w-pic[data-pic="line"], :root[data-theme="light"] .w-pic[data-pic="yard"], :root[data-theme="light"] .w-pic[data-pic="line"] { background: radial-gradient(64% 70% at 46% 54%, #33424D, #1A242C 52%, #0C1218) !important; filter: none; }
+.side { background: linear-gradient(90deg, rgba(40,52,60,.34), rgba(58,72,80,.24)); -webkit-backdrop-filter: blur(9px) saturate(1.5); backdrop-filter: blur(9px) saturate(1.5); border-right: 0; box-shadow: inset -1px 0 0 rgba(255,255,255,.2); }
+@media (max-width: 767px) { .w-h1 { font-size: clamp(38px, 11.4vw, 54px); } }
+/* the Overview stands over the same surveyed land as every map */
+.w-pic[data-pic="dawn"], :root[data-theme="light"] .w-pic[data-pic="dawn"] { background-image: url(./img/north.webp) !important; }
+.ov-land::after { background: linear-gradient(90deg, rgba(8,13,18,.86), rgba(8,13,18,.52) 36%, transparent 62%), linear-gradient(0deg, rgba(8,13,18,.82), transparent 30%), linear-gradient(180deg, rgba(8,13,18,.55), transparent 18%); }
+/* controls that sit over the lorry carry their own glass */
+.yard .w-btn, .yard .w-pick { background: rgba(18,26,32,.82); }
+@media (min-width: 768px) { .cc-lorry[data-lv="none"] .pj-flat { inset: 14px 26px 12px 158px; } }
+.ov-here { text-shadow: 0 0 6px #0A1016, 0 1px 12px #0A1016; }
+/* the technician's tablet is paper white, so the see-through drawing turns to ink */
+.tb .still { filter: invert(1) hue-rotate(180deg) contrast(1.25) brightness(.86); }
+@media (min-width: 1000px) { .cr-top h1, .map-stage h1 { font-size: clamp(44px, 4.6vw, 72px); } }
+@media (max-width: 767px) { .ov-land::after { background: linear-gradient(180deg, rgba(8,13,18,.88), rgba(8,13,18,.55) 46%, transparent 74%), linear-gradient(0deg, rgba(8,13,18,.9), transparent 32%); } }
+/* the caller's line stays on one row, clear of the questions below it */
+@media (min-width: 1000px) { .dx-top .w-sub { max-width: none; margin-top: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } }

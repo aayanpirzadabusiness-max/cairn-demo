@@ -32,7 +32,7 @@
 .vc-status .status { white-space: normal; line-height: 1.35; font-size: var(--fs-15); }
 .vc-where { font-size: var(--fs-13); color: var(--text-2); }
 .vc-hero { display: flex; align-items: baseline; gap: 12px; margin-top: var(--s-2); }
-.vc-num { display: inline-flex; align-items: baseline; white-space: nowrap; font-family: var(--font-big); font-weight: var(--big-weight); font-stretch: var(--big-stretch); font-size: var(--fs-72); line-height: .95; font-variant-numeric: tabular-nums; color: var(--text); letter-spacing: -.02em; }
+.vc-num { display: inline-flex; align-items: baseline; white-space: nowrap; font-family: var(--font-big); font-weight: 300; font-size: var(--fs-72); line-height: .95; font-variant-numeric: tabular-nums; color: var(--text); letter-spacing: -.02em; }
 .vc-num small { font-size: var(--fs-20); margin-left: 4px; color: var(--text-2); letter-spacing: 0; }
 .vc-lab { font-size: var(--fs-14); color: var(--text-2); max-width: 14ch; line-height: 1.3; }
 .vcard[data-level="red"] .vc-num { color: var(--risk-red); }
@@ -80,7 +80,7 @@
 .rc-veh { font-size: var(--fs-13); color: var(--text-2); }
 .rc-stops { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 10px; font-size: var(--fs-13); color: var(--text-2); }
 .rc-stops li { display: inline-flex; align-items: center; gap: 6px; }
-.rc-stops li span { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--accent); color: var(--on-accent); font: 700 11px/1 var(--font-display); }
+.rc-stops li span { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--accent); color: var(--on-accent); font: 500 11px/1 var(--font-display); }
 /* each figure takes the room it needs, so a long drive time never runs off the card */
 .rc-nums { display: grid; grid-template-columns: auto auto auto; justify-content: space-between; gap: 8px 12px; }
 .rc-nums > div { display: grid; gap: 2px; }
@@ -152,7 +152,7 @@
 .cqc-top { display: flex; justify-content: space-between; align-items: center; }
 .cqc-k { font-size: var(--fs-12); font-weight: 700; color: var(--risk-red); }
 .cqc-t { font-family: var(--font-num); font-size: var(--fs-13); color: var(--text); }
-.cqc-p { font-family: var(--font-display); font-size: var(--fs-20); font-weight: 600; color: var(--text); line-height: 1.15; }
+.cqc-p { font-family: var(--font-display); font-size: var(--fs-20); font-weight: 500; color: var(--text); line-height: 1.15; }
 .cqc-w { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: var(--fs-13); color: var(--text-2); }
 .cq-past { list-style: none; margin: 0; padding: 0 0 6px; }
 .cq-past li { display: grid; grid-template-columns: 76px minmax(0,1fr) auto; gap: 10px; align-items: center; padding: 9px 18px; border-top: 1px solid var(--hair); font-size: var(--fs-13); color: var(--text); }

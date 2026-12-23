@@ -8,7 +8,7 @@ VIEWS.pitch = function (el) {
   var out = O.vans.filter(function (v) { return OPS.vanAt(v, now).state !== 'yard'; }).length, call = O.openCall;
   var planned = D.jobs.filter(function (j) { return j.kind === 'planned'; }).length, share = Math.round(planned / (planned + D.callouts.length) * 100);
   var jv = assets.slice().sort(function (x, y) { return FC.asset(y.id).score - FC.asset(x.id).score; })[0], wt = v3Worst(jv), f = FC.tyre(wt);
-  var pr = D.prospects[0], SV = savingsCalc(SAV_DEFAULT).T, phone = innerWidth < 768, pic = phone ? 'dawn-p' : 'dawn';
+  var pr = D.prospects[0], SV = savingsCalc(SAV_DEFAULT).T, pic = 'north';
   var due = f.p50 <= 0 ? 'This one is due now.' : 'This one has ' + daysTxt(f.p50) + ' left.';
   var CH = [
     { t: 'We read your history before we meet.', s: 'Cars, vans, lorries and trailers have a public test record. It shows past tyre advisories, yearly mileage and the next test date, so the first conversation starts with your vehicles.', a: '#/check', l: 'Open Fleet Assessment', v: 'nearside', ty: null },

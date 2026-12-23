@@ -32,12 +32,12 @@
   --font-display: "Archivo", "Arial Narrow", system-ui, sans-serif;
   --font-ui: "IBM Plex Sans", "Plex Sans Fallback", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-num: var(--font-ui); /* figures line up with tabular numerals; no typewriter face */
-  --display-weight: 700;
-  --display-stretch: 116%;
+  --display-weight: 400;
+  --display-stretch: 100%;
   --display-case: none;
   --display-track: -0.02em;
   /* the big wide figure: one per panel */
-  --font-big: var(--font-display); --big-weight: 780; --big-stretch: 125%;
+  --font-big: var(--font-display); --big-weight: 300; --big-stretch: 100%;
   --num-weight: 400;
   --num-stretch: 100%;
   --label-case: none;
@@ -84,7 +84,7 @@
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; background: var(--bg); scroll-padding-top: calc(var(--top-h) + 16px); }
 body { margin: 0; background-color: var(--bg);  color: var(--text); font-family: var(--font-ui); font-size: var(--fs-15); line-height: 1.5; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; overflow-x: clip; }
-h1, h2, h3 { text-wrap: balance; margin: 0; font-family: var(--font-display); font-weight: var(--display-weight); font-stretch: var(--display-stretch); letter-spacing: var(--display-track); line-height: 1.08; }
+h1, h2, h3 { text-wrap: balance; margin: 0; font-family: var(--font-display); font-weight: 500; letter-spacing: var(--display-track); line-height: 1.08; }
 h1 { font-size: clamp(26px, 2.6vw, 34px); }
 h2 { font-size: var(--fs-20); }
 h3 { font-size: var(--fs-17); }
@@ -247,7 +247,7 @@ main.stage .view { animation: none; transform: none; max-width: none; }
 .btn.primary:hover { background: var(--action-strong); border-color: var(--action-strong); }
 .btn.primary:focus-visible { outline: 2px solid var(--on-action); outline-offset: -4px; }
 
-.reg { justify-self: start; font: 700 13px/1 var(--font-display); font-stretch: 100%; letter-spacing: .05em; background: var(--plate); color: #111; padding: 4px 7px; border-radius: 0; white-space: nowrap; display: inline-block; }
+.reg { justify-self: start; font: 500 13px/1 var(--font-display); letter-spacing: .05em; background: var(--plate); color: #111; padding: 4px 7px; border-radius: 0; white-space: nowrap; display: inline-block; }
 .reg.id { background: transparent; color: var(--text); border: 1px solid var(--hair-strong); }
 .bookar { font-size: var(--fs-12); color: var(--text-2); white-space: nowrap; }
 .bookar b { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }

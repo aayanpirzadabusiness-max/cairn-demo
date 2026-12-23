@@ -9,7 +9,7 @@ const html = `<!doctype html><meta charset=utf8><body style="margin:0;background
 fs.writeFileSync(new URL('../../site/_still.html', import.meta.url), html);
 const { srv, url } = await startServer(), b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage({ viewport: { width: 1100, height: 640 } });
 p.on('pageerror', (e) => console.log('ERR', e.message)); await p.goto(url + '/_still.html'); await p.waitForFunction(() => window.can);
-for (const t of types) for (const k of Object.keys(PAINT)) {
+for (const t of types) for (const k of ['white']) { /* see-through: one drawing serves every client */
   const tyres = []; [...AX[t]].forEach((r, i) => [1, -1].forEach((s) => (r === 't' ? ['outer', 'inner'] : ['single']).forEach((z) => tyres.push({ id: i + z + s, axle: i + 1, side: s, slot: z, size: t === 'tractor' ? (i ? '580/70 R38' : '480/70 R28') : SZ[t], level: 'none' }))));
   const e = await p.evaluate((s) => window.go(s), { type: t, view: 'nearside', selected: null, colors: { none: 0x8c9297 }, paint: PAINT[k], tyres }); if (e) console.log(t, k, e); await p.waitForTimeout(500);
   await p.screenshot({ path: `/tmp/w/still/${t}-${k}.png`, omitBackground: true });

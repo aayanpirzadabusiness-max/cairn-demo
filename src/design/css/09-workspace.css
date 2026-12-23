@@ -20,7 +20,7 @@
 .ws-head h1 { font-size: var(--fs-30); line-height: 1.1; }
 .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(156px, 1fr)); background: var(--panel); border: 1px solid var(--hair); border-radius: var(--r-3); box-shadow: var(--e-1); overflow: hidden; }
 .kpi { position: relative; padding: 12px 16px 13px; display: grid; gap: 3px; align-content: start; min-width: 0; box-shadow: -1px 0 0 var(--hair), 0 -1px 0 var(--hair); }
-.kpi-v { font-family: var(--font-big); font-weight: var(--big-weight); font-stretch: var(--big-stretch); font-size: var(--fs-24); line-height: 1.15; font-variant-numeric: tabular-nums; color: var(--text); white-space: nowrap; }
+.kpi-v { font-family: var(--font-big); font-weight: 500; font-size: var(--fs-24); line-height: 1.15; font-variant-numeric: tabular-nums; color: var(--text); white-space: nowrap; }
 .kpi-v small { font-size: var(--fs-14); color: var(--text-2); margin-left: 3px; }
 .kpi[data-tone="red"] .kpi-v { color: var(--risk-red); } .kpi[data-tone="amber"] .kpi-v { color: var(--risk-amber); } .kpi[data-tone="green"] .kpi-v { color: var(--risk-green); } .kpi[data-tone="accent"] .kpi-v { color: var(--accent); }
 .kpi .why { font: inherit; }
@@ -80,7 +80,7 @@ select.input { cursor: pointer; }
 .prop-bar .subtle { flex: 1; min-width: 180px; }
 .prop-doc { background: #fff; color: #141617; width: 794px; max-width: calc(100% - 32px); margin: 24px auto; padding: 48px 56px; box-shadow: 0 10px 40px rgba(0,0,0,.18); display: grid; gap: 26px; font: 14px/1.5 var(--font-ui); }
 .pd-head { display: flex; justify-content: space-between; gap: 24px; padding-bottom: 18px; border-bottom: 2px solid #40474C; }
-.pd-brand, .pd-meta { display: grid; gap: 2px; font-size: 12px; color: #46484A; } .pd-brand b { font: 600 20px/1.2 var(--font-display); color: #141617; } .pd-meta { text-align: right; } .pd-meta b { font-size: 17px; color: #141617; }
+.pd-brand, .pd-meta { display: grid; gap: 2px; font-size: 12px; color: #46484A; } .pd-brand b { font: 500 20px/1.2 var(--font-display); color: #141617; } .pd-meta { text-align: right; } .pd-meta b { font-size: 17px; color: #141617; }
 .pd-k { font-size: 12px; font-weight: 600; color: #40474C; margin-bottom: 8px; }
 .pd-sum h1 { font: 500 28px/1.2 var(--font-display); color: #141617; margin: 0 0 10px; }
 .pd-t { width: 100%; border-collapse: collapse; font-size: 13px; } .pd-t th { text-align: left; font-size: 12px; color: #5C5E5F; border-bottom: 1px solid #D0D0D0; padding: 6px 8px; } .pd-t td { padding: 8px; border-bottom: 1px solid #E3E7E5; vertical-align: top; }

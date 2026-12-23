@@ -72,9 +72,9 @@ function v3Worst(a) {
 }
 /* Every client's vehicles wear one colour, chosen by the client number, in the viewer and in the stills. */
 var LIVERY = [['white', 0xd4d8da], ['navy', 0x1d3a5f], ['forest', 0x24493b], ['graphite', 0x59636b], ['cream', 0xd8cbb0], ['teal', 0x1c5a64]];
-var STILL_H = { car: 250, pickup: 249, rigid: 317, tanker: 318, tele: 323, tipper: 315, tractor: 385, trailer: 207, unit: 360, van: 304 };
+var STILL_H = { car: 250, pickup: 249, rigid: 319, tanker: 321, tele: 323, tipper: 317, tractor: 385, trailer: 206, unit: 363, van: 305 };
 function livery(clientId) { return LIVERY[(+String(clientId).replace(/\D/g, '') * 5 + 1) % LIVERY.length]; }
-function vehStill(a, cls) { return '<img class="still' + (cls ? ' ' + cls : '') + '" src="./img/v/' + a.type + '-' + livery(a.clientId)[0] + '.webp" width="560" height="' + (STILL_H[a.type] || 304) + '" alt="" loading="lazy" decoding="async">'; }
+function vehStill(a, cls) { return '<img class="still' + (cls ? ' ' + cls : '') + '" src="./img/v/' + a.type + '-white.webp" width="560" height="' + (STILL_H[a.type] || 304) + '" alt="" loading="lazy" decoding="async">'; }
 /* The tread itself, cut across: five ribs at their real depth, inner edge on the left. o = { d: [inner, centre, outer], now, newMm, policyMm, legalMm } */
 function treadArt(o) {
   var wide = o.wide, fy = wide ? 104 : 116, k = (wide ? 84 : 92) / o.newMm, X0 = 16, X1 = wide ? 344 : 262, W = X1 - X0;

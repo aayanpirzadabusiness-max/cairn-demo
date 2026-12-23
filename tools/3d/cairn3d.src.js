@@ -7,7 +7,7 @@
    Redraws only when something changes. One engine is built once and handed from screen to screen. Built by tools/3d/build.sh. */
 import {
   WebGLRenderer, Scene, PerspectiveCamera, Group, Mesh, BufferGeometry, BufferAttribute, Matrix4, InstancedMesh, PlaneGeometry, SphereGeometry, RingGeometry, CylinderGeometry,
-  MeshStandardMaterial, MeshPhysicalMaterial, MeshBasicMaterial, ShaderMaterial, SpriteMaterial, Sprite, DirectionalLight, PMREMGenerator, CanvasTexture, DataTexture, WebGLRenderTarget,
+  EdgesGeometry, LineSegments, LineBasicMaterial, MeshStandardMaterial, MeshPhysicalMaterial, MeshBasicMaterial, ShaderMaterial, SpriteMaterial, Sprite, DirectionalLight, PMREMGenerator, CanvasTexture, DataTexture, WebGLRenderTarget,
   Vector2, Vector3, Vector4, Raycaster, Color, BackSide, DoubleSide, AdditiveBlending, SRGBColorSpace, ACESFilmicToneMapping, HalfFloatType, LinearFilter, RedFormat, CustomBlending, OneFactor, OneMinusSrcAlphaFactor
 } from 'three';
 
@@ -135,9 +135,16 @@ function createEngine() {
   const phy = function (c, me, ro, o) { return sky(new MeshPhysicalMaterial(Object.assign({ color: c, metalness: me, roughness: ro, clearcoat: 1, clearcoatRoughness: 0.04 }, o))); };
   const M = {
     paint: phy(0xd2d6d8, 0.12, 0.40), gloss: phy(0x0b0d0f, 0.1, 0.22), glass: phy(0x07090c, 0, 0.05, { clearcoatRoughness: 0 }), body: phy(0xaeb5b9, 0.05, 0.5, { clearcoat: 0.35, clearcoatRoughness: 0.2 }),
-    trim: std(0x24282c, 0, 0.58), inside: std(0x08090a, 0, 0.9), frame: std(0x2e3338, 0.3, 0.55), steel: std(0x7d848a, 0.6, 0.40), alu: std(0xc4c9cc, 1, 0.3), chrome: std(0xdfe3e6, 1, 0.09), curtain: std(0x9aa3a9, 0, 0.66), rubber: std(0x34383c, 0, 0.80),
+    trim: std(0x24282c, 0, 0.58), inside: std(0x08090a, 0, 0.9), frame: std(0x2e3338, 0.3, 0.55), steel: std(0x84919a, 0.2, 0.5, 0x2c353c, 0.5), alu: std(0x98a5ae, 0.15, 0.45, 0x39444c, 0.5), chrome: std(0xb4c0c8, 0.2, 0.35, 0x39444c, 0.5), curtain: std(0x9aa3a9, 0, 0.66), rubber: std(0x66717a, 0, 0.78, 0x20272d, 0.55),
     hose: std(0x9a1016, 0, 0.45), hosey: std(0xb98412, 0, 0.45), plate: std(0xf0c419, 0, 0.5), platew: std(0xdfe2e2, 0, 0.5), lens: std(0xdfe8ef, 0.2, 0.08, 0xfff1dc, 1.1), drl: std(0xffffff, 0, 0.4, 0xfff3e2, 4.5), tail: std(0x9a0d12, 0, 0.3, 0xff1410, 0.55), amber: std(0xc06a10, 0, 0.3, 0xff8a1a, 0.5)
   };
+  /* the see-through drawing: the body is clear glass with its edges drawn, the frame shows faintly inside it, the tyres stay solid */
+  const XSHELL = { paint: 1, gloss: 1, glass: 1, body: 1, trim: 1, curtain: 1, chrome: 1, lens: 1, drl: 1, amber: 1, plate: 1, platew: 1, tail: 1, inside: 1 };
+  const clear3 = function (tint, a0, a1) { return new ShaderMaterial({ transparent: true, depthWrite: false, side: DoubleSide, uniforms: { c: { value: new Color(tint) }, a: { value: new Vector2(a0, a1) } },
+    vertexShader: 'varying vec3 n, v; void main(){ vec3 q = position, m = normal;\n#ifdef USE_INSTANCING\nq = (instanceMatrix * vec4(q, 1.0)).xyz; m = mat3(instanceMatrix) * m;\n#endif\nvec4 p = modelViewMatrix * vec4(q, 1.0); n = normalMatrix * m; v = -p.xyz; gl_Position = projectionMatrix * p; }',
+    fragmentShader: 'uniform vec3 c; uniform vec2 a; varying vec3 n, v; void main(){ float k = 1.0 - abs(dot(normalize(n), normalize(v))); float up = max(normalize(n).y, 0.0); gl_FragColor = vec4(c * (0.72 + 0.5 * up), a.x + a.y * k * k + 0.05 * up); }' }); };
+  const X = { shell: clear3(0xd2dfe8, 0.035, 0.30), pane: clear3(0x8fa6b6, 0.10, 0.34), inner: clear3(0x9fb0bc, 0.16, 0.26), line: new LineBasicMaterial({ color: 0xe9f1f6, transparent: true, opacity: 0.62, depthWrite: false }), soft: new LineBasicMaterial({ color: 0xa9bac5, transparent: true, opacity: 0.26, depthWrite: false }) };
+  const edges = new Map(), edgeOf = function (g) { if (!edges.has(g)) edges.set(g, new EdgesGeometry(g, 28)); return edges.get(g); };
   const glowTex = (function () {
     const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
     const gr = x.createRadialGradient(64, 64, 20, 64, 64, 64); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.42, 'rgba(255,255,255,.10)'); gr.addColorStop(0.62, 'rgba(255,255,255,.75)'); gr.addColorStop(0.74, 'rgba(255,255,255,.26)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
@@ -222,7 +229,7 @@ function createEngine() {
     }
     Object.keys(tyres).forEach(function (id) {
       const t = tyres[id], on = id === selected, hv = id === hovered, calm = t.level === 'green' || t.level === 'none';
-      t.ring.material.opacity = on ? 1 : hv ? 0.9 : (calm ? 0 : 0.85); t.ring.visible = t.ring.material.opacity > 0;
+      t.ring.material.opacity = on ? 1 : hv ? 0.9 : (calm ? 0 : 0.85); t.ring.visible = t.ring.material.opacity > 0; t.hot.visible = on || t.level === 'red' || t.level === 'amber';
       const gl = on ? (calm ? 0.25 : 0.42) : (calm ? (hv ? 0.18 : 0) : 0.24); t.glow.material.opacity = gl; t.glow.visible = gl > 0;
     });
     place(); draw();
@@ -232,7 +239,7 @@ function createEngine() {
     lastT = 0; clearTimeout(restT); if (cur !== full) restT = setTimeout(function () { if (alive && !anim && !gliding) { setRes(1); request(); } }, 160);
   }
   function draw() {
-    const wet = opts.wet !== false && view.up < 0.3, mw = Math.max(2, Math.round(res.x / 2)), mh = Math.max(2, Math.round(res.y / 2));
+    const wet = false, mw = Math.max(2, Math.round(res.x / 2)), mh = Math.max(2, Math.round(res.y / 2));
     if (wet) {
       if (!mirror) mirror = new WebGLRenderTarget(mw, mh, { type: HalfFloatType, samples: 0 }); else if (mirror.width !== mw || mirror.height !== mh) mirror.setSize(mw, mh);
       /* the reflection is the vehicle upside down under the ground, seen from the same place */
@@ -263,7 +270,10 @@ function createEngine() {
     return Promise.all([model(VEH[spec.type] ? spec.type : 'van')].concat(Object.keys(kinds).map(function (k) { return model('t-' + k); }))).then(function (got) {
       if (me !== wanted) return; clear(); const K = {}; Object.keys(kinds).forEach(function (k, i) { K[k] = got[i + 1]; }); shade = got[0].shade;
       M.paint.color.copy(spec.paint ? new Color(spec.paint) : PAINT.base);
-      got[0].parts.forEach(function (p) { const m = new Mesh(p.geo, M[p.mat] || M.trim); truck.add(m); });
+      got[0].parts.forEach(function (p) {
+        const sh = !!XSHELL[p.mat], m = new Mesh(p.geo, sh ? (p.mat === 'glass' ? X.pane : X.shell) : X.inner); m.renderOrder = sh ? 4 : 2; truck.add(m);
+        const l = new LineSegments(edgeOf(p.geo), sh ? X.line : X.soft); l.renderOrder = sh ? 5 : 3; truck.add(l);
+      });
       const colors = spec.colors || {}, by = {};
       const list = spec.tyres.map(function (t) {
         const i = t.axle - 1, d = tyreDims(t.size), x = V.axles[i] !== undefined ? V.axles[i] : V.axles[V.axles.length - 1] - 1.31 * (i - V.axles.length + 1), o = Array.isArray(V.out) ? V.out[Math.min(i, V.out.length - 1)] : V.out;
@@ -282,7 +292,8 @@ function createEngine() {
         const glow = new Sprite(new SpriteMaterial({ map: glowTex, color: col, blending: AdditiveBlending, transparent: true, opacity: 0, depthWrite: false, toneMapped: false })); glow.scale.set(R * 3.1, R * 3.1, 1); glow.position.set(q.x, R, q.z + q.face * (w / 2 + 0.06)); truck.add(glow); extras.push(glow);
         /* what a finger or the mouse lands on: a plain drum, never drawn */
         const hit = new Mesh(hits.h || (hits.h = new CylinderGeometry(1, 1, 1, 20)), M.rubber); hit.rotation.x = Math.PI / 2; hit.scale.set(R * 1.04, w * 1.15, R * 1.04); hit.position.set(q.x, R, q.z); hit.visible = false; hit.userData.id = t.id; truck.add(hit); pickables.push(hit);
-        tyres[t.id] = { x: q.x, z: q.z, ring: ring, glow: glow, level: t.level, face: q.face, width: w, slot: t.slot, R: R };
+        const hot = new Group(); K[q.k].parts.forEach(function (p) { if (p.mat !== 'rubber') return; const h = new Mesh(p.geo, new MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.30, roughness: 0.6, metalness: 0 })); h.scale.set(R * 1.003, R * 1.003, w / 2 * 1.006); h.rotation.y = q.face < 0 ? 0 : Math.PI; h.position.set(q.x, R, q.z); hot.add(h); extras.push(h); }); hot.visible = false; truck.add(hot);
+        tyres[t.id] = { hot: hot, x: q.x, z: q.z, ring: ring, glow: glow, level: t.level, face: q.face, width: w, slot: t.slot, R: R };
       });
       cx = V.cx; fit = 1.86 * Math.max(V.len, 5.0) + 1.2; const a = V.len > 10 ? 0.46 : 0.62;
       VIEWS = { nearside: { th: Math.PI + a, r: fit, up: 0 }, offside: { th: -a, r: fit, up: 0 }, front: { th: -1.25, r: fit * 0.9, up: 0 }, rear: { th: Math.PI - 0.62, r: fit, up: 0 }, above: { th: -0.5, r: fit * 1.0, up: 0.95 } };
