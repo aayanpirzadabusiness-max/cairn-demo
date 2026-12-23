@@ -1,0 +1,46 @@
+/* STUDY ONLY: "calm glass" on Live Operations. Nothing here is in the app yet. */
+/* 1. the land steps back: no heavy vignette, one soft shade behind the title and the menu */
+.cr .map-veil { background: linear-gradient(180deg, rgba(9,16,23,.62), rgba(9,16,23,.20) 14%, transparent 28%), linear-gradient(90deg, rgba(9,16,23,.55), transparent 30%), linear-gradient(0deg, rgba(9,16,23,.72), transparent 20%) !important; }
+.cr .map-veil i { opacity: .5 !important; }
+/* 2. one kind of glass: even, quiet, no cut corners, no bright rim */
+.map-stage.cr .panel, .map-stage.cr .callcard.panel { background: rgba(17,24,31,.80) !important; -webkit-backdrop-filter: blur(36px) saturate(1.1) !important; backdrop-filter: blur(36px) saturate(1.1) !important; clip-path: none !important; border-radius: 10px !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.09), 0 24px 60px -24px rgba(0,0,0,.55) !important; }
+.map-stage.cr .panel::before, .map-stage.cr .callcard.panel::before { display: none !important; }
+/* 3. fewer boxes: the bar, the filters and the clock sit straight on the land */
+.topbar .pill, .topbar .search-btn, .topbar .assume-btn, .topbar .iconbtn, .topbar .status-grp { background: none !important; border-color: transparent !important; box-shadow: none !important; }
+.topbar .search-btn kbd, .topbar .search-btn .kbd { display: none !important; }
+.topbar .mode-sw { background: none !important; border: 0 !important; gap: 20px !important; padding: 0 !important; } .topbar .mode-sw a { background: none !important; color: #AEBBC5 !important; padding: 6px 0 !important; border-bottom: 2px solid transparent !important; } .topbar .mode-sw a[aria-current="page"] { color: #fff !important; border-bottom-color: #fff !important; }
+.lo-bar { gap: 26px !important; margin-top: 16px !important; }
+.cr .ml-tabs { gap: 26px !important; } .cr .ml-tabs button, .lo-chip { background: none !important; border: 0 !important; padding: 0 !important; min-height: 32px !important; font-weight: 500 !important; font-size: 15px !important; color: #D6DFE6 !important; text-shadow: 0 1px 8px rgba(3,8,13,.8); } .cr .ml-tabs button b { font-size: 15px !important; }
+.cr .cr-strip.panel, .cr .cr-strip { background: none !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; padding: 0 0 2px !important; border-radius: 0 !important; }
+.cr .crs-act .btn { background: none !important; border: 0 !important; padding: 0 !important; margin-left: 16px; font-weight: 500 !important; text-decoration: underline; text-decoration-color: rgba(255,255,255,.35); text-underline-offset: 5px; }
+.crs-clock b { font-size: 26px !important; font-stretch: 100% !important; font-weight: 600 !important; letter-spacing: -.01em !important; }
+/* 4. wide type is for the screen's name and one figure. Everything else is the working face */
+.lo-head h1 { font-size: 40px !important; } .lo-head p { font-size: 16px !important; }
+.cc-q { font-family: var(--font-ui) !important; font-stretch: 100% !important; font-weight: 600 !important; font-size: 21px !important; letter-spacing: -.01em !important; }
+.cc-top { padding: 26px 24px 0 28px !important; } .cc-ans { margin: 14px 28px 0 !important; font-size: 16px !important; min-height: 0 !important; }
+.cc-sub { font-size: 14px !important; color: #A9B7C2 !important; }
+.map-stage.cr .callcard.panel { grid-template-rows: auto auto 168px auto auto !important; }
+.cc-tyre { left: 28px !important; top: 26px !important; } .cc-tyre b { font-family: var(--font-ui) !important; font-stretch: 100% !important; font-weight: 600 !important; font-size: 22px !important; } .cc-tyre span { font-size: 13px; color: #A9B7C2; } .cc-id { left: 28px !important; }
+.cc-lead { display: none !important; } .cc-ring { box-shadow: none !important; border-width: 2px !important; }
+/* 5. the choice is lit by light, not by red. Red is kept for the one button and the road being taken */
+.cr .cc-van { min-height: 58px !important; padding: 8px 28px !important; grid-template-columns: 104px minmax(0,1fr) !important; border-top: 1px solid rgba(255,255,255,.07) !important; } .cr .cc-van:last-child { border-bottom: 0 !important; }
+.ccv-t { font-family: var(--font-ui) !important; font-stretch: 100% !important; font-weight: 500 !important; font-size: 20px !important; letter-spacing: -.01em !important; color: #C6D1D9 !important; }
+.cr .cc-van[aria-pressed="true"], .cr .cc-van[aria-pressed="true"]:hover { background: rgba(255,255,255,.07) !important; min-height: 74px !important; border-top-color: transparent !important; } .cr .cc-van[aria-pressed="true"]::before { width: 3px !important; background: #FF3D51 !important; }
+.cr .cc-van[aria-pressed="true"] .ccv-t { font-family: var(--font-big) !important; font-stretch: 112% !important; font-weight: 700 !important; font-size: 30px !important; color: #fff !important; } .ccv-n em { color: #A9B7C2 !important; font-weight: 500 !important; }
+.cr .cc-van[aria-pressed="true"] :is(.ccv-s, .ccv-n i) { color: #C6D1D9 !important; }
+.cc-foot { padding: 18px 28px 24px !important; gap: 14px !important; } .cr .cc-cta { min-height: 48px !important; font-size: 16px !important; }
+/* 6. on the map only the van being sent has a tag. The others are a name and a time, no box, no wire */
+.van-tags .vt { background: none !important; box-shadow: none !important; padding: 0 !important; text-shadow: 0 1px 6px rgba(3,8,13,.95), 0 0 2px rgba(3,8,13,.9); grid-auto-flow: column; gap: 7px !important; } .van-tags .vt .vt-t { font-family: var(--font-ui) !important; font-stretch: 100% !important; font-weight: 500 !important; font-size: 14px !important; letter-spacing: 0 !important; }
+.van-tags .vt[data-hot="true"] { background: rgba(17,24,31,.86) !important; border-radius: 6px; padding: 8px 12px !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.12) !important; } .van-tags .vt[data-hot="true"] .vt-t { font-weight: 650 !important; font-size: 16px !important; }
+.van-tags path { opacity: 0 !important; } .van-tags path.hot { opacity: .8 !important; stroke: #fff !important; stroke-width: 1 !important; }
+/* 7. the menu: quiet, words you can read, one mark for where you are */
+.side .navlink, .side a { background: none !important; border-color: transparent !important; box-shadow: none !important; } .side a[aria-current="page"] { color: #fff !important; box-shadow: inset 2px 0 0 #FF3D51 !important; } .side a:not([aria-current]) { color: #A9B7C2 !important; }
+.cr .cr-legend { color: #C6D1D9 !important; font-size: 12px !important; }
+/* second pass */
+.van-tags .vt { background: rgba(17,24,31,.66) !important; border-radius: 6px !important; padding: 6px 10px !important; text-shadow: none !important; }
+.van-tags .vt b { font-size: 13px !important; font-weight: 500 !important; color: #D6DFE6 !important; } .van-tags .vt[data-hot="true"] b { color: #fff !important; }
+.van-tags path { opacity: .35 !important; stroke-width: 1 !important; }
+.tl-tr, .tl-in, .tl-main { background: none !important; } .tl-night { background: none !important; }
+.cr .cr-legend { opacity: .85; }
+.cr .map-veil { background: linear-gradient(180deg, rgba(9,16,23,.50), rgba(9,16,23,.14) 14%, transparent 28%), linear-gradient(90deg, rgba(9,16,23,.52), transparent 26%), linear-gradient(0deg, rgba(9,16,23,.74), rgba(9,16,23,.35) 12%, transparent 24%) !important; }
+.cc-stage canvas { border-radius: 0; }
