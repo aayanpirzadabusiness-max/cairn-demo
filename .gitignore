@@ -7,3 +7,8 @@ tools/data/build/
 tools/data/legs-raw.json
 tools/_*.mjs
 out/
+# the road service's raw answers (about 200 MB): tools/roads-fetch.py asks again if they are gone
+tools/data/roads/r-*.json
+tools/data/roads/l-*.json
+tools/data/roads/v-*.json
+__pycache__/

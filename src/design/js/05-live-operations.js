@@ -38,15 +38,7 @@ function darkAt(t) {
   return Math.max(1 - ease((t - s.rise + 34) / 44), ease((t - s.set + 14) / 52));
 }
 /* the real road a van would take to a callout, from where it is when it leaves */
-function wayCoords(x) {
-  var out = [];
-  (x.path || []).forEach(function (g) {
-    var c = LEGS.part(g.from, g.to, g.f0, g.f1);
-    if (!c) { var A = placeOf(g.from), B = placeOf(g.to); c = [[A.lon + (B.lon - A.lon) * g.f0, A.lat + (B.lat - A.lat) * g.f0], [A.lon + (B.lon - A.lon) * g.f1, A.lat + (B.lat - A.lat) * g.f1]]; }
-    out = out.concat(c);
-  });
-  return out;
-}
+function wayCoords(x) { return (x.path || []).reduce(function (o, g) { return o.concat(legLine(g)); }, []); }
 /* day to night on the land pictures: k = 0 in daylight, 1 in full dark */
 function landDark(map, k) {
   if (!map || !map.getLayer('land-day')) return;
@@ -71,7 +63,7 @@ VIEWS.map = function (el, q) {
   why('m-green', 'All clear', '<p>Vehicles with nothing flagged at their latest reading.</p><table><tr><td>Vehicles</td><td>' + n(green) + '</td></tr></table>');
   why('m-due', 'Tyre checks due this week', '<p>Vehicles whose next HTS tyre check falls by Sunday, plus any overdue. Intervals follow HTS\'s fleet tyre plan: cars and vans monthly, HGVs and trailers every 4 to 13 weeks by mileage.</p><table><tr><td>Overdue</td><td>' + DUE.overdue.length + '</td></tr><tr><td>Due by Sunday</td><td>' + DUE.week.length + '</td></tr></table>');
   PL.runs.forEach(function (rn, i) {
-    why('run-' + i, 'Miles saved on the ' + rn.zoneName + ' run', '<p>One run from the yard at Invergordon through ' + rn.seq.length + ' postcode districts and back, against a separate trip to each district. Road distances routed with OSRM. Fuel uses your assumptions.</p><table><tr><td>This run</td><td>' + n(rn.mi) + ' miles</td></tr><tr><td>Separate trips</td><td>' + n(rn.separateMi) + ' miles</td></tr><tr><td>Saved</td><td>' + n(rn.savedMi) + ' miles, ' + n(rn.litres) + ' litres, ' + fmtGBP(rn.fuelGBP) + '</td></tr></table>');
+    why('run-' + i, 'Miles saved on the ' + rn.zoneName + ' run', '<p>One run from the yard at Invergordon through ' + rn.seq.length + ' postcode districts, to every vehicle on it, and back, against a separate trip to each district for the same vehicles. Fuel uses your assumptions. ' + roadsSay() + '</p><table><tr><td>This run</td><td>' + n(rn.mi) + ' miles</td></tr><tr><td>Separate trips</td><td>' + n(rn.separateMi) + ' miles</td></tr><tr><td>Saved</td><td>' + n(rn.savedMi) + ' miles, ' + n(rn.litres) + ' litres, ' + fmtGBP(rn.fuelGBP) + '</td></tr></table>');
   });
   var seg = function (v, cls) { return '<i class="' + cls + '" style="flex:' + v + '"></i>'; };
   function joinChip(a) {
@@ -80,11 +72,11 @@ VIEWS.map = function (el, q) {
     return '<span class="mi-join">' + (Math.round(jo.add) ? 'Fits ' + esc(jo.v.name) + '\'s run: +' + Math.round(jo.add) + ' min' : esc(jo.v.name) + ' is there today') + '</span>';
   }
   function itemFor(a, meta) {
-    var w = worstOf(a.id), c = D.clientById[a.clientId], dk = districtOf(a), lv = w ? w.level : 'green';
+    var w = worstOf(a.id), c = D.clientById[a.clientId], lv = w ? w.level : 'green';
     return '<button class="map-item" data-asset="' + a.id + '" data-lv="' + lv + '">' + vehStill(a) +
       '<span class="mi-text"><span class="mi-top">' + plate(a) + '<span class="mi-town">' + esc(c.town) + '</span></span>' +
       '<span class="mi-client">' + esc(c.name) + '</span>' + (w ? statusWord(lv, ISSUE[w.key].short) : '<span class="status green">All clear at the last reading</span>') +
-      '<span class="mi-meta">' + meta + (DRIVE.districts[dk] ? '<b>' + driveTxt(dk) + '</b>' : '') + (corridorOf(dk) ? '<i>' + corridorOf(dk) + '</i>' : '') + '</span></span></button>';
+      '<span class="mi-meta">' + meta + '<b>' + driveTxtMin(driveOf(a).min) + '</b>' + (function (r) { return r ? '<i>' + r + '</i>' : ''; })(ROAD.via(ROAD.way('BASE', a.id)).slice(-1)[0]) + '</span></span></button>';
   }
   function dueItems() {
     var due = function (a) { return '<span class="mi-due">' + (U.day(a.inspectionDue) < TODAY ? 'Overdue since ' + dShort(a.inspectionDue) : 'Due ' + DAYS[U.dow(U.day(a.inspectionDue))] + ' ' + dShort(a.inspectionDue)) + ', ' + a.interval.label.toLowerCase() + '</span>' + joinChip(a); };
@@ -100,7 +92,7 @@ VIEWS.map = function (el, q) {
     if (call) {
       var a = call.asset, c = D.clientById[call.clientId], v = O.vans.filter(function (x) { return x.id === asg[call.id]; })[0];
       html += '<article class="cq-call" data-sel="call" tabindex="0" aria-label="Open callout ' + call.id + '"><div class="cqc-top"><span class="cqc-k">On the 24/7 line</span><span class="cqc-t">' + hm(call.time) + '</span></div>' +
-        '<p class="cqc-p">' + esc(call.problem) + '</p><p class="cqc-w">' + plate(a) + '<span>' + esc(c.name) + ', ' + esc(c.town) + ', ' + driveTxt(call.district) + ' from the workshop</span></p>' +
+        '<p class="cqc-p">' + esc(call.problem) + '</p><p class="cqc-w">' + plate(a) + '<span>' + esc(c.name) + ', ' + esc(c.town) + ', ' + driveTxtMin(driveOf(a).min) + ' from the workshop</span></p>' +
         '<p class="cqc-s">' + (v ? '<span class="status green">Assigned to ' + esc(v.name) + ', ' + esc(v.fitter.name) + ': arrives about ' + hm(v.jobs.filter(function (j) { return j.kind === 'callout'; })[0].start) + '</span>' : (function () { var s0 = OPS.suggest(call, call.dispatched)[0]; return '<span class="status red">Not assigned</span><button class="btn small primary cq-assign" data-qassign="' + s0.v.id + '">Assign ' + esc(s0.v.name) + '<span class="cq-eta">arrives ' + hm(s0.arrive) + '</span></button>'; })()) + '</p></article>';
     }
     var recent = D.callouts.slice().reverse().slice(0, 3);
@@ -118,9 +110,10 @@ VIEWS.map = function (el, q) {
           ? '<div class="rc-near"><span class="rc-l">Close to the workshop: one trip covers these stops, so there is little driving to save.</span></div>'
           : '<div><span class="rc-v">' + whyBtn('run-' + i, n(rn.savedMi)) + '</span><span class="rc-l">' + plural(Math.round(rn.savedMi), 'mile') + ' saved</span></div><div><span class="rc-v">' + fmtGBP(rn.fuelGBP) + '</span><span class="rc-l">fuel saved ' + tag('proj') + '</span></div>') +
         '<div><span class="rc-v">' + driveTxtMin(rn.driveMin) + '</span><span class="rc-l">driving</span></div></div>' +
+        (v && v.jobs.some(function (j) { return j.kind === 'callout'; }) ? '<p class="rc-note">With the callout: ' + v.jobs.reduce(function (t, j) { return t + j.assets.length; }, 0) + ' vehicles, ' + n(v.mi) + ' miles and ' + driveTxtMin(v.driveMin) + ' driving. ' + (function (m) { return m ? m + ' planned ' + plural(m, 'vehicle moves', 'vehicles move') + ' to tomorrow.' : 'Nothing moves to tomorrow.'; })(v.deferred.reduce(function (t, d) { return t + d.assets.length; }, 0)) + '</p>' : '') +
         (rn.pulled.length ? '<p class="rc-note">Pulled in ' + rn.pulled.map(function (x) { return esc(x.key) + ' (+' + x.add + ' min)'; }).join(', ') + ': close enough to add.</p>' : '') +
         '<div class="rc-actions"><button class="btn small" data-show-run="' + i + '">Show route</button><button class="btn small primary" data-run-bookar="' + i + '">Create run in Bookar</button></div><p class="rc-done" hidden></p></div>';
-    }).join('') + '<p class="ml-foot">Runs leave the yard at Unit 2b, Inverbreakie at 07:00 and return there. Stops in road drive-time order, up to a 9-hour day with ' + ASSUME.workMin + ' minutes at each vehicle.</p>';
+    }).join('') + '<p class="ml-foot">Runs leave the yard at Unit 2b, Inverbreakie at 07:00 and return there. Vehicles in the order the van meets them, up to a 9-hour day with ' + ASSUME.workMin + ' minutes at each one and a ' + BREAK_MIN + '-minute break after 11:30.</p>';
   }
   /* what is going on, in one line under the title */
   function sumHTML() {
@@ -319,7 +312,7 @@ VIEWS.map = function (el, q) {
     var now = crNow(), next = null, miles = 0, back = 0;
     O.vans.forEach(function (v) {
       v.jobs.forEach(function (j) { if (j.kind !== 'yard' && j.start > now && (!next || j.start < next.start)) next = j; });
-      v.tl.segs.forEach(function (g) { if (g.type !== 'drive' || g.t1 <= now) return; var f = (g.t1 - Math.max(g.t0, now)) / Math.max(0.01, g.t1 - g.t0); miles += f * Math.abs(g.f1 - g.f0) * mMi(g.from, g.to); });
+      v.tl.segs.forEach(function (g) { if (g.type !== 'drive' || g.t1 <= now) return; miles += legMiles(g, g.f0 + (g.f1 - g.f0) * Math.max(0, now - g.t0) / Math.max(0.01, g.t1 - g.t0)); });
       back = Math.max(back, v.back);
     });
     return '<div class="dk"><span class="dk-l">Next job' + (next && next.van ? ', ' + esc(next.van.name) : '') + '</span><b class="dk-v">' + (next ? hm(next.start) : 'None left') + '</b><span class="dk-s" title="' + (next ? esc(D.clientById[next.clientId].name) : '') + '">' + (next ? esc(D.clientById[next.clientId].name) : 'Every job is done') + '</span></div>' +
@@ -361,14 +354,14 @@ VIEWS.map = function (el, q) {
     var simV = CR.sim && CR.sim.vans[v.id], pend = simV ? simV.pending : inspQueue().filter(function (x) { return x.pending && x.fitter === v.fitter.id; }).length;
     var off = simV ? simV.off : (s && s.level === 'none');
     var mi = v.mi || 0;
-    why('vc-van-mi', 'Miles today for ' + v.name, '<p>Every drive on the day\'s plan from the yard and back, including any callout or added vehicle, with road distances and times from OSRM.</p><table><tr><td>Run</td><td>' + (v.run ? esc(v.run.zoneName) : 'None') + '</td></tr><tr><td>Miles</td><td>' + n(mi) + '</td></tr><tr><td>Driving</td><td>' + driveTxtMin(v.driveMin || 0) + '</td></tr><tr><td>Stops</td><td>' + v.jobs.length + '</td></tr></table>');
+    why('vc-van-mi', 'Miles today for ' + v.name, '<p>Every drive on the day\'s plan from the yard and back, including any callout or added vehicle, to every vehicle and between them. ' + roadsSay() + '</p><table><tr><td>Run</td><td>' + (v.run ? esc(v.run.zoneName) : 'None') + '</td></tr><tr><td>Miles</td><td>' + n(mi) + '</td></tr><tr><td>Driving</td><td>' + driveTxtMin(v.driveMin || 0) + '</td></tr><tr><td>Stops</td><td>' + v.jobs.length + '</td></tr></table>');
     return '<div class="vcard panel vancard"><div class="vc-head"><div class="vc-id"><span class="van-chip is-ops">' + esc(v.name) + '</span><span class="vc-type">' + esc(v.fitter.name) + ', ' + esc(v.fitter.role.toLowerCase()) + '</span></div>' +
       '<button class="iconbtn" data-vc-close aria-label="Close van"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>' +
       '<p class="vk-now">' + esc(p.label) + '</p>' +
       (curJ && p.state === 'working' ? '<p class="vk-job">' + esc(D.clientById[curJ.clientId].name) + ', ' + curJ.assets.length + ' ' + plural(curJ.assets.length, 'vehicle') + ', until ' + hm(curJ.end) + '</p>' : '') +
       '<div class="vk-sync" data-off="' + !!off + '"><b>' + (off ? 'No signal here' : 'In signal') + '</b><span>' + (off ? (pend ? pend + ' ' + plural(pend, 'inspection') + ' stored on the tablet. They sync on their own when the van is back in signal.' : 'Readings save on the tablet until the van is back in signal.') : (pend ? pend + ' waiting to sync' : 'Tablet synced')) + (s ? '. Ofcom measured: ' + esc(s.text.split(':')[0].toLowerCase()) : '') + '</span></div>' +
       '<dl class="vc-facts"><div><dt>Next</dt><dd>' + (nextJ ? (nextJ.kind === 'callout' ? 'Callout: ' : '') + esc(D.clientById[nextJ.clientId].name) + '<small>ETA ' + hm(nextJ.start) + '</small>' : 'Back to the yard') + '</dd></div><div><dt>Jobs today</dt><dd>' + jobsDone + ' of ' + v.jobs.length + ' done</dd></div>' +
-        '<div><dt>Miles today</dt><dd>' + whyBtn('vc-van-mi', n(mi)) + '</dd></div><div><dt>Back in the yard</dt><dd>' + (v.run ? hm(v.back) + (v.backBefore && Math.round(v.backBefore) !== Math.round(v.back) ? '<small>was ' + hm(v.backBefore) + ' before the callout</small>' : '') : '–') + '</dd></div></dl>' +
+        '<div><dt>Miles today</dt><dd>' + whyBtn('vc-van-mi', n(mi)) + '</dd></div><div><dt>Back in the yard</dt><dd>' + (v.jobs.length ? hm(v.back) + (v.backBefore && Math.round(v.backBefore) !== Math.round(v.back) ? '<small>was ' + hm(v.backBefore) + ' before the callout</small>' : '') : '–') + '</dd></div></dl>' +
       (v.deferred && v.deferred.length ? '<p class="vk-moved">Moved to tomorrow after the callout: ' + v.deferred.map(function (s) { return esc(D.clientById[s.clientId].name) + ' (' + s.assets.length + ')'; }).join(', ') + '</p>' : '') +
       '<ol class="vk-day">' + v.jobs.map(function (j) { var st = j.end <= now ? 'done' : j.start <= now ? 'now' : 'next'; return '<li data-s="' + st + '"' + (j.kind === 'callout' ? ' data-k="callout"' : '') + '><span class="tnum">' + hm(j.start) + '</span><span>' + (j.kind === 'callout' ? 'Callout: ' : '') + esc(D.clientById[j.clientId].name) + (j.added ? ' <em>added</em>' : '') + '</span><small>' + j.assets.length + '</small></li>'; }).join('') + '</ol>' +
       '<div class="vc-actions"><a class="btn primary" href="#/inspect" data-open-tablet="' + v.fitter.id + '">Open ' + esc(v.fitter.name.split(' ')[0]) + '\'s tablet</a>' + (v.run ? '<button class="btn" data-show-run="' + PL.runs.indexOf(v.run) + '">Show route</button>' : '') + '</div></div>';
@@ -408,13 +401,13 @@ VIEWS.map = function (el, q) {
     var asg = callAssign()[call.id], x = S.filter(function (k) { return k.v.id === (pick || asg); })[0] || S[0], best = S[0], o = S.slice().sort(function (a, b) { return a.arrive - b.arrive; }), nm = '<b>' + esc(x.v.name) + '</b>', at = hm(x.arrive);
     if (asg && x.v.id === asg) return nm + ' is on its way and gets there about <b>' + at + '</b>. Back in the yard ' + hm(x.back) + '.';
     var other = o.filter(function (k) { return k !== x; })[0], d = other ? other.arrive - x.arrive : 0;
-    return nm + ' can be there at <b>' + at + '</b>' + (!other ? '. It is the only van out.' : d >= 1 ? ', <b>' + minsTxt(d) + ' sooner</b> than the next van.' : d <= -1 ? ', ' + minsTxt(-d) + ' later than ' + esc(other.v.name) + (x === best && x.deferred.length < other.deferred.length ? ', but it moves fewer planned stops.' : '.') : ', the same time as ' + esc(other.v.name) + '.');
+    return nm + ' can be there at <b>' + at + '</b>' + (!other ? '. It is the only van out.' : d >= 1 ? ', <b>' + minsTxt(d) + ' sooner</b> than the next van.' : d <= -1 ? ', ' + minsTxt(-d) + ' later than ' + esc(other.v.name) + (x === best && x.moved < other.moved ? ', but it moves fewer planned vehicles to tomorrow.' : '.') : ', the same time as ' + esc(other.v.name) + '.');
   }
   function optsHTML(S) {
     var asg = callAssign()[call.id];
     return S.map(function (x) {
       var on = x.v.id === (pick || asg);
-      return '<button type="button" class="cc-van" data-pick="' + x.v.id + '" aria-pressed="' + on + '"><b class="ccv-t">' + hm(x.arrive) + '</b><span class="ccv-m"><span class="ccv-n"><b>' + esc(x.v.name) + '</b>' + (asg === x.v.id ? '<em>Sent</em>' : x.best ? '<em>Suggested</em>' : '') + '<i>Back ' + hm(x.back) + '</i></span><span class="ccv-s">' + (x.deferred.length ? x.deferred.length + ' ' + plural(x.deferred.length, 'stop moves', 'stops move') + ' to tomorrow' : x.alsoDue ? 'Its own inspection is done at the same visit' : 'No stops move') + '</span></span></button>';
+      return '<button type="button" class="cc-van" data-pick="' + x.v.id + '" aria-pressed="' + on + '"><b class="ccv-t">' + hm(x.arrive) + '</b><span class="ccv-m"><span class="ccv-n"><b>' + esc(x.v.name) + '</b>' + (asg === x.v.id ? '<em>Sent</em>' : x.best ? '<em>Suggested</em>' : '') + '<i>Back ' + hm(x.back) + '</i></span><span class="ccv-s">' + (x.moved ? x.moved + ' ' + plural(x.moved, 'vehicle moves', 'vehicles move') + ' to tomorrow' : x.alsoDue ? 'Its own inspection is done at the same visit' : 'Nothing moves to tomorrow') + '</span></span></button>';
     }).join('');
   }
   function saveTxt(x) { return x.savedMi >= 1 ? 'Saves about ' + n(x.savedMi) + ' miles against a trip from Invergordon.' : 'Saves no miles against a trip from Invergordon.'; }
@@ -425,7 +418,7 @@ VIEWS.map = function (el, q) {
   }
   function ccWhys(S) {
     var best = S[0];
-    why('cc-why-best', 'Why ' + best.v.name, '<p>Worked out at ' + hm(call.dispatched) + '. Every van is timed to the callout from where it is on the day\'s plan, with road drive times from the matrix (OSRM). A van at a job finishes the vehicle it is on; a van on the road turns off at once, by whichever end of the road is quicker. The suggestion is the earliest arrival; within 10 minutes, the van that moves fewer stops to tomorrow wins. Days are kept to ' + hm(HOURS.close * 60 + OVERTIME_MAX) + ', ' + OVERTIME_MAX + ' minutes after the workshop closes.</p>' + S.map(function (x) {
+    why('cc-why-best', 'Why ' + best.v.name, '<p>Worked out at ' + hm(call.dispatched) + '. Every van is timed to the callout from where it is on the day\'s plan, to where the vehicle stands. A van at a job finishes the vehicle it is on; a van on the road leaves it at the junction that gets it there soonest, or turns round. ' + roadsSay() + ' The suggestion is the earliest arrival; within 10 minutes, the van that moves fewer vehicles to tomorrow wins. Planned vehicles move to tomorrow, only as many as it takes, to keep the day to ' + hm(HOURS.close * 60 + OVERTIME_MAX) + ', ' + OVERTIME_MAX + ' minutes after the workshop closes; a late or far callout can still run past it.</p>' + S.map(function (x) {
       return '<table><tr><td><b>' + esc(x.v.name) + ', ' + esc(x.v.fitter.name) + '</b></td><td></td></tr><tr><td>Where it is</td><td>' + esc(x.why.charAt(0).toUpperCase() + x.why.slice(1)) + '</td></tr><tr><td>Leaves, then drives</td><td>' + hm(x.leave) + ', ' + driveTxtMin(x.drive) + '</td></tr><tr><td>Arrives about</td><td>' + hm(x.arrive) + '</td></tr><tr><td>Back in the yard</td><td>' + hm(x.back) + ' instead of ' + hm(x.backBefore) + ', with ' + CALLOUT_MIN + ' min at the callout (assumption)</td></tr>' +
         (x.deferred.length ? '<tr><td>Moved to tomorrow</td><td>' + x.deferred.map(function (s) { return esc(D.clientById[s.clientId].name) + ' (' + s.assets.length + ')'; }).join(', ') + '</td></tr>' : '') + '<tr><td>Against a separate trip from Invergordon</td><td>' + n(x.sepMi) + ' miles there and back; this saves about ' + n(x.savedMi) + '</td></tr></table>';
     }).join(''));
@@ -435,7 +428,7 @@ VIEWS.map = function (el, q) {
   function callCardHTML() {
     var a = call.asset, c = D.clientById[call.clientId], S = callOpts(), t = weakTyre(a), f = t && FC.tyre(t.id), x = S.filter(function (k) { return k.v.id === (pick || callAssign()[call.id]); })[0] || S[0];
     ccWhys(S);
-    return '<div class="vcard panel callcard"><div class="cc-top"><div><h2 class="cc-q">' + (callAssign()[call.id] ? 'Callout in ' + esc(c.town) : 'Who goes to ' + esc(c.town) + '?') + '</h2><p class="cc-sub">' + esc(call.problem) + '. ' + esc(call.where) + ', since ' + hm(call.time) + '.</p></div>' +
+    return '<div class="vcard panel callcard"><div class="cc-top"><div><h2 class="cc-q">' + (callAssign()[call.id] ? 'Callout in ' + esc(c.town) : 'Who goes to ' + esc(c.town) + '?') + '</h2><p class="cc-sub">' + esc(call.problem) + '. ' + esc(call.where) + ', since ' + hm(call.time) + '.' + (CLOCK.live || CR.sim ? '' : ' Example from ' + (CLOCK.opsDay === TODAY ? 'this morning' : dayName(CLOCK.opsDay)) + ', worked out as at ' + hm(DEMO_NOW) + ': the vans are in the yard now.') + '</p></div>' +
       '<button class="iconbtn" data-vc-close aria-label="Close callout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>' +
       '<p class="cc-ans" id="ccAns" role="status">' + ansHTML(S) + '</p>' +
       '<div class="cc-lorry" data-face="' + (t && !/NS/.test(t.pos) ? 'r' : 'l') + '" data-lv="' + (t ? tyreState(t).lv : 'none') + '"><div class="cc-stage" id="ccStage"><div class="pj-flat">' + vehStill(a) + '</div></div>' +
@@ -513,7 +506,7 @@ VIEWS.map = function (el, q) {
     var b = e.target.closest('[data-bookar]');
     if (b) { var nt = $('.vc-note', right); nt.hidden = false; nt.textContent = 'Job ' + b.getAttribute('data-bookar') + ' drafted for Bookar with the vehicle, tyre and reading attached. Live sync to be confirmed with Bookar.'; b.textContent = 'Job drafted'; b.disabled = true; return; }
     var jn = e.target.closest('[data-join]');
-    if (jn) { var jj = addedJoins(); jj[jn.getAttribute('data-join')] = jn.getAttribute('data-van'); store('cairn-join', JSON.stringify(jj)); replan(); select(jn.getAttribute('data-join'), false); var nt2 = $('.vc-note', right); if (nt2) { nt2.hidden = false; nt2.textContent = 'Added to the day\'s plan and to the technician\'s tablet. Bookar job to follow once live sync is confirmed.'; } return; }
+    if (jn) { var jj = addedJoins(); jj[jn.getAttribute('data-join')] = jn.getAttribute('data-van') + '@' + DEMO_NOW; store('cairn-join', JSON.stringify(jj)); replan(); select(jn.getAttribute('data-join'), false); var nt2 = $('.vc-note', right); if (nt2) { nt2.hidden = false; nt2.textContent = 'Added to the day\'s plan and to the technician\'s tablet. Bookar job to follow once live sync is confirmed.'; } return; }
     var al = e.target.closest('[data-align]');
     if (al) { al.textContent = 'Alignment added to the job'; al.disabled = true; return; }
     var ot = e.target.closest('[data-open-tablet]');
@@ -522,7 +515,7 @@ VIEWS.map = function (el, q) {
     var as = e.target.closest('[data-send]'); if (as) { assignCall(as.getAttribute('data-send')); return; }
   });
   function assignCall(vid) {
-    var x = callOpts().filter(function (k) { return k.v.id === vid; })[0], line = x ? wayCoords(x) : [], gone = x ? x.deferred.map(function (d) { return d.clientId; }) : [], from = tlSpots(vid, gone);
+    var x = callOpts().filter(function (k) { return k.v.id === vid; })[0], line = x ? wayCoords(x) : [], gone = x ? x.deferred.filter(function (d) { return !d.part; }).map(function (d) { return d.clientId; }) : [], from = tlSpots(vid, gone);
     var asg = callAssign(); asg[call.id] = vid; asg._at = DEMO_NOW; store('cairn-assign', JSON.stringify(asg)); pick = null;
     replan();
     var v = O.vans.filter(function (k) { return k.id === vid; })[0], cj = v.jobs.filter(function (j) { return j.kind === 'callout'; })[0];
@@ -839,7 +832,7 @@ VIEWS.map = function (el, q) {
   /* one decision at a time: a callout nobody has taken opens by itself */
   if (call && !callAssign()[call.id] && !(q && q.v) && !(PRES && PRES.on)) selectCall(false);
   start();
-  LEGS.load().then(function () { if (!alive) return; vansNow(); if (CR.layers.runs) { if (curRun >= 0) showRun(curRun); else showRunsAll(); } drawWay(); }).catch(function () {});
+  ROAD.load().then(function () { if (!alive) return; vansNow(); if (CR.layers.runs) { if (curRun >= 0) showRun(curRun); else showRunsAll(); } drawWay(); }).catch(function () {});
   window.CAIRN_SELECT = select;
   if (q && q.v && D.assetById[q.v]) setTimeout(function () { if (alive) select(q.v); }, 60);
   legend();
@@ -872,9 +865,7 @@ VIEWS.map = function (el, q) {
   function runLine(rn) {
     var v = O.vans.filter(function (x) { return x.run === rn; })[0], p = v ? OPS.path(v) : null;
     if (p) return p;
-    var seq = ['BASE'].concat(rn.seq, ['BASE']), out = [];
-    seq.forEach(function (k, i) { if (!i) return; var c = LEGS.part(seq[i - 1], k, 0, 1); if (!c) { var A = placeOf(seq[i - 1]), B = placeOf(k); c = [[A.lon, A.lat], [B.lon, B.lat]]; } out = out.concat(c); });
-    return out;
+    return OPS.path({ tl: OPS.timeline(rn.stops.map(OPS.copy)) }) || [];
   }
   function clearRun() {
     curRun = -1;
@@ -892,7 +883,7 @@ VIEWS.map = function (el, q) {
     var rn = PL.runs[i]; if (!rn) return; curRun = i;
     if (!CR.layers.runs) { CR.layers.runs = true; var cb = $('[data-layer="runs"]', el); if (cb) cb.checked = true; applyLayers(); curRun = i; }
     $all('.run-card', el).forEach(function (c) { if (+c.getAttribute('data-run') === i) c.setAttribute('data-on', 'true'); else c.removeAttribute('data-on'); });
-    var pts = [[D.base.lon, D.base.lat]].concat(rn.seq.map(function (k) { var d = D.districts.filter(function (x) { return x.key === k; })[0]; return [d.lon, d.lat]; }));
+    var pts = [[D.base.lon, D.base.lat]].concat(rn.seq.map(function (k) { var a = rn.stops.filter(function (s) { return s.district === k; })[0].assets[0]; return [a.lon, a.lat]; }));
     var line = runLine(rn);
     if (flat) { flat.fitBounds(line, 70); flatDraw(); return; }
     if (!map || !map.getSource('run')) return;

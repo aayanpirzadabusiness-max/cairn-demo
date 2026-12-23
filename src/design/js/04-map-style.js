@@ -69,9 +69,11 @@ function mapGeo() {
   assets.features.sort(function (x, y) { return x.properties.o - y.properties.o; });
   return { land: land, roads: roads, towns: towns, assets: assets };
 }
-/* Real drive times from the HTS workshop (IV18) to each postcode district.
-   Routed once with OSRM (car profile) and embedded; never called live. HGVs are slower. */
-var DRIVE = {"source":"OSRM public demo server, 2026-12-12, car profile from HTS workshop IV18","districts":{"IV1":{"min":34,"mi":24},"IV2":{"min":35,"mi":26},"IV3":{"min":39,"mi":26},"IV4":{"min":29,"mi":22},"IV5":{"min":39,"mi":29},"IV6":{"min":28,"mi":21},"IV7":{"min":25,"mi":17},"IV8":{"min":26,"mi":20},"IV9":{"min":32,"mi":24},"IV10":{"min":34,"mi":26},"IV11":{"min":34,"mi":26},"IV12":{"min":49,"mi":39},"IV13":{"min":54,"mi":39},"IV14":{"min":28,"mi":18},"IV15":{"min":20,"mi":14},"IV16":{"min":12,"mi":8},"IV17":{"min":8,"mi":4},"IV18":{"min":2,"mi":1},"IV19":{"min":17,"mi":12},"IV20":{"min":19,"mi":12},"IV21":{"min":99,"mi":73},"IV22":{"min":60,"mi":44},"IV23":{"min":40,"mi":28},"IV24":{"min":27,"mi":21},"IV25":{"min":28,"mi":21},"IV26":{"min":81,"mi":59},"IV27L":{"min":43,"mi":32},"IV27T":{"min":95,"mi":70},"IV28":{"min":39,"mi":29},"IV30":{"min":83,"mi":61},"IV36":{"min":67,"mi":50},"IV40":{"min":109,"mi":82},"IV51":{"min":158,"mi":116},"IV54":{"min":88,"mi":65},"IV63":{"min":52,"mi":36},"KW1":{"min":109,"mi":81},"KW8":{"min":64,"mi":46},"KW9":{"min":50,"mi":35},"KW10":{"min":37,"mi":28},"KW11":{"min":92,"mi":63},"KW12":{"min":111,"mi":82},"KW14":{"min":116,"mi":88},"PH20":{"min":90,"mi":68},"PH21":{"min":84,"mi":65},"PH22":{"min":71,"mi":53},"PH23":{"min":61,"mi":47},"PH26":{"min":77,"mi":57},"PH32":{"min":77,"mi":54},"PH33":{"min":124,"mi":86},"PH34":{"min":110,"mi":77},"PH41":{"min":176,"mi":125}}};
+/* Drive time and miles from HTS to the middle of each postcode district, from the road network. For one vehicle use driveOf. */
+var DRIVE = { districts: {} };
+D.districts.forEach(function (d) { DRIVE.districts[d.key] = { get min() { return mMin('BASE', d.key); }, get mi() { return mMi('BASE', d.key); } }; });
+/* said the same way wherever a drive is explained */
+function roadsSay() { return 'Timed stretch by stretch on OpenStreetMap roads for a van, with no ferries, single-track roads held to 35 mph and ' + n(ASSUME.traffic) + '% on top for everyday traffic (your figure). Ice, roadworks and queues can add more.'; }
 function driveTxt(key) { var d = DRIVE.districts[key]; if (!d) return null; var h = Math.floor(d.min / 60), m = d.min % 60; return (h ? h + ' h ' : '') + m + ' min'; }
 /* compact duration for tight number cells: 2h 20m */
 function durShort(min) { min = Math.round(min); var h = Math.floor(min / 60), m = min % 60; return h ? h + 'h ' + (m < 10 ? '0' : '') + m + 'm' : m + 'm'; }
@@ -144,7 +146,7 @@ function buildStyle(geo) {
     light: { anchor: 'map', position: [1.4, 210, 40], color: light ? '#ffffff' : '#E0E3E6', intensity: light ? 0.25 : 0.38 },
     sources: {
       land: { type: 'geojson', data: geo.land, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' },
-      roads: { type: 'geojson', data: geo.roads, attribution: 'Roads and drive times routed with OSRM' },
+      roads: { type: 'geojson', data: geo.roads, attribution: 'Drive times from OpenStreetMap roads with OSRM' },
       towns: { type: 'geojson', data: geo.towns },
       cairns: { type: 'geojson', data: geo.cairns },
       assets: { type: 'geojson', data: geo.assets },
@@ -258,7 +260,7 @@ function joinOffer(a) {
   if (typeof OPS === 'undefined' || U.day(a.inspectionDue) > TODAY + 6 && levelOf(a.id) === 'green') return '';
   var jo = OPS.joinOption(a); if (!jo) return '';
   if (jo.on) { var j = jo.v.jobs.filter(function (x) { return x.assets.indexOf(a) >= 0; })[0]; return '<div class="vc-offer vc-join"><p class="vco-h">On ' + CLOCK.poss + ' plan</p><p>' + esc(jo.v.name) + ', ' + esc(jo.v.fitter.name) + ': about ' + hm(j.start) + (j.added ? ' (added to the run)' : '') + '.</p></div>'; }
-  why('vc-join', 'Add to ' + jo.v.name + '\'s run', '<p>CAIRN tries this vehicle\'s postcode district at every point of the van\'s remaining stops and keeps the cheapest. It joins a run when the extra driving is under about ' + DETOUR_MAX + ' minutes and the van is back no more than ' + OVERTIME_MAX + ' minutes after the workshop closes at 16:00.</p><table><tr><td>Extra driving</td><td>' + Math.round(jo.add) + ' min</td></tr><tr><td>Time at the vehicle</td><td>' + ASSUME.workMin + ' min</td></tr><tr><td>Goes in after</td><td>' + esc(placeOf(jo.after).town) + '</td></tr><tr><td>Van back in the yard</td><td>about ' + hm(jo.back) + (jo.late ? ' (' + Math.round(jo.late) + ' min after closing; the limit is ' + OVERTIME_MAX + ')' : '') + '</td></tr></table>');
+  why('vc-join', 'Add to ' + jo.v.name + '\'s run', '<p>CAIRN tries this vehicle at every point of the van\'s remaining stops and keeps the cheapest. It joins a run when the extra driving is under about ' + DETOUR_MAX + ' minutes and the van is back no more than ' + OVERTIME_MAX + ' minutes after the workshop closes at 16:00.</p><table><tr><td>Extra driving</td><td>' + Math.round(jo.add) + ' min</td></tr><tr><td>Time at the vehicle</td><td>' + ASSUME.workMin + ' min</td></tr><tr><td>Goes in after</td><td>' + esc(placeOf(jo.after).town) + '</td></tr><tr><td>Van back in the yard</td><td>about ' + hm(jo.back) + (jo.late ? ' (' + Math.round(jo.late) + ' min after closing; the limit is ' + OVERTIME_MAX + ')' : '') + '</td></tr></table>');
   return '<div class="vc-offer vc-join"><p class="vco-h">' + whyBtn('vc-join', Math.round(jo.add) ? 'Fits ' + esc(jo.v.name) + '\'s run ' + CLOCK.word + ': +' + Math.round(jo.add) + ' min driving' : esc(jo.v.name) + ' is in this area ' + CLOCK.word + ': no extra driving') + '</p><p>' + esc(jo.v.fitter.name) + ' is out on the ' + esc(jo.v.run.zoneName) + ' run. With this vehicle the van is back about ' + hm(jo.back) + (jo.late ? ', ' + Math.round(jo.late) + ' min after the workshop closes' : '') + '.</p><button class="btn small" data-join="' + a.id + '" data-van="' + jo.v.id + '">Add to ' + esc(jo.v.name) + '\'s run</button></div>';
 }
 /* front and rear tyres on a car or van wearing at different rates: swap them to even the wear */
@@ -291,14 +293,14 @@ function alignOffer(a) {
   return '<div class="vc-offer"><p class="vco-h">Laser wheel alignment, ' + laserFor(a) + '</p><p>' + esc(s.tyre.posLabel) + ': ' + esc(s.detail.toLowerCase()) + '. ' + (inner ? 'Inner-shoulder wear usually means toe-out.' : 'Outer-shoulder feathering usually means toe-in.') + ' A laser alignment at the Invergordon workshop stops it eating the next tyre too.</p><button class="btn small" data-align="' + a.id + '">Add alignment to the Bookar job</button></div>';
 }
 function vehicleCard(a) {
-  var c = D.clientById[a.clientId], w = worstOf(a.id), wt = worstTyre(a), dk = districtOf(a), dr = DRIVE.districts[dk];
+  var c = D.clientById[a.clientId], w = worstOf(a.id), wt = worstTyre(a), dr = driveOf(a);
   var lvl = w ? w.level : 'green';
   var issue = w ? ISSUE[w.key].short : 'All clear at the latest reading';
   var tt = (w && w.tyre) || (wt && wt.t); var where = tt ? tt.posLabel + ', ' + tt.size + (w && w.detail ? ', ' + w.detail : '') : '';
   var hero = heroFor(a, w, wt);
   intervalWhy(a, 'vc-int');
   if (a.safety) why('vc-saf', 'The operator\'s own safety inspection', '<p>The whole-vehicle inspection the operator licence requires. The operator books it and keeps the record. CAIRN shows the date, as the operator gave it, so tyre work can be done before it. An HTS tyre check does not replace it.</p><table><tr><td>Every</td><td>' + a.safety.weeks + ' weeks</td></tr><tr><td>Next due</td><td>' + dLong(a.safety.due) + '</td></tr></table>');
-  why('vc-drive', 'Drive time from the HTS workshop', dr ? '<p>Road route from the HTS workshop in Invergordon to the centre of postcode district ' + esc(dk) + ', routed once with OSRM at car speeds. A loaded HGV or service van takes longer.</p><table><tr><td>Drive time</td><td>' + driveTxt(dk) + '</td></tr><tr><td>Road distance</td><td>' + dr.mi + ' miles</td></tr></table>' : '<p>Not routed.</p>');
+  why('vc-drive', 'Drive time from the HTS workshop', dr ? '<p>From the HTS workshop in Invergordon to where this vehicle stands. ' + roadsSay() + '</p><table><tr><td>Drive time</td><td>' + driveTxtMin(dr.min) + '</td></tr><tr><td>Road distance</td><td>' + dr.mi + ' miles</td></tr></table>' : '<p>Not routed.</p>');
   var bk = 'BK-' + (24500 + (parseInt(a.id.replace(/\D/g, ''), 10) % 400));
   return '<div class="vcard panel" data-level="' + lvl + '">' +
     '<div class="vc-head"><div class="vc-id">' + plate(a) + '<span class="vc-type">' + esc(a.typeLabel) + '</span></div>' +
@@ -308,7 +310,7 @@ function vehicleCard(a) {
     '<div class="vc-status"><span class="vc-pills">' + sPill(lvl) + statusWord(lvl, issue) + '</span>' + '<span class="vc-where">' + esc(where) + '</span></div>' +
     (hero ? '<div class="vc-hero"><span class="vc-num">' + whyBtn('vc-hero', hero.num) + '<small>' + hero.unit + '</small></span><span class="vc-lab">' + esc(hero.lab) + '</span></div>' + hero.g : '<p class="vc-lab">Awaiting first HTS tyre check</p>') +
     '<dl class="vc-facts">' +
-      '<div><dt>From Invergordon</dt><dd>' + (dr ? whyBtn('vc-drive', driveTxt(dk)) : '–') + '</dd></div>' +
+      '<div><dt>From Invergordon</dt><dd>' + (dr ? whyBtn('vc-drive', driveTxtMin(dr.min)) : '–') + '</dd></div>' +
       '<div><dt>' + (a.basis === 'hours' ? 'Engine hours a year' : 'Miles a year') + '</dt><dd>' + n(a.annualUse) + '</dd></div>' +
       '<div><dt>Last reading</dt><dd>' + (wt && wt.date ? dShort(wt.date) : 'None yet') + '</dd></div>' +
       (U.day(a.inspectionDue) < TODAY ? '<div><dt>Tyre check overdue</dt><dd>' + whyBtn('vc-int', 'Since ' + dShort(a.inspectionDue)) + '</dd></div>' : '<div><dt>Next tyre check</dt><dd>' + whyBtn('vc-int', dShort(a.inspectionDue)) + '</dd></div>') +
@@ -326,7 +328,6 @@ var CORRIDORS = {
   A835: { name: 'A835 Dingwall–Ullapool', refs: ['A835', 'A832'], keys: ['IV6', 'IV7', 'IV14', 'IV15', 'IV21', 'IV22', 'IV23', 'IV26'] },
   A96: { name: 'A96 Nairn–Forres', refs: ['A96'], keys: ['IV12', 'IV30', 'IV36'] }
 };
-function corridorOf(key) { for (var c in CORRIDORS) if (CORRIDORS[c].keys.indexOf(key) >= 0) return c; return null; }
 /* Fleet profiles HTS works with, grouped from the vehicle types */
 /* No tyre stopping it: no fixed-rule breach at the last HTS check, and that check still in date */
 function readiness(assets) {
@@ -335,15 +336,15 @@ function readiness(assets) {
 }
 /* Yard schedule: flagged vehicles within 25 minutes of the yard, not on a planned run, booked into two bays tomorrow */
 function yardPlan() {
-  var onRun = {}; PLAN.get().runs.forEach(function (r) { r.vehicles.forEach(function (a) { onRun[a.id] = 1; }); });
+  var joined = addedJoins(), onRun = {}; PLAN.get().runs.forEach(function (r) { r.vehicles.forEach(function (a) { onRun[a.id] = 1; }); });
   var g = FC.get();
   var list = D.assets.filter(function (a) {
-    if (onRun[a.id] || levelOf(a.id) === 'green') return false;
-    var d = DRIVE.districts[districtOf(a)]; return d && d.min <= 25;
+    if (onRun[a.id] || joined[a.id] || levelOf(a.id) === 'green') return false;
+    return driveOf(a).min <= 25;
   }).sort(function (x, y) { return g.byAsset[y.id].score - g.byAsset[x.id].score; }).slice(0, 12);
   return list.map(function (a, i) {
     var start = 7 * 60 + 30 + Math.floor(i / 2) * 45, w = worstOf(a.id);
-    return { a: a, bay: (i % 2) + 1, time: ('0' + Math.floor(start / 60)).slice(-2) + ':' + ('0' + start % 60).slice(-2), job: w ? ISSUE[w.key].short : 'Tyre check', drive: DRIVE.districts[districtOf(a)].min };
+    return { a: a, bay: (i % 2) + 1, time: ('0' + Math.floor(start / 60)).slice(-2) + ':' + ('0' + start % 60).slice(-2), job: w ? ISSUE[w.key].short : 'Tyre check', drive: driveOf(a).min };
   });
 }
 /* asked once: each test uses up one of the few graphics contexts a browser allows, so it is handed straight back */

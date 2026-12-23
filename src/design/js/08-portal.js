@@ -15,6 +15,9 @@ VIEWS.portal = function (el, q) {
   var nextVisit = assets.map(function (a) { return a.inspectionDue; }).filter(function (d) { return U.day(d) >= TODAY; }).sort()[0] || D.meta.today;
   /* a visit is made on a working day, on or before the day it is due */
   nextVisit = (function (d) { while (!U.workday(d) && d > TODAY) d--; return U.iso(U.nextWorkday(d)); })(U.day(nextVisit));
+  /* a visit on today's plan comes before any date in the diary */
+  var onPlan = null; OPS.get().vans.forEach(function (v) { v.jobs.forEach(function (j) { if (j.clientId === c.id && j.kind === 'planned' && (!onPlan || j.start < onPlan.start)) onPlan = j; }); });
+  var planDay = CLOCK.opsDay === TODAY ? 'today' : 'on ' + dayName(CLOCK.opsDay), visitTxt = !onPlan ? 'HTS is next with you on <b>' + dLong(nextVisit) + '</b>.' : CLOCK.opsDay === TODAY && CLOCK.min >= onPlan.end ? 'HTS was with you <b>today</b>, ' + hm(onPlan.start) + ' to ' + hm(onPlan.end) + '.' : CLOCK.live && onPlan.status === 'now' ? 'HTS is with you <b>now</b>, until about ' + hm(onPlan.end) + '.' : 'HTS is with you <b>' + planDay + '</b>, from about ' + hm(onPlan.start) + '.';
   var planned = risk.rows.reduce(function (s, r) { return s + r.tyreCost; }, 0);
   var month = reportMonth(), monthName = MONTHS_FULL[+month.slice(5) - 1] + ' ' + month.slice(0, 4);
   why('pt-risk', 'Cost of doing nothing this month', '<p>Tyres on ' + esc(c.name) + ' vehicles that could reach the replacement point in the next 30 days, or already break a fixed rule, priced as if each one fails on the road: the tyre and fitting, an emergency callout and a day off the road. Uses your figures, which you can change.</p><table>' + risk.rows.map(function (r) { return '<tr><td>' + esc(r.a.ident) + ', ' + r.hit.length + ' ' + plural(r.hit.length, 'tyre') + '</td><td>' + fmtGBP(r.v) + '</td></tr>'; }).join('') + '<tr><td>Total</td><td>' + fmtGBP(risk.total) + '</td></tr><tr><td>Same tyres changed on a planned visit</td><td>' + fmtGBP(planned) + '</td></tr></table>');
@@ -22,7 +25,7 @@ VIEWS.portal = function (el, q) {
   var rd = readiness(assets);
   why('pt-ready', 'Vehicles no tyre is stopping', '<p>Vehicles whose tyres broke no fixed safety rule at the last HTS check, with that check still in date. It covers tyres only: brakes, lights and the rest are for the operator\'s own safety inspection. Aligned with DVSA guidance.</p><table><tr><td>No tyre stopping them</td><td>' + rd.ok + '</td></tr><tr><td>Fleet</td><td>' + rd.total + '</td></tr></table>');
   var headHTML = '<header class="pt-head"><h1 class="w-h1" id="ptH">' + esc(c.name) + '</h1>' +
-      '<p class="w-sub">No tyre is stopping ' + whyBtn('pt-ready', '<b>' + rd.ok + ' of ' + rd.total + ' vehicles</b>') + '. HTS is next with you on <b>' + dLong(nextVisit) + '</b>.</p>' +
+      '<p class="w-sub">No tyre is stopping ' + whyBtn('pt-ready', '<b>' + rd.ok + ' of ' + rd.total + ' vehicles</b>') + '. ' + visitTxt + '</p>' +
       '<div class="w-row"><label class="w-pick" for="ptClient">Client<select id="ptClient">' + D.clients.slice().sort(function (x, y) { return x.name.localeCompare(y.name); }).map(function (x) { return '<option value="' + x.id + '"' + (x.id === c.id ? ' selected' : '') + '>' + esc(x.name) + ' (' + x.assetIds.length + ')</option>'; }).join('') + '</select></label>' +
       '<button type="button" class="w-btn sm" id="ptReport">' + monthName + ' report</button><button type="button" class="w-btn sm" id="ptDriver">Report a tyre problem</button></div></header>';
   var costHTML = '<div class="pt-cost">' + (risk.tyres

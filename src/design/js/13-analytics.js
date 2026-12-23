@@ -1,6 +1,6 @@
 /* ======================================================================
    VIEW: Performance & Analytics
-   One mark for one real job, over the weeks since opening: planned work stands up, callouts hang down in red.
+   One mark for one job, over the weeks since opening: planned work stands up, callouts hang down in red.
    ====================================================================== */
 VIEWS.dashboard = function (el) {
   var weeks = Math.ceil((TODAY - D.meta.openedDay + 1) / 7), W = [];
@@ -22,7 +22,7 @@ VIEWS.dashboard = function (el) {
   D.clients.filter(function (c) { return c.segment === 'agri'; }).forEach(function (c) { upsell.push({ kind: 'Farm tyre advice', a: D.assetById[c.assetIds[0]], d: 'The right tyre for each of ' + c.assetIds.length + ' machines and the ground it works', v: 0 }); });
   var byKind = {}; upsell.forEach(function (u) { (byKind[u.kind] = byKind[u.kind] || []).push(u); });
   why('db-share', 'Planned share of jobs', '<p>Planned visits against emergency callouts since HTS opened. Planned work is cheaper to run and is what the forecasts aim to grow.</p><table><tr><td>Planned visits</td><td>' + planned.length + '</td></tr><tr><td>Emergency callouts</td><td>' + emerg.length + '</td></tr></table>');
-  why('db-miles', 'Miles per job', '<p>Return road distance from the HTS workshop to each client\'s postcode district, routed with OSRM. Planned visits cover several vehicles in one trip.</p><table><tr><td>Per planned visit</td><td>' + n(miP / planned.length) + ' miles, ' + (perP / planned.length).toFixed(1) + ' vehicles</td></tr><tr><td>Per vehicle on planned visits</td><td>' + n(miP / perP) + ' miles</td></tr><tr><td>Per callout</td><td>' + n(miE / emerg.length) + ' miles, 1 vehicle</td></tr></table>');
+  why('db-miles', 'Miles per job', '<p>Return road distance from the HTS workshop to each client\'s postcode district, on real roads with no ferries. Planned visits cover several vehicles in one trip.</p><table><tr><td>Per planned visit</td><td>' + n(miP / planned.length) + ' miles, ' + (perP / planned.length).toFixed(1) + ' vehicles</td></tr><tr><td>Per vehicle on planned visits</td><td>' + n(miP / perP) + ' miles</td></tr><tr><td>Per callout</td><td>' + n(miE / emerg.length) + ' miles, 1 vehicle</td></tr></table>');
   why('db-income', 'Tyre sales and fitting', '<p>Tyres fitted by HTS for fleet clients since ' + dLong(D.meta.opened) + ', at the list price and fitting charge in CAIRN for each tyre type. An estimate: real figures come from Bookar invoices.</p><table><tr><td>Tyres fitted</td><td>' + D.fittings.length + '</td></tr><tr><td>Estimated value</td><td>' + fmtGBP(income) + '</td></tr></table>');
   var mP = n(miP / perP), mE = n(miE / emerg.length);
   var UPU = { 'Laser wheel alignment': 'cars and vans', 'Laser alignment with new tyres': 'cars and vans', 'Eco tyres at the next change': 'vehicles', 'Farm tyre advice': 'farm clients' };
@@ -35,7 +35,7 @@ VIEWS.dashboard = function (el) {
   var cum = []; W.reduce(function (t, w) { cum.push(t + w.clients); return t + w.clients; }, 0);
   el.innerHTML = '<div class="world pf"><section class="pf-scene" aria-labelledby="pfH"><div class="w-pic" data-pic="west"></div><div class="w-veil" aria-hidden="true"></div>' +
       '<div class="pf-lead lead"><h1 id="pfH"><span class="w-fig pf-n" data-count>' + whyBtn('db-share', share + '%') + '</span><span class="pf-t">of the work was planned.</span></h1>' +
-        '<p class="w-sub"><b>' + planned.length + ' visits</b> made before anything failed. <b class="pf-red">' + emerg.length + ' callouts</b> after it did. One mark is one real job, since ' + dLong(D.meta.opened) + '.</p></div>' +
+        '<p class="w-sub"><b>' + planned.length + ' visits</b> made before anything failed. <b class="pf-red">' + emerg.length + ' callouts</b> after it did. One mark is one job, since ' + dLong(D.meta.opened) + '.</p></div>' +
       '<div class="pf-strip"><p class="pf-cap" id="pfCap" aria-live="polite">Move along the weeks to read each job.</p><div class="pf-m" id="pfM" tabindex="0" role="group" aria-label="Every job by day. Use the left and right arrow keys." style="--n:' + days + ';--hi:' + hi + ';--lo:' + lo + '"><b class="pf-base"></b><u id="pfHot" hidden></u>' + marks + '</div><div class="pf-x" style="--n:' + days + '" aria-hidden="true">' + wk + '</div></div></section>' +
     '<section class="pf-road w-in" aria-labelledby="pfR"><h2 class="w-h2" id="pfR">A planned visit costs ' + whyBtn('db-miles', mP + ' miles') + ' a vehicle. A callout costs ' + mE + '.</h2><p class="w-sub">On a planned visit one van sees ' + (perP / planned.length).toFixed(1) + ' vehicles on average, so the drive is shared. The roads below are to scale.</p>' +
       '<div class="pf-r" style="--w:' + Math.max(8, (miP / perP) / (miE / emerg.length) * 100).toFixed(1) + '%"><div class="pf-ln"></div>' + vehStill({ type: 'van', clientId: 'C003' }) + '<p><b>' + mP + ' miles</b> planned</p></div><div class="pf-r red" style="--w:100%"><div class="pf-ln"></div>' + vehStill({ type: 'van', clientId: 'C003' }) + '<p><b>' + mE + ' miles</b> called out</p></div></section>' +

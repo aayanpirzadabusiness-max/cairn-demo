@@ -23,7 +23,7 @@ const r = await p.evaluate(async () => {
     });
   };
   check(O0, 'plan');
-  await W.CAIRN.LEGS.load(); check(W.CAIRN.OPS.get(), 'legs');
+  await W.CAIRN.ROAD.load(); check(W.CAIRN.OPS.get(), 'legs');
   localStorage.setItem('cairn-assign', JSON.stringify({ [call.id]: sug[0].v.id })); W.CAIRN.OPS.reset();
   const O1 = W.CAIRN.OPS.get(); check(O1, 'assigned');
   const v1 = O1.vans.find((v) => v.id === sug[0].v.id), cj = v1.jobs.find((j) => j.kind === 'callout');

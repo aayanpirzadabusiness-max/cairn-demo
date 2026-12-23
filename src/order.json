@@ -18,6 +18,7 @@
  "design/shell.html",
  "locked/data.html",
  "locked/js/engine.js",
+ "locked/js/roads.js",
  "design/js/01-vehicle-drawings.js",
  "design/js/02-shell-nav-palette.js",
  "design/js/03-clients.js",

@@ -367,3 +367,7 @@ body.presenting #phTour { visibility: hidden; }
 @media (max-width: 999px) { .pres { grid-template-columns: 1fr; gap: 12px; padding: 0 18px calc(14px + env(safe-area-inset-bottom, 0px)); } .pres-steps { gap: 4px; margin: 0 -18px -10px; } .pres-t { font-size: 20px; } .pres-s { font-size: 15px; } .pres .w-go { flex: 1; } .pres .full { display: none; } }
 @media print { .pres { display: none !important; } }
 .ck-portal { scroll-margin-top: calc(-16px - var(--top-h)); }
+
+/* Callout Dispatch: three answers side by side, and when the lorry is rolling again */
+.dx-two.three { grid-template-columns: repeat(3, 1fr); }
+.dx-roll { margin: 2px 0 0; font-size: 15px; }

@@ -106,6 +106,7 @@ Process per screen: skills → DESIGN.md check → build → screenshots → des
 - **Works offline (promised to HTS, must be real):** a small `sw.js` service worker and `manifest.json` next to `index.html` so the whole demo opens with no signal after the first visit. Fleet inspections save on the device and show a clear "saved, will sync when back in signal" queue that empties when online. Test this with the network switched off.
 - Map offline fallback: simple Highland outline with postcode areas if tiles fail.
 - Plain JavaScript, no build step. No API keys in the page.
+- **Roads and times (23 Dec 2026):** every drive time, mile and road line comes from one network inside the page (`src/locked/js/roads.js`, `window.CAIRN_ROADS`, bends in `site/data/roads.json`). Use `mMin`, `milesTo`, `driveOf(vehicle)` and `ROAD.way`; never type a drive time by hand. Rules: no ferries, single-track roads held to 35 mph, vans keep to main roads, `ASSUME.traffic` (5%, editable) on top. To rebuild: `roads-fetch.py table`, `roads-net.py 4` (must end with every trip matching), `roads-refs.py`, `roads-pack.py`, `roads-table.mjs`, all in `tools/`. `tests/roads.test.mjs` guards it. One callout at a time is a known limit until Callout Dispatch is rebuilt.
 - **Where to edit (22 Dec 2026):** `site/index.html` is now joined from the pieces in `src/`. Edit `src/`, never `site/index.html`, then run `npm run join` (it only puts the pieces end to end). For any design work read `DESIGN-BRIEF.md` first; it says which files to open and which to leave alone.
 
 ## Not in scope

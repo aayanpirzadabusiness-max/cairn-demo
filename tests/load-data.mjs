@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-export const INDEX = path.join(here, '..', 'site', 'index.html');
+export const INDEX = process.env.CAIRN_INDEX || path.join(here, '..', 'site', 'index.html');
 
 export function scriptById(html, id) {
   const m = html.match(new RegExp(`<script id="${id}">([\\s\\S]*?)</script>`));

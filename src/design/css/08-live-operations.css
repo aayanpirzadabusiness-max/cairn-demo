@@ -7,7 +7,7 @@
 .link { color: var(--accent); text-decoration: none; font-weight: 600; }
 .link:hover { text-decoration: underline; text-underline-offset: 3px; }
 .map-item { all: unset; box-sizing: border-box; display: grid; grid-template-columns: 88px minmax(0,1fr); gap: 14px; align-items: center; width: 100%; padding: 12px 18px; border-top: 1px solid var(--hair); cursor: pointer; transition: background var(--t-1); position: relative; }
-.map-item:hover { background: var(--accent-soft); }
+.map-item .still { width: 100%; height: auto; } .map-item:hover { background: var(--accent-soft); }
 .map-item[aria-pressed="true"] { background: var(--accent-soft); }
 .map-item[aria-pressed="true"]::before { content: ""; position: absolute; left: 0; top: 10px; bottom: 10px; width: 3px; border-radius: 0 3px 3px 0; background: var(--accent); }
 .map-item:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }

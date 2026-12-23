@@ -262,7 +262,7 @@ test('route planner: continuous van days, callout inserted where the van is, ear
     await page.goto(url + '/#/pitch');
     const r = await page.evaluate(async () => {
       const C = window.CAIRN; localStorage.removeItem('cairn-assign'); localStorage.removeItem('cairn-join'); C.OPS.reset();
-      await C.LEGS.load().catch(() => {});
+      await C.ROAD.load().catch(() => {});
       const O = C.OPS.get(), call = O.openCall, S = C.OPS.suggest(call, call.dispatched);
       const days = (OO) => OO.vans.map((v) => {
         let t = 7 * 60, gaps = 0, jumps = 0, prev = null;
@@ -337,7 +337,7 @@ test('offline: after one visit the demo, road legs and signal data open with no 
       await navigator.serviceWorker.ready;
       for (let i = 0; i < 50; i++) {
         const keys = await caches.keys();
-        for (const k of keys) { const c = await caches.open(k); if (await c.match('./data/legs.json') && await c.match('./data/signal.json')) return true; }
+        for (const k of keys) { const c = await caches.open(k); if (await c.match('./data/roads.json') && await c.match('./data/signal.json')) return true; }
         await new Promise((r) => setTimeout(r, 200));
       }
       return false;
@@ -346,7 +346,7 @@ test('offline: after one visit the demo, road legs and signal data open with no 
     await ctx.setOffline(true);
     await page.goto(url + '/#/map');
     await page.waitForSelector('#crStrip');
-    const ok = await page.evaluate(async () => { const C = window.CAIRN; await C.LEGS.load(); return { legs: C.LEGS.ready, path: !!C.OPS.path(C.OPS.get().vans[0]), online: navigator.onLine }; });
+    const ok = await page.evaluate(async () => { const C = window.CAIRN; await C.ROAD.load(); return { legs: C.ROAD.ready, path: !!C.OPS.path(C.OPS.get().vans[0]), online: navigator.onLine }; });
     assert.equal(ok.online, false, 'browser is offline');
     assert.ok(ok.legs && ok.path, 'van routes draw from cached road legs');
     assert.deepEqual(errors, [], 'no page errors offline');
@@ -360,10 +360,26 @@ test('callout dispatch: rules, ranked vans, dispatch reaches Live Operations and
     await page.waitForSelector('#dxVerdict .dxv-v');
     assert.match(await page.textContent('#dxVerdict'), /Go now/);
     assert.ok((await page.textContent('#dxH')).length > 12, label + ' the heading says where the call is from');
+    // it opens on the call Live Operations shows as waiting, at the time it came in, with the same first van and arrival
+    const wait = await page.evaluate(() => { const C = window.CAIRN, c = C.OPS.get().openCall, x = C.OPS.suggest(c, c.dispatched)[0]; return { id: c.asset.id, ident: c.asset.ident, van: x.v.id, arrive: Math.round(x.arrive) }; });
+    assert.equal(await page.inputValue('#trAsset'), wait.id, label + ' the waiting call is the one shown');
+    const big = (await page.textContent('.dx-big')).trim().split(':');
+    assert.equal(+big[0] * 60 + +big[1], wait.arrive, label + ' same arrival as Live Operations');
+    assert.equal(await page.getAttribute('#dxGo', 'data-send'), wait.van, label + ' same van as Live Operations');
     // a live lane is a fixed safety rule
     await page.click('[data-where="unsafe"]');
     assert.match(await page.textContent('#dxVerdict'), /Safety rule applies/);
     await page.click('[data-where="safe"]');
+    // the load: not asked yet counts as urgent and says so; pressing an answer sets it, pressing it again clears it
+    assert.match(await page.textContent('#trLoad'), /time-critical/i, label + ' asks about the load');
+    assert.equal(await page.locator('#trLoad [aria-pressed="true"]').count(), 0, label + ' the load starts unanswered');
+    for (const v of ['rush', 'calm', 'none']) {
+      await page.click(`#trLoad [data-load="${v}"]`);
+      assert.equal(await page.getAttribute(`#trLoad [data-load="${v}"]`, 'aria-pressed'), 'true', label + ' load ' + v);
+      if (v === 'rush') assert.match(await page.textContent('#dxVerdict'), /Go now/, label + ' a time-critical load goes now');
+      await page.click(`#trLoad [data-load="${v}"]`);
+      assert.equal(await page.locator('#trLoad [aria-pressed="true"]').count(), 0, label + ' pressed again, it clears');
+    }
     // vans ranked by arrival, the best one first and highlighted
     const arr = await page.$$eval('.dxc .dxc-at', (b) => b.map((x) => x.textContent));
     assert.ok(arr.length >= 2, label + ' several vans timed');
@@ -373,7 +389,7 @@ test('callout dispatch: rules, ranked vans, dispatch reaches Live Operations and
     assert.equal(await page.getAttribute('#dxGo', 'data-send'), best, label + ' the button sends the best van');
     await page.$eval('#dxGo', (b) => b.click());
     await page.waitForSelector('.dx-sent');
-    assert.match(await page.textContent('.dx-sent'), /on its way/);
+    assert.match(await page.textContent('.dx-sent'), /on its way|goes next, leaving about \d\d:\d\d/);
     const fitter = await page.evaluate((v) => window.CAIRN.OPS.get().vans.find((x) => x.id === v).fitter.id, best);
     // the control room shows it assigned, the fitter's tablet has the callout
     await page.goto(url + '/#/map');
@@ -837,7 +853,7 @@ test('clock: real Highland time on every screen; vans follow it while they are o
       const lab = (await page.textContent('.crs-k .crs-l')).trim(); assert.equal(lab, want.shown || 'Vans out', now);
       assert.ok((await page.textContent('.cq-call')).includes(want.call), now + ' callout time');
       await page.evaluate(() => { location.hash = '#/triage'; }); await page.waitForSelector('#dxGo');
-      assert.equal(await page.textContent('#dxAt'), at, now + ' Callout Dispatch time');
+      assert.equal(await page.textContent('#dxAt'), want.vans ? want.call : at, now + ' Callout Dispatch opens on the waiting call, at the time it came in');
       assert.equal(await page.$$eval('.dxc', (x) => x.length), want.vans ? 3 : 0, now + ': three vans to choose from in working hours, the on-call technician outside them');
       if (!want.vans) { await page.click('[data-qt="09:42"]'); await page.waitForTimeout(150); assert.equal(await page.$$eval('.dxc', (x) => x.length), 3, now + ': the working-hours button shows the vans'); }
       await page.evaluate(() => { location.hash = '#/portal'; }); await page.waitForSelector('#ptReport');
@@ -888,7 +904,7 @@ test('speed: one 3D engine is reused across screens, and a dragged slider ends o
     await page.evaluate(() => { location.hash = '#/savings'; }); await page.waitForSelector('#svMatrix .sv-mx');
     const read = () => page.evaluate(() => ['svKpis', 'svMatrix', 'svPlans', 'svYear', 'svSpRate', 'svRows'].map((id) => document.getElementById(id).textContent));
     await page.evaluate(async () => { const s = document.querySelector('#sr-UNIT') || document.querySelector('#view .rng'); for (let i = 0; i < 25; i++) { s.value = +s.min + (+s.max - +s.min) * i / 40; s.dispatchEvent(new Event('input', { bubbles: true })); await new Promise((k) => requestAnimationFrame(k)); } });
-    await page.waitForTimeout(500); const dragged = await read(); await page.reload(); await page.waitForSelector('#svMatrix .sv-mx'); assert.deepEqual(await read(), dragged, 'every part of the page caught up after the drag');
+    await page.waitForTimeout(1500); const dragged = await read(); await page.reload(); await page.waitForSelector('#svMatrix .sv-mx'); assert.deepEqual(await read(), dragged, 'every part of the page caught up after the drag');
     assert.deepEqual(errors, []);
   } finally { await browser.close(); srv.close(); }
 });

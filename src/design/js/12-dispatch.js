@@ -1,16 +1,18 @@
 /* ======================================================================
    VIEW: Callout Dispatch
-   The real land at the hour of the call. Three questions, one answer, one button. Fixed safety rules decide first;
-   then distance, risk and the planned runs. Drag the hour and the light, the answer and the bill all follow.
+   The real land at the hour of the call. The questions come in the order a dispatcher asks them: is it safe, is the load
+   time-critical, and what is wrong. Then one answer and one button. Fixed safety rules decide first; then the load, distance and the planned runs. Drag the hour and the light, the answer and the bill all follow.
    ====================================================================== */
-var TRI = { asset: null, problem: 'Puncture, tyre deflating', where: 'safe', loaded: 'yes', time: null, date: null, crop: 'yes', tyre: null };
+var TRI = { asset: null, problem: 'Puncture, tyre deflating', where: 'safe', load: null, time: null, date: null, crop: null, tyre: null };
 var PROBLEMS = ['Puncture, tyre deflating', 'Tyre blown', 'Tyre off the rim', 'Sidewall bulge or damage', 'Low pressure warning', 'Vibration or noise', 'Wheel nut concern'];
 VIEWS.triage = function (el, q) {
   if (q && q.v && D.assetById[q.v]) { TRI.asset = q.v; TRI.tyre = null; }
   var far = D.assets.filter(function (a) { return a.cls === 'HGV'; }).sort(function (x, y) { var dx = DRIVE.districts[districtOf(x)], dy = DRIVE.districts[districtOf(y)]; return (dy ? dy.min : 0) - (dx ? dx.min : 0); });
-  if (!TRI.asset) TRI.asset = far[3].id;
+  /* it opens on the call that is waiting, the same one Live Operations shows */
+  var wait = OPS.get().openCall; if (!TRI.asset) TRI.asset = wait ? wait.asset.id : far[3].id;
+  if (TRI.crop === null) TRI.crop = /^-(0[5-9]|10)/.test(D.meta.today.slice(4)) ? 'yes' : 'no'; /* silage and harvest run from May to October */
   /* the call opens on the real time; once a time is chosen it stays */
-  if (!TRI.set) { TRI.date = D.meta.today; TRI.time = hm(CLOCK.min); }
+  if (TRI.set !== true) { TRI.date = D.meta.today; TRI.time = hm(!TRI.set && CLOCK.live && wait && wait.asset.id === TRI.asset ? wait.time : CLOCK.min); }
   function quickTimes() {
     var L = [[CLOCK.min, 0, 'Now']];
     if (!CLOCK.live) L.push([SHOW_AT, CLOCK.opsDay - TODAY, CLOCK.opsDay === TODAY ? 'Working hours' : dayName(CLOCK.opsDay).slice(0, 3)]);
@@ -28,16 +30,17 @@ VIEWS.triage = function (el, q) {
         (TRI.reported && TRI.reported.asset === TRI.asset ? '<p class="dx-rep">' + statusWord('amber', 'Reported from the Fleet Portal') + '<span>' + esc(TRI.reported.by) + ', at ' + esc(TRI.reported.at) + '. Location given: ' + esc(TRI.reported.where) + '</span></p>' : '') + '</header>' +
       '<div class="dx-ask w-glass" aria-label="The call">' +
         '<label for="trAsset">Which vehicle?</label><span class="w-pick full"><select id="trAsset">' + opts.map(function (a) { return '<option value="' + a.id + '"' + (a.id === TRI.asset ? ' selected' : '') + '>' + esc(a.ident) + ', ' + esc(D.clientById[a.clientId].name) + '</option>'; }).join('') + '</select></span>' +
-        '<p class="dx-l" id="dxFaultL">What is wrong?</p><div class="dx-pbs" role="group" aria-labelledby="dxFaultL">' + PROBLEMS.map(function (p) { return '<button type="button" data-pb="' + esc(p) + '" aria-pressed="' + (p === TRI.problem) + '">' + esc(p) + '</button>'; }).join('') + '</div>' +
         '<p class="dx-l" id="dxWhereL">Where has it stopped?</p><div class="dx-two" role="group" aria-labelledby="dxWhereL"><button type="button" data-where="safe" aria-pressed="' + (TRI.where === 'safe') + '">Somewhere safe</button><button type="button" data-where="unsafe" aria-pressed="' + (TRI.where === 'unsafe') + '">In a live lane</button></div>' +
-        '<details class="dx-det"' + (TRI.more ? ' open' : '') + '><summary>Tyre, load and day</summary><div><p class="dx-l" id="dxLoadL">Load</p><div class="dx-two" role="group" aria-labelledby="dxLoadL"><button type="button" data-ld="yes" aria-pressed="' + (TRI.loaded === 'yes') + '">Loaded</button><button type="button" data-ld="no" aria-pressed="' + (TRI.loaded === 'no') + '">Empty</button></div><div id="trCrop"></div>' +
+        '<div id="trLoad"></div>' +
+        '<p class="dx-l" id="dxFaultL">What is wrong?</p><div class="dx-pbs" role="group" aria-labelledby="dxFaultL">' + PROBLEMS.map(function (p) { return '<button type="button" data-pb="' + esc(p) + '" aria-pressed="' + (p === TRI.problem) + '">' + esc(p) + '</button>'; }).join('') + '</div>' +
+        '<details class="dx-det"' + (TRI.more ? ' open' : '') + '><summary>Which tyre, and the day</summary><div>' +
           '<label for="dxTyre">Which tyre?</label><span class="w-pick full"><select id="dxTyre"></select></span><label for="trDate">Day of the call</label><span class="w-pick full"><select id="trDate">' + days.map(function (d, i) { return '<option value="' + d + '"' + (d === TRI.date ? ' selected' : '') + '>' + dayLabel(d, i) + '</option>'; }).join('') + '</select></span></div></details></div>' +
       '<aside class="dx-panel w-glass" aria-label="The answer"><div id="dxVerdict" aria-live="polite"></div></aside>' +
       '<div class="dx-day"><div class="dx-dh"><label for="dxHour">When did the call come in? <b id="dxAt"></b></label><div class="dx-quick" role="group" aria-label="Quick times">' + quickTimes() + '</div></div>' +
         '<div class="dx-dt" style="--rise:' + (sun.rise / 14.4).toFixed(2) + '%;--set:' + (sun.set / 14.4).toFixed(2) + '%"><i class="wk" style="left:' + (7 / 24 * 100).toFixed(2) + '%;width:' + (9 / 24 * 100).toFixed(2) + '%"></i><input type="range" id="dxHour" min="0" max="1435" step="5"><div class="dx-dx" aria-hidden="true">' + [0, 4, 8, 12, 16, 20, 24].map(function (h) { return '<span style="left:' + (h / 24 * 100).toFixed(2) + '%">' + (h < 10 ? '0' : '') + h + ':00</span>'; }).join('') + '</div></div></div></section>' +
     '<section class="dx-recent w-in" aria-labelledby="dxRecH"><div class="pv-h"><div><h2 class="w-h2" id="dxRecH">When Highland tyres fail</h2><p class="w-sub">One mark for each of the ' + CO.length + ' callouts since ' + dLong(D.meta.opened) + ', at the hour it came in. ' + whyBtn('dx-ooh', '<b>' + ooh + '</b>') + ' came outside working hours.</p></div><div class="pv-filter" role="group" aria-label="Which callouts to show">' + [['all', 'All', CO.length], ['ooh', 'Out of hours', ooh], ['day', 'Working hours', CO.length - ooh]].map(function (f, i) { return '<button type="button" data-cof="' + f[0] + '" aria-pressed="' + (i === 0) + '">' + f[1] + '<b class="tnum">' + f[2] + '</b></button>'; }).join('') + '</div></div>' +
       '<div class="dx-sky" id="dxTl"></div><ol class="dx-list" id="dxRecent"></ol><button type="button" class="w-btn dx-long" id="dxLong">Show all</button></section></div>';
-  var alive = true, map = null, flat = null, ready = false, state = { pick: null }, tagEls = {}, dark = -1;
+  var alive = true, map = null, flat = null, ready = false, state = { pick: null, mine: false }, tagEls = {}, dark = -1;
 
   /* ----- every callout so far: across is the day, down is the hour, and the ground behind is how light it was ----- */
   var cof = 'all', keep = function (co) { return cof === 'all' || (cof === 'ooh') === !!co.outOfHours; }, day0 = D.meta.openedDay, span = Math.max(1, TODAY - day0 + 1);
@@ -51,13 +54,15 @@ VIEWS.triage = function (el, q) {
   function tyresOf(a) { return a.tyreIds.map(function (id) { return D.tyreById[id]; }); }
 
   function decide() {
-    var a = D.assetById[TRI.asset], c = D.clientById[a.clientId], dk = c.districtKey, dr = DRIVE.districts[dk], fa = FC.asset(a.id);
+    var a = D.assetById[TRI.asset], c = D.clientById[a.clientId], dk = c.districtKey, dr = driveOf(a), fa = FC.asset(a.id);
     var ty = TRI.tyre && D.tyreById[TRI.tyre] && D.tyreById[TRI.tyre].assetId === a.id ? D.tyreById[TRI.tyre] : null;
-    var hh = +TRI.time.slice(0, 2), tm = hh * 60 + +TRI.time.slice(3), night = hh >= 20 || hh < 6, dayN = U.day(TRI.date), open = inHours(dayN, hh), farm = a.cls === 'AGRI';
+    var tm = +TRI.time.slice(0, 2) * 60 + +TRI.time.slice(3), nowMin = TRI.date === U.iso(TODAY) && U.workday(TODAY) && CLOCK.min >= HOURS.open * 60 && CLOCK.min < HOURS.close * 60 ? CLOCK.min : 0, go = Math.max(tm, nowMin), hh = Math.floor(go / 60), night = hh >= 20 || hh < 6, dayN = U.day(TRI.date), open = inHours(dayN, hh), farm = a.cls === 'AGRI';
     var opensDay = nextOpening(dayN, hh), opensTxt = (opensDay === dayN ? 'today' : opensDay === dayN + 1 ? 'tomorrow' : DAYS[U.dow(opensDay)]) + ' at 07:00';
-    $('#trCrop').innerHTML = farm ? '<p class="dx-l" id="dxCropL">Is a harvest or silage job waiting?</p><div class="dx-two" role="group" aria-labelledby="dxCropL"><button type="button" data-crop="yes" aria-pressed="' + (TRI.crop === 'yes') + '">Yes, crop waiting</button><button type="button" data-crop="no" aria-pressed="' + (TRI.crop === 'no') + '">No</button></div>' : '';
+    var plant = a.cls === 'PLANT', ask = farm ? ['Is a harvest or silage job waiting?', [['yes', 'Yes, crop waiting'], ['no', 'No']]] : plant ? ['Is work on site stopped without it?', [['rush', 'Yes'], ['calm', 'No']]] : ['Is the load time-critical?', [['rush', 'Yes'], ['calm', 'It can wait'], ['none', 'Empty']]];
+    if (plant && TRI.load === 'none') TRI.load = null;
+    $('#trLoad').innerHTML = '<p class="dx-l" id="dxLoadL">' + ask[0] + '</p><div class="dx-two' + (ask[1].length > 2 ? ' three' : '') + '" role="group" aria-labelledby="dxLoadL">' + ask[1].map(function (o) { return '<button type="button" data-' + (farm ? 'crop' : 'load') + '="' + o[0] + '" aria-pressed="' + ((farm ? TRI.crop : TRI.load) === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div>';
     $all('[data-qt]', el).forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-qt') === TRI.time && U.iso(TODAY + +b.getAttribute('data-qd')) === TRI.date)); });
-    var hard = [], why2 = [], verdict;
+    var hard = [], why2 = [], verdict, calm = false, today = TRI.date === U.iso(CLOCK.opsDay), canAsk = open && today && MIDX[dk] !== undefined, harvest = farm && TRI.crop === 'yes', call = { id: 'C-' + TRI.time.replace(':', ''), asset: a, clientId: a.clientId, district: dk, problem: TRI.problem, where: (TRI.where === 'unsafe' ? 'Live lane' : 'Safe place') + ', ' + (farm ? (harvest ? 'crop waiting' : 'no crop waiting') : plant ? (TRI.load === 'rush' ? 'site stopped' : 'on site') : TRI.load === 'rush' ? 'time-critical load' : TRI.load === 'none' ? 'empty' : 'loaded') };
     if (TRI.where === 'unsafe') hard.push('Stopped in a live lane or unsafe place: go now. Tell the driver to get everyone out behind the barrier and call 999 if it is a danger to traffic.');
     if (TRI.problem === 'Wheel nut concern') hard.push('Wheel nut concern: the vehicle must not move until the wheel is checked and re-torqued.');
     if (TRI.problem === 'Tyre blown' && a.cls === 'HGV') hard.push('Blown tyre on an HGV: it cannot be driven on. A twin may hide damage to its partner.');
@@ -65,46 +70,57 @@ VIEWS.triage = function (el, q) {
     if (TRI.problem === 'Tyre off the rim') hard.push('Tyre off the rim: the vehicle cannot be moved on it, and a loaded trailer may be blocking a road or gateway.');
     if (ty && ty.role === 'steer' && /Puncture|blown|bulge|rim/.test(TRI.problem)) hard.push('Steer tyre (' + ty.posLabel.toLowerCase() + '): steering can be lost if it fails. The vehicle stays where it is.');
     var runIdx = -1; PLAN.get().runs.forEach(function (r, i) { if (r.seq.indexOf(dk) >= 0) runIdx = i; });
-    var harvest = farm && TRI.crop === 'yes';
     if (hard.length) verdict = 'now';
     else {
-      if (TRI.problem === 'Low pressure warning' || TRI.problem === 'Vibration or noise') why2.push('Problem can usually wait if the vehicle is parked safely and not moved');
-      if (TRI.problem === 'Puncture, tyre deflating') why2.push(TRI.loaded === 'yes' ? 'Loaded and deflating: the load may be time-critical' : 'Empty and parked safely: the tyre can be changed in daylight');
-      if (harvest) why2.push('Harvest or silage under way: the crop, the trailer team and the weather window are all waiting on this machine');
-      if (dr) why2.push(driveTxt(dk) + ' each way from Invergordon' + (night && dr.min > 75 ? ': a long night drive on Highland roads' : ''));
-      if (open && runIdx >= 0) why2.push('On ' + (TRI.date === U.iso(CLOCK.opsDay) ? CLOCK.poss : 'the') + ' ' + PLAN.get().runs[runIdx].zoneName + ' run: that van can add it');
+      if ((TRI.problem === 'Low pressure warning' || TRI.problem === 'Vibration or noise') && (farm || TRI.load !== 'rush')) why2.push('This can usually wait if the vehicle is parked safely and not moved' + (!farm && TRI.load === null ? (plant ? '. Ask if work on site has stopped: if it has, go now' : '. Ask about the load: if it is time-critical, go now') : ''));
+      var rush = !farm && TRI.load === 'rush', soft = /Puncture|Low pressure|Vibration/.test(TRI.problem);
+      if (rush && soft) why2.unshift(plant ? 'Work on site is stopped without it' : 'The load is time-critical and the vehicle cannot safely carry on');
+      else if (TRI.problem === 'Puncture, tyre deflating' && !farm) why2.push(TRI.load === null ? (plant ? 'Not asked yet if work on site has stopped, so it is treated as urgent' : 'Not asked yet if the load is time-critical, so it is treated as urgent') : TRI.load === 'none' ? 'Empty and parked safely: the tyre can be changed in daylight' : plant ? 'Work can carry on without it: the tyre can be changed in daylight' : 'Loaded, but the load can wait: the tyre can be changed in daylight');
+      if (TRI.problem === 'Tyre blown') why2.push('Tyre blown: the vehicle cannot be driven on it');
+      if (harvest) why2.unshift('Harvest or silage under way: the crop, the trailer team and the weather window are all waiting on this machine');
+      if (dr) why2.push(driveTxtMin(dr.min) + ' each way from Invergordon' + (night && dr.min > 75 ? ': a long night drive on Highland roads' : ''));
+      if (open && runIdx >= 0 && runIdx < VANS.count) why2.push('On ' + (TRI.date === U.iso(CLOCK.opsDay) ? CLOCK.poss : 'the') + ' ' + PLAN.get().runs[runIdx].zoneName + ' run: that van can add it');
       else if (runIdx >= 0) why2.push('On the next planned ' + PLAN.get().runs[runIdx].zoneName + ' run: no extra trip needed');
-      var urgent = (TRI.problem === 'Puncture, tyre deflating' && TRI.loaded === 'yes') || TRI.problem === 'Tyre blown' || harvest;
-      verdict = urgent && !(night && dr && dr.min > 120 && !harvest) ? 'now' : 'morning';
-      if (urgent && verdict === 'morning') why2.push('Urgent, but over 2 hours away at night: first van out ' + opensTxt + ', driver to stay with the vehicle somewhere safe');
-      if (!urgent && open) { verdict = 'now'; why2.unshift('It can wait, but the workshop is open: no out-of-hours cost, so fit it in today'); }
+      var urgent = rush && soft || TRI.problem === 'Puncture, tyre deflating' && !farm && TRI.load === null || TRI.problem === 'Tyre blown' || harvest;
+      verdict = urgent && !(night && dr && dr.min > 120 && !harvest && !rush && (farm || TRI.load !== null)) ? 'now' : 'morning';
+      if (urgent && verdict === 'morning') why2.unshift('Urgent, but over 2 hours away at night: first van out ' + opensTxt + ', driver to stay with the vehicle somewhere safe');
+      if (!urgent && open) {
+        var fits = canAsk ? OPS.suggest(call, go).filter(function (k) { return !k.moved && k.back <= HOURS.close * 60 + OVERTIME_MAX; }) : [];
+        if (fits.length || !canAsk) { verdict = 'now'; calm = true; why2.unshift(canAsk ? 'It can wait, but ' + fits[0].v.name + ' can fit it in today without moving anything' : 'It can wait, and there is time that day'); }
+        else why2.unshift('It can wait, and fitting it in today would move other work or keep a van out past ' + hm(HOURS.close * 60 + OVERTIME_MAX));
+      }
     }
-    var cost = ASSUME.callout + (dr ? dr.mi * 2 / ASSUME.mpg * 4.546 * ASSUME.fuel : 0);
-    why('dx-cost', 'Callout cost', '<p>Callout charge ' + fmtGBP(ASSUME.callout) + ' plus fuel for ' + (dr ? dr.mi * 2 : 0) + ' miles there and back at ' + ASSUME.mpg + ' mpg and ' + fmtGBP(ASSUME.fuel * 100) + 'p a litre. Change these under Assumptions.</p>');
-    var today = TRI.date === U.iso(CLOCK.opsDay), canMatch = open && today && MIDX[dk] !== undefined && verdict === 'now', call = { id: 'C-' + TRI.time.replace(':', ''), asset: a, clientId: a.clientId, district: dk, problem: TRI.problem, where: (TRI.where === 'unsafe' ? 'Live lane' : 'Safe place') + ', ' + (TRI.loaded === 'yes' ? 'loaded' : 'empty') };
-    var S = canMatch ? OPS.suggest(call, tm) : [], sent = sentCallRaw(), isSent = !!(sent && sent.assetId === a.id && sent.at === tm && today), sig = SIGNAL.data ? SIGNAL.verdict(SIGNAL.near(a.lon, a.lat, 0.8)) : null;
-    if (!S.some(function (x) { return x.v.id === state.pick; })) state.pick = S[0] ? S[0].v.id : null; if (isSent) state.pick = sent.van;
-    state = { a: a, call: call, S: S, tm: tm, verdict: verdict, open: open, today: today, opensTxt: opensTxt, dr: dr, ty: ty, sent: isSent ? sent : null, pick: state.pick, hv: null, hard: hard.length > 0 };
-    var x = S.filter(function (k) { return k.v.id === state.pick; })[0], oc = onCallFitter(dayN), leave = verdict === 'now' ? tm : 7 * 60, arrive = leave + (dr ? dr.min : 0);
+    var S = canAsk && verdict === 'now' ? OPS.suggest(call, go) : [], sent = sentCallRaw() || (function (o, v) { return v && o.asset === a ? { assetId: a.id, at: o.time, van: v } : null; })(OPS.get().openCall, (OPS.get().openCall && callAssign()[OPS.get().openCall.id])), isSent = !!(sent && sent.assetId === a.id && sent.at === tm && today), sig = SIGNAL.data ? SIGNAL.verdict(SIGNAL.near(a.lon, a.lat, 0.8)) : null;
+    /* a call that can wait goes to the soonest van it does not upset, not simply the soonest */
+    if (calm) { S.sort(function (p, q) { var f = function (k) { return !k.moved && k.back <= HOURS.close * 60 + OVERTIME_MAX ? 0 : 1; }; return f(p) - f(q) || p.arrive - q.arrive; }); S.forEach(function (k, i) { k.best = i === 0; }); }
+    if (!state.mine || !S.some(function (x) { return x.v.id === state.pick; })) { state.pick = S[0] ? S[0].v.id : null; state.mine = false; } if (isSent) state.pick = sent.van;
+    state = { a: a, mine: state.mine, go: go, call: call, S: S, tm: tm, verdict: verdict, open: open, today: today, opensTxt: opensTxt, dr: dr, ty: ty, sent: isSent ? sent : null, pick: state.pick, hv: null, hard: hard.length > 0 };
+    var x = S.filter(function (k) { return k.v.id === state.pick; })[0], oc = onCallFitter(dayN), leave = verdict === 'now' ? go : 7 * 60, arrive = leave + (dr ? dr.min : 0);
+    /* a callout already sent for another vehicle, from here or from Live Operations, and not finished */
+    var other = null; if (!isSent && S.length) OPS.get().vans.forEach(function (k) { var y = k.jobs.filter(function (z) { return z.kind === 'callout'; })[0]; if (y && y.end > go && y.assets[0] !== a) other = { van: k, a: y.assets[0] }; });
+    var trip = x ? Math.max(0, x.sepMi - x.savedMi) : dr.mi * 2, cost = ASSUME.callout + trip / ASSUME.mpg * 4.546 * ASSUME.fuel;
+    why('dx-cost', 'Callout cost', '<p>Callout charge ' + fmtGBP(ASSUME.callout) + ', the same by day or night, plus fuel for ' + (x ? 'the ' + n(trip) + ' extra ' + plural(trip, 'mile') + ' it adds to ' + esc(x.v.name) + '\'s day' : n(trip) + ' miles there and back from Invergordon') + ' at ' + ASSUME.mpg + ' mpg and ' + n(ASSUME.fuel * 100) + 'p a litre. Change these under Assumptions.</p>');
     var need = ty ? [ty.size] : Object.keys(tyresOf(a).reduce(function (m, t) { m[t.size] = 1; return m; }, {})), first = function (n2) { return esc(n2.split(' ')[0]); };
     $('#dxH').textContent = 'A call from ' + c.town + '.';
     $('#dxWho').innerHTML = esc(c.name) + ', ' + esc(a.ident) + '. ' + esc(a.typeLabel) + (dr ? ', ' + dr.mi + ' miles from Invergordon' : '') + '.';
     $('#dxAt').textContent = TRI.time; $('#dxHour').value = tm; $('#dxHour').setAttribute('aria-valuetext', TRI.time + ', ' + (open ? 'workshop open' : 'out of hours')); $('.dx-dt', el).style.setProperty('--at', (tm / 14.4).toFixed(2) + '%');
     var ans = '<p class="dxv-k" data-sev="' + (hard.length ? 'red' : '') + '">' + (hard.length ? 'Safety rule applies' : open ? 'Workshop open' : 'Out of hours') + '</p><h2 class="dxv-v">' + (verdict === 'now' ? 'Go now.' : 'First thing ' + (opensDay === dayN ? 'today' : opensDay === dayN + 1 ? 'tomorrow' : DAYS[U.dow(opensDay)]) + '.') + '</h2><p class="dxv-why">' + esc(hard[0] || why2[0] || '') + '</p>';
+    var roll = function (t) { return '<p class="dx-roll">Rolling again about <b>' + hm(t + CALLOUT_MIN) + '</b>, with ' + CALLOUT_MIN + ' min at the vehicle</p>'; };
     if (isSent) {
       var sv = OPS.get().vans.filter(function (k) { return k.id === sent.van; })[0], cj = sv && sv.jobs.filter(function (j) { return j.kind === 'callout'; })[0];
-      ans += '<div class="dx-sent" role="status"><p class="w-fig dx-big">' + (cj ? hm(cj.start) : 'Sent') + '</p><p class="dx-bigl"><b>' + esc(sv ? sv.name : 'Van') + ' is on its way.</b> On Live Operations and on ' + (sv ? first(sv.fitter.name) + '\'s' : 'the technician\'s') + ' tablet now.</p><a class="w-go" href="#/map">Watch it on Live Operations</a><div class="w-row"><a class="w-link" href="#/inspect?f=' + (sv ? sv.fitter.id : '') + '">Open the tablet</a><button type="button" class="w-link" id="dxUndo">Undo</button></div></div>';
+      ans += '<div class="dx-sent" role="status"><p class="w-fig dx-big">' + (cj ? hm(cj.start) : 'Sent') + '</p><p class="dx-bigl"><b>' + esc(sv ? sv.name : 'Van') + (cj && sv.tl.callout && sv.tl.callout.divert[0].t0 > go + 1 ? ' goes next, leaving about ' + hm(sv.tl.callout.divert[0].t0) + '.</b> ' : ' is on its way.</b> ') + (cj ? 'Rolling again about ' + hm(cj.end) + '. ' : '') + 'On Live Operations and on ' + (sv ? first(sv.fitter.name) + '\'s' : 'the technician\'s') + ' tablet now.</p><a class="w-go" href="#/map">Watch it on Live Operations</a><div class="w-row"><a class="w-link" href="#/inspect?f=' + (sv ? sv.fitter.id : '') + '">Open the tablet</a><button type="button" class="w-link" id="dxUndo">Undo</button></div></div>';
     } else if (x) {
-      ans += '<p class="w-fig dx-big">' + hm(x.arrive) + '</p><p class="dx-bigl"><b>' + esc(x.v.name) + ', ' + esc(x.v.fitter.name) + '.</b> ' + esc(x.why.charAt(0).toUpperCase() + x.why.slice(1)) + '.' + (x.alsoDue ? ' Its tyre check due later today is done at the same visit.' : '') + (x.deferred.length ? ' ' + x.deferred.length + ' planned ' + plural(x.deferred.length, 'stop moves', 'stops move') + ' to tomorrow.' : '') + '</p>' +
+      ans += '<p class="w-fig dx-big">' + hm(x.arrive) + '</p>' + roll(x.arrive) + '<p class="dx-bigl"><b>' + esc(x.v.name) + ', ' + esc(x.v.fitter.name) + '.</b> ' + esc(x.why.charAt(0).toUpperCase() + x.why.slice(1)) + '.' + (x.alsoDue ? ' Its tyre check due later today is done at the same visit.' : '') + (x.moved ? ' ' + x.moved + ' planned ' + plural(x.moved, 'vehicle moves', 'vehicles move') + ' to tomorrow in all.' : '') + (function (q) { return x.best && q.arrive < x.arrive ? ' ' + esc(q.v.name) + ' could be there ' + driveTxtMin(x.arrive - q.arrive) + ' sooner, but ' + (q.moved > x.moved ? 'would move ' + q.moved + ' to tomorrow.' : 'would be out later.') : ''; })(S.slice().sort(function (p, q) { return p.arrive - q.arrive; })[0]) + ' Back in the yard ' + hm(x.back) + (x.back > HOURS.close * 60 + OVERTIME_MAX ? ', <b>' + driveTxtMin(x.back - HOURS.close * 60) + ' after closing</b>' : '') + '.</p>' + (other ? '<p class="dx-note" role="status"><b>' + esc(other.van.name) + ' is still out on ' + esc(other.a.ident) + ' at ' + esc(D.clientById[other.a.clientId].town) + '.</b> This demo carries one callout at a time, so sending this one cancels that one.</p>' : '') +
         '<div class="dx-vans" id="dxVans" role="group" aria-label="Vans, soonest first"><h3 class="sr-only" id="dxMatchH">Van matching</h3>' + S.map(function (k) { return '<button type="button" class="dxc' + (k.best ? ' is-best' : '') + '" data-van="' + k.v.id + '" aria-pressed="' + (k.v.id === state.pick) + '"><span>' + esc(k.v.name) + (k.best ? '<em>Best</em>' : '') + '</span><span>' + durShort(k.drive) + ' drive</span><b class="dxc-at tnum">' + hm(k.arrive) + '</b></button>'; }).join('') + '</div>' +
-        '<button type="button" class="w-go" id="dxGo" data-send="' + x.v.id + '">Send ' + esc(x.v.name) + '</button>';
+        '<button type="button" class="w-go" id="dxGo" data-send="' + x.v.id + '">Send ' + esc(x.v.name) + (other ? ' instead' : '') + '</button>';
     } else {
-      ans += '<p class="w-fig dx-big">' + hm(arrive) + '</p><p class="dx-bigl"><b id="dxMatchH">' + (verdict === 'now' && !open ? 'On-call technician' : 'First van out') + '.</b> ' + (verdict === 'now' && !open ? esc(oc.name) + ' leaves Invergordon at ' + hm(leave) + (dr ? ', ' + driveTxt(dk) + ' away.' : '.') : 'Leaves at 07:00' + (opensDay === dayN + 1 ? ' tomorrow' : opensDay === dayN ? ' today' : '') + (dr ? ', ' + driveTxt(dk) + ' away' : '') + '. The driver stays with the vehicle somewhere safe.') + '</p>' +
-        '<button type="button" class="w-go" id="dxGo" data-book="1">' + (verdict === 'now' && !open ? 'Call out ' + first(oc.name) : 'Book for ' + esc(opensTxt)) + '</button>';
+      var onCall = verdict === 'now' && !open, away = driveTxtMin(dr.min) + ' away';
+      ans += '<p class="w-fig dx-big">' + hm(arrive) + '</p>' + roll(arrive) + '<p class="dx-bigl"><b id="dxMatchH">' + (onCall ? 'On-call technician' : verdict === 'now' ? 'From the yard' : 'First van out') + '.</b> ' + (onCall ? esc(oc.name) + ' leaves Invergordon at ' + hm(leave) + ', ' + away + '.' : verdict === 'now' ? 'A van leaves Invergordon at ' + hm(leave) + ', ' + away + '. That day\'s runs are not planned yet, so a nearer van may be found on the day.' : 'Leaves at 07:00' + (opensDay === dayN + 1 ? ' tomorrow' : opensDay === dayN ? ' today' : ' on ' + DAYS[U.dow(opensDay)]) + ', ' + away + '. The driver stays with the vehicle somewhere safe.') + '</p>' +
+        '<button type="button" class="w-go" id="dxGo" data-book="1">' + (onCall ? 'Call out ' + first(oc.name) : 'Book for ' + (verdict === 'now' ? hm(leave) : esc(opensTxt))) + '</button>';
     }
     var rest = hard.slice(1).concat(hard.length ? why2 : why2.slice(1));
     ans += '<p class="dx-note" id="dxFoot">' + whyBtn('dx-cost', fmtGBP(cost)) + ' for the callout. Put ' + need.map(esc).join(' and ') + ' on the van.</p><details class="dx-det"><summary>Why, and what to expect</summary><div>' + (rest.length ? '<ul>' + rest.map(function (t) { return '<li>' + esc(t) + '.</li>'; }).join('').replace(/\.\./g, '.') + '</ul>' : '') +
-      '<ul><li>Risk score ' + fa.score + ' of 100. ' + esc(fa.why[0] || 'No open issues') + '.</li><li>Signal at the vehicle: ' + (sig ? esc(sig.level === 'good' ? 'good 4G' : sig.level === 'one' ? 'weak, one network' : sig.level === 'none' ? 'no usable 4G, the tablet works offline' : 'not measured') : 'checking') + ' (Ofcom drive tests, 2024).</li><li>Van positions come from the day\'s planned runs. Live tracking is not connected.</li></ul><button type="button" class="w-link" id="trBook">Create the job in Bookar</button></div></details>';
+      '<ul>' + (function (r) { return '<li>The way there: ' + (r.via.length ? r.via.map(function (z) { return 'the ' + z; }).join(', ').replace(/, (?=[^,]*$)/, ' then ') : 'local roads') + ', ' + (r.mi < 1 ? 'under a mile' : n(r.mi) + ' ' + plural(r.mi, 'mile')) + ', about ' + driveTxtMin(r.min) + '. ' + roadsSay() + '</li>'; })(x ? { via: x.via, mi: x.mi, min: x.drive } : { via: ROAD.via(ROAD.way('BASE', a.id)), mi: dr.mi, min: dr.min }) + '<li>Risk score ' + fa.score + ' of 100. ' + esc(fa.why[0] || 'No open issues') + '.</li><li>Signal at the vehicle: ' + (sig ? esc(sig.level === 'good' ? 'good 4G' : sig.level === 'one' ? 'weak, one network' : sig.level === 'none' ? 'no usable 4G, the tablet works offline' : 'not measured') : 'checking') + ' (Ofcom drive tests, 2024).</li><li>Van positions come from the day\'s planned runs. Live tracking and live traffic are not connected.</li></ul><button type="button" class="w-link" id="trBook">Create the job in Bookar</button></div></details>';
     var vb = $('#dxVerdict'), was = $('.dx-det', vb), wasOpen = was && was.open; vb.setAttribute('data-sev', hard.length ? 'red' : verdict === 'now' ? 'amber' : 'calm'); vb.innerHTML = ans; if (wasOpen) $('.dx-det', vb).open = true;
     light(); drawWays(); tagSoon();
   }
@@ -113,7 +129,7 @@ VIEWS.triage = function (el, q) {
   var wide = function () { return innerWidth >= 1000; };
   function light() { var k = darkAt(state.tm); $('.dx-scene', el).style.setProperty('--dark', k.toFixed(3)); if (map && ready && Math.abs(k - dark) > 0.01) { dark = k; landDark(map, k); } }
   function shown() { return state.S.filter(function (x) { return x.v.id === (state.hv || state.pick); })[0]; }
-  function roadOf(x) { if (x) return wayCoords(x); return state.dr ? LEGS.part('BASE', districtOf(state.a), 0, 1) : null; }
+  function roadOf(x) { if (x) return wayCoords(x); return legLine({ from: 'BASE', to: state.a.id, f0: 0, f1: 1 }); }
   function drawWays() {
     if (flat) flat.redraw(); if (!map || !ready) return;
     var hot = shown(), f = [], add = function (k, c) { if (c && c.length > 1) f.push({ type: 'Feature', properties: { k: k }, geometry: { type: 'LineString', coordinates: c } }); };
@@ -169,7 +185,7 @@ VIEWS.triage = function (el, q) {
     tagQ = 0; var box = $('#dxTags'); if (!alive || !box || !state.a || !(map && ready || flat && state.px)) return;
     var at = function (lon, lat) { if (map) { var p = map.project([lon, lat]); return [p.x, p.y]; } return state.px(lon, lat); }, W = box.clientWidth, H = box.clientHeight, svg = '', busy = [], list = [], seen = {};
     list.push({ id: 'call', c: 'dx-tc', p: at(state.a.lon, state.a.lat), h: '<b>' + esc(state.a.ident) + '</b><span>' + esc(TRI.problem.split(',')[0]) + '</span>' });
-    state.S.forEach(function (x) { var q = OPS.vanAt(x.v, Math.min(state.tm, x.leave)); list.push({ id: x.v.id, c: 'dx-tv', hot: x.v.id === (state.hv || state.pick), p: at(q.lon, q.lat), h: '<span>' + esc(x.v.name) + '</span><b>' + hm(x.arrive) + '</b>' }); });
+    state.S.forEach(function (x) { var q = ROAD.where(x.path[0].way, 0) || [state.a.lon, state.a.lat]; list.push({ id: x.v.id, c: 'dx-tv', hot: x.v.id === (state.hv || state.pick), p: at(q[0], q[1]), h: '<span>' + esc(x.v.name) + '</span><b>' + hm(x.arrive) + '</b>' }); });
     list.push({ id: 'base', c: 'dx-tb', p: at(D.base.lon, D.base.lat), h: '<span>HTS, Invergordon</span>' });
     var L = wide() ? railW() + 396 : 0, R = wide() ? W - 440 : W; $all('.dx-top h1, .dx-top p', el).forEach(function (e) { var r = e.getBoundingClientRect(), b0 = box.getBoundingClientRect(); busy.push([r.left - b0.left, r.top - b0.top, r.width, r.height]); }); list.forEach(function (o) { busy.push([o.p[0] - 10, o.p[1] - 10, 20, 20]); });
     list.forEach(function (o) {
@@ -185,7 +201,7 @@ VIEWS.triage = function (el, q) {
 
   /* ----- answers and controls ----- */
   function tyreList() { var a = D.assetById[TRI.asset]; $('#dxTyre').innerHTML = '<option value="">Not sure yet</option>' + tyresOf(a).map(function (t) { return '<option value="' + t.id + '"' + (t.id === TRI.tyre ? ' selected' : '') + '>' + esc(t.posLabel) + ', ' + esc(t.size) + '</option>'; }).join(''); }
-  function pickVan(id, move) { state.pick = id; decide(); if (move) view(); }
+  function pickVan(id, move) { state.pick = id; state.mine = true; decide(); if (move) view(); }
   function hover(id) { if (state.hv === id) return; state.hv = id; $all('.dxc[data-van]', el).forEach(function (c) { c.classList.toggle('is-hover', c.getAttribute('data-van') === id); }); drawWays(); tagSoon(); }
   el.addEventListener('pointerover', function (e) { var c = e.target.closest('.dxc[data-van]'); if (c && e.pointerType !== 'touch') hover(c.getAttribute('data-van')); });
   el.addEventListener('pointerout', function (e) { var c = e.target.closest('.dxc[data-van]'); if (c && !c.contains(e.relatedTarget)) hover(null); });
@@ -193,17 +209,17 @@ VIEWS.triage = function (el, q) {
     var b, press = function (attr) { $all('[' + attr + ']', el).forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); };
     if ((b = e.target.closest('[data-pb]'))) { TRI.problem = b.getAttribute('data-pb'); press('data-pb'); decide(); }
     else if ((b = e.target.closest('[data-where]'))) { TRI.where = b.getAttribute('data-where'); press('data-where'); decide(); }
-    else if ((b = e.target.closest('[data-ld]'))) { TRI.loaded = b.getAttribute('data-ld'); press('data-ld'); decide(); }
-    else if ((b = e.target.closest('[data-crop]'))) { TRI.crop = b.getAttribute('data-crop'); decide(); }
-    else if ((b = e.target.closest('[data-qt]'))) { TRI.set = b.textContent.indexOf('Now') !== 0; TRI.time = b.getAttribute('data-qt'); TRI.date = U.iso(TODAY + +b.getAttribute('data-qd')); $('#trDate').value = TRI.date; decide(); view(); }
+    else if ((b = e.target.closest('[data-load]'))) { var ld = b.getAttribute('data-load'); TRI.load = TRI.load === ld ? null : ld; decide(); var nl = $('[data-load="' + ld + '"]', el); if (nl) nl.focus({ preventScroll: true }); }
+    else if ((b = e.target.closest('[data-crop]'))) { TRI.crop = b.getAttribute('data-crop'); decide(); var nc = $('[data-crop="' + TRI.crop + '"]', el); if (nc) nc.focus({ preventScroll: true }); }
+    else if ((b = e.target.closest('[data-qt]'))) { TRI.set = b.textContent.indexOf('Now') !== 0 || 'now'; TRI.time = b.getAttribute('data-qt'); TRI.date = U.iso(TODAY + +b.getAttribute('data-qd')); $('#trDate').value = TRI.date; decide(); view(); }
     else if ((b = e.target.closest('.dxc[data-van], [data-vt]'))) { var id = b.getAttribute('data-van') || b.getAttribute('data-vt'); if (!state.sent) { pickVan(id, true); var nb = $('.dxc[data-van="' + id + '"]', el); if (nb && b.classList.contains('dxc')) nb.focus({ preventScroll: true }); } }
-    else if ((b = e.target.closest('[data-send]'))) { TRI.set = true; sendCall({ id: state.call.id, assetId: state.a.id, problem: TRI.problem + (state.ty ? ', ' + state.ty.posLabel.toLowerCase() : ''), where: state.call.where, tyreId: state.ty ? state.ty.id : null, at: state.tm, van: b.getAttribute('data-send') }); decide(); }
-    else if (e.target.closest('#dxUndo')) { clearSentCall(); state.pick = null; decide(); }
+    else if ((b = e.target.closest('[data-send]'))) { TRI.set = true; sendCall({ id: state.call.id, assetId: state.a.id, problem: TRI.problem + (state.ty ? ', ' + state.ty.posLabel.toLowerCase() : ''), where: state.call.where, tyreId: state.ty ? state.ty.id : null, at: state.tm, go: state.go, van: b.getAttribute('data-send') }); decide(); }
+    else if (e.target.closest('#dxUndo')) { clearSentCall(); state.pick = null; state.mine = false; decide(); }
     else if ((b = e.target.closest('[data-book], #trBook'))) { b.disabled = true; b.textContent = 'Job drafted for Bookar'; $('#dxFoot').textContent = 'Callout job drafted for Bookar: ' + state.a.ident + ', ' + TRI.problem.toLowerCase() + ', ' + (state.verdict === 'now' ? 'go now' : 'first thing ' + state.opensTxt) + '. Live sync to be confirmed with Bookar.'; }
     else if ((b = e.target.closest('[data-cof]'))) { cof = b.getAttribute('data-cof'); press('data-cof'); drawRecent(); }
   });
   $('.dx-ask .dx-det', el).addEventListener('toggle', function () { TRI.more = this.open; });
-  $('#trAsset').addEventListener('change', function (e) { TRI.asset = e.target.value; TRI.tyre = null; state.pick = null; tyreList(); decide(); view(); });
+  $('#trAsset').addEventListener('change', function (e) { TRI.asset = e.target.value; TRI.tyre = null; TRI.load = null; state.pick = null; state.mine = false; tyreList(); decide(); view(); });
   $('#dxTyre').addEventListener('change', function (e) { TRI.tyre = e.target.value || null; decide(); });
   $('#trDate').addEventListener('change', function (e) { TRI.date = e.target.value || D.meta.today; TRI.set = true; decide(); });
   /* drag the hour: the light moves with your thumb, the answer follows on the next frame */
@@ -211,6 +227,6 @@ VIEWS.triage = function (el, q) {
   var onSize = function () { tagSoon(); }; addEventListener('resize', onSize);
   LEAVE = function () { alive = false; removeEventListener('resize', onSize); if (flat) flat.destroy(); if (map) { try { map.remove(); } catch {} map = null; } };
   drawRecent(); tyreList(); decide(); start();
-  LEGS.load().then(function () { if (alive) { decide(); view(900); } }).catch(function () {});
+  ROAD.load().then(function () { if (alive) { decide(); view(900); } }).catch(function () {});
   if (!SIGNAL.data) SIGNAL.load().then(function () { if (alive) decide(); }).catch(function () {});
 };

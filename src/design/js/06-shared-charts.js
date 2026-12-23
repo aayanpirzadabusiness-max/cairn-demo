@@ -61,7 +61,7 @@ function assumptionsSheet(onSave) {
       '<p class="as-h">Cost of a vehicle off the road for a day</p>' +
       f('asHGV', 'HGV', A.dayOffRoad.HGV, '£', 'Lost work, hire cover or a missed delivery') + f('asTRL', 'Trailer', A.dayOffRoad.TRL, '£', 'Idle load, rescheduling') + f('asLCV', 'Van or pick-up', A.dayOffRoad.LCV, '£', 'Missed jobs for the day') + f('asAGRI', 'Tractor', A.dayOffRoad.AGRI, '£', 'Field work lost') + f('asPLANT', 'Telehandler', A.dayOffRoad.PLANT, '£', 'Site work held up') +
       '<p class="as-h">Other figures</p>' +
-      f('asCall', 'Emergency callout', A.callout, '£', 'Extra cost of an unplanned roadside visit') + f('asMpg', 'Service van fuel use', A.mpg, 'mpg', 'For fuel saved on planned runs') + f('asFuel', 'Diesel price', A.fuel, '£ per litre', 'Pump price') + f('asWork', 'Time at each vehicle', A.workMin, 'min', 'Used to fit runs into a 9-hour day') +
+      f('asCall', 'Emergency callout', A.callout, '£', 'Extra cost of an unplanned roadside visit') + f('asMpg', 'Service van fuel use', A.mpg, 'mpg', 'For fuel saved on planned runs') + f('asFuel', 'Diesel price', A.fuel, '£ per litre', 'Pump price') + f('asWork', 'Time at each vehicle', A.workMin, 'min', 'Used to fit runs into a 9-hour day') + f('asTraf', 'Extra drive time for traffic and weather', A.traffic, '%', 'On top of a clear road. Put it up on an icy day and every arrival time follows') +
       '<p class="as-h">Plans and eco tyres</p>' +
       f('asLab', 'Technician time', A.labour, '£ per hour', 'Charged rate, used to cost inspections in a plan') + f('asLife', 'Tyre life lost without regular checks', A.lifeLost, '%', 'Under-inflation and missed alignment wear tyres early. Use the fleet\'s own figure') + f('asMarg', 'Managed contract margin', A.managedMargin, '%', 'Example only: HTS sets the real fee') + f('asFull', 'Full outsourcing on top of managed', A.fullUplift, '%', 'Example only: HTS sets the real fee') +
       f('asEco', 'Fuel saved by low rolling resistance tyres', A.ecoPct, '%', 'Varies by tyre and duty: check the EU tyre label') + f('asAlign', 'Laser wheel alignment', A.alignPrice, '£', 'Example price for the extra-work list: HTS sets the real price') + f('asHmpg', 'HGV fuel use', A.vehMpg.HGV, 'mpg', 'For eco tyre savings') + f('asVmpg', 'Van fuel use', A.vehMpg.LCV, 'mpg', 'For eco tyre savings') +
@@ -80,11 +80,11 @@ function assumptionsSheet(onSave) {
     if (bad.length) { bad[0].focus(); return; }
     var v = function (id) { return Math.max(0, parseFloat($('#' + id, dlg).value) || 0); };
     ASSUME.dayOffRoad = { HGV: v('asHGV'), TRL: v('asTRL'), LCV: v('asLCV'), AGRI: v('asAGRI'), PLANT: v('asPLANT') };
-    ASSUME.callout = v('asCall'); ASSUME.mpg = v('asMpg') || 30; ASSUME.fuel = v('asFuel'); ASSUME.workMin = v('asWork') || 25;
+    ASSUME.callout = v('asCall'); ASSUME.mpg = v('asMpg') || 30; ASSUME.fuel = v('asFuel'); ASSUME.workMin = v('asWork') || 25; ASSUME.traffic = Math.min(200, v('asTraf'));
     ASSUME.labour = v('asLab'); ASSUME.lifeLost = Math.min(60, v('asLife')); ASSUME.managedMargin = v('asMarg'); ASSUME.fullUplift = v('asFull'); ASSUME.ecoPct = v('asEco'); ASSUME.alignPrice = v('asAlign'); ASSUME.vehMpg = { HGV: v('asHmpg') || 8.5, LCV: v('asVmpg') || 30 };
-    saveAssume(); PLAN.reset(); dlg.close(); if (onSave) onSave();
+    saveAssume(); PLAN.reset(); OPS.reset(); dlg.close(); if (onSave) onSave();
   });
-  $('#asReset', dlg).addEventListener('click', function () { ASSUME = JSON.parse(JSON.stringify(ASSUME_DEFAULT)); saveAssume(); PLAN.reset(); dlg.close(); if (onSave) onSave(); });
+  $('#asReset', dlg).addEventListener('click', function () { ASSUME = JSON.parse(JSON.stringify(ASSUME_DEFAULT)); saveAssume(); PLAN.reset(); OPS.reset(); dlg.close(); if (onSave) onSave(); });
 }
 
 /* Countdown chart: P10 to P90 band, P50 dot, on a 0 to 120 day scale */
