@@ -7,7 +7,7 @@ function setQueue(q) { store('cairn-queue', JSON.stringify(q)); }
 /* The fitter's tablet: what it remembers between visits (jobs signed off today, the open callout it took) */
 var FIT = (function () {
   var s = {}; try { s = JSON.parse(store('cairn-fit') || '{}'); } catch {}
-  return { fitter: s.fitter || 'F1', done: s.done || {}, records: s.records || {}, step: 'jobs', tab: 'jobs', job: null, asset: null, tyre: null, checks: {}, edits: {}, signer: '', flash: '' };
+  return { fitter: s.fitter || 'F1', done: s.done || {}, records: s.records || {}, step: 'jobs', tab: 'jobs', job: null, asset: null, tyre: null, checks: {}, edits: {}, meter: {}, signer: '', flash: '', warn: '' };
 })();
 function saveFit() { store('cairn-fit', JSON.stringify({ fitter: FIT.fitter, done: FIT.done, records: FIT.records })); }
 function callAssign() { try { return JSON.parse(store('cairn-assign') || '{}'); } catch { return {}; } }
@@ -29,7 +29,6 @@ function jobNeeds(j) {
 }
 
 VIEWS.inspect = function (el, q) {
-  var hasVoice = !!(window.SpeechRecognition || window.webkitSpeechRecognition);
   if (q && q.v && D.assetById[q.v]) {
     /* deep link from a vehicle: open its job on the right tablet, or a one-off check if it is on no job today */
     var hit = null; OPS.get().jobs.forEach(function (j) { if (!hit && j.assets.some(function (a) { return a.id === q.v; })) hit = j; });
@@ -102,7 +101,7 @@ VIEWS.inspect = function (el, q) {
           '<ol class="tbd-list">' + L.map(function (j) { var st = j.isDone ? 'done' : j === cur ? 'now' : 'next'; return '<li data-s="' + st + '"><span class="tbd-t">' + (j.kind === 'callout' ? 'Now' : hm(j.start)) + '</span><span class="tbd-m" aria-hidden="true"></span><span class="tbd-x"><b>' + esc(D.clientById[j.clientId].name) + '</b><small>' + esc(place(j)) + ', ' + j.assets.length + ' ' + plural(j.assets.length, 'vehicle') + (j.kind === 'callout' ? ', callout' : j.kind === 'yard' ? ', bay ' + j.bay : '') + '</small></span><span class="tbd-s">' + (st === 'done' ? (FIT.records[j.id] ? 'Signed off' : 'Done') : st === 'now' ? 'Now' : '') + '</span></li>'; }).join('') + '</ol>' + (v && v.deferred && v.deferred.length ? '<p class="tbd-moved">Moved to tomorrow by the office: ' + v.deferred.map(function (s2) { return esc(D.clientById[s2.clientId].name); }).join(', ') + '</p>' : '') + '</section>' +
       '</div>');
     $all('[data-tab]', el).forEach(function (b) { b.addEventListener('click', function () { FIT.tab = b.getAttribute('data-tab'); draw(); }); });
-    var st = $('#tbStart'); if (st) st.addEventListener('click', function () { if (FIT.job !== cur.id) { FIT.job = cur.id; FIT.checks = {}; FIT.asset = null; FIT.tyre = null; FIT.edits = {}; FIT.step = 'safety'; } else if (FIT.step === 'jobs') FIT.step = 'safety'; draw(); });
+    var st = $('#tbStart'); if (st) st.addEventListener('click', function () { if (FIT.job !== cur.id) { FIT.job = cur.id; FIT.checks = {}; FIT.asset = null; FIT.tyre = null; FIT.edits = {}; FIT.meter = {}; FIT.step = 'safety'; } else if (FIT.step === 'jobs') FIT.step = 'safety'; draw(); });
     if (FIT.tab === 'map') routeMap(v);
   }
 
@@ -149,60 +148,94 @@ VIEWS.inspect = function (el, q) {
     $('#tbSafeGo').addEventListener('click', function () { FIT.step = 'inspect'; FIT.asset = j.assets[0].id; FIT.tyre = null; draw(); });
   }
 
-  function edits(t) { return FIT.edits[t.id] || (FIT.edits[t.id] = (function () { var r = lastReading(t); return { tread: r ? r.tread.slice() : [t.newMm, t.newMm, t.newMm].map(function (x) { return x - 1; }), psi: r ? r.psi : t.targetPsi, cond: 'Good', dot: t.dot, fitted: false, touched: false, src: 'gauge' }; })()); }
+  /* Every reading starts empty. Nothing from last time is copied in, so a tyre nobody measured can never look measured. */
+  function edits(t) { return FIT.edits[t.id] || (FIT.edits[t.id] = { tread: [null, null, null], psi: null, set: null, cond: '', dot: t.dot, fitted: false, skip: '', src: 'gauge' }); }
+  var SKIPS = ['No safe access', 'Wheel trim in the way', 'Vehicle left before the end'];
+  function gaps(e) { var g = []; if (e.tread.some(function (x) { return x === null; })) g.push('tread'); if (e.psi === null) g.push('pressure'); if (!e.cond) g.push('condition'); return g; }
+  function measured(e) { return !!e && !e.skip && !gaps(e).length; }
+  function tyreDone(id) { var e = FIT.edits[id]; return !!e && (!!e.skip || measured(e)); }
+  /* the mileage or engine hours at this visit: the tyre life forecast is worked out from it. Trailers have no meter. */
+  function hasMeter(a) { return a.cls !== 'TRL'; }
+  function lastMeter(a) { var v = D.visits.filter(function (x) { return x.assetId === a.id; }).pop(); return v ? { use: v.use, date: v.date } : null; }
+  function meterState(a) {
+    if (!hasMeter(a)) return { ok: true };
+    var m = FIT.meter[a.id] || {}, L = lastMeter(a);
+    if (m.unread) return { ok: true, unread: true };
+    if (!m.v) return { ok: false, say: '' };
+    if (L && +m.v < L.use) return { ok: false, say: 'Lower than ' + n(L.use) + ' on ' + dShort(L.date) + '. Check the number.' };
+    if (L && +m.v > L.use + a.annualUse) return { ok: false, say: 'More than a year of use since ' + dShort(L.date) + '. Check the number.' };
+    return { ok: true, use: +m.v };
+  }
   function rules(t, e, a) {
-    var out = [], min = Math.min.apply(null, e.tread), wk = +e.dot.slice(0, 2), yr = 2000 + +e.dot.slice(2), age = (TODAY - (U.day(yr + '-01-01') + (wk - 1) * 7)) / 365.25;
-    if (t.legalMm !== null && min < t.legalMm) out.push(['red', 'Below the ' + t.legalMm + ' mm legal limit: vehicle off the road until changed']);
+    var got = e.tread.filter(function (x) { return x !== null; }), out = [], min = got.length ? Math.min.apply(null, got) : null, wk = +e.dot.slice(0, 2), yr = 2000 + +e.dot.slice(2), age = (TODAY - (U.day(yr + '-01-01') + (wk - 1) * 7)) / 365.25;
+    if (e.skip) return { list: out, age: age };
+    if (min === null) { /* no tread yet: nothing to judge */ }
+    else if (t.legalMm !== null && min < t.legalMm) out.push(['red', 'Below the ' + t.legalMm + ' mm legal limit: vehicle off the road until changed']);
     else if (min <= t.policyMm) out.push(['amber', 'At or below the ' + t.policyMm + ' mm replacement point: change it today or book it']);
-    if (Math.max.apply(null, e.tread) - min >= 1.2) out.push(['amber', laserFor(a) ? 'Uneven wear across the tread: laser wheel alignment (' + laserFor(a) + ') added to the job' : 'Uneven wear across the tread: tell the operator the axle alignment needs checking']);
-    if (e.psi < t.targetPsi * 0.9) out.push(['amber', 'Under-inflated: ' + e.psi + ' against ' + t.targetPsi + ' psi. Check valve, rim and for a puncture']);
+    if (got.length === 3 && Math.max.apply(null, got) - min >= 1.2) out.push(['amber', laserFor(a) ? 'Uneven wear across the tread: laser wheel alignment (' + laserFor(a) + ') added to the job' : 'Uneven wear across the tread: tell the operator the axle alignment needs checking']);
+    if (e.psi !== null && e.psi < t.targetPsi * 0.9) out.push(['amber', 'Found under-inflated: ' + e.psi + ' against ' + t.targetPsi + ' psi. Check valve, rim and for a puncture']);
     if (a.cls === 'HGV' && t.role === 'steer' && age >= 10) out.push(['red', 'Steer tyre over 10 years old (' + age.toFixed(1) + '): banned on this axle']);
     if (/bulge|Cut/.test(e.cond)) out.push(['red', e.cond + ': off the road until checked']);
     if (e.fitted) out.push(['info', 'Re-torque reminder set: check at ' + (D.torque[a.cls] || 600) + ' Nm after 30 min standing or 25 to 50 miles']);
     if (e.fitted && laserFor(a)) out.push(['info', 'New tyres fitted: offer a laser wheel alignment (' + laserFor(a) + ') so they wear evenly']);
     return { list: out, age: age };
   }
-  function vehDone(a) { return a.tyreIds.every(function (id) { return FIT.edits[id] && FIT.edits[id].touched; }); }
+  function tyresLeft(a) { return a.tyreIds.filter(function (id) { return !tyreDone(id); }); }
+  function vehDone(a) { return !tyresLeft(a).length && meterState(a).ok; }
 
   function drawInspect() {
     var j = jobById(FIT.job); if (!j) { FIT.step = 'jobs'; return drawJobs(); }
     if (!FIT.asset || !j.assets.some(function (a) { return a.id === FIT.asset; })) FIT.asset = j.assets[0].id;
     var a = D.assetById[FIT.asset], c = D.clientById[a.clientId], tyres = a.tyreIds.map(function (id) { return D.tyreById[id]; });
     if (!FIT.tyre || a.tyreIds.indexOf(FIT.tyre) < 0) FIT.tyre = tyres[0].id;
-    var t = D.tyreById[FIT.tyre], e = edits(t), R = rules(t, e, a), doneN = tyres.filter(function (x) { return FIT.edits[x.id] && FIT.edits[x.id].touched; }).length;
+    var t = D.tyreById[FIT.tyre], e = edits(t), R = rules(t, e, a), doneN = tyres.filter(function (x) { return tyreDone(x.id); }).length, L = lastReading(t), M = meterState(a), mt = FIT.meter[a.id] || {}, LM = lastMeter(a), unit = a.basis === 'hours' ? 'Engine hours' : 'Mileage', need = gaps(e);
     var allDone = j.assets.every(vehDone);
-    var tread = function (i, lab) { return '<div class="fm-step"><span class="fm-l">' + lab + '</span><button class="fm-b" data-tr="' + i + '" data-d="-0.1" aria-label="' + lab + ' tread down">−</button><output class="fm-v" id="fmT' + i + '">' + e.tread[i].toFixed(1) + '<small>mm</small></output><button class="fm-b" data-tr="' + i + '" data-d="0.1" aria-label="' + lab + ' tread up">+</button></div>'; };
+    var tread = function (i, lab) { return '<div class="fm-step"><span class="fm-l">' + lab + '</span><button class="fm-b" data-tr="' + i + '" data-d="-0.1" aria-label="' + lab + ' tread down">−</button><output class="fm-v" id="fmT' + i + '">' + (e.tread[i] === null ? '<i class="fm-none">–</i><small>mm</small>' : e.tread[i].toFixed(1) + '<small>mm</small>') + '</output><button class="fm-b" data-tr="' + i + '" data-d="0.1" aria-label="' + lab + ' tread up">+</button></div>'; };
     $('#tbBody').innerHTML = (j.extra ? '' : rail(1)) +
       '<div class="tbs-head tb-ihead"><button class="btn tb-back" id="tbBack">' + (j.extra ? 'Back to jobs' : 'Job list') + '</button><p class="tbs-k">' + esc(c.name) + ', ' + esc(place(j)) + '</p>' + (j.extra ? '' : '<button class="btn' + (allDone ? ' primary' : '') + ' tb-sign" id="tbToSign"' + (allDone ? '' : ' disabled') + '>' + (allDone ? 'Complete and sign off' : j.assets.filter(vehDone).length + ' of ' + j.assets.length + ' vehicles done') + '</button>') + '</div>' +
-      (j.assets.length > 1 ? '<div class="tb-vehs" role="tablist" aria-label="Vehicles on this job">' + j.assets.map(function (x) { var dn = vehDone(x); return '<button role="tab" class="tb-veh" data-a="' + x.id + '" aria-selected="' + (x.id === a.id) + '">' + plate(x) + '<span>' + (dn ? 'Done' : x.tyreIds.filter(function (id) { return FIT.edits[id] && FIT.edits[id].touched; }).length + ' of ' + x.tyreIds.length + ' tyres') + '</span></button>'; }).join('') + '</div>' : '') +
-      '<div class="panel fm-veh"><div class="fm-vtop"><div>' + plate(a) + '<p class="fm-client">' + esc(a.typeLabel) + '</p><p class="stamp">' + doneN + ' of ' + tyres.length + ' tyres checked, next inspection ' + a.interval.label.toLowerCase() + '</p>' + sceneSegs(tyres.length, doneN, { cls: 'tall', lv: 'green' }) + '</div>' + vehStill(a) + '</div>' +
-        '<div class="fm-body"><div class="fm-twin">' + axleDiagram(a, t.id) + '<p class="fm-tip">Tap a tyre</p></div>' +
-        '<div class="fm-edit"><p class="fm-pos">' + esc(t.posLabel) + '<small>' + esc(t.size) + ', ' + esc(t.model) + '</small></p>' +
-          '<div class="fm-tyre">' + treadArt({ d: e.tread, newMm: t.newMm, policyMm: t.policyMm, legalMm: t.legalMm, wide: true }) + '<div class="fm-tread">' + tread(0, 'Inner') + tread(1, 'Centre') + tread(2, 'Outer') + '</div></div>' +
+      (j.assets.length > 1 ? '<div class="tb-vehs" role="tablist" aria-label="Vehicles on this job">' + j.assets.map(function (x) { var dn = vehDone(x); return '<button role="tab" class="tb-veh" data-a="' + x.id + '" aria-selected="' + (x.id === a.id) + '">' + plate(x) + '<span>' + (dn ? 'Done' : x.tyreIds.filter(tyreDone).length + ' of ' + x.tyreIds.length + ' tyres') + '</span></button>'; }).join('') + '</div>' : '') +
+      '<div class="panel fm-veh"><div class="fm-vtop"><div>' + plate(a) + '<p class="fm-client">' + esc(a.typeLabel) + '</p><p class="stamp">' + doneN + ' of ' + tyres.length + ' tyres done, HTS tyre check ' + a.interval.label.toLowerCase() + '</p>' + sceneSegs(tyres.length, doneN, { cls: 'tall', lv: 'green' }) + '</div>' + vehStill(a) + '</div>' +
+        (hasMeter(a) ? '<div class="fm-meter" data-ok="' + M.ok + '"><label for="fmUse">' + unit + ' now<small>' + (LM ? n(LM.use) + ' on ' + dShort(LM.date) : 'First HTS check') + '</small></label><input class="input" id="fmUse" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="From the dash" value="' + esc(mt.unread ? '' : mt.v || '') + '"' + (mt.unread ? ' disabled' : '') + (M.say ? ' aria-invalid="true" aria-describedby="fmUseSay"' : '') + '><button type="button" class="chip big" id="fmUnread" aria-pressed="' + !!mt.unread + '">Cannot read it</button><p id="fmUseSay" role="status">' + (M.say || '') + '</p></div>' : '') +
+        '<div class="fm-body"><div class="fm-twin">' + axleDiagram(a, t.id, function (x) { return measured(FIT.edits[x.id]) ? FIT.edits[x.id] : null; }) + '<p class="fm-tip">Fills in as you read each tyre</p></div>' +
+        '<div class="fm-edit"><p class="fm-pos">' + esc(t.posLabel) + '<small>' + esc(t.size) + ', ' + esc(t.model) + '</small><small class="fm-last">' + (L ? 'Last time, ' + dShort(L.date) + ': ' + L.tread.map(function (x) { return x.toFixed(1); }).join(', ') + ' mm, ' + L.psi + ' psi' : 'No earlier reading') + '</small></p>' +
+          (e.skip ? '<div class="fm-skipped"><p><b>Not checked.</b> ' + esc(e.skip) + '. The report will say so.</p><button class="btn big" id="fmUnskip">Check it after all</button></div>' : '<div class="fm-tyre" data-empty="' + (e.tread.indexOf(null) >= 0) + '">' + treadArt({ d: e.tread.map(function (x) { return x === null ? 0 : x; }), blank: e.tread.indexOf(null) >= 0, newMm: t.newMm, policyMm: t.policyMm, legalMm: t.legalMm, wide: true }) + '<div class="fm-tread">' + tread(0, 'Inner') + tread(1, 'Centre') + tread(2, 'Outer') + '</div></div>' +
           '<div class="fm-quick" role="group" aria-label="Set all three to"><span>All three</span>' + [8, 6, 4, 3, 2].filter(function (x) { return x <= t.newMm; }).map(function (x) { return '<button class="chip big" data-all="' + x + '">' + x + ' mm</button>'; }).join('') + '</div>' +
-          '<div class="fm-step fm-psi"><span class="fm-l">Pressure</span><button class="fm-b" data-psi="-1" aria-label="Pressure down">−</button><output class="fm-v" id="fmP">' + e.psi + '<small>psi</small></output><button class="fm-b" data-psi="1" aria-label="Pressure up">+</button><span class="fm-target">Target ' + t.targetPsi + '</span></div>' +
+          '<div class="fm-step fm-psi"><span class="fm-l">Pressure found</span><button class="fm-b" data-psi="-1" aria-label="Pressure found down">−</button><output class="fm-v" id="fmP">' + (e.psi === null ? '<i class="fm-none">–</i><small>psi</small>' : e.psi + '<small>psi</small>') + '</output><button class="fm-b" data-psi="1" aria-label="Pressure found up">+</button><button class="chip big fm-target" data-found="' + t.targetPsi + '" aria-label="Found at the target, ' + t.targetPsi + ' psi">At target, ' + t.targetPsi + '</button></div>' +
+          '<div class="fm-step fm-psi"><span class="fm-l">Left at</span><button class="fm-b" data-set="-1" aria-label="Pressure left at, down"' + (e.psi === null ? ' disabled' : '') + '>−</button><output class="fm-v" id="fmS">' + (e.set === null ? '<i class="fm-none">–</i><small>psi</small>' : e.set + '<small>psi</small>') + '</output><button class="fm-b" data-set="1" aria-label="Pressure left at, up"' + (e.psi === null ? ' disabled' : '') + '>+</button><button class="chip big fm-target" data-setto="' + t.targetPsi + '"' + (e.psi === null ? ' disabled' : '') + '>Set to ' + t.targetPsi + '</button></div>' +
           '<div class="fm-src" role="group" aria-label="Pressure read by"><span>Pressure read by</span>' + [['gauge', 'Gauge'], ['tpms', 'TPMS sensor']].map(function (x) { return '<button class="chip big" data-src="' + x[0] + '" aria-pressed="' + (e.src === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>' +
           '<div class="fm-cond" role="group" aria-label="Condition">' + ['Good', 'Uneven wear', 'Cut', 'Sidewall bulge', 'Puncture repaired'].map(function (x) { return '<button class="chip big" data-cond="' + x + '" aria-pressed="' + (e.cond === x) + '">' + x + '</button>'; }).join('') + '</div>' +
           '<div class="fm-row"><label class="fm-dot" for="fmDot">DOT date code<input class="input" id="fmDot" inputmode="numeric" maxlength="4" value="' + esc(e.dot) + '"><small>' + R.age.toFixed(1) + ' years old</small></label>' +
             '<label class="fm-fit"><input type="checkbox" id="fmFit"' + (e.fitted ? ' checked' : '') + '> New tyre fitted today</label></div>' +
-          '<ul class="fm-rules">' + (R.list.length ? R.list.map(function (x) { return '<li data-lv="' + x[0] + '">' + esc(x[1]) + '</li>'; }).join('') : '<li data-lv="ok">Within limits</li>') + '</ul>' +
+          '<ul class="fm-rules">' + (R.list.length ? R.list.map(function (x) { return '<li data-lv="' + x[0] + '">' + esc(x[1]) + '</li>'; }).join('') : (need.length ? '<li data-lv="info">Still to read: ' + need.join(', ') + '</li>' : '<li data-lv="ok">Within limits</li>')) + '</ul>') +
+          (FIT.warn ? '<p class="fm-warn" role="alert">' + esc(FIT.warn) + '</p>' : '') +
           '<div class="fm-actions"><button class="btn big primary" id="fmNext">Save tyre, next</button><button class="btn big" id="fmFinish">' + (j.extra ? 'Save this vehicle' : j.assets.filter(function (x) { return x !== a && !vehDone(x); }).length ? 'Finish vehicle, next' : 'Finish vehicle, sign off') + '</button></div>' +
-          (hasVoice ? '<button class="btn small" id="fmVoice">Speak readings</button>' : '<p class="fm-voice-note">Voice entry ("inner 8.2, centre 8.4, outer 8.1") works in Chrome on Android. It is not available in this preview.</p>') +
+          (e.skip ? '' : '<details class="fm-skip"><summary>This tyre cannot be checked</summary><div role="group" aria-label="Why not">' + SKIPS.map(function (x) { return '<button class="chip big" data-skip="' + x + '">' + x + '</button>'; }).join('') + '</div></details>') +
         '</div></div></div>';
+    FIT.warn = '';
     $('#tbBack').addEventListener('click', function () { FIT.step = 'jobs'; if (j.extra) FIT.job = null; draw(); });
     var ts = $('#tbToSign'); if (ts) ts.addEventListener('click', function () { FIT.step = 'sign'; draw(); });
     $all('.tb-veh', el).forEach(function (b) { b.addEventListener('click', function () { FIT.asset = b.getAttribute('data-a'); FIT.tyre = null; draw(); }); });
     $all('.ad-tyre', el).forEach(function (g) { var go = function () { FIT.tyre = g.getAttribute('data-tyre'); draw(); }; g.addEventListener('click', go); g.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); go(); } }); });
-    $all('[data-tr]', el).forEach(function (b) { b.addEventListener('click', function () { var i = +b.getAttribute('data-tr'); e.tread[i] = Math.max(0, Math.round((e.tread[i] + +b.getAttribute('data-d')) * 10) / 10); e.touched = true; draw(); }); });
-    $all('[data-all]', el).forEach(function (b) { b.addEventListener('click', function () { var v = +b.getAttribute('data-all'); e.tread = [v, v, v]; e.touched = true; draw(); }); });
-    $all('[data-psi]', el).forEach(function (b) { b.addEventListener('click', function () { e.psi = Math.max(0, e.psi + +b.getAttribute('data-psi')); e.touched = true; draw(); }); });
-    $all('[data-cond]', el).forEach(function (b) { b.addEventListener('click', function () { e.cond = b.getAttribute('data-cond'); e.touched = true; draw(); }); });
-    $all('[data-src]', el).forEach(function (b) { b.addEventListener('click', function () { e.src = b.getAttribute('data-src'); e.touched = true; draw(); }); });
-    $('#fmDot').addEventListener('change', function (ev) { if (/^\d{4}$/.test(ev.target.value)) { e.dot = ev.target.value; e.touched = true; draw(); } });
-    $('#fmFit').addEventListener('change', function (ev) { e.fitted = ev.target.checked; e.touched = true; draw(); });
-    $('#fmNext').addEventListener('click', function () { e.touched = true; var i = a.tyreIds.indexOf(t.id); FIT.tyre = a.tyreIds[(i + 1) % a.tyreIds.length]; draw(); });
+    $all('[data-tr]', el).forEach(function (b) { b.addEventListener('click', function () { var i = +b.getAttribute('data-tr'); var from = e.tread[i] !== null ? e.tread[i] + +b.getAttribute('data-d') : e.tread.filter(function (x) { return x !== null; })[0]; e.tread[i] = Math.max(0, Math.round((from === undefined ? (L && !e.fitted ? L.tread[i] : t.newMm) : from) * 10) / 10); draw(); }); });
+    $all('[data-all]', el).forEach(function (b) { b.addEventListener('click', function () { var v = +b.getAttribute('data-all'); e.tread = [v, v, v]; draw(); }); });
+    $all('[data-psi]', el).forEach(function (b) { b.addEventListener('click', function () { var same = e.set === e.psi; e.psi = e.psi === null ? t.targetPsi : Math.max(0, e.psi + +b.getAttribute('data-psi')); if (same || e.set === null) e.set = e.psi; draw(); }); });
+    $all('[data-found]', el).forEach(function (b) { b.addEventListener('click', function () { e.psi = e.set = +b.getAttribute('data-found'); draw(); }); });
+    $all('[data-set]', el).forEach(function (b) { b.addEventListener('click', function () { e.set = Math.max(0, e.set + +b.getAttribute('data-set')); draw(); }); });
+    $all('[data-setto]', el).forEach(function (b) { b.addEventListener('click', function () { e.set = +b.getAttribute('data-setto'); draw(); }); });
+    $all('[data-skip]', el).forEach(function (b) { b.addEventListener('click', function () { e.skip = b.getAttribute('data-skip'); nextTyre(); draw(); }); });
+    var un = $('#fmUnskip'); if (un) un.addEventListener('click', function () { e.skip = ''; draw(); });
+    var us = $('#fmUse'); if (us) us.addEventListener('change', function () { FIT.meter[a.id] = { v: us.value.replace(/[^0-9]/g, '') }; draw(); });
+    var ur = $('#fmUnread'); if (ur) ur.addEventListener('click', function () { FIT.meter[a.id] = mt.unread ? {} : { unread: true }; draw(); });
+    $all('[data-cond]', el).forEach(function (b) { b.addEventListener('click', function () { e.cond = b.getAttribute('data-cond'); draw(); }); });
+    $all('[data-src]', el).forEach(function (b) { b.addEventListener('click', function () { e.src = b.getAttribute('data-src'); draw(); }); });
+    var dt = $('#fmDot'), ft = $('#fmFit'); if (dt) dt.addEventListener('change', function (ev) { if (/^\d{4}$/.test(ev.target.value)) { e.dot = ev.target.value; draw(); } });
+    if (ft) ft.addEventListener('change', function (ev) { e.fitted = ev.target.checked; draw(); });
+    function nextTyre() { var i = a.tyreIds.indexOf(t.id), order = a.tyreIds.slice(i + 1).concat(a.tyreIds.slice(0, i + 1)); FIT.tyre = order.filter(function (id) { return !tyreDone(id); })[0] || order[0]; }
+    $('#fmNext').addEventListener('click', function () { if (!e.skip && need.length) { FIT.warn = 'Not saved yet. Read the ' + need.join(' and the ').replace(' and the ', need.length > 2 ? ', the ' : ' and the ') + ', or say why it cannot be checked.'; draw(); return; } nextTyre(); draw(); });
     $('#fmFinish').addEventListener('click', function () {
-      a.tyreIds.forEach(function (id) { edits(D.tyreById[id]).touched = true; });
+      var left = tyresLeft(a);
+      if (left.length) { FIT.warn = left.length + ' ' + plural(left.length, 'tyre has', 'tyres have') + ' no reading yet. Read ' + (left.length === 1 ? 'it' : 'them') + ', or say why not.'; FIT.tyre = left[0]; draw(); return; }
+      if (!meterState(a).ok) { FIT.warn = (a.basis === 'hours' ? 'Engine hours are' : 'Mileage is') + ' missing. Type it in, or press “Cannot read it”.'; draw(); var mu = $('#fmUse'); if (mu) mu.focus(); return; }
       if (j.extra) { queueVehicle(j, a); FIT.flash = a.ident + ' saved' + (INSP.offline ? ' on this tablet. It syncs when you are back in signal.' : ' and synced to HTS.'); FIT.step = 'jobs'; FIT.job = null; draw(); return; }
       if (j.assets.every(vehDone)) { FIT.step = 'sign'; draw(); window.scrollTo({ top: 0, behavior: 'auto' }); return; }
       var nx = j.assets.filter(function (x) { return !vehDone(x); })[0]; FIT.asset = nx.id; FIT.tyre = null; draw(); window.scrollTo({ top: 0, behavior: 'auto' });
@@ -212,22 +245,22 @@ VIEWS.inspect = function (el, q) {
   function queueVehicle(j, a, rec) {
     var q = inspQueue().filter(function (x) { return !(x.asset === a.id && x.job === j.id); });
     var flags = []; a.tyreIds.forEach(function (id) { var t = D.tyreById[id]; rules(t, edits(t), a).list.forEach(function (r) { if (r[0] !== 'info') flags.push(r[1]); }); });
-    q.push({ asset: a.id, ident: a.ident, job: j.id, fitter: FIT.fitter, tyres: a.tyreIds.length, flags: flags.length, time: hm(CLOCK.min), pending: INSP.offline, record: rec || null });
+    q.push({ asset: a.id, ident: a.ident, job: j.id, fitter: FIT.fitter, tyres: a.tyreIds.filter(function (id) { return measured(FIT.edits[id]); }).length, unread: a.tyreIds.filter(function (id) { return !measured(FIT.edits[id]); }).length, use: meterState(a).use || null, flags: flags.length, time: hm(CLOCK.min), pending: INSP.offline, record: rec || null });
     setQueue(q);
   }
 
   function drawSign() {
     var j = jobById(FIT.job); if (!j) { FIT.step = 'jobs'; return drawJobs(); }
     var c = D.clientById[j.clientId], rows = j.assets.map(function (a) {
-      var mins = [], flags = [], fitted = 0;
-      a.tyreIds.forEach(function (id) { var t = D.tyreById[id], e = edits(t); mins.push(Math.min.apply(null, e.tread)); if (e.fitted) fitted++; rules(t, e, a).list.forEach(function (r) { if (r[0] !== 'info') flags.push(r); }); });
-      return { a: a, low: Math.min.apply(null, mins), flags: flags, fitted: fitted, align: a.tyreIds.some(function (id) { var t = D.tyreById[id]; return rules(t, edits(t), a).list.some(function (f) { return /laser wheel alignment/.test(f[1]); }); }) };
+      var mins = [], skipped = [], flags = [], fitted = 0;
+      a.tyreIds.forEach(function (id) { var t = D.tyreById[id], e = edits(t); if (measured(e)) mins.push(Math.min.apply(null, e.tread)); else skipped.push([t.posLabel, e.skip]); if (e.fitted && !e.skip) fitted++; rules(t, e, a).list.forEach(function (r) { if (r[0] !== 'info') flags.push(r); }); });
+      return { a: a, n: mins.length, skipped: skipped, meter: meterState(a), low: mins.length ? Math.min.apply(null, mins) : null, flags: flags, fitted: fitted, align: a.tyreIds.some(function (id) { var t = D.tyreById[id]; return rules(t, edits(t), a).list.some(function (f) { return /laser wheel alignment/.test(f[1]); }); }) };
     });
     var retq = rows.reduce(function (s, r) { return s + r.fitted; }, 0), align = rows.filter(function (r) { return r.align; }).length;
     $('#tbBody').innerHTML = rail(2) + '<section class="tb-step panel tb-signoff"><div class="tbs-head"><button class="btn tb-back" id="tbBack">Back to vehicles</button><p class="tbs-k">Complete and sign off</p></div>' +
       '<h2 class="tbs-h">' + esc(c.name) + '<span>' + esc(place(j)) + ', ' + j.assets.length + ' ' + plural(j.assets.length, 'vehicle') + '</span></h2>' +
-      '<table class="tb-sum stack"><thead><tr><th>Vehicle</th><th>Tyres</th><th>Lowest tread</th><th>Found</th></tr></thead><tbody>' + rows.map(function (r) {
-        return '<tr><td>' + plate(r.a) + '</td><td>' + r.a.tyreIds.length + ' checked' + (r.fitted ? ', ' + r.fitted + ' fitted' : '') + '</td><td class="tnum">' + r.low.toFixed(1) + ' mm</td><td>' + (r.flags.length ? r.flags.map(function (f) { return '<span class="status ' + (f[0] === 'red' ? 'red' : 'amber') + '">' + esc(f[1].split(':')[0]) + '</span>'; }).join('') : '<span class="status green">Within limits</span>') + '</td></tr>';
+      '<table class="tb-sum stack"><thead><tr><th>Vehicle</th><th>Tyres</th><th>Meter</th><th>Lowest tread</th><th>Found</th></tr></thead><tbody>' + rows.map(function (r) {
+        return '<tr><td>' + plate(r.a) + '</td><td>' + r.n + ' of ' + r.a.tyreIds.length + ' checked' + (r.fitted ? ', ' + r.fitted + ' fitted' : '') + '</td><td class="tnum">' + (!hasMeter(r.a) ? 'None' : r.meter.unread ? 'Could not read' : n(r.meter.use) + (r.a.basis === 'hours' ? ' h' : ' miles')) + '</td><td class="tnum">' + (r.low === null ? '–' : r.low.toFixed(1) + ' mm') + '</td><td>' + r.skipped.map(function (s) { return '<span class="status amber">' + esc(s[0] + ' not checked: ' + s[1].toLowerCase()) + '</span>'; }).join('') + (r.flags.length ? r.flags.map(function (f) { return '<span class="status ' + (f[0] === 'red' ? 'red' : 'amber') + '">' + esc(f[1].split(':')[0]) + '</span>'; }).join('') : r.n ? '<span class="status green">' + (r.skipped.length ? 'The rest within limits' : 'Within limits') + '</span>' : '') + '</td></tr>';
       }).join('') + '</tbody></table>' +
       '<ul class="tb-follow">' + (retq ? '<li>Re-torque check booked for ' + retq + ' ' + plural(retq, 'wheel') + ': after 30 min standing or 25 to 50 miles</li>' : '') + (align ? '<li>Laser wheel alignment offered for ' + align + ' ' + plural(align, 'vehicle') + ', added to the Bookar job</li>' : '') + '<li>Readings go to the ' + esc(c.name) + ' portal and its monthly compliance report</li></ul>' +
       '<label class="tb-signer" for="tbSigner">Signed for by<input class="input" id="tbSigner" autocomplete="off" placeholder="Driver or yard manager" value="' + esc(FIT.signer) + '"></label>' +
@@ -246,7 +279,7 @@ VIEWS.inspect = function (el, q) {
     $('#tbDone').addEventListener('click', function () {
       if (!FIT.signer.trim()) { $('#tbSigner').focus(); $('#tbSigner').setAttribute('aria-invalid', 'true'); return; }
       var prev = (Object.keys(FIT.records).map(function (k) { return FIT.records[k]; }).sort(function (x, y) { return x.at < y.at ? 1 : -1; })[0] || {}).hash || sha256('CAIRN|' + FIT.fitter + '|' + D.meta.today);
-      var payload = rows.map(function (r) { return r.a.ident + ':' + r.a.tyreIds.map(function (id) { var e = edits(D.tyreById[id]); return e.tread.join('/') + 'mm,' + e.psi + 'psi' + (e.src === 'tpms' ? '(TPMS)' : '') + ',' + e.cond + ',' + e.dot; }).join(';'); }).join('|');
+      var payload = rows.map(function (r) { return r.a.ident + ':' + (r.meter.unread ? 'meter not read' : r.meter.use || 'no meter') + ':' + r.a.tyreIds.map(function (id) { var e = edits(D.tyreById[id]); return e.skip ? 'not checked, ' + e.skip : e.tread.join('/') + 'mm,' + e.psi + 'psi found,' + e.set + ' set' + (e.src === 'tpms' ? '(TPMS)' : '') + ',' + e.cond + ',' + e.dot; }).join(';'); }).join('|');
       var hash = sha256(prev + '|' + j.id + '|' + FIT.signer + '|' + (drawn ? 'signed' : 'name') + '|' + payload);
       var at = new Date().toISOString();
       FIT.records[j.id] = { hash: hash, prev: prev, at: at, signer: FIT.signer.trim() };

@@ -302,7 +302,9 @@ function inspectionInterval(a) {
 function addMonth(d) { var x = new Date(d * 86400000), m = x.getUTCMonth() + 1, y = x.getUTCFullYear() + (m > 11 ? 1 : 0); m %= 12; var last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate(); return Math.round(Date.UTC(y, m, Math.min(x.getUTCDate(), last)) / 86400000); }
 function nextDue(a, last) { return a.interval.monthly ? addMonth(last) : last + a.interval.days; }
 
-/* ---------- Registrations (made up, real UK format) ---------- */
+/* ---------- Registrations (made up) ----------
+   They look like UK plates but carry a Q in the last three letters, which DVLA never issues, so none can belong to a real vehicle.
+   Trailer numbers get a Q among the digits for the same reason. */
 var LETTERS = 'ABCDEFGHJKLMNOPRSTUVWXY'; // no I, Q, Z
 var AREA = [['SX', 5], ['SY', 5], ['SV', 2], ['SW', 1], ['SJ', 1], ['SN', 1], ['SK', 1], ['ST', 1], ['YX', 1]];
 var usedRegs = {};
@@ -312,15 +314,21 @@ function ageId(d) {
   if (m >= 9) return String((y % 100) + 50);
   return String(((y - 1) % 100) + 50);
 }
+var issued = {};
+function sham(id, from) {
+  var len = id.length - from, at = 0, i; for (i = from; i < id.length; i++) at += id.charCodeAt(i);
+  for (i = 0; i < len; i++) { var k = from + (at + i) % len, s = id.slice(0, k) + 'Q' + id.slice(k + 1); if (!issued[s]) { issued[s] = 1; return s; } }
+  throw new Error('no free sample registration for ' + id);
+}
 function makeReg(r, firstRegDay) {
   for (var i = 0; i < 200; i++) {
     var reg = r.weighted(AREA) + ageId(firstRegDay) + ' ' + r.pick(LETTERS) + r.pick(LETTERS) + r.pick(LETTERS);
-    if (!usedRegs[reg]) { usedRegs[reg] = 1; return reg; }
+    if (!usedRegs[reg]) { usedRegs[reg] = 1; return sham(reg, 5); }
   }
   throw new Error('reg space exhausted');
 }
 function makeTrailerId(r) {
-  for (var i = 0; i < 200; i++) { var id = 'C' + r.int(100000, 999999); if (!usedRegs[id]) { usedRegs[id] = 1; return id; } }
+  for (var i = 0; i < 200; i++) { var id = 'C' + r.int(100000, 999999); if (!usedRegs[id]) { usedRegs[id] = 1; return sham(id, 1); } }
 }
 
 /* ---------- Positions on each axle ---------- */
@@ -388,7 +396,7 @@ function dvsaHistory(r, asset, layout) {
 
 /* ---------- Build everything ---------- */
 function build() {
-  usedRegs = {};
+  usedRegs = {}; issued = {};
   var clients = [], assets = [], tyres = [], visits = [], fittings = [], removed = [];
   var clientById = {}, assetById = {}, tyreById = {}, fitterByZone = null;
   var tyreSeq = 0;
@@ -454,6 +462,8 @@ function build() {
         a.useAtOpen = Math.max(0, a.useAtOpen);
         a.useSource = a.dvsa ? (type === 'trailer' ? 'Fleet average for the towing units' : 'DVSA odometer history') : 'Hour meter reading at onboarding';
         a.interval = inspectionInterval(a);
+        // The operator's own safety inspection (HGVs and trailers on an operator licence). It is booked by the operator, not by HTS.
+        if (layout.cls === 'HGV' || layout.cls === 'TRL') { var pr = rng('safety:' + aid), pw = rng('safety:' + id).pick([6, 8, 10]); a.safety = { weeks: pw, due: iso(TODAY + pr.int(2, pw * 7)) }; } else a.safety = null;
         assets.push(a); assetById[aid] = a; c.assetIds.push(aid);
         // Tyres
         positions(layout).forEach(function (p) {
@@ -565,9 +575,10 @@ function build() {
           var cond = 'Good';
           if (ar.chance(0.025)) cond = ar.pick(['Minor cuts', 'Stone retention', 'Sidewall scuffing']);
           if (ar.chance(0.006)) cond = 'Sidewall bulge';
-          var rd = { visitId: visitId, day: vd, date: iso(vd), use: useNow, tread: tread, psi: psi, cond: cond, dotLegible: true };
+          var psiSet = psi < t.targetPsi ? t.targetPsi : psi; // left at the target if it was found low
+          var rd = { visitId: visitId, day: vd, date: iso(vd), use: useNow, tread: tread, psi: psi, psiSet: psiSet, cond: cond, dotLegible: true };
           t.readings.push(rd);
-          visit.readings.push({ tyreId: t.id, pos: t.pos, tread: tread, psi: psi, cond: cond });
+          visit.readings.push({ tyreId: t.id, pos: t.pos, tread: tread, psi: psi, psiSet: psiSet, dot: t.dot, cond: cond });
           if (psi < t.targetPsi * 0.85) visit.defects.push({ tyreId: t.id, pos: t.pos, kind: 'under-inflated', text: t.posLabel + ' at ' + psi + ' psi (target ' + t.targetPsi + ')' });
           var minTread = Math.min.apply(null, tread);
           var replace = minTread <= co.policyMm + 0.25 || cond === 'Sidewall bulge' || (t.leak && visitsSoFar >= 2 && ar.chance(0.5));
@@ -584,8 +595,15 @@ function build() {
             // Re-torque check after fitting: after 30 min standing or 25 to 50 miles
             var torque = TORQUE[a.cls];
             var retorqueDone = vd < TODAY - 4 || ar.chance(0.35);
+            var rq = null;
+            if (retorqueDone) {
+              /* a check after standing is made the same day, before the technician leaves; one made after a run can be a day or two later */
+              var later = a.basis === 'hours' ? 0 : ar.int(0, 2), who = ar.chance(0.7) ? fitter : 'Driver (signed off)', stood = ar.chance(0.55), ran = stood ? 0 : ar.int(25, 50);
+              if (a.basis === 'hours') stood = true;
+              rq = { date: iso(vd + (stood ? 0 : later)), nm: torque, by: who, method: stood ? 'After 30 min standing' : 'After ' + ran + ' miles' };
+            }
             var rt = { tyreId: nt.id, assetId: aid, day: vd, date: iso(vd), torqueNm: torque, fitter: fitter,
-              retorque: retorqueDone ? { date: iso(vd + (a.basis === 'hours' ? 0 : ar.int(0, 2))), nm: torque, by: retorqueDone ? (ar.chance(0.7) ? fitter : 'Driver (signed off)') : null, method: ar.chance(0.55) ? 'After 30 min standing' : 'After ' + ar.int(25, 50) + ' miles' } : null };
+              retorque: rq };
             fittings.push(rt);
             nt.events.push({ type: 'fitted', day: vd, note: 'Fitted by HTS, wheel nuts torqued to ' + torque + ' Nm', visitId: visitId });
             nt.events.push(rt.retorque ? { type: 'retorque', day: day(rt.retorque.date), note: 'Re-torque checked at ' + torque + ' Nm (' + rt.retorque.method.toLowerCase() + ')' } : { type: 'retorque-due', day: vd, note: 'Re-torque check due: after 30 min standing or 25 to 50 miles' });

@@ -149,6 +149,59 @@ test('2D canvas map (no WebGL): draws land, roads and vehicles and responds to z
   } finally { await browser.close(); srv.close(); }
 });
 
+/* reads every tyre and the meter on the vehicle showing, the way a technician would */
+async function readVehicle(page) {
+  await page.evaluate(() => { const q = (s) => document.querySelector(s); for (let i = q('.fm-twin').querySelectorAll('.ad-tyre').length; i > 0; i--) { q('[data-all="6"]').click(); q('[data-found]').click(); q('[data-cond="Good"]').click(); q('#fmNext').click(); } });
+  if (await page.$('#fmUse')) await page.evaluate(() => { const last = +document.querySelector('.fm-meter label small').textContent.replace(/ on .*/, '').replace(/\D/g, '') || 1000, u = document.querySelector('#fmUse'); u.value = String(last + 5); u.dispatchEvent(new Event('change')); });
+}
+
+test('tablet: an unmeasured tyre can never be signed off', async () => {
+  await withPage(async (page, url, label) => {
+    await page.goto(url + '/#/inspect'); await page.evaluate(() => { localStorage.removeItem('cairn-fit'); localStorage.removeItem('cairn-queue'); }); await page.reload(); await page.waitForSelector('#tbStart'); await page.click('#tbStart');
+    for (const b of await page.$$('[data-ck]')) await page.click(`[data-ck="${await b.getAttribute('data-ck')}"]`);
+    await page.click('#tbSafeGo');
+    assert.deepEqual(await page.$$eval('.fm-tread .fm-v, #fmP, #fmS', (l) => l.map((x) => x.textContent.replace(/\s/g, ''))), ['–mm', '–mm', '–mm', '–psi', '–psi'], label + ' readings start blank');
+    assert.equal(await page.$('[data-cond][aria-pressed="true"]'), null, label + ' no condition chosen for them');
+    for (let i = 0; i < 14; i++) await page.$eval('#fmFinish', (b) => b.click());
+    assert.equal(await page.$('#tbSigner'), null, label + ' pressing Finish does not reach the signature');
+    assert.match(await page.textContent('.fm-warn'), /no reading yet/);
+    await page.$eval('#fmNext', (b) => b.click()); assert.match(await page.textContent('.fm-warn'), /Not saved yet/);
+    // found low, left at target: both are kept
+    await page.evaluate(() => { document.querySelector('[data-all="6"]').click(); document.querySelector('[data-found]').click(); for (let i = 0; i < 20; i++) document.querySelector('[data-psi="-1"]').click(); document.querySelector('[data-setto]').click(); });
+    const psi = await page.evaluate(() => [parseInt(document.querySelector('#fmP').textContent, 10), parseInt(document.querySelector('#fmS').textContent, 10)]);
+    assert.equal(psi[1] - psi[0], 20, label + ' found and left are separate figures'); assert.match(await page.textContent('.fm-rules'), /Found under-inflated/);
+    await page.evaluate(() => { document.querySelector('[data-cond="Good"]').click(); document.querySelector('#fmNext').click(); });
+    // one tyre cannot be reached: it needs a reason, and the sign-off says so
+    await page.evaluate(() => document.querySelector('[data-skip="No safe access"]').click());
+    await page.evaluate(() => { const q = (s) => document.querySelector(s); for (let i = q('.fm-twin').querySelectorAll('.ad-tyre').length - 2; i > 0; i--) { q('[data-all="6"]').click(); q('[data-found]').click(); q('[data-cond="Good"]').click(); q('#fmNext').click(); } q('#fmFinish').click(); });
+    if (await page.$('#fmUse')) {
+      assert.match(await page.textContent('.fm-warn'), /missing/, label + ' asks for the meter');
+      await page.evaluate(() => { const u = document.querySelector('#fmUse'); u.value = '1'; u.dispatchEvent(new Event('change')); }); assert.match(await page.textContent('#fmUseSay'), /Lower than/);
+      await page.$eval('#fmUnread', (b) => b.click()); await page.$eval('#fmFinish', (b) => b.click());
+    }
+    let guard = 0; while (!(await page.$('#tbSigner')) && guard++ < 12) { await readVehicle(page); await page.$eval('#fmFinish', (b) => b.click()); }
+    assert.match(await page.textContent('.tb-sum'), /not checked: no safe access/); assert.match(await page.textContent('.tb-sum'), /Could not read/);
+  });
+});
+
+test('monthly report prints every reading it promises and names every vehicle HTS did not check', async () => {
+  await withPage(async (page, url, label) => {
+    await page.goto(url + '/#/portal'); await page.waitForSelector('#ptReport'); await page.$eval('#ptReport', (b) => b.click()); await page.waitForSelector('#repDoc');
+    const r = await page.evaluate(() => { const D = CAIRN.data, c = D.clientById.C001, V = D.visits.filter((v) => v.clientId === 'C001' && v.date.startsWith('2026-11')); const doc = document.querySelector('#repDoc').textContent; return { rows: document.querySelectorAll('.rep-read tbody tr').length, want: V.reduce((s, v) => s + v.readings.length, 0), missing: c.assetIds.map((i) => D.assetById[i]).filter((a) => !V.some((v) => v.assetId === a.id)).filter((a) => !document.querySelector('.rep-missed').textContent.includes(a.ident)).length, meter: V.every((v) => D.assetById[v.assetId].cls === 'TRL' || doc.includes(v.use.toLocaleString('en-GB'))) }; });
+    assert.equal(r.rows, r.want, label + ' a row for every tyre read'); assert.equal(r.missing, 0, label + ' every vehicle not checked is named'); assert.ok(r.meter, label + ' mileage printed');
+    assert.ok(!/ready for the road/i.test(await page.textContent('body')), label + ' never says ready for the road');
+  });
+});
+
+test('free audit asks a sole trader first', async () => {
+  await withPage(async (page, url, label) => {
+    await page.goto(url + '/#/check'); await page.waitForSelector('[data-p="PR2"]'); await page.$eval('[data-p="PR2"]', (b) => b.click()); await page.waitForSelector('#ckPerm:not([hidden])');
+    await page.$eval('#ckRun', (b) => b.click()); assert.match(await page.textContent('#ckNote'), /Ask first/); assert.equal(await page.$('.ck-res'), null, label + ' nothing read without a yes');
+    await page.evaluate(() => { document.querySelector('#ckYes').click(); document.querySelector('#ckRun').click(); }); await page.waitForSelector('#ckAudit', { timeout: 15000 }); await page.$eval('#ckAudit', (b) => b.click());
+    assert.match(await page.textContent('.rep-lede'), /permission for this check, recorded on/);
+  });
+});
+
 test('fitter tablet: safety check, inspection, sign-off offline, then sync', async () => {
   await withPage(async (page, url, label) => {
     await page.goto(url + '/#/inspect');
@@ -161,7 +214,7 @@ test('fitter tablet: safety check, inspection, sign-off offline, then sync', asy
     for (const b of await page.$$('[data-ck]')) await page.click(`[data-ck="${await b.getAttribute('data-ck')}"]`);
     await page.click('#tbSafeGo');
     // tap through each vehicle (DOM click: the phone tab bar may sit over the button at the scroll edge)
-    let guard = 0; while (!(await page.$('#tbSigner')) && guard++ < 12) await page.$eval('#fmFinish', (b) => b.click());
+    let guard = 0; while (!(await page.$('#tbSigner')) && guard++ < 12) { await readVehicle(page); await page.$eval('#fmFinish', (b) => b.click()); }
     await page.fill('#tbSigner', 'Test Signer');
     await page.$eval('#tbDone', (b) => b.click());
     const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('cairn-queue')).filter((x) => x.pending && x.record).length);
@@ -613,7 +666,7 @@ test('bad inputs never reach the figures: Savings snaps back with a note, Assump
     await page.goto(`${url}/#/check`); await page.waitForSelector('#ckRegs');
     await page.fill('#ckRegs', ''); await page.click('#ckRun');
     assert.match(await page.textContent('#ckOut'), /Add at least one registration/);
-    await page.fill('#ckRegs', 'SY21 OLP\nhello\n12345'); await page.click('#ckRun'); await page.waitForSelector('.ck-res', { timeout: 10000 });
+    await page.fill('#ckRegs', await page.evaluate(() => CAIRN.data.prospects[0].vehicles[0].reg) + '\nhello\n12345'); await page.click('#ckRun'); await page.waitForSelector('.ck-res', { timeout: 10000 });
     assert.match(await page.textContent('#ckOut'), /Not a UK registration: HELLO, 12345/);
     await ctx.close();
   } finally { await browser.close(); srv.close(); }

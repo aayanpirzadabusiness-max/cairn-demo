@@ -96,7 +96,7 @@ select.input { cursor: pointer; }
   #printRoot { display: block; }
   #printRoot .prop-doc, #printRoot .rep { box-shadow: none; margin: 0; width: auto; max-width: none; padding: 0; background: #fff; border: 0; } #printRoot .prop-doc { gap: 17px; }
   #printRoot .pd-best td { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  #printRoot tr, #printRoot .rep-foot, #printRoot .rep-recs, #printRoot .rep-base { break-inside: avoid; }
+  #printRoot tr, #printRoot .rep-veh, #printRoot .rep-missed, #printRoot .rep-foot, #printRoot .rep-recs, #printRoot .rep-base { break-inside: avoid; }
   #printRoot thead { display: table-header-group; }
   @page { size: A4; margin: 16mm; }
 }

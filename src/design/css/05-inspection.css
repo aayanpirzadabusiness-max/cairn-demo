@@ -175,3 +175,18 @@
 /* on this one plain page the menu and top bar are solid */
 .plain .side, .plain .topbar { background: #07111A; }
 @media (max-width: 767px) { .tb .fm-tread { width: 100%; margin: 0; gap: 8px; } .tb .fm-tread .fm-b { height: 64px; } .tb .fm-tread .fm-v { font-size: 34px; } .tb .fm-v small { display: block; margin: 2px 0 0; } .tbj-regs.pics .still { width: 92px; height: 60px; } }
+/* readings start empty; the meter is asked for once a vehicle; a tyre that cannot be checked says why */
+.fm-none { font-style: normal; font-weight: 500; color: var(--text-3, var(--text-2)); } .fm-pos .fm-last { color: var(--text); }
+.fm-tyre[data-empty="true"] .tr-art { opacity: .5; }
+.fm-meter { display: grid; grid-template-columns: minmax(150px, auto) minmax(0, 240px) auto 1fr; align-items: center; gap: 8px 16px; padding: 16px 0; margin: 4px 0 18px; border-block: 1px solid var(--hair-strong); }
+.fm-meter label { font-weight: 650; font-size: var(--fs-17); color: var(--text); } .fm-meter label small { display: block; margin-top: 2px; font-weight: 400; font-size: var(--fs-14); color: var(--text-2); }
+.fm-meter .input { height: 60px; font-size: 24px; font-weight: 650; font-variant-numeric: tabular-nums; } .fm-meter .input[aria-invalid="true"] { border-color: var(--risk-red); }
+.fm-meter p { margin: 0; font-weight: 600; color: var(--risk-red); } .fm-meter p:empty { display: none; }
+.tb .fm-psi .chip.fm-target { justify-self: start; margin-top: 0; min-height: 52px; padding-inline: 18px; color: var(--text); }
+.tb .fm-step button:disabled { opacity: .38; }
+.fm-warn { margin: 0; padding: 14px 16px; font-weight: 650; font-size: var(--fs-17); color: var(--text); background: var(--risk-amber-soft); border-left: 5px solid var(--risk-amber); }
+.fm-skip summary { cursor: pointer; min-height: 48px; display: inline-flex; align-items: center; font-weight: 600; color: var(--text); text-decoration: underline; text-underline-offset: 4px; list-style: none; } .fm-skip summary::-webkit-details-marker { display: none; }
+.fm-skip div { display: flex; flex-wrap: wrap; gap: 10px; padding-top: 6px; }
+.fm-skipped { display: grid; gap: 14px; justify-items: start; padding: 18px; background: var(--risk-amber-soft); border-left: 5px solid var(--risk-amber); } .fm-skipped p { margin: 0; font-size: var(--fs-17); color: var(--text); }
+.tb-sum .status + .status { margin-top: 4px; }
+@media (max-width: 767px) { .fm-meter { grid-template-columns: minmax(0, 1fr) auto; } .fm-meter label { grid-column: 1 / -1; } .fm-meter p { grid-column: 1 / -1; } }

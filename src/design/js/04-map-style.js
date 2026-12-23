@@ -250,7 +250,7 @@ function heroFor(a, w, wt) {
 }
 function intervalWhy(a, key) {
   var iv = a.interval;
-  why(key, 'Next inspection', '<p>' + (iv.source === 'hts' ? 'From HTS\'s fleet tyre plan: vans are checked monthly; HGVs and trailers every 4 to 13 weeks depending on mileage, set by mileage band rather than the calendar alone.' : 'Tractors and telehandlers are not in HTS\'s fleet tyre plan yet. CAIRN starts them on engine-hour bands for HTS to confirm.') + '</p><table><tr><td>Interval</td><td>' + iv.label + '</td></tr>' + (iv.monthly ? '' : '<tr><td>Band</td><td>' + esc(iv.why) + '</td></tr>') + '<tr><td>This vehicle</td><td>' + n(a.annualUse) + (a.basis === 'hours' ? ' engine hours' : ' miles') + ' a year</td></tr><tr><td>Last inspected</td><td>' + (a.lastInspection ? dLong(a.lastInspection) : 'Not yet') + '</td></tr><tr><td>Next due</td><td>' + dLong(a.inspectionDue) + '</td></tr></table>');
+  why(key, 'Next HTS tyre check', '<p>' + (iv.source === 'hts' ? 'From HTS\'s fleet tyre plan: vans are checked monthly; HGVs and trailers every 4 to 13 weeks depending on mileage, set by mileage band rather than the calendar alone.' : 'Tractors and telehandlers are not in HTS\'s fleet tyre plan yet. CAIRN starts them on engine-hour bands for HTS to confirm.') + (a.safety ? ' It is separate from the safety inspection on the operator licence, which the operator books and records.' : '') + '</p><table><tr><td>Interval</td><td>' + iv.label + '</td></tr>' + (iv.monthly ? '' : '<tr><td>Band</td><td>' + esc(iv.why) + '</td></tr>') + '<tr><td>This vehicle</td><td>' + n(a.annualUse) + (a.basis === 'hours' ? ' engine hours' : ' miles') + ' a year</td></tr><tr><td>Last HTS check</td><td>' + (a.lastInspection ? dLong(a.lastInspection) : 'Not yet') + '</td></tr><tr><td>Next due</td><td>' + dLong(a.inspectionDue) + '</td></tr></table>');
   return key;
 }
 /* A vehicle that is due can ride along on a van already out today when it adds under about 10 minutes */
@@ -297,6 +297,7 @@ function vehicleCard(a) {
   var tt = (w && w.tyre) || (wt && wt.t); var where = tt ? tt.posLabel + ', ' + tt.size + (w && w.detail ? ', ' + w.detail : '') : '';
   var hero = heroFor(a, w, wt);
   intervalWhy(a, 'vc-int');
+  if (a.safety) why('vc-saf', 'The operator\'s own safety inspection', '<p>The whole-vehicle inspection the operator licence requires. The operator books it and keeps the record. CAIRN shows the date, as the operator gave it, so tyre work can be done before it. An HTS tyre check does not replace it.</p><table><tr><td>Every</td><td>' + a.safety.weeks + ' weeks</td></tr><tr><td>Next due</td><td>' + dLong(a.safety.due) + '</td></tr></table>');
   why('vc-drive', 'Drive time from the HTS workshop', dr ? '<p>Road route from the HTS workshop in Invergordon to the centre of postcode district ' + esc(dk) + ', routed once with OSRM at car speeds. A loaded HGV or service van takes longer.</p><table><tr><td>Drive time</td><td>' + driveTxt(dk) + '</td></tr><tr><td>Road distance</td><td>' + dr.mi + ' miles</td></tr></table>' : '<p>Not routed.</p>');
   var bk = 'BK-' + (24500 + (parseInt(a.id.replace(/\D/g, ''), 10) % 400));
   return '<div class="vcard panel" data-level="' + lvl + '">' +
@@ -305,12 +306,13 @@ function vehicleCard(a) {
     '<p class="vc-client">' + esc(c.name) + '<span>' + esc(c.town) + '</span></p>' +
     '<div class="vc-art">' + vehStill(a) + '</div>' +
     '<div class="vc-status"><span class="vc-pills">' + sPill(lvl) + statusWord(lvl, issue) + '</span>' + '<span class="vc-where">' + esc(where) + '</span></div>' +
-    (hero ? '<div class="vc-hero"><span class="vc-num">' + whyBtn('vc-hero', hero.num) + '<small>' + hero.unit + '</small></span><span class="vc-lab">' + esc(hero.lab) + '</span></div>' + hero.g : '<p class="vc-lab">Awaiting first HTS inspection</p>') +
+    (hero ? '<div class="vc-hero"><span class="vc-num">' + whyBtn('vc-hero', hero.num) + '<small>' + hero.unit + '</small></span><span class="vc-lab">' + esc(hero.lab) + '</span></div>' + hero.g : '<p class="vc-lab">Awaiting first HTS tyre check</p>') +
     '<dl class="vc-facts">' +
       '<div><dt>From Invergordon</dt><dd>' + (dr ? whyBtn('vc-drive', driveTxt(dk)) : '–') + '</dd></div>' +
       '<div><dt>' + (a.basis === 'hours' ? 'Engine hours a year' : 'Miles a year') + '</dt><dd>' + n(a.annualUse) + '</dd></div>' +
       '<div><dt>Last reading</dt><dd>' + (wt && wt.date ? dShort(wt.date) : 'None yet') + '</dd></div>' +
-      (U.day(a.inspectionDue) < TODAY ? '<div><dt>Inspection overdue</dt><dd>' + whyBtn('vc-int', 'Since ' + dShort(a.inspectionDue)) + '</dd></div>' : '<div><dt>Next inspection</dt><dd>' + whyBtn('vc-int', dShort(a.inspectionDue)) + '</dd></div>') +
+      (U.day(a.inspectionDue) < TODAY ? '<div><dt>Tyre check overdue</dt><dd>' + whyBtn('vc-int', 'Since ' + dShort(a.inspectionDue)) + '</dd></div>' : '<div><dt>Next tyre check</dt><dd>' + whyBtn('vc-int', dShort(a.inspectionDue)) + '</dd></div>') +
+      (a.safety ? '<div><dt>Operator\'s safety inspection</dt><dd>' + whyBtn('vc-saf', dShort(a.safety.due)) + '</dd></div>' : '') +
     '</dl>' + alignOffer(a) + joinOffer(a) +
     '<div class="vc-actions"><button class="btn primary" data-bookar="' + bk + '">Create job in Bookar</button></div>' +
     '<nav class="vc-links" aria-label="Open this vehicle in"><a href="#/inspect?v=' + a.id + '">Inspect</a><a href="#/triage?v=' + a.id + '">Callout</a><a href="#/portal?c=' + a.clientId + '&v=' + a.id + '">Tyre passport</a></nav>' +
@@ -326,7 +328,7 @@ var CORRIDORS = {
 };
 function corridorOf(key) { for (var c in CORRIDORS) if (CORRIDORS[c].keys.indexOf(key) >= 0) return c; return null; }
 /* Fleet profiles HTS works with, grouped from the vehicle types */
-/* Compliance readiness: no fixed-rule breach and inspection within its interval */
+/* No tyre stopping it: no fixed-rule breach at the last HTS check, and that check still in date */
 function readiness(assets) {
   var ok = assets.filter(function (a) { return levelOf(a.id) !== 'red' && U.day(a.inspectionDue) >= TODAY; }).length;
   return { ok: ok, total: assets.length, pct: assets.length ? Math.round(ok / assets.length * 100) : 0 };

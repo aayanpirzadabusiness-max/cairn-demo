@@ -77,7 +77,7 @@ VIEWS.triage = function (el, q) {
       var urgent = (TRI.problem === 'Puncture, tyre deflating' && TRI.loaded === 'yes') || TRI.problem === 'Tyre blown' || harvest;
       verdict = urgent && !(night && dr && dr.min > 120 && !harvest) ? 'now' : 'morning';
       if (urgent && verdict === 'morning') why2.push('Urgent, but over 2 hours away at night: first van out ' + opensTxt + ', driver to stay with the vehicle somewhere safe');
-      if (!urgent && open) { verdict = 'now'; why2.push('Inside working hours: no out-of-hours cost, so fit it in today'); }
+      if (!urgent && open) { verdict = 'now'; why2.unshift('It can wait, but the workshop is open: no out-of-hours cost, so fit it in today'); }
     }
     var cost = ASSUME.callout + (dr ? dr.mi * 2 / ASSUME.mpg * 4.546 * ASSUME.fuel : 0);
     why('dx-cost', 'Callout cost', '<p>Callout charge ' + fmtGBP(ASSUME.callout) + ' plus fuel for ' + (dr ? dr.mi * 2 : 0) + ' miles there and back at ' + ASSUME.mpg + ' mpg and ' + fmtGBP(ASSUME.fuel * 100) + 'p a litre. Change these under Assumptions.</p>');
@@ -95,7 +95,7 @@ VIEWS.triage = function (el, q) {
       var sv = OPS.get().vans.filter(function (k) { return k.id === sent.van; })[0], cj = sv && sv.jobs.filter(function (j) { return j.kind === 'callout'; })[0];
       ans += '<div class="dx-sent" role="status"><p class="w-fig dx-big">' + (cj ? hm(cj.start) : 'Sent') + '</p><p class="dx-bigl"><b>' + esc(sv ? sv.name : 'Van') + ' is on its way.</b> On Live Operations and on ' + (sv ? first(sv.fitter.name) + '\'s' : 'the technician\'s') + ' tablet now.</p><a class="w-go" href="#/map">Watch it on Live Operations</a><div class="w-row"><a class="w-link" href="#/inspect?f=' + (sv ? sv.fitter.id : '') + '">Open the tablet</a><button type="button" class="w-link" id="dxUndo">Undo</button></div></div>';
     } else if (x) {
-      ans += '<p class="w-fig dx-big">' + hm(x.arrive) + '</p><p class="dx-bigl"><b>' + esc(x.v.name) + ', ' + esc(x.v.fitter.name) + '.</b> ' + esc(x.why.charAt(0).toUpperCase() + x.why.slice(1)) + (x.alsoDue ? ' Its inspection due later today is done at the same visit.' : '') + (x.deferred.length ? ' ' + x.deferred.length + ' planned ' + plural(x.deferred.length, 'stop') + ' move to tomorrow.' : '') + '</p>' +
+      ans += '<p class="w-fig dx-big">' + hm(x.arrive) + '</p><p class="dx-bigl"><b>' + esc(x.v.name) + ', ' + esc(x.v.fitter.name) + '.</b> ' + esc(x.why.charAt(0).toUpperCase() + x.why.slice(1)) + '.' + (x.alsoDue ? ' Its tyre check due later today is done at the same visit.' : '') + (x.deferred.length ? ' ' + x.deferred.length + ' planned ' + plural(x.deferred.length, 'stop moves', 'stops move') + ' to tomorrow.' : '') + '</p>' +
         '<div class="dx-vans" id="dxVans" role="group" aria-label="Vans, soonest first"><h3 class="sr-only" id="dxMatchH">Van matching</h3>' + S.map(function (k) { return '<button type="button" class="dxc' + (k.best ? ' is-best' : '') + '" data-van="' + k.v.id + '" aria-pressed="' + (k.v.id === state.pick) + '"><span>' + esc(k.v.name) + (k.best ? '<em>Best</em>' : '') + '</span><span>' + durShort(k.drive) + ' drive</span><b class="dxc-at tnum">' + hm(k.arrive) + '</b></button>'; }).join('') + '</div>' +
         '<button type="button" class="w-go" id="dxGo" data-send="' + x.v.id + '">Send ' + esc(x.v.name) + '</button>';
     } else {

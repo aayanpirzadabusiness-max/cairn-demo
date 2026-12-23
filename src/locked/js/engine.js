@@ -26,13 +26,13 @@ function lastReading(t) { return t.readings.length ? t.readings[t.readings.lengt
 var ISSUE = {
   steer10:   { level: 'red',   rank: 1, title: 'Over 10 years old on a front steer axle', short: 'Steer tyre over 10 years', d: 'Banned on HGV front steered axles. Replace before the next run.' },
   legal:     { level: 'red',   rank: 2, title: 'Within 0.5 mm of the legal tread limit', short: 'Near legal limit', d: 'HGV 1 mm across three-quarters of the tread width; van and car 1.6 mm across the central three-quarters. Both all the way round.' },
-  bulge:     { level: 'red',   rank: 3, title: 'Sidewall damage recorded', short: 'Sidewall damage', d: 'Recorded at the last inspection. Off the road until checked.' },
+  bulge:     { level: 'red',   rank: 3, title: 'Sidewall damage recorded', short: 'Sidewall damage', d: 'Recorded at the last tyre check. Off the road until checked.' },
   policy:    { level: 'amber', rank: 4, title: 'Within 0.6 mm of the replacement point', short: 'Near replacement point', d: 'Fleet policy is usually 3 mm on road tyres. Plan the change.' },
   pressure:  { level: 'amber', rank: 5, title: 'Repeat under-inflation', short: 'Repeat under-inflation', d: 'Low at two visits in a row. Opens an investigation: valve, puncture or rim.' },
   shoulder:  { level: 'amber', rank: 6, title: 'Uneven shoulder wear', short: 'Uneven shoulder wear', d: 'Inner or outer shoulder wearing faster: the wheel alignment needs checking. HTS does laser alignment for cars and vans at Invergordon.' },
   retorque:  { level: 'amber', rank: 7, title: 'Re-torque check open', short: 'Re-torque check open', d: 'Wheel nuts to be re-checked after 30 min standing or 25 to 50 miles.' },
   steer9:    { level: 'amber', rank: 8, title: 'Steer tyre reaching 10 years', short: 'Steer tyre nearing 10 years', d: 'Plan the change before the 10-year ban applies.' },
-  overdue:   { level: 'amber', rank: 9, title: 'Inspection overdue', short: 'Inspection overdue', d: 'Past the safety inspection interval on the operator licence.' }
+  overdue:   { level: 'amber', rank: 9, title: 'HTS tyre check overdue', short: 'Tyre check overdue', d: 'Past the interval in the HTS tyre plan. This is not the safety inspection on the operator licence, which the operator books separately.' }
 };
 var ISSUE_ORDER = ['steer10', 'legal', 'bulge', 'policy', 'pressure', 'shoulder', 'retorque', 'steer9', 'overdue'];
 
@@ -151,7 +151,7 @@ var FC = (function () {
         var s = chance * w;
         if (s > best.s) best = { s: s, tyre: f, why: why.concat(t.role === 'steer' ? ['Steer axle: worst place for a failure'] : []) };
       });
-      if (flags.some(function (x) { return x.key === 'overdue'; })) { best.s = Math.max(best.s, 0.45); best.why.push('Inspection overdue'); }
+      if (flags.some(function (x) { return x.key === 'overdue'; })) { best.s = Math.max(best.s, 0.45); best.why.push('HTS tyre check overdue'); }
       var base = red ? 1 : best.s, score = Math.round(100 * (0.7 * base + 0.3 * base * remote));
       if (dr && base > 0.2) best.why.push(driveTxt(c.districtKey) + ' from Invergordon: a breakdown there costs more');
       byAsset[a.id] = { score: score, worst: best.tyre, why: best.why, remote: remote, red: red };
@@ -458,7 +458,7 @@ var OPS = (function () {
       leave = s0.start + doneN * per; from = s0.district; drive = mMin(from, k); path.push({ type: 'drive', from: from, to: k, f0: 0, f1: 1 });
       var rest = s0.assets.length - doneN, cn = D.clientById[s0.clientId].name;
       return { leave: leave, drive: drive, path: path, at: from, split: { stop: s0, doneN: doneN },
-        why: rest ? 'finishes the vehicle it is on at ' + cn + ' (' + hm(leave) + '), back for the other ' + rest + ' after' : 'finishes at ' + cn + ', ' + hm(leave) };
+        why: rest ? 'finishes the vehicle it is on at ' + cn + ' (' + hm(leave) + '), then goes back for the other ' + rest : 'finishes at ' + cn + ', ' + hm(leave) };
     }
     if (st.kind === 'drive') {
       var s = st.seg, AB = mMin(s.from, s.to), back = st.f * AB + mMin(s.from, k), on = (1 - st.f) * AB + mMin(s.to, k);

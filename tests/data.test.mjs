@@ -19,10 +19,11 @@ test('generator is deterministic (same seed, same data)', () => {
   assert.equal(sig(again), sig(D));
 });
 
-test('registrations are unique and in UK format', () => {
-  const regs = D.assets.filter((a) => a.reg).map((a) => a.reg);
+test('registrations look like UK plates, are unique, and carry a Q so none can be real', () => {
+  const regs = D.assets.filter((a) => a.reg).map((a) => a.reg).concat(D.prospects.flatMap((p) => p.vehicles.map((v) => v.reg)));
   assert.equal(new Set(regs).size, regs.length);
-  for (const r of regs) assert.match(r, /^[A-Y]{2}\d{2} [A-HJ-PR-Y]{3}$/);
+  for (const r of regs) assert.match(r, /^[A-Y]{2}\d{2} (?=[A-Z]*Q)[A-HJ-Y]{3}$/);
+  for (const a of D.assets.filter((x) => x.type === 'trailer')) assert.match(a.ident, /^C(?=\d*Q)[\dQ]{6}$/);
 });
 
 test('every client sits in a real IV, KW or PH district', () => {
@@ -53,7 +54,14 @@ test('every fitting by HTS carries a torque value and a re-torque record or open
   for (const f of D.fittings) {
     assert.ok(f.torqueNm > 0);
     assert.ok(f.retorque === null || f.retorque.nm > 0);
+    if (f.retorque && /standing/.test(f.retorque.method)) assert.equal(f.retorque.date, f.date, 'a check after 30 min standing is made the same day');
+    if (f.retorque && /miles/.test(f.retorque.method)) assert.notEqual(D.assetById[f.assetId].basis, 'hours', 'no miles on a vehicle that counts hours');
   }
+});
+
+test('pressure is kept as found and as left, and the operator safety inspection is separate from the HTS tyre check', () => {
+  for (const t of D.tyres) for (const r of t.readings) assert.ok(r.psiSet >= r.psi && r.psiSet >= t.targetPsi, t.id);
+  for (const a of D.assets) { assert.equal(!!a.safety, a.cls === 'HGV' || a.cls === 'TRL', a.ident); if (a.safety) assert.ok(a.safety.due > D.meta.today); }
 });
 
 test('no real HTS staff names anywhere in the page', () => {

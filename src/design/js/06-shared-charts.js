@@ -102,7 +102,8 @@ function countdownWhy(f, key) {
         '<tr><td>Latest (1 in 10 chance later)</td><td>' + daysTxt(f.p90) + ', ' + dateIn(f.p90) + '</td></tr></table>');
 }
 /* Top-down axle diagram: each tyre split into inner, centre and outer zones, coloured by tread left */
-function axleDiagram(a, selId) {
+/* read: what to show on each tyre. Left out, it is the latest HTS reading; the tablet passes what has been measured on this visit. */
+function axleDiagram(a, selId, read) {
   var tyres = a.tyreIds.map(function (id) { return D.tyreById[id]; }), axles = {};
   tyres.forEach(function (t) { (axles[t.axle] = axles[t.axle] || []).push(t); });
   var keys = Object.keys(axles).map(Number).sort(function (x, y) { return x - y; });
@@ -123,7 +124,7 @@ function axleDiagram(a, selId) {
     var place = function (arr, side) {
       arr.sort(function (x, y) { return (/O$/.test(x.pos) ? 0 : 1) - (/O$/.test(y.pos) ? 0 : 1); });
       arr.forEach(function (t, j) {
-        var r = lastReading(t), tw = 26, th = 44, x;
+        var r = read ? read(t) : lastReading(t), tw = 26, th = 44, x;
         if (arr.length > 1) x = side < 0 ? cx - 104 + j * 30 : cx + 78 - j * 30;
         else x = side < 0 ? cx - 83 : cx + 57;
         var zones = r ? r.tread : [null, null, null], order = side < 0 ? zones.slice().reverse() : zones;
@@ -147,7 +148,7 @@ function tyrePassport(t) {
   if (fit) items.push({ d: fit.retorque ? fit.retorque.date : null, k: fit.retorque ? 'ok' : 'open', t: fit.retorque ? 'Re-torque checked' : 'Re-torque check open', s: fit.retorque ? fit.retorque.nm + ' Nm, ' + fit.retorque.method + ', ' + fitterName(fit.retorque.by) : 'Due after 30 min standing or 25 to 50 miles' });
   t.readings.forEach(function (r) {
     var v = D.visitById[r.visitId];
-    items.push({ d: r.date, k: r.cond === 'Good' ? 'read' : 'warn', t: 'Inspection: ' + r.tread.map(function (x) { return x.toFixed(1); }).join(' / ') + ' mm', s: r.psi + ' psi (target ' + t.targetPsi + '), ' + r.cond + (v ? ', ' + fitterName(v.fitter) : '') + (v && v.bookar ? ', photos in Bookar ' + v.bookar : '') });
+    items.push({ d: r.date, k: r.cond === 'Good' ? 'read' : 'warn', t: 'Tyre check: ' + r.tread.map(function (x) { return x.toFixed(1); }).join(' / ') + ' mm', s: r.psi + ' psi found' + (r.psiSet !== r.psi ? ', set to ' + r.psiSet : '') + ' (target ' + t.targetPsi + '), ' + r.cond + (v ? ', ' + fitterName(v.fitter) : '') + (v && v.bookar ? ', photos in Bookar ' + v.bookar : '') });
   });
   if (!f.none) items.push({ d: U.iso(TODAY + Math.round(f.p50)), k: 'fc', t: 'Forecast: replace ' + (f.p50 <= 0 ? 'on the next visit' : 'between ' + dateIn(f.p10) + ' and ' + dateIn(f.p90)), s: 'Most likely ' + (f.p50 <= 0 ? 'now' : dateIn(f.p50)) + ' at ' + t.policyMm + ' mm' });
   var a = D.assetById[t.assetId] || D.assets.filter(function (x) { return x.tyreIds.indexOf(t.id) >= 0; })[0];
@@ -195,7 +196,8 @@ function reportMonth() { return U.iso(U.day(D.meta.today.slice(0, 8) + '01') - 1
 function reportRecords(c, month) {
   var recs = [];
   D.visits.filter(function (v) { return v.clientId === c.id && v.date.slice(0, 7) === month; }).sort(function (x, y) { return x.day - y.day || (x.assetId < y.assetId ? -1 : 1); }).forEach(function (v) {
-    recs.push({ kind: 'Inspection', date: v.date, asset: D.assetById[v.assetId].ident, fitter: fitterName(v.fitter), data: v.readings.map(function (r) { return r.pos + ':' + r.tread.join('/') + 'mm:' + r.psi + 'psi:' + r.cond; }).join(';') });
+    var a = D.assetById[v.assetId], unit = a.cls === 'TRL' ? '' : a.basis === 'hours' ? ' engine hours' : ' miles';
+    recs.push({ kind: 'Tyre check', date: v.date, asset: a.ident, assetId: a.id, visit: v, unit: unit, fitter: fitterName(v.fitter), data: (unit ? 'meter ' + v.use + unit + ' ' : '') + v.readings.map(function (r) { return r.pos + ':' + r.tread.join('/') + 'mm:' + r.psi + 'psi found, ' + r.psiSet + ' set:DOT ' + r.dot + ':' + r.cond; }).join(';') });
   });
   D.fittings.filter(function (f) { return D.assetById[f.assetId].clientId === c.id && f.date.slice(0, 7) === month; }).forEach(function (f) {
     var t = D.tyreById[f.tyreId];
@@ -211,7 +213,8 @@ function fpShort(h) { return h.slice(0, 16).replace(/(.{4})/g, '$1 ').trim(); }
 function reportSheet(c, month) {
   var R = reportRecords(c, month), assets = c.assetIds.map(function (id) { return D.assetById[id]; });
   var mLabel = MONTHS_LONG[+month.slice(5) - 1] + ' ' + month.slice(0, 4);
-  var insp = R.recs.filter(function (r) { return r.kind === 'Inspection'; });
+  var insp = R.recs.filter(function (r) { return r.kind === 'Tyre check'; }), seen = {}; insp.forEach(function (r) { seen[r.assetId] = 1; });
+  var unseen = assets.filter(function (a) { return !seen[a.id]; });
   var fits = D.fittings.filter(function (f) { return D.assetById[f.assetId].clientId === c.id && f.date.slice(0, 7) === month; });
   var tyresChecked = insp.reduce(function (s, r) { return s + r.data.split(';').length; }, 0);
   var defects = insp.reduce(function (s, r) { return s + r.data.split(';').filter(function (x) { return !/:Good$/.test(x); }).length; }, 0);
@@ -219,19 +222,27 @@ function reportSheet(c, month) {
   var issued = U.iso(U.day(month + '-01') + 31).slice(0, 7) + '-01';
   var code = 'CAIRN-VERIFY|' + c.id + '|' + month + '|' + R.fingerprint.slice(0, 32);
   var recycled = fits.filter(function (f) { return D.tyreById[f.tyreId].replaces; }).length;
-  var tiles = [['Vehicles covered', assets.length], ['Inspections', insp.length], ['Tyres checked', tyresChecked], ['Defects recorded', defects], ['Wheels fitted', fits.length], ['Re-torque checks recorded', fits.filter(function (f) { return f.retorque; }).length + ' of ' + fits.length], ['Steer tyres over 10 years', steerOld], ['Old tyres sent for recycling', recycled]];
+  var tiles = [['Vehicles checked by HTS', (assets.length - unseen.length) + ' of ' + assets.length], ['Not checked, named below', unseen.length], ['Tyres checked', tyresChecked], ['Defects recorded', defects], ['Wheels fitted', fits.length], ['Re-torque checks recorded', fits.filter(function (f) { return f.retorque; }).length + ' of ' + fits.length], ['Steer tyres over 10 years', steerOld], ['Old tyres sent for recycling', recycled]];
+  /* every reading the opening paragraph promises, tyre by tyre */
+  var ageAt = function (dot, day) { var y = 2000 + +dot.slice(2), w = +dot.slice(0, 2); return ((day - (U.day(y + '-01-01') + (w - 1) * 7)) / 365.25).toFixed(1); };
+  var every = insp.map(function (r) {
+    var v = r.visit;
+    return '<section class="rep-veh"><h4><b>' + esc(r.asset) + '</b><span>' + dLong(r.date) + (r.unit ? ', at ' + n(v.use) + r.unit : '') + '</span></h4><table class="rep-read"><thead><tr><th>Tyre</th><th>Tread, mm<small>inner, centre, outer</small></th><th>Pressure, psi<small>found, set</small></th><th>Age<small>years</small></th><th>Condition</th></tr></thead><tbody>' +
+      v.readings.map(function (x) { var t = D.tyreById[x.tyreId], lo = Math.min.apply(null, x.tread); return '<tr' + (x.cond !== 'Good' || (t.legalMm !== null && lo < t.legalMm) || x.psi < t.targetPsi * 0.85 ? ' data-flag' : '') + '><td>' + esc(t.posLabel) + '</td><td>' + x.tread.map(function (y) { return y.toFixed(1); }).join(' &nbsp;') + '</td><td>' + x.psi + (x.psiSet !== x.psi ? ', ' + x.psiSet : '') + '</td><td>' + ageAt(x.dot, v.day) + '</td><td>' + esc(x.cond) + '</td></tr>'; }).join('') + '</tbody></table></section>';
+  }).join('');
+  var missed = unseen.length ? '<section class="rep-missed"><h3>Not checked in ' + mLabel + '</h3><ul>' + unseen.map(function (a) { var L = D.visits.filter(function (v) { return v.assetId === a.id && v.date.slice(0, 7) <= month; }).pop(); return '<li><b>' + esc(a.ident) + '</b><span>' + esc(a.typeLabel) + '. ' + (L ? 'Last checked ' + dShort(L.date) : 'Not yet checked by HTS') + ', next due ' + dShort(L ? U.iso(U.nextDue(a, L.day)) : a.inspectionDue) + '</span></li>'; }).join('') + '</ul></section>' : '';
   var body = '<article class="rep" id="repDoc">' +
     '<header class="rep-head"><div class="rep-brand"><span><i class="doc-logo" aria-hidden="true"></i><b>Highland Tyre Services</b><small>Unit 2b Inverbreakie Industrial Estate, Invergordon</small></span></div><div class="rep-title"><b>Monthly tyre compliance report</b><small>' + esc(c.name) + ', ' + mLabel + '</small></div></header>' +
-    '<p class="rep-lede">Tread, pressure, tyre age, wheel torque and defects for every ' + esc(c.name) + ' vehicle inspected by HTS in ' + mLabel + '. Records are kept for at least 15 months, are time-stamped and each one is linked to the one before it, so any later change shows. Aligned with DVSA guidance on tyre checks in the Guide to Maintaining Roadworthiness.</p>' +
-    '<h3 class="rep-big">' + (insp.length ? n(tyresChecked) + ' ' + plural(tyresChecked, 'tyre') + ' checked. ' + (defects ? defects + ' ' + plural(defects, 'defect') + ' found.' : 'No defects found.') : 'No inspection fell due this month.') + '</h3>' +
+    '<p class="rep-lede">Tread, pressure, tyre age, wheel torque and defects for every ' + esc(c.name) + ' vehicle HTS checked in ' + mLabel + (unseen.length ? ', and the ' + unseen.length + ' it did not' : '') + '. These are tyre checks: the safety inspection on the operator licence is separate. Records are kept for at least 15 months, are time-stamped and each one is linked to the one before it, so any later change shows. Aligned with DVSA guidance on tyre checks in the Guide to Maintaining Roadworthiness.</p>' +
+    '<h3 class="rep-big">' + (insp.length ? n(tyresChecked) + ' ' + plural(tyresChecked, 'tyre') + ' checked. ' + (defects ? defects + ' ' + plural(defects, 'defect') + ' found.' : 'No defects found.') : 'No tyre check fell due this month.') + '</h3>' +
     '<dl class="rep-led">' + tiles.map(function (x) { return '<div><dt>' + x[0] + '</dt><dd>' + x[1] + '</dd></div>'; }).join('') + '</dl>' +
     '<table class="rep-table stack"><thead><tr><th>Date</th><th>Vehicle</th><th>Record</th><th>By</th><th>Result</th></tr></thead><tbody>' +
       R.recs.map(function (r) {
-        var bits = r.data.split(';'), ok = !bits.some(function (x) { return /:(Sidewall|Cut|Uneven|Bead|Puncture)/.test(x); });
-        var minT = r.kind === 'Inspection' ? Math.min.apply(null, bits.map(function (x) { return Math.min.apply(null, x.split(':')[1].replace('mm', '').split('/').map(Number)); })) : null;
-        return '<tr><td>' + dShort(r.date) + '</td><td>' + esc(r.asset) + '</td><td>' + (r.kind === 'Inspection' ? 'Inspection: ' + bits.length + ' tyres, lowest tread ' + minT.toFixed(1) + ' mm' : esc(r.show)) + '</td><td>' + esc(r.fitter) + '</td><td>' + (r.kind === 'Inspection' ? (ok ? 'Pass' : 'Defect recorded') : (r.ok ? 'Done' : 'Open')) + '</td></tr>';
+        var bits = r.data.split(';'), ok = bits.every(function (x) { return /:Good$/.test(x); });
+        var minT = r.visit ? Math.min.apply(null, r.visit.readings.map(function (x) { return Math.min.apply(null, x.tread); })) : null;
+        return '<tr><td>' + dShort(r.date) + '</td><td>' + esc(r.asset) + '</td><td>' + (r.visit ? 'Tyre check: ' + bits.length + ' tyres, lowest tread ' + minT.toFixed(1) + ' mm' : esc(r.show)) + '</td><td>' + esc(r.fitter) + '</td><td>' + (r.visit ? (ok ? 'No defect' : 'Defect recorded') : (r.ok ? 'Done' : 'Open')) + '</td></tr>';
       }).join('') + (R.recs.length ? '' : '<tr><td colspan="5">No HTS records for ' + mLabel + '.</td></tr>') +
-    '</tbody></table>' +
+    '</tbody></table>' + missed + (every ? '<h3 class="rep-every">Every reading</h3>' + every : '') +
     '<footer class="rep-foot">' + qrSvg(code, 112) + '<div><b>Record fingerprint</b><code>' + fpShort(R.fingerprint) + '</code><small>Issued ' + dLong(issued) + ' for ' + R.recs.length + ' records. Scan the code, or press Verify, to check that no record has been changed since this report was issued.</small></div></footer>' +
     '<p class="rep-sample">Made-up sample data for the CAIRN demo.</p>' +
   '</article>' +

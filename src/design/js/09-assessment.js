@@ -3,7 +3,9 @@
    Registrations in; public MOT test history read (sample responses in the demo);
    tyre risk preview, a portal preview and a branded audit out.
    ====================================================================== */
-var CHECK = { pid: 'PR1', ran: false, name: '', regs: '', now: '', callouts: '' };
+var CHECK = { pid: 'PR1', ran: false, name: '', regs: '', now: '', callouts: '', who: '', yes: false };
+/* The sample farm is a partnership; the other two are limited companies */
+var CHECK_WHO = { PR1: 'company', PR2: 'sole', PR3: 'company' };
 /* HTS's fleet tyre plan starts from four baseline figures: tyre spend per vehicle, replacement frequency by axle,
    current inspection intervals, and emergency callouts over the past year. The first two are estimated from the
    test-history mileage and typical wear; the last two come from the fleet manager. */
@@ -64,21 +66,26 @@ function checkFindings(list) {
 }
 VIEWS.check = function (el) {
   var P = D.prospects.filter(function (p) { return p.id === CHECK.pid; })[0] || D.prospects[0];
-  if (!CHECK.regs) { CHECK.name = P.name; CHECK.regs = P.vehicles.map(function (v) { return v.reg; }).join('\n'); }
+  if (!CHECK.regs) { CHECK.name = P.name; CHECK.regs = P.vehicles.map(function (v) { return v.reg; }).join('\n'); CHECK.who = ''; CHECK.yes = false; }
+  if (!CHECK.who) CHECK.who = CHECK_WHO[P.id] || 'company';
   var WORD = { red: 'See first', amber: 'See soon', green: 'Nothing in the history' }, LEN = { car: 4.4, pickup: 5.2, van: 5.6, unit: 6, rigid: 8.2, tanker: 8.4, tipper: 8.8, trailer: 12, tractor: 4.6, tele: 5 };
   el.innerHTML = '<div class="world ck"><section class="ck-scene" id="ckScene" aria-labelledby="ckH"><div class="w-pic" data-pic="line" id="ckPic"></div><div class="w-veil" aria-hidden="true"></div>' +
       '<div class="ck-line" id="ckLine"></div>' +
-      '<header class="ck-top"><h1 class="w-h1" id="ckH">Bring us your registrations.</h1><p class="w-sub" id="ckSay">Every one has a public test record. We read past tyre advisories, yearly mileage and the next test date before we have even met.</p></header>' +
+      '<header class="ck-top"><h1 class="w-h1" id="ckH">Bring us your registrations.</h1><p class="w-sub" id="ckSay">Cars, vans, lorries and trailers have a public test record. We read past tyre advisories, yearly mileage and the next test date before we have even met.</p></header>' +
       '<div class="ck-cap" id="ckCap" aria-live="polite"></div>' +
       '<aside class="ck-panel w-glass" aria-label="The check"><div class="ck-form" id="ckForm"><label for="ckName">Fleet name</label><input class="ck-in" id="ckName" value="' + esc(CHECK.name) + '" autocomplete="off">' +
         '<label for="ckRegs">Registrations, one per line</label><textarea class="ck-in" id="ckRegs" rows="6" spellcheck="false" autocapitalize="characters">' + esc(CHECK.regs) + '</textarea>' +
         '<div class="ck-samples" role="group" aria-label="Sample fleets"><span>Or a sample fleet</span>' + D.prospects.map(function (p) { return '<button type="button" class="ck-s" data-p="' + p.id + '" aria-pressed="' + (p.id === CHECK.pid) + '">' + esc(p.name) + '</button>'; }).join('') + '</div>' +
+        '<div class="ck-samples ck-who" role="group" aria-label="Who runs this fleet"><span>Who runs it</span>' + [['company', 'Limited company'], ['sole', 'Sole trader or partnership']].map(function (w) { return '<button type="button" class="ck-s" data-who="' + w[0] + '" aria-pressed="' + (CHECK.who === w[0]) + '">' + w[1] + '</button>'; }).join('') + '</div>' +
+        '<div class="ck-perm" id="ckPerm"' + (CHECK.who === 'sole' ? '' : ' hidden') + '><label><input type="checkbox" id="ckYes"' + (CHECK.yes ? ' checked' : '') + '> They have said yes to this check</label><p class="w-note" id="ckNote" role="status">A sole trader\'s registrations can count as personal details, so ask first. The audit says that you did.</p></div>' +
         '<button type="button" class="w-go" id="ckRun">Read the history</button><p class="w-note">This demo answers from sample records. Live checks use the free DVSA MOT History service.</p></div>' +
       '<div id="ckOut" class="ck-out" aria-live="polite"></div></aside></section>' +
     '<div id="ckMore" class="ck-more w-in"></div><div id="ckPrev"></div></div>';
   var scene = $('#ckScene'), line = $('#ckLine'), pic = $('#ckPic'), cap = $('#ckCap'), form = $('#ckForm'), out = $('#ckOut'), more = $('#ckMore'), alive = true, items = [], lastList = null, sel = -1;
   $all('.ck-s', el).forEach(function (b) { b.addEventListener('click', function () { CHECK.pid = b.getAttribute('data-p'); CHECK.regs = ''; CHECK.ran = false; route(); }); });
   $('#ckRun').addEventListener('click', run);
+  $all('[data-who]', el).forEach(function (b) { b.addEventListener('click', function () { CHECK.who = b.getAttribute('data-who'); $all('[data-who]', el).forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); $('#ckPerm').hidden = CHECK.who !== 'sole'; out.innerHTML = ''; }); });
+  $('#ckYes').addEventListener('change', function (e) { CHECK.yes = e.target.checked; if (CHECK.yes) out.innerHTML = ''; });
   var regKey = function (r) { return r.replace(/\s+/g, '').toUpperCase(); };
   function regList() { return $('#ckRegs').value.split(/[\n,;]+/).map(function (s) { return s.trim().toUpperCase(); }).filter(Boolean).slice(0, 40); }
   function isUKReg(r) { var x = r.replace(/\s+/g, ''); return /^[A-Z]{2}[0-9]{2}[A-Z]{3}$/.test(x) || /^[A-Z][0-9]{1,3}[A-Z]{3}$/.test(x) || /^[A-Z]{3}[0-9]{1,3}[A-Z]$/.test(x) || /^[0-9]{1,4}[A-Z]{1,3}$/.test(x) || /^[A-Z]{1,3}[0-9]{1,4}$/.test(x); }
@@ -131,6 +138,7 @@ VIEWS.check = function (el) {
     clearTimeout(typing); clearInterval(clock); CHECK.name = $('#ckName').value.trim() || 'Your fleet'; CHECK.regs = $('#ckRegs').value;
     var regs = regList(), t0 = performance.now(); more.innerHTML = ''; $('#ckPrev').innerHTML = '';
     if (!regs.length) { park([]); out.innerHTML = '<p class="ck-err" role="status">Add at least one registration, one per line, or pick a sample fleet.</p>'; $('#ckRegs').focus(); return; }
+    if (CHECK.who === 'sole' && !CHECK.yes) { park(regs); var nt = $('#ckNote'); nt.className = 'ck-err'; nt.textContent = 'Ask first. Tick the box once ' + CHECK.name + ' has said yes, then read the history.'; $('#ckYes').focus({ preventScroll: true }); return; }
     park(regs);
     var quick = instant === true || REDUCED, order = regs.map(function (r) { var v = prospectVehicle(r); return { r: r, v: v, k: v ? items.map(function (x) { return x.v; }).indexOf(v) : -1 }; }), found = [], i = 0, step = quick ? 0 : Math.max(70, Math.min(430, 3400 / order.length)), calm = order.length > 14;
     if (!quick) { form.hidden = true; out.innerHTML = '<div class="ck-live"><p class="ck-lab">Reading the test records</p><p class="w-fig ck-clock"><span id="ckClock">0.0</span><small>seconds</small></p><p class="ck-lab" id="ckN">0 of ' + regs.length + '</p></div>'; clock = setInterval(function () { var c = $('#ckClock'); if (c) c.textContent = ((performance.now() - t0) / 1000).toFixed(1); }, 100); if (!calm) frame(0); }
@@ -161,7 +169,7 @@ VIEWS.check = function (el) {
         var v = x.v, I = x.i;
         return '<li class="ck-row" data-w="' + I.watch + '">' + vehStill({ type: v.type, clientId: CHECK.pid }) + '<div>' + plate(v) + '<small>' + esc(v.make) + ', ' + v.year + '</small></div><div class="pv-say">' + statusWord(I.watch, WORD[I.watch]) + '<span>' + esc(I.notes[0]) + '</span></div><div class="pv-d">' + (v.dvsa ? 'Test ' + dShort(v.dvsa.nextDue) + ' ' + v.dvsa.nextDue.slice(0, 4) + '<small>' + (I.due <= 0 ? 'overdue' : 'in ' + daysTxt(I.due)) + '</small>' : 'No annual test') + '</div>' +
           '<button type="button" class="w-btn sm ck-tog" aria-expanded="false" aria-controls="ckd' + k + '">History<span class="sr-only"> of ' + esc(v.reg) + '</span></button>' +
-          '<div class="ckd" id="ckd' + k + '" hidden><ol>' + (v.dvsa ? v.dvsa.tests.slice().reverse().slice(0, 6).map(function (t, q, A) { var p = A[q + 1], it = t.advisories.concat(t.failures.map(function (f) { return { tyre: f.tyre, text: f.text, fail: 1 }; })).filter(function (a) { return a.tyre; }); return '<li><b>' + dShort(t.date) + ' ' + t.date.slice(0, 4) + '</b><span>' + n(t.odometer) + ' miles' + (p ? ', ' + n(t.odometer - p.odometer) + ' since the last' : '') + '</span><p>' + (it.length ? it.map(function (a) { return (a.fail ? '<em>Failed:</em> ' : '') + esc(a.text); }).join('. ') : 'No tyre items') + '</p></li>'; }).join('') : '<li><p>Tractors and telehandlers usually have no annual test, so there is nothing public to read. The first HTS inspection starts their record.</p></li>') + '</ol></div></li>';
+          '<div class="ckd" id="ckd' + k + '" hidden><ol>' + (v.dvsa ? v.dvsa.tests.slice().reverse().slice(0, 6).map(function (t, q, A) { var p = A[q + 1], it = t.advisories.concat(t.failures.map(function (f) { return { tyre: f.tyre, text: f.text, fail: 1 }; })).filter(function (a) { return a.tyre; }); return '<li><b>' + dShort(t.date) + ' ' + t.date.slice(0, 4) + '</b><span>' + n(t.odometer) + ' miles' + (p ? ', ' + n(t.odometer - p.odometer) + ' since the last' : '') + '</span><p>' + (it.length ? it.map(function (a) { return (a.fail ? '<em>Failed:</em> ' : '') + esc(a.text); }).join('. ') : 'No tyre items') + '</p></li>'; }).join('') : '<li><p>Tractors and telehandlers usually have no annual test, so there is nothing public to read. The first HTS tyre check starts their record.</p></li>') + '</ol></div></li>';
       }).join('') + '</ul></section><div id="ckBase"></div>';
     $('#ckAgain').addEventListener('click', function () { CHECK.ran = false; $('#ckH').textContent = 'Bring us your registrations.'; ready(); $('#ckRegs').focus(); });
     $('#ckPortal').addEventListener('click', function () { portalPreview(sorted); });
@@ -204,7 +212,7 @@ VIEWS.check = function (el) {
     var card = function (x) {
       var v = x.v, I = x.i, role = D.layouts[v.type].axles[0][0], co = D.cohorts[role], rate = (co.rate[0] + co.rate[1]) / 2, mm = (co.newMm + co.policyMm) / 2, days = (mm - co.policyMm) / (rate * (v.annualUse / 365 / (hrs(x) ? 100 : 1000))), num = daysTxt(days).match(/^([\d,]+) (.+)$/);
       return '<p class="v3c-lab"><b>' + esc(v.reg) + '</b>, ' + esc(v.make) + '</p><p class="v3c-fig w-fig">' + (num ? num[1] + '<small>' + num[2] + '</small>' : daysTxt(days)) + '</p><p class="v3c-to">on the front tyres, if they are half worn</p>' + treadArt({ d: [mm, mm, mm], newMm: co.newMm, policyMm: co.policyMm }) +
-        '<p class="v3c-say">An example, from typical wear at ' + n(Math.round(v.annualUse / 100) * 100) + (hrs(x) ? ' hours' : ' miles') + ' a year. The first HTS inspection replaces it with real readings on every tyre.</p><p class="ck-pn">' + statusWord(I.watch, WORD[I.watch]) + ' <span>' + esc(I.notes[0]) + '.</span></p>';
+        '<p class="v3c-say">An example, from typical wear at ' + n(Math.round(v.annualUse / 100) * 100) + (hrs(x) ? ' hours' : ' miles') + ' a year. The first HTS tyre check replaces it with real readings on every tyre.</p><p class="ck-pn">' + statusWord(I.watch, WORD[I.watch]) + ' <span>' + esc(I.notes[0]) + '.</span></p>';
     };
     box.innerHTML = '<section class="yard ck-portal" tabindex="-1" id="ckPortalBox" aria-labelledby="ckPh"><div class="w-pic" data-pic="yard"></div><div class="w-veil" aria-hidden="true"></div><div class="ck-big" id="ckBig"></div>' +
       '<header class="pt-head"><h2 class="w-h1" id="ckPh">' + name + '</h2><p class="w-sub">This is what you would log into tomorrow: ' + list.length + ' ' + plural(list.length, 'vehicle') + ', set up from nothing but registrations.</p><div class="w-row"><a class="w-btn sm" href="#/portal">See a client six weeks on</a></div></header>' +
@@ -224,7 +232,7 @@ VIEWS.check = function (el) {
     recs.push('Inspections on our fleet tyre plan (vans monthly, HGVs every 4 to 13 weeks by mileage) with a monthly compliance report, aligned with DVSA guidance');
     var body = '<article class="rep">' +
       '<header class="rep-head"><div class="rep-brand"><span><i class="doc-logo" aria-hidden="true"></i><b>Highland Tyre Services</b><small>Unit 2b Inverbreakie Industrial Estate, Invergordon</small></span></div><div class="rep-title"><b>Fleet assessment</b><small>' + name + ', ' + dLong(D.meta.today) + '</small></div></header>' +
-      '<p class="rep-lede">We read the public MOT test history for ' + list.length + ' of your vehicles. Here is what it says about your tyres, and what we would do first. No cost and no obligation.</p>' +
+      '<p class="rep-lede">We read the public MOT test history for ' + list.length + ' of your vehicles. Here is what it says about your tyres, and what we would do first. No cost and no obligation.' + (CHECK.who === 'sole' ? ' You gave Highland Tyre Services permission for this check, recorded on ' + dLong(D.meta.today) + '.' : '') + ' We looked up vehicles, not people.</p>' +
       '<h3 class="rep-big">' + (F.withAdv ? (F.withAdv === list.length && F.withAdv > 1 ? 'All ' + list.length + ' of your vehicles ' : F.withAdv + ' of your ' + list.length + ' vehicles ') + (F.withAdv === 1 ? 'has' : 'have') + ' had a tyre warning at test.' : 'No tyre warnings at test on your ' + list.length + ' vehicles.') + '</h3>' +
       '<dl class="rep-led">' + [['Tyre advisories and failures', F.advTotal], ['Annual tests due in 90 days', F.due90], ['Average miles a year', n(F.avg)], ['Vehicles checked', list.length]].map(function (x) { return '<div><dt>' + x[0] + '</dt><dd>' + x[1] + '</dd></div>'; }).join('') + '</dl>' +
       '<table class="rep-table stack"><thead><tr><th>Vehicle</th><th>Next test</th><th>What the test history shows</th><th>Tyre watch</th></tr></thead><tbody>' +
