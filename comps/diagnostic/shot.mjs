@@ -1,0 +1,2 @@
+import { chromium } from '/home/claude/cairn-demo/tests/browser.mjs'; const b = await chromium.launch(); const p = await (await b.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 })).newPage(); p.on('pageerror', (e) => console.log(e.message));
+for (const n of process.argv.slice(2)) { await p.goto('file:///tmp/w/cad/' + n + '.html'); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(500); await p.screenshot({ path: '/tmp/w/cad/' + n + '.png' }); } await b.close();
