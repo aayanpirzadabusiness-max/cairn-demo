@@ -1887,7 +1887,7 @@ main.is-world .view { max-width: none; animation: none; }
   .ov-stage .v3-wait { --vw: 69.4vw; left: 48.8%; top: 67%; } .ov-yard > .w-veil { background: linear-gradient(180deg, rgba(5,11,18,.5), transparent 22%); }
   .ov-land::after { background: linear-gradient(180deg, rgba(20,14,14,.66), rgba(22,14,12,.44) 46%, transparent 72%), linear-gradient(0deg, rgba(6,10,15,.86), transparent 30%); }
   /* on a phone the yard is the top half and the words pass underneath it */
-  .ov-stage { z-index: 4; pointer-events: none; } .ov-hero { pointer-events: auto; } .ov-here { display: none; }
+  .ov-flow { z-index: auto; } .ov-stage { z-index: 4; pointer-events: none; } .ov-hero { pointer-events: auto; } .ov-here { display: none; }
   .ov-yard { bottom: auto; height: 62%; -webkit-mask: linear-gradient(#000 78%, transparent); mask: linear-gradient(#000 78%, transparent); background: var(--base); }
   .ov-ch { align-items: flex-end; padding-bottom: calc(100px + env(safe-area-inset-bottom)); } .ov-ops { z-index: 5; }
 }
@@ -7529,7 +7529,7 @@ VIEWS.triage = function (el, q) {
     $('#dxH').textContent = 'A call from ' + c.town + '.';
     $('#dxWho').innerHTML = esc(c.name) + ', ' + esc(a.ident) + '. ' + esc(a.typeLabel) + (dr ? ', ' + dr.mi + ' miles from Invergordon' : '') + '.';
     $('#dxAt').textContent = TRI.time; $('#dxHour').value = tm; $('#dxHour').setAttribute('aria-valuetext', TRI.time + ', ' + (open ? 'workshop open' : 'out of hours')); $('.dx-dt', el).style.setProperty('--at', (tm / 14.4).toFixed(2) + '%');
-    var ans = '<p class="dxv-k" data-sev="' + (hard.length ? 'red' : '') + '">' + (hard.length ? 'Safety rule applies' : open ? 'Workshop open' : 'Out of hours') + '</p><h2 class="dxv-v">' + (verdict === 'now' ? 'Go now.' : 'First thing ' + (opensDay === dayN + 1 ? 'tomorrow' : DAYS[U.dow(opensDay)]) + '.') + '</h2><p class="dxv-why">' + esc(hard[0] || why2[0] || '') + '</p>';
+    var ans = '<p class="dxv-k" data-sev="' + (hard.length ? 'red' : '') + '">' + (hard.length ? 'Safety rule applies' : open ? 'Workshop open' : 'Out of hours') + '</p><h2 class="dxv-v">' + (verdict === 'now' ? 'Go now.' : 'First thing ' + (opensDay === dayN ? 'today' : opensDay === dayN + 1 ? 'tomorrow' : DAYS[U.dow(opensDay)]) + '.') + '</h2><p class="dxv-why">' + esc(hard[0] || why2[0] || '') + '</p>';
     if (isSent) {
       var sv = OPS.get().vans.filter(function (k) { return k.id === sent.van; })[0], cj = sv && sv.jobs.filter(function (j) { return j.kind === 'callout'; })[0];
       ans += '<div class="dx-sent" role="status"><p class="w-fig dx-big">' + (cj ? hm(cj.start) : 'Sent') + '</p><p class="dx-bigl"><b>' + esc(sv ? sv.name : 'Van') + ' is on its way.</b> On Live Operations and on ' + (sv ? first(sv.fitter.name) + '\'s' : 'the technician\'s') + ' tablet now.</p><a class="w-go" href="#/map">Watch it on Live Operations</a><div class="w-row"><a class="w-link" href="#/inspect?f=' + (sv ? sv.fitter.id : '') + '">Open the tablet</a><button type="button" class="w-link" id="dxUndo">Undo</button></div></div>';

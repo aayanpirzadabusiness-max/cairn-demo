@@ -1,5 +1,7 @@
 # CAIRN design system
 
+> History. The current look and rules are in `DESIGN-BRIEF.md`.
+
 The source of truth for how CAIRN looks, moves and speaks. Every screen is checked against this file before it is shown. Tokens live in the `DESIGN TOKENS` block at the top of `site/index.html`.
 
 Inputs: Aayan's references (`docs/references/`, A for calm restraint, B for clarity), the skills `ui-ux-pro-max` (style, palette, type and UX rules), `dataviz` (gauges, hero numbers, map colour), `design-system` (tokens), `ux-copy` (words), `web-animation-3d-library` (motion), then `design-critique` and `accessibility-review` on every screen.

@@ -179,7 +179,7 @@ main.is-world .view { max-width: none; animation: none; }
   .ov-stage .v3-wait { --vw: 69.4vw; left: 48.8%; top: 67%; } .ov-yard > .w-veil { background: linear-gradient(180deg, rgba(5,11,18,.5), transparent 22%); }
   .ov-land::after { background: linear-gradient(180deg, rgba(20,14,14,.66), rgba(22,14,12,.44) 46%, transparent 72%), linear-gradient(0deg, rgba(6,10,15,.86), transparent 30%); }
   /* on a phone the yard is the top half and the words pass underneath it */
-  .ov-stage { z-index: 4; pointer-events: none; } .ov-hero { pointer-events: auto; } .ov-here { display: none; }
+  .ov-flow { z-index: auto; } .ov-stage { z-index: 4; pointer-events: none; } .ov-hero { pointer-events: auto; } .ov-here { display: none; }
   .ov-yard { bottom: auto; height: 62%; -webkit-mask: linear-gradient(#000 78%, transparent); mask: linear-gradient(#000 78%, transparent); background: var(--base); }
   .ov-ch { align-items: flex-end; padding-bottom: calc(100px + env(safe-area-inset-bottom)); } .ov-ops { z-index: 5; }
 }

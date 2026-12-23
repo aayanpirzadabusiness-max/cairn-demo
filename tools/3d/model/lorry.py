@@ -42,7 +42,16 @@ def cab(sleeper=True):
     nose = [i / 6 for i in range(6)] + [1 + i / 9 for i in range(9)] + [2, 2.05]
     shell(1.12, 2.96, .034, 'inside'); shell(1.0, 1.13, .034, 'inside', 3, us=nose); shell(2.955, 3.84, 0, 'paint', 22, True)
     # the back wall of the cab, with its pressed panel
-    box(XR - .012, XR + .028, -1.195, 1.195, .98, 3.05, 'paint', .03, 3); box(XR - .012, XR + .028, -1.06, 1.06, 3.0, 3.58, 'paint', .06, 4); box(XR - .026, XR - .008, -.92, .92, 1.42, 2.72, 'paint', .05, 4)
+    box(XR - .004, XR + .028, -1.195, 1.195, .98, 3.05, 'paint', .03, 3); box(XR - .004, XR + .028, -1.06, 1.06, 3.0, 3.58, 'paint', .06, 4)
+    # in small squares, so the shade gathers in its corners and not across the whole wall; two pressed ribs and a small rear window
+    def wall(x, y0, y1, z0, z1, m='paint', ny=14, nz=16):
+        V = [(x, y0 + (y1 - y0) * j / ny, z0 + (z1 - z0) * i / nz) for i in range(nz + 1) for j in range(ny + 1)]; F = [(i * (ny + 1) + j, (i + 1) * (ny + 1) + j, (i + 1) * (ny + 1) + j + 1, i * (ny + 1) + j + 1) for i in range(nz) for j in range(ny)]; o = add(V, F, m, 'wall')
+        import bmesh as _b; bm = _b.new(); bm.from_mesh(o.data); bm.faces.ensure_lookup_table()
+        if bm.faces[0].normal.x > 0: _b.ops.reverse_faces(bm, faces=bm.faces)
+        bm.to_mesh(o.data); bm.free()
+    wall(XR - .010, -1.17, 1.17, 1.0, 3.04); wall(XR - .010, -1.05, 1.05, 3.04, 3.55, nz=5)
+    for z0, z1 in ((1.16, 1.40), (1.50, 1.74)): box(XR - .030, XR - .006, -.95, .95, z0, z1, 'paint', .011, 3)
+    box(XR - .022, XR - .006, -.52, .52, 2.10, 2.62, 'gloss', .008, 3); box(XR - .026, XR - .020, -.47, .47, 2.15, 2.57, 'glass', .003, 2)
     # front: bonnet panel, grille, corners, windscreen band
     front(1 - g, 1.005, 1.775, 'paint', 16, 6, .03, .006); patch(S, 1 + g, 2.0, 1.005, 1.775, 'paint', 10, 6); front(2.0, 1.788, 2.945, 'paint', 44, 12, .03, .006)
     front(.90, 1.07, 1.70, 'gloss', 20, 6, rc=(.10, .09), off=.004)
@@ -92,7 +101,6 @@ def cab(sleeper=True):
     # side collars that smooth the air to the trailer
     V = []
     prism([(XR + .02, 1.18), (.58, 1.18), (.62, 2.9), (.72, 3.52), (XR + .02, 3.58)], 1.205, 1.235, 'paint', .010, True); prism([(XR + .02, .44), (.62, .44), (.58, 1.16), (XR + .02, 1.16)], 1.20, 1.232, 'paint', .010, True)
-    box(.70, .97, -1.16, 1.16, 1.05, 3.40, 'inside', .03)
 def rails(xr, xf=2.75):
     for s in (1, -1):
         prism([(xr, 1.08), (xf, 1.08), (xf, .80), (xr, .80)], s * .395, s * .405, 'frame', .003); box(xr, xf, s * .405, s * .475, 1.066, 1.08, 'frame', .002); box(xr, xf, s * .405, s * .475, .80, .814, 'frame', .002)
