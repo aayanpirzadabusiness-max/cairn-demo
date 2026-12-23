@@ -408,7 +408,7 @@ VIEWS.map = function (el, q) {
     var asg = callAssign()[call.id], x = S.filter(function (k) { return k.v.id === (pick || asg); })[0] || S[0], best = S[0], o = S.slice().sort(function (a, b) { return a.arrive - b.arrive; }), nm = '<b>' + esc(x.v.name) + '</b>', at = hm(x.arrive);
     if (asg && x.v.id === asg) return nm + ' is on its way and gets there about <b>' + at + '</b>. Back in the yard ' + hm(x.back) + '.';
     var other = o.filter(function (k) { return k !== x; })[0], d = other ? other.arrive - x.arrive : 0;
-    return nm + ' can be there at <b>' + at + '</b>' + (!other ? '. It is the only van out.' : d >= 1 ? ', <b>' + minsTxt(d) + ' sooner</b> than the next van.' : d <= -1 ? ', ' + minsTxt(-d) + ' later than ' + esc(best.v.name) + '.' : ', the same time as ' + esc(other.v.name) + '.');
+    return nm + ' can be there at <b>' + at + '</b>' + (!other ? '. It is the only van out.' : d >= 1 ? ', <b>' + minsTxt(d) + ' sooner</b> than the next van.' : d <= -1 ? ', ' + minsTxt(-d) + ' later than ' + esc(other.v.name) + (x === best && x.deferred.length < other.deferred.length ? ', but it moves fewer planned stops.' : '.') : ', the same time as ' + esc(other.v.name) + '.');
   }
   function optsHTML(S) {
     var asg = callAssign()[call.id];
