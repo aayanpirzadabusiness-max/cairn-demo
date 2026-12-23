@@ -1055,3 +1055,14 @@ test('maps: opening one while the camera is already moving never stops it', asyn
     for (const h of ['#/triage', '#/map?v=' + id]) { await page.goto(url + '/'); await page.goto(url + '/' + h); await page.waitForSelector(h === '#/triage' ? '#dxMap.is-on' : '#map.is-in', { timeout: 90000 }); await page.waitForTimeout(6000); assert.deepEqual(await page.evaluate(() => window.__bad), [], h); }
   } finally { await browser.close(); srv.close(); }
 });
+
+test('3D vehicle: sits where it should on a sharp screen, not only on an ordinary one', async () => {
+  const { srv, url } = await startServer(); const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  try {
+    for (const [width, height, deviceScaleFactor] of [[1440, 900, 2], [390, 844, 3]]) {
+      const small = width < 768, ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor, isMobile: small, hasTouch: small }); await prepareContext(ctx); const page = await ctx.newPage(); await page.goto(url + '/#/portal'); await page.waitForSelector('.v3-stage.is-3d canvas', { timeout: 60000 }); await page.waitForTimeout(1500);
+      const s = await page.evaluate(() => { const c = document.querySelector('.v3-stage canvas'), h = c.closest('.v3-stage'); return { w: c.offsetWidth - h.clientWidth, h: c.offsetHeight - h.clientHeight, wide: document.documentElement.scrollWidth - innerWidth, px: c.width / c.offsetWidth }; });
+      assert.ok(Math.abs(s.w) <= 1 && Math.abs(s.h) <= 1, `${width}: the picture fills its stage exactly`); assert.equal(s.wide, 0); assert.ok(s.px > 0.9); await ctx.close();
+    }
+  } finally { await browser.close(); srv.close(); }
+});
