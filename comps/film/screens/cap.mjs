@@ -1,0 +1,7 @@
+/* every film frame of the screens: node cap.mjs from to dpr step/of */
+import { open } from './shot.mjs'; import { existsSync, mkdirSync, renameSync, readFileSync } from 'node:fs';
+const [,, a, b, dpr = 2, part = '0/1', out = '/tmp/w/vid/out/scr'] = process.argv, [k, of] = part.split('/').map(Number); mkdirSync(out, { recursive: true }); const { p, done } = await open(+dpr); const PORT = await p.evaluate(() => window.K.port); let an = null; try { an = JSON.parse(readFileSync('/tmp/w/vid/lor/f/anchors.json')); } catch {} const t0 = Date.now(); let n = 0;
+for (let f = +a; f <= +b; f++) { if (f % of !== k) continue; const to = `${out}/${String(f).padStart(4, '0')}.jpg`; if (existsSync(to)) continue; const t = f / 30; if (t >= PORT - 0.05) { const l = Math.max(0, Math.min(135, Math.round((t - PORT - 0.1) * 30))); await p.evaluate((l) => window.lorry(l), l); if (an) await p.evaluate((q) => window.setAnchor(q), an[l]['1OS']); }
+  await p.evaluate((t) => new Promise((r) => { window.seek(t); requestAnimationFrame(() => { window.seek(t); const i = document.querySelector('#lor'); (i.src && t >= 12 ? i.decode().catch(() => {}) : Promise.resolve()).then(() => requestAnimationFrame(r)); }); }), t);
+  await p.screenshot({ path: to + '.tmp', type: 'jpeg', quality: 92 }); renameSync(to + '.tmp', to); if (++n % 40 === 0) console.log(f, ((Date.now() - t0) / n / 1000).toFixed(2), 's a frame'); }
+await done(); console.log('done', n);
