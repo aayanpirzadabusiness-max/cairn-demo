@@ -1,7 +1,7 @@
 /* ======================================================================
    VIEW: Fleet register
    ====================================================================== */
-var REG = { group: 'All', q: '', issue: null, sort: 'need', dir: 1, stat: 'all' };
+var REG = { group: 'All', q: '', issue: null, sort: 'need', stat: 'all' };
 /* a client's status is its most urgent vehicle: act now, to plan, or all clear */
 function clientLevel(c) { var l = FACTS.byClient[c.id]; return l && l.length ? l[0].f.level : 'green'; }
 function regFilter() {
@@ -37,160 +37,84 @@ function exportClients(list) {
   return list.length;
 }
 var DL_CAP = null; try { if (window.claude && typeof window.claude.use === 'function') DL_CAP = window.claude.use('downloads'); } catch { DL_CAP = null; }
+/* every client is a light at its true place on the land; search, a status or a job to plan puts the others out */
 VIEWS.register = function (el, q) {
   registerActionWhys();
-  var red = FACTS.redAssets;
-  var pct = Math.round(100 * FACTS.onSchedule / D.assets.length);
-  var groups = ['Hauliers', 'Fuel distributors', 'Council-type fleet', 'Farms and agri contractors', 'Plant and construction', 'Other fleets'];
+  var red = FACTS.redAssets, groups = ['Hauliers', 'Fuel distributors', 'Council-type fleet', 'Farms and agri contractors', 'Plant and construction', 'Other fleets'], cnt = { red: 0, amber: 0, green: 0 };
+  D.clients.forEach(function (c) { cnt[clientLevel(c)]++; });
+  var ns = D.clients.slice().sort(function (a, b) { return a.lat - b.lat; }), plan = ['steer10', 'legal', 'bulge', 'policy', 'pressure', 'shoulder', 'retorque', 'overdue'].map(function (k) { return { k: k, v: Object.keys(FACTS.assetsFlagged[k]).length }; }).filter(function (x) { return x.v; }).sort(function (x, y) { return (ISSUE[y.k].level === 'red') - (ISSUE[x.k].level === 'red') || y.v - x.v; });
+  el.innerHTML = '<div class="world cl"><section class="cl-scene" aria-labelledby="clH"><div class="w-pic" data-pic="north"></div><div class="w-veil" aria-hidden="true"></div><canvas class="cl-lights" id="clLights" aria-hidden="true"></canvas><svg class="v3-lead" id="clLead" aria-hidden="true"></svg><div class="cl-tag" id="clTag" hidden></div>' +
+      '<header class="cl-top"><h1 class="w-h1" id="clH">' + D.clients.length + ' fleets, ' + esc(ns[0].town) + ' to ' + esc(ns[ns.length - 1].town) + '.</h1>' +
+        '<p class="w-sub">Each light is a client. ' + (red.length ? whyBtn('need-now', '<b>' + n(red.length) + '</b>') + ' ' + plural(red.length, 'vehicle', 'vehicles') + ' cannot go out until a tyre is changed; ' : whyBtn('need-now', '<b>0</b>') + ' vehicles are held off the road; ') + whyBtn('on-schedule', '<b>' + Math.round(100 * FACTS.onSchedule / D.assets.length) + '%</b>') + ' of inspections are on schedule.</p>' +
+        '<div class="cl-find"><label class="sr-only" for="regq">Find a client</label><input id="regq" type="search" placeholder="Name, town or postcode" autocomplete="off" value="' + esc(REG.q) + '"></div>' +
+        '<div class="cl-stat" role="group" aria-label="Client status">' + [['all', 'All', D.clients.length], ['red', 'Act now', cnt.red], ['amber', 'To plan', cnt.amber], ['green', 'All clear', cnt.green]].map(function (x) { return '<button type="button" data-st="' + x[0] + '" aria-pressed="' + (REG.stat === x[0]) + '"><i data-lv="' + x[0] + '" aria-hidden="true"></i>' + x[1] + ' <span class="tnum">' + x[2] + '</span></button>'; }).join('') + '</div></header>' +
+      '<aside class="cl-card w-glass" id="clCard" aria-live="polite" aria-label="Client"></aside>' +
+      '<div class="cl-plan"><p>What to plan</p><div role="group" aria-label="Show the clients with">' + plan.map(function (x) { return '<button type="button" data-issue="' + x.k + '" aria-pressed="' + (REG.issue === x.k) + '" data-lv="' + ISSUE[x.k].level + '"><b class="tnum">' + n(x.v) + '</b> ' + esc(ISSUE[x.k].short) + '</button>'; }).join('') + '</div></div></section>' +
+    '<section class="cl-all w-in" aria-labelledby="clh"><div class="pv-h"><h2 class="w-h2" id="clh">Every client<span class="cl-count tnum" id="clCount"></span></h2><div class="w-row">' +
+        '<label class="w-pick" for="clSec">Type<select id="clSec">' + ['All'].concat(groups).map(function (g) { return '<option' + (REG.group === g ? ' selected' : '') + '>' + esc(g) + '</option>'; }).join('') + '</select></label>' +
+        '<label class="w-pick" for="clSort">First<select id="clSort">' + [['need', 'Most urgent'], ['name', 'Name'], ['drive', 'Nearest'], ['far', 'Furthest'], ['veh', 'Largest fleet'], ['visit', 'Longest since a visit']].map(function (o) { return '<option value="' + o[0] + '"' + (REG.sort === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label>' +
+        '<button type="button" class="w-btn sm" id="clExport">Export list</button></div></div><p class="sr-only" id="clExportMsg" role="status"></p><div id="issueBar"></div><div class="pv-l" id="clientRows"></div><button type="button" class="w-btn cl-long" id="clLong"></button><p class="w-note cl-foot">Job references come from Bookar. Live sync to be confirmed with Bookar.</p></section></div>';
+  var alive = true, sel = null, hov = null, pts = {}, cv = $('#clLights', el), scene = $('.cl-scene', el);
+  var driveMin = function (c) { var d = DRIVE.districts[c.districtKey]; return d ? d.min : 0; }, lastJob = function (c) { var j = D.jobs.filter(function (x) { return x.clientId === c.id && x.kind === 'planned'; }); return j[j.length - 1]; };
+  var rank = function (c) { var l = FACTS.byClient[c.id]; return l.length ? l[0].f.rank : 99; }, COL = { red: '255,72,58', amber: '255,176,54', green: '255,226,188' };
 
-  var greenN = D.assets.length - red.length - FACTS.amberAssets.length;
-  el.innerHTML =
-    /* the scene: the vehicles that cannot go out, one at a time in 3D, its failed tyre tied to the reason */
-    '<section class="cl-scene scene" id="clScene" aria-label="What needs action">' +
-      '<div class="cl-stage" id="clStage" aria-hidden="true"></div><div class="sc-vignette" aria-hidden="true"></div><svg class="tether" id="clLead" aria-hidden="true"></svg>' +
-      '<header class="ws-head cl-top"><div><h1>Clients</h1><p class="ws-ctx"><span>' + n(D.clients.length) + ' fleets and ' + n(D.assets.length) + ' vehicles, readings since ' + dLong(D.meta.opened) + '</span></p></div>' +
-        '<div class="ws-act"><button type="button" class="sc-btn" id="clExport"><span class="lbl-swap"><span>Export list</span><span>Exported</span></span></button><a class="sc-btn" href="#/map">Live Operations</a><a class="btn primary" href="#/check">Check a new fleet</a></div><p class="sr-only" id="clExportMsg" role="status"></p></header>' +
-      '<div class="cl-ans">' + (red.length ? statusWord('red', 'Needs action now') + '<h2><span class="cl-big">' + whyBtn('need-now', n(red.length)) + '</span>' + plural(red.length, 'vehicle', 'vehicles') + ' cannot go out until a tyre is changed</h2>' : statusWord('green', 'Nothing grounded') + '<h2><span class="cl-big">' + whyBtn('need-now', '0') + '</span>vehicles are held off the road</h2>') + '</div>' +
-      (red.length > 1 ? '<div class="cl-pick" role="group" aria-label="Vehicles that cannot go out">' + red.map(function (a, i) {
-        return '<button type="button" class="gx cut-sm cl-p" data-clv="' + a.id + '" aria-pressed="' + (i === 0) + '"><span class="cl-pa" aria-hidden="true">' + vehicleArt(a.type, litFor(a.id), 92) + '</span><span class="cl-pt">' + plate(a) + '<span>' + esc(D.clientById[a.clientId].name) + '</span></span></button>';
-      }).join('') + '</div>' : '') +
-      '<div class="cl-side">' + (red.length ? '<aside class="gx gx-pad cl-why" id="clWhy" aria-live="polite" aria-label="Why this vehicle cannot go out"></aside>' : '') +
-      '<div class="gx gx-pad cl-stat2"><p class="sc-lab">Fleet status, ' + n(D.assets.length) + ' vehicles</p>' + sceneSplit([[red.length, 'red'], [FACTS.amberAssets.length, 'amber'], [greenN, 'green']], { cap: 44 }) +
-        '<div class="cl-three"><div><b>' + n(red.length) + '</b>' + sceneMark('red', 'act now') + '</div><div><b>' + n(FACTS.amberAssets.length) + '</b>' + sceneMark('amber', 'to plan') + '</div><div><b>' + n(greenN) + '</b>' + sceneMark('green', 'all clear') + '</div></div>' +
-        '<div class="cl-sched">' + sceneArc(pct, 100, { size: 84, inner: whyBtn('on-schedule', pct + '<small>%</small>') }) + '<p class="sc-note"><b>Inspections on schedule</b><br>' + n(FACTS.onSchedule) + ' of ' + n(D.assets.length) + ' vehicles</p></div></div></div>' +
-    '</section>' +
-    /* three facts for the office, under the scene */
-    (function () {
-      var far = D.assets.filter(function (a) { return levelOf(a.id) !== 'green'; }).map(function (a) { return { a: a, d: DRIVE.districts[districtOf(a)] }; }).filter(function (x) { return x.d; }).sort(function (x, y) { return y.d.min - x.d.min; })[0];
-      var retq = FACTS.counts.retorque;
-      return '<dl class="rh-facts cl-facts">' +
-        (far ? '<div><dt>Furthest flagged vehicle</dt><dd><b>' + driveTxt(districtOf(far.a)) + '</b> to ' + esc(D.clientById[far.a.clientId].town) + ', ' + far.d.mi + ' miles</dd></div>' : '') +
-        '<div><dt>Re-torque checks open</dt><dd><b>' + n(retq) + '</b> ' + plural(retq, 'wheel') + ' fitted, check not yet recorded</dd></div>' +
-        '<div><dt>Readings so far</dt><dd><b>' + n(D.tyres.reduce(function (s, x) { return s + x.readings.length; }, 0)) + '</b> since HTS opened on ' + dShort(D.meta.opened) + '</dd></div>' +
-      '</dl>';
-    })() +
-
-    '<section class="panel plan-list" aria-labelledby="plh">' +
-      '<div class="list-head"><h2 id="plh">What to plan</h2><span class="stamp">Ranked by how many vehicles each affects</span></div>' +
-      (function () {
-        var keys = ['steer10', 'legal', 'bulge', 'policy', 'pressure', 'shoulder', 'retorque', 'overdue'];
-        var rowsA = keys.map(function (k) { return { k: k, v: Object.keys(FACTS.assetsFlagged[k]).length }; });
-        var live = rowsA.filter(function (x) { return x.v; }).sort(function (x, y) { return (ISSUE[x.k].level === 'red' ? -1000 : 0) + y.v - x.v - (ISSUE[y.k].level === 'red' ? -1000 : 0); });
-        var zero = rowsA.filter(function (x) { return !x.v; });
-        var max = Math.max.apply(null, live.map(function (x) { return x.v; }).concat([1]));
-        return '<div class="pl-rows" role="list">' + live.map(function (x) {
-          var lv = ISSUE[x.k].level;
-          return '<div class="pl-row" role="listitem"><span class="pl-n ' + lv + '">' + whyBtn('iss-' + x.k, n(x.v)) + '</span>' +
-            '<span class="pl-t"><b>' + esc(ISSUE[x.k].short) + '</b><span>' + esc(ISSUE[x.k].d) + '</span></span>' +
-            '<span class="pl-bar"><i class="' + lv + '" style="width:' + Math.max(2, x.v / max * 100) + '%"></i></span>' +
-            '<button class="btn small" data-issue="' + x.k + '">Show ' + plural(x.v, 'vehicle') + '</button></div>';
-        }).join('') + '</div>' +
-        (zero.length ? '<p class="pl-zero">' + statusWord('green', 'None found') + ' ' + zero.map(function (x) { return esc(ISSUE[x.k].short.toLowerCase()); }).join(', ') + '.</p>' : '');
-      })() +
-    '</section>' +
-
-    '<section class="pane cl-pane" aria-labelledby="clh">' +
-      '<div class="list-head">' +
-        '<h2 id="clh">Every client <span class="cl-count tnum" id="clCount"></span></h2>' +
-        '<div class="filters">' +
-          (function () { var cnt = { red: 0, amber: 0, green: 0 }; D.clients.forEach(function (c) { cnt[clientLevel(c)]++; }); return '<div class="seg cl-stat" role="group" aria-label="Client status">' + [['all', 'All', D.clients.length], ['red', 'Act now', cnt.red], ['amber', 'To plan', cnt.amber], ['green', 'All clear', cnt.green]].map(function (x) { return '<button type="button" data-st="' + x[0] + '" aria-pressed="' + (REG.stat === x[0]) + '">' + x[1] + ' <span class="tnum">' + x[2] + '</span></button>'; }).join('') + '</div>'; })() +
-          '<label class="sr-only" for="regq">Filter clients</label><input class="input" id="regq" type="search" placeholder="Name, town or postcode" value="' + esc(REG.q) + '">' +
-          '<div class="seg" role="group" aria-label="Sector">' + ['All'].concat(groups).map(function (g) { return '<button data-g="' + esc(g) + '" aria-pressed="' + (REG.group === g) + '">' + esc(g === 'Farms and agri contractors' ? 'Farms' : g === 'Plant and construction' ? 'Plant' : g === 'Council-type fleet' ? 'Council' : g === 'Fuel distributors' ? 'Fuel' : g === 'Other fleets' ? 'Other' : g) + '</button>'; }).join('') + '</div>' +
-        '</div>' +
-      '</div>' +
-      '<div id="issueBar"></div>' +
-      '<div class="pane-b flush"><table class="dt cl-tbl"><thead><tr>' +
-        [['name', 'Client', ''], ['drive', 'Area and drive', 'c-area'], ['veh', 'Vehicles', 'num'], ['need', 'What needs doing', ''], ['visit', 'Last visit', 'c-last']].map(function (h) {
-          return '<th scope="col" class="' + h[2] + '" aria-sort="' + (REG.sort === h[0] ? (REG.dir > 0 ? 'ascending' : 'descending') : 'none') + '"><button class="cl-sort" data-sort="' + h[0] + '">' + h[1] + '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 4l3-3 3 3"/><path d="M2 6l3 3 3-3"/></svg></button></th>';
-        }).join('') +
-      '</tr></thead><tbody id="clientRows"></tbody></table></div>' +
-      '<p class="pane-f cl-foot">Job references come from Bookar. Live sync to be confirmed with Bookar.</p>' +
-    '</section>';
-
-  function rows() {
-    var list = regFilter();
-    // What needs action first: red, then amber, then clear
-    var rank = function (c) { var l = FACTS.byClient[c.id]; return l.length ? l[0].f.rank : 99; };
-    var lastVisit = function (c) { var j = D.jobs.filter(function (x) { return x.clientId === c.id && x.kind === 'planned'; }); return j.length ? j[j.length - 1].date : ''; };
-    var driveMin = function (c) { var d = DRIVE.districts[c.districtKey]; return d ? d.min : 0; };
-    var KEY = { name: function (a, b) { return a.name.localeCompare(b.name); }, drive: function (a, b) { return driveMin(a) - driveMin(b); }, veh: function (a, b) { return a.assetIds.length - b.assetIds.length; },
-      need: function (a, b) { return rank(a) - rank(b); }, visit: function (a, b) { return lastVisit(a) < lastVisit(b) ? -1 : lastVisit(a) > lastVisit(b) ? 1 : 0; } };
-    list.sort(function (a, b) { return REG.dir * KEY[REG.sort](a, b) || a.name.localeCompare(b.name); });
-    REG.shown = list;
-    $all('.cl-tbl th', el).forEach(function (th) { var k = th.querySelector('[data-sort]').getAttribute('data-sort'); th.setAttribute('aria-sort', k === REG.sort ? (REG.dir > 0 ? 'ascending' : 'descending') : 'none'); });
-    $('#clCount').textContent = list.length === D.clients.length ? '' : list.length + ' of ' + D.clients.length;
-    $('#issueBar').innerHTML = REG.issue ? '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:12px 20px;border-bottom:1px solid var(--hair)">' + statusWord(ISSUE[REG.issue].level, 'Showing: ' + ISSUE[REG.issue].short) + '<button class="btn-link" id="clearIssue">Show all clients</button></div>' : '';
-    var box = $('#clientRows');
-    if (!list.length) { box.innerHTML = '<tr><td colspan="5"><div class="list-empty">No clients match. Clear the filters or try a town such as Wick or Portree.</div></td></tr>'; return; }
-    box.innerHTML = list.map(function (c) {
-      var issues = FACTS.byClient[c.id], top = issues[0];
-      var flagged = {}; issues.forEach(function (x) { flagged[x.assetId] = 1; });
-      var nFlag = Object.keys(flagged).length;
-      var jobs = D.jobs.filter(function (j) { return j.clientId === c.id && j.kind === 'planned'; });
-      var last = jobs[jobs.length - 1];
-      var art = top ? vehicleArt(D.assetById[top.assetId].type, litFor(top.assetId), 84) : vehicleArt(D.assetById[c.assetIds[0]].type, null, 84);
-      var st = top ? statusWord(top.f.level, ISSUE[top.f.key].short) + (nFlag > 1 ? '<span class="cl-more tnum" title="' + nFlag + ' vehicles flagged">+' + (nFlag - 1) + '</span>' : '') : statusWord('green', 'All clear');
-      return '<tr class="crow" data-c="' + c.id + '" tabindex="0" aria-label="' + esc(c.name) + '. Open client">' +
-        '<td><div class="nm">' + esc(c.name) + '</div><div class="sub">' + esc(c.segmentLabel) + ', ' + esc(c.town) + '</div></td>' +
-        '<td class="c-area"><div class="sub cl-dk">' + c.district + ' ' + esc(c.zoneName) + '</div><div class="sub">' + (DRIVE.districts[c.districtKey] ? driveTxt(c.districtKey) + ' away' : 'Client since ' + dShort(c.joined)) + '</div></td>' +
-        '<td class="num"><div class="vc"><span>' + c.assetIds.length + '<small>' + plural(c.assetIds.length, 'vehicle') + '</small></span>' + (function () { var cnt = { red: 0, amber: 0, green: 0 }; c.assetIds.forEach(function (id) { cnt[levelOf(id)]++; }); return '<span class="statusbar mini" aria-hidden="true"><i class="r" style="flex:' + cnt.red + '"></i><i class="a" style="flex:' + cnt.amber + '"></i><i class="g" style="flex:' + cnt.green + '"></i></span>'; })() + '</div>' +
-        '<td><div class="c-status"><span class="c-art">' + art + '</span><span class="cl-st">' + st + '</span></div></td>' +
-        '<td class="c-last">' + (last ? '<div class="sub cl-dk">' + dShort(last.date) + '</div><div class="bookar">Bookar <b>' + last.bookar + '</b></div>' : '<div class="sub">First inspection due ' + dShort(D.assetById[c.assetIds[0]].inspectionDue) + '</div>') + '</td>' +
-      '</tr>';
-    }).join('');
+  /* the land */
+  function place() { var w = cv.clientWidth, h = cv.clientHeight; pts = {}; D.clients.forEach(function (c) { var p = worldAt('north', c.lon, c.lat, w, h); if (p && p.x > 0 && p.x < w && p.y > 40 && p.y < h) { p.r = Math.max(2, Math.min(5, 2 + Math.sqrt(c.assetIds.length) * 0.42)); p.c = COL[clientLevel(c)]; if (clientLevel(c) === 'green') p.r *= 0.8; p.id = c.id; pts[c.id] = p; } });
+    /* fleets in the same town are nudged a few pixels apart, so each has its own light to press */
+    var L = Object.keys(pts).map(function (k) { return pts[k]; }), t, i, j; for (t = 0; t < 14; t++) for (i = 0; i < L.length; i++) for (j = i + 1; j < L.length; j++) { var dx = L[j].x - L[i].x || (i % 3 - 1) * 0.4 + 0.1, dy = L[j].y - L[i].y || (j % 3 - 1) * 0.3 + 0.1, d = Math.hypot(dx, dy), g = 15; if (d < g) { var k = (g - d) / d * 0.3; L[i].x -= dx * k; L[i].y -= dy * k * 0.7; L[j].x += dx * k; L[j].y += dy * k * 0.7; } }
+    draw(); }
+  function draw() {
+    var on = {}; REG.shown.forEach(function (c) { on[c.id] = 1; }); var list = Object.keys(pts).map(function (k) { return pts[k]; }).sort(function (a, b) { return (on[a.id] || 0) - (on[b.id] || 0); });
+    worldLights(cv, list, function (p) { return on[p.id] ? 1 : 0.10; });
+    var lead = $('#clLead', el), p = sel && pts[sel], cr = $('#clCard', el).getBoundingClientRect(), R = scene.getBoundingClientRect();
+    if (p && innerWidth >= 1000) sceneTether(lead, R.width, R.height, [{ a: [cr.left - R.left, cr.top - R.top + 40], b: [p.x + 5, p.y - 5], run: 40 }]); else lead.innerHTML = '';
+    var h = hov && hov !== sel && pts[hov], tag = $('#clTag', el); tag.hidden = !h; if (h) { var c = D.clientById[hov]; tag.innerHTML = '<b>' + esc(c.name) + '</b><span>' + esc(c.town) + ', ' + c.assetIds.length + ' ' + plural(c.assetIds.length, 'vehicle') + '</span>'; tag.style.transform = 'translate(' + Math.round(Math.min(h.x + 14, R.width - tag.offsetWidth - 12)) + 'px,' + Math.round(cv.offsetTop + h.y - tag.offsetHeight - 10) + 'px)'; }
   }
-  rows();
+  function near(e) { var r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, best = null, bd = e.pointerType === 'touch' ? 30 : 20, on = {}; REG.shown.forEach(function (c) { on[c.id] = 1; }); Object.keys(pts).forEach(function (k) { var d = Math.hypot(pts[k].x - x, pts[k].y - y); if (on[k] && d < bd) { bd = d; best = k; } }); return best; }
+  cv.addEventListener('pointermove', function (e) { var k = near(e); if (k !== hov) { hov = k; cv.style.cursor = k ? 'pointer' : ''; draw(); } });
+  cv.addEventListener('pointerleave', function () { if (hov) { hov = null; draw(); } });
+  cv.addEventListener('click', function (e) { var k = near(e); if (k) show(k); });
+
+  /* one client: the vehicle that matters, why, and where to go next */
+  function show(id) {
+    sel = id; var c = D.clientById[id], card = $('#clCard', el); if (!c) { card.innerHTML = '<p class="cl-none">No clients match. Clear the filters or try a town such as Wick or Portree.</p>'; draw(); return; }
+    var top = FACTS.byClient[id][0], a = D.assetById[top ? top.assetId : c.assetIds[0]], f = top && top.f, t = f && f.tyre, flagged = {}; FACTS.byClient[id].forEach(function (x) { flagged[x.assetId] = 1; }); var more = Object.keys(flagged).length - 1, last = lastJob(c);
+    card.innerHTML = '<p class="cl-w">' + esc(c.segmentLabel) + ', ' + esc(c.town) + (DRIVE.districts[c.districtKey] ? ', ' + driveTxt(c.districtKey) + ' away' : '') + '</p><h2>' + esc(c.name) + '</h2><div class="cl-v">' + vehStill(a) + '</div><p class="cl-pl">' + plate(a) + '<span>' + esc(a.typeLabel) + '</span></p>' +
+      (f ? '<p class="cl-say"><b data-lv="' + f.level + '">' + esc(ISSUE[f.key].short) + '.</b> ' + (t ? esc(t.posLabel) + (f.detail ? ', ' + esc(f.detail) : '') + '. ' : '') + esc(ISSUE[f.key].d) + '</p>' : '<p class="cl-say"><b data-lv="green">All clear</b> at the latest reading of every tyre.</p>') +
+      '<p class="w-note">' + c.assetIds.length + ' ' + plural(c.assetIds.length, 'vehicle') + ' in all' + (more > 0 ? ', ' + more + ' more flagged' : '') + '. ' + (last ? 'Last visit ' + dShort(last.date) + ', Bookar ' + esc(last.bookar) + '.' : 'First inspection due ' + dShort(D.assetById[c.assetIds[0]].inspectionDue) + '.') + '</p>' +
+      '<a class="w-go" href="#/portal?c=' + id + '">Open their Fleet Portal</a><button type="button" class="w-link" data-clopen="' + a.id + '" data-c="' + id + '">See all ' + c.assetIds.length + ' ' + plural(c.assetIds.length, 'vehicle') + '</button>';
+    draw();
+  }
+  function rows() {
+    var list = regFilter(), K = { name: function (a, b) { return a.name.localeCompare(b.name); }, drive: function (a, b) { return driveMin(a) - driveMin(b); }, far: function (a, b) { return driveMin(b) - driveMin(a); }, veh: function (a, b) { return b.assetIds.length - a.assetIds.length; }, need: function (a, b) { return rank(a) - rank(b); }, visit: function (a, b) { var x = lastJob(a), y = lastJob(b); return (x ? x.date : '') < (y ? y.date : '') ? -1 : 1; } };
+    list.sort(function (a, b) { return (K[REG.sort] || K.need)(a, b) || a.name.localeCompare(b.name); }); REG.shown = list;
+    $('#clCount').textContent = list.length === D.clients.length ? '' : ' ' + list.length + ' of ' + D.clients.length;
+    $('#issueBar').innerHTML = REG.issue ? '<p class="cl-issue">' + statusWord(ISSUE[REG.issue].level, ISSUE[REG.issue].short) + '<span>' + esc(ISSUE[REG.issue].d) + '</span><button type="button" class="w-link" id="clearIssue">Show all clients</button></p>' : '';
+    $('#clientRows').innerHTML = list.length ? list.map(function (c, at) {
+      var is = FACTS.byClient[c.id], top = is[0], fl = {}; is.forEach(function (x) { fl[x.assetId] = 1; }); var k = Object.keys(fl).length, last = lastJob(c);
+      return '<div class="crow"' + (at >= 10 && !REG.long ? ' hidden' : '') + ' data-c="' + c.id + '" tabindex="0" role="button" aria-label="' + esc(c.name) + '. Open client">' + vehStill(D.assetById[top ? top.assetId : c.assetIds[0]]) + '<div><b>' + esc(c.name) + '</b><small>' + esc(c.segmentLabel) + ', ' + esc(c.town) + '</small></div>' +
+        '<div class="pv-say">' + (top ? statusWord(top.f.level, ISSUE[top.f.key].short) + (k > 1 ? '<small>and ' + (k - 1) + ' more ' + plural(k - 1, 'vehicle') + ' to look at</small>' : '') : statusWord('green', 'All clear')) + '</div><div class="pv-d">' + c.assetIds.length + ' ' + plural(c.assetIds.length, 'vehicle') + '<small>' + (DRIVE.districts[c.districtKey] ? driveTxt(c.districtKey) + ' away' : '') + '</small></div><div class="pv-d">' + (last ? 'Visited ' + dShort(last.date) + '<small>Bookar ' + esc(last.bookar) + '</small>' : 'Not visited yet<small>due ' + dShort(D.assetById[c.assetIds[0]].inspectionDue) + '</small>') + '</div></div>';
+    }).join('') : '<p class="cl-none">No clients match. Clear the filters or try a town such as Wick or Portree.</p>';
+    var lg = $('#clLong'); lg.hidden = list.length <= 10; lg.textContent = REG.long ? 'Show the first 10' : 'Show all ' + list.length;
+    if (!list.some(function (c) { return c.id === sel; })) { var b = list.slice().sort(function (x, y) { return rank(x) - rank(y); })[0]; show(b ? b.id : null); } else draw();
+  }
+  var press = function (sel2, b) { $all(sel2, el).forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); };
   $('#regq').addEventListener('input', function (e) { REG.q = e.target.value; rows(); });
-  $all('[data-g]', el).forEach(function (b) {
-    b.addEventListener('click', function () { REG.group = b.getAttribute('data-g'); $all('[data-g]', el).forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); rows(); });
-  });
-  $all('[data-st]', el).forEach(function (b) {
-    b.addEventListener('click', function () { REG.stat = b.getAttribute('data-st'); $all('[data-st]', el).forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); rows(); });
-  });
-  $('#clExport').addEventListener('click', function () { var k = exportClients(REG.shown); $('#clExportMsg').textContent = 'Downloaded ' + k + ' ' + plural(k, 'client') + ' as a spreadsheet file.'; var b = this; b.classList.add('is-done'); clearTimeout(b._reset); b._reset = setTimeout(function () { b.classList.remove('is-done'); }, 2200); });
+  $('#clSec').addEventListener('change', function (e) { REG.group = e.target.value; rows(); });
+  $('#clSort').addEventListener('change', function (e) { REG.sort = e.target.value; rows(); });
+  $('#clExport').addEventListener('click', function () { var k = exportClients(REG.shown), b = this; $('#clExportMsg').textContent = 'Downloaded ' + k + ' ' + plural(k, 'client') + ' as a spreadsheet file.'; b.style.width = b.offsetWidth + 'px'; b.textContent = 'Exported'; b.classList.add('is-done'); clearTimeout(b._t); b._t = setTimeout(function () { b.textContent = 'Export list'; b.style.width = ''; b.classList.remove('is-done'); }, 2200); });
   el.addEventListener('click', function (e) {
-    var so = e.target.closest('[data-sort]'); if (so) { var k = so.getAttribute('data-sort'); REG.dir = REG.sort === k ? -REG.dir : 1; REG.sort = k; rows(); return; }
-    var ib = e.target.closest('[data-issue]'); if (ib) { REG.issue = ib.getAttribute('data-issue'); rows(); $('#clh').scrollIntoView({ behavior: REDUCED ? 'auto' : 'smooth' }); return; }
-    if (e.target.closest('#clearIssue')) { REG.issue = null; rows(); return; }
-    var hc = e.target.closest('[data-clopen]'); if (hc) { openClient(hc.getAttribute('data-c'), hc.getAttribute('data-clopen')); return; }
-    var hp = e.target.closest('[data-clv]'); if (hp) { groundPick(hp.getAttribute('data-clv')); return; }
-    var tr = e.target.closest('.crow[data-c]'); if (tr) openClient(tr.getAttribute('data-c'));
+    var b;
+    if ((b = e.target.closest('[data-st]'))) { REG.stat = b.getAttribute('data-st'); press('[data-st]', b); rows(); }
+    else if ((b = e.target.closest('[data-issue]'))) { var k = b.getAttribute('data-issue'); REG.issue = REG.issue === k ? null : k; press('[data-issue]', REG.issue ? b : null); rows(); }
+    else if (e.target.closest('#clLong')) { REG.long = !REG.long; rows(); if (!REG.long) $('#clh').scrollIntoView({ block: 'start' }); }
+    else if (e.target.closest('#clearIssue')) { REG.issue = null; press('[data-issue]', null); rows(); }
+    else if ((b = e.target.closest('[data-clopen]'))) openClient(b.getAttribute('data-c'), b.getAttribute('data-clopen'));
+    else if ((b = e.target.closest('.crow[data-c]'))) openClient(b.getAttribute('data-c'));
   });
   $('#clientRows').addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { var tr = e.target.closest('.crow[data-c]'); if (tr) { e.preventDefault(); openClient(tr.getAttribute('data-c')); } } });
-  /* the grounded vehicle on show: a drawing until the 3D library arrives, and for good where there is no WebGL */
-  var G = { a: null, f: null }, gApi = null, gPos = null, gAlive = true;
-  function groundLead() {
-    var sc = $('#clScene'), lead = $('#clLead'), wy = $('#clWhy'), st = $('#clStage'); if (!gAlive || !sc || !wy) return;
-    var p = gPos && G.f && G.f.tyre && gPos[G.f.tyre.id];
-    if (!p || innerWidth < 1101) { lead.innerHTML = ''; return; }
-    var R = sc.getBoundingClientRect(), w = wy.getBoundingClientRect(), t = st.getBoundingClientRect();
-    sceneTether(lead, R.width, R.height, [{ a: [w.left - R.left, w.top - R.top + 58], b: [t.left - R.left + p.x, t.top - R.top + p.topY - 6], lv: G.f.level, run: 44, dim: !p.facing }]);
-  }
-  function groundSpec() {
-    var t = G.f.tyre || D.tyreById[G.a.tyreIds[0]];
-    return { type: G.a.type, colors: V3COL, selected: t.id, view: /NS/.test(t.pos) ? 'nearside' : 'offside', tyres: G.a.tyreIds.map(function (id) { var x = D.tyreById[id]; return { id: id, axle: x.axle, side: /NS/.test(x.pos) ? 1 : -1, slot: tyreSlot(x), size: x.size, level: tyreState(x).lv }; }) };
-  }
-  function groundPick(id) {
-    var a = D.assetById[id], f = worstOf(id), c = D.clientById[a.clientId], dk = districtOf(a), t = f.tyre, yrs = t && f.key === 'steer10' ? tyreAgeYears(t) : null; G.a = a; G.f = f;
-    $all('[data-clv]', el).forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-clv') === id)); });
-    $('#clWhy').innerHTML = '<p class="cl-id">' + plate(a) + '<span>' + esc(a.typeLabel) + '</span></p>' +
-      (yrs !== null ? '<p class="sc-fig cl-yrs">' + yrs.toFixed(1) + '<small>years old</small></p>' + sceneSegs(24, Math.min(24, Math.round(yrs * 2)), { lv: 'red', cls: 'tall' }) + '<div><div class="ladder"><b class="lg" style="left:' + (10 / 12 * 100).toFixed(1) + '%"></b></div><div class="ladder-l"><span>New</span><span>Banned from 10 years</span></div></div>' : '') +
-      statusWord(f.level, ISSUE[f.key].short) + '<p class="sc-note">' + (t ? '<b>' + esc(t.posLabel) + '</b>' + (f.detail ? ', ' + esc(f.detail) : '') + '. ' : '') + esc(ISSUE[f.key].d) + '</p>' +
-      '<p class="sc-note cl-who"><b>' + esc(c.name) + '</b><br>' + esc(c.town) + (DRIVE.districts[dk] ? ', ' + driveTxt(dk) + ' from Invergordon' : '') + '</p>' +
-      '<div class="cl-go"><button type="button" class="sc-btn" data-clopen="' + a.id + '" data-c="' + c.id + '">Open client</button><a class="sc-btn" href="#/portal?c=' + c.id + '">Fleet Portal</a></div>';
-    if (gApi) { gPos = null; gApi.load(groundSpec()); } else { $('#clStage').innerHTML = '<div class="pj-flat">' + vehicleArt(a.type, litFor(a.id), 640) + '</div>'; }
-    groundLead();
-  }
-  if (red.length) {
-    groundPick(red[0].id);
-    v3Ready().then(function (m) {
-      var st = $('#clStage'); if (!gAlive || !st || !m.webglOK()) return;
-      gApi = v3Mount(m, st, { baseX: function () { return innerWidth >= 1101 ? -0.06 : 0; }, onSelect: function () {}, onFrame: function (p) { gPos = p; groundLead(); } });
-      gApi.load(groundSpec(), true);
-    }).catch(function () {});
-    var gRO = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(groundLead) : null, gPrev = LEAVE; if (gRO) { gRO.observe($('#clScene')); gRO.observe($('#clWhy')); }
-    LEAVE = function () { gAlive = false; if (gRO) gRO.disconnect(); if (gApi) { gApi.destroy(); gApi = null; } if (gPrev) gPrev(); };
-  }
+  var onSize = function () { place(); }; addEventListener('resize', onSize); var prev = LEAVE; LEAVE = function () { alive = false; removeEventListener('resize', onSize); if (prev) prev(); };
+  rows(); place(); requestAnimationFrame(function () { if (alive) place(); });
   if (q.c) openClient(q.c, q.a);
 };
 
@@ -206,21 +130,12 @@ function openClient(cid, focusAsset) {
   }
   var assets = c.assetIds.map(function (id) { return D.assetById[id]; });
   assets.sort(function (a, b) { var wa = worstOf(a.id), wb = worstOf(b.id); return (wa ? wa.rank : 99) - (wb ? wb.rank : 99); });
-  dlg.innerHTML = '<div class="side-sheet"><header class="ss-head"><div><div class="eyebrow">' + esc(c.segmentLabel) + '</div><h2 id="cdTitle" tabindex="-1" autofocus>' + esc(c.name) + '</h2>' +
-    '<a class="btn small cd-portal" href="#/portal?c=' + c.id + '">Open their Fleet Portal</a>' +
-    '<p class="ac-sub" style="margin-top:6px">' + esc(c.town) + ' ' + c.district + ' · ' + esc(c.zoneName) + ' · Client since ' + dLong(c.joined) + ' · Contact ' + esc(c.contact) + '</p></div>' +
+  dlg.innerHTML = '<div class="side-sheet"><header class="ss-head"><div><h2 id="cdTitle" tabindex="-1" autofocus>' + esc(c.name) + '</h2><p class="ac-sub">' + esc(c.segmentLabel) + ' in ' + esc(c.town) + ', ' + c.district + '. Client since ' + dLong(c.joined) + '. Contact: ' + esc(c.contact) + '.</p><a class="btn small cd-portal" href="#/portal?c=' + c.id + '">Open their Fleet Portal</a></div>' +
     '<button class="iconbtn" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>' +
     '<div class="ss-body">' + assets.map(function (a) {
-      var tyres = a.tyreIds.map(function (t) { return D.tyreById[t]; });
-      var nRead = tyres.reduce(function (s, t) { return s + t.readings.length; }, 0);
-      var w = worstOf(a.id);
-      var useTxt = a.basis === 'hours' ? n(a.annualUse) + ' engine hours a year' : n(a.annualUse) + ' miles a year';
-      var test = a.dvsa ? 'Annual test due ' + dLong(a.dvsa.nextDue) : (a.basis === 'hours' ? 'No annual test' : 'First annual test at 3 years');
-      return '<article class="asset-card" id="as-' + a.id + '">' + vehicleArt(a.type, litFor(a.id), 132) +
-        '<div class="ac-top">' + plate(a) + '<span class="ac-sub">' + esc(a.typeLabel) + '</span></div>' +
-        '<div class="ac-main">' + esc(a.make) + ' · ' + a.year + ' · fleet no. ' + esc(a.fleetNo) + '</div>' +
-        '<div class="ac-sub">' + useTxt + ' · ' + test + ' · ' + (nRead ? n(nRead) + ' readings since ' + dShort(D.meta.opened) : 'Awaiting first HTS inspection') + '</div>' +
-        '<div>' + (w ? statusWord(w.level, ISSUE[w.key].short + (w.tyre ? ', ' + w.tyre.posLabel.toLowerCase() : '') + (w.detail ? ': ' + w.detail : '')) : statusWord('green', 'All clear at the latest reading')) + '</div></article>';
+      var w = worstOf(a.id), nRead = a.tyreIds.reduce(function (s, id) { return s + D.tyreById[id].readings.length; }, 0), test = a.dvsa ? 'Annual test due ' + dLong(a.dvsa.nextDue) : (a.basis === 'hours' ? 'No annual test' : 'First annual test at 3 years');
+      return '<article class="asset-card" id="as-' + a.id + '">' + vehStill(a) + '<div><p class="ac-top">' + plate(a) + '<span>' + esc(a.typeLabel) + '</span></p><p class="ac-main">' + (w ? statusWord(w.level, ISSUE[w.key].short + (w.tyre ? ', ' + w.tyre.posLabel.toLowerCase() : '') + (w.detail ? ': ' + w.detail : '')) : statusWord('green', 'All clear at the latest reading')) + '</p>' +
+        '<p class="ac-sub">' + esc(a.make) + ', ' + a.year + ', fleet no. ' + esc(a.fleetNo) + '. About ' + n(a.annualUse) + (a.basis === 'hours' ? ' engine hours' : ' miles') + ' a year. ' + test + '. ' + (nRead ? n(nRead) + ' readings since ' + dShort(D.meta.opened) : 'Awaiting first HTS inspection') + '.</p></div></article>';
     }).join('') + '</div></div>';
   openDialog(dlg, document.activeElement);
   if (focusAsset) { var t = $('#as-' + focusAsset, dlg); if (t) { t.classList.add('hl'); t.scrollIntoView({ block: 'center' }); } }

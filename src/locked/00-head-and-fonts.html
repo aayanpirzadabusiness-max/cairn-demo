@@ -10,9 +10,9 @@
 <meta name="description" content="CAIRN: fleet tyre forecasts, compliance and planned runs for Highland Tyre Services fleet clients. Demo with made-up data.">
 <meta name="theme-color" content="#F4F5F3">
 <script>/* Daylight theme by default; night theme only if chosen. Set before first paint so there is no flash. */
-(function () { var d = null; try { d = localStorage.getItem('cairn-theme'); } catch { d = null; } if (d !== 'dark') document.documentElement.setAttribute('data-theme', 'light');
+(function () { var d = null; try { d = localStorage.getItem('cairn-theme'); } catch { d = null; } if (d === 'light') document.documentElement.setAttribute('data-theme', 'light');
   /* the Overview's picture starts downloading with the page, not after it */
-  if (!/^#\/(?!pitch)/.test(location.hash)) { var l = document.createElement('link'); l.rel = 'preload'; l.as = 'image'; l.href = innerWidth <= 767 ? 'img/hero-s.webp' : 'img/hero.webp'; l.setAttribute('fetchpriority', 'high'); document.head.appendChild(l); } })();</script>
+  if (!/^#\/(?!pitch)/.test(location.hash)) { var l = document.createElement('link'); l.rel = 'preload'; l.as = 'image'; l.href = innerWidth <= 767 ? 'img/dawn-p.webp' : 'img/dawn.webp'; l.setAttribute('fetchpriority', 'high'); document.head.appendChild(l); } })();</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23141617' d='M0 0h26l6 6v26H0z'/%3E%3Cg fill='%23fff'%3E%3Cpath d='M12 7h8l1 4H11z'/%3E%3Cpath d='M9 13h14l1.500 5h-17z'/%3E%3C/g%3E%3Cpath fill='%23CD1627' d='M6 20h20l1.500 5h-23z'/%3E%3C/svg%3E">
 <link rel="manifest" href="manifest.json">
 <style>

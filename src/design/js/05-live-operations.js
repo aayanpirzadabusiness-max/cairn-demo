@@ -37,9 +37,26 @@ function darkAt(t) {
   var s = sunTimes(CLOCK.opsDay), ease = function (x) { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
   return Math.max(1 - ease((t - s.rise + 34) / 44), ease((t - s.set + 14) / 52));
 }
+/* the real road a van would take to a callout, from where it is when it leaves */
+function wayCoords(x) {
+  var out = [];
+  (x.path || []).forEach(function (g) {
+    var c = LEGS.part(g.from, g.to, g.f0, g.f1);
+    if (!c) { var A = placeOf(g.from), B = placeOf(g.to); c = [[A.lon + (B.lon - A.lon) * g.f0, A.lat + (B.lat - A.lat) * g.f0], [A.lon + (B.lon - A.lon) * g.f1, A.lat + (B.lat - A.lat) * g.f1]]; }
+    out = out.concat(c);
+  });
+  return out;
+}
+/* day to night on the land pictures: k = 0 in daylight, 1 in full dark */
+function landDark(map, k) {
+  if (!map || !map.getLayer('land-day')) return;
+  var mix = function (a, b) { var h = function (c, i) { return parseInt(c.slice(i, i + 2), 16); }; return '#' + [1, 3, 5].map(function (i) { return ('0' + Math.round(h(a, i) + (h(b, i) - h(a, i)) * k).toString(16)).slice(-2); }).join(''); };
+  map.setPaintProperty('land-day', 'raster-brightness-max', 1 - 0.7 * k); map.setPaintProperty('land-day', 'raster-saturation', -0.4 * k); map.setPaintProperty('land-day', 'raster-contrast', 0.1 * k);
+  map.setPaintProperty('land-lights', 'raster-opacity', landFade(k)); map.setPaintProperty('sea', 'background-color', mix(SKY.sea[0], SKY.sea[1]));
+  var sky = {}; Object.keys(SKY.day).forEach(function (n2) { var a = SKY.day[n2], b = SKY.night[n2]; sky[n2] = typeof a === 'string' ? mix(a, b) : a + (b - a) * k; }); if (map.setSky) map.setSky(sky);
+}
 function dayName(d) { return DAYS[U.dow(d)] + ' ' + dShort(U.iso(d)); }
 /* Callout Dispatch tells its vans apart by colour. On Live Operations every van is white and the one that matters is red. */
-function vanColour(i) { return ['#1F4FD1', '#7A3FC9', '#C2410C', '#0F766E'][i % 4]; }
 
 VIEWS.map = function (el, q) {
   registerActionWhys();
@@ -64,7 +81,7 @@ VIEWS.map = function (el, q) {
   }
   function itemFor(a, meta) {
     var w = worstOf(a.id), c = D.clientById[a.clientId], dk = districtOf(a), lv = w ? w.level : 'green';
-    return '<button class="map-item" data-asset="' + a.id + '" data-lv="' + lv + '">' + vehicleArt(a.type, litFor(a.id), 84) +
+    return '<button class="map-item" data-asset="' + a.id + '" data-lv="' + lv + '">' + vehStill(a) +
       '<span class="mi-text"><span class="mi-top">' + plate(a) + '<span class="mi-town">' + esc(c.town) + '</span></span>' +
       '<span class="mi-client">' + esc(c.name) + '</span>' + (w ? statusWord(lv, ISSUE[w.key].short) : '<span class="status green">All clear at the last reading</span>') +
       '<span class="mi-meta">' + meta + (DRIVE.districts[dk] ? '<b>' + driveTxt(dk) + '</b>' : '') + (corridorOf(dk) ? '<i>' + corridorOf(dk) + '</i>' : '') + '</span></span></button>';
@@ -75,7 +92,7 @@ VIEWS.map = function (el, q) {
     return (DUE.overdue.length ? '<p class="cq-sub">Overdue <b>' + DUE.overdue.length + '</b></p>' + DUE.overdue.slice(0, cap).map(function (a) { return itemFor(a, due(a)); }).join('') : '') +
       (DUE.week.length && DUE.overdue.length < cap ? '<p class="cq-sub">Due by Sunday <b>' + DUE.week.length + '</b></p>' + DUE.week.slice(0, cap - Math.min(cap, DUE.overdue.length)).map(function (a) { return itemFor(a, due(a)); }).join('') : '') +
       (more ? '<p class="ml-foot">' + more + ' more due this week. Search a client or registration with Ctrl K.</p>' : '') +
-      (YARD.length ? '<p class="cq-sub">Workshop bays ' + CLOCK.word + ' <b>' + YARD.length + '</b></p><ol class="yd-list">' + YARD.map(function (y) { return '<li><span class="yd-t">' + y.time + '</span><span class="yd-b">Bay ' + y.bay + '</span><span class="yd-v">' + plate(y.a) + '<small>' + esc(D.clientById[y.a.clientId].name) + ' · ' + esc(y.job) + '</small></span></li>'; }).join('') + '</ol>' : '') +
+      (YARD.length ? '<p class="cq-sub">Workshop bays ' + CLOCK.word + ' <b>' + YARD.length + '</b></p><ol class="yd-list">' + YARD.map(function (y) { return '<li><span class="yd-t">' + y.time + '</span><span class="yd-b">Bay ' + y.bay + '</span><span class="yd-v">' + plate(y.a) + '<small>' + esc(D.clientById[y.a.clientId].name) + ', ' + esc(y.job) + '</small></span></li>'; }).join('') + '</ol>' : '') +
       (!list.length && !YARD.length ? '<p class="ml-empty">Nothing due this week.</p>' : '');
   }
   function callItems() {
@@ -83,7 +100,7 @@ VIEWS.map = function (el, q) {
     if (call) {
       var a = call.asset, c = D.clientById[call.clientId], v = O.vans.filter(function (x) { return x.id === asg[call.id]; })[0];
       html += '<article class="cq-call" data-sel="call" tabindex="0" aria-label="Open callout ' + call.id + '"><div class="cqc-top"><span class="cqc-k">On the 24/7 line</span><span class="cqc-t">' + hm(call.time) + '</span></div>' +
-        '<p class="cqc-p">' + esc(call.problem) + '</p><p class="cqc-w">' + plate(a) + '<span>' + esc(c.name) + ', ' + esc(c.town) + ' · ' + driveTxt(call.district) + ' from the workshop</span></p>' +
+        '<p class="cqc-p">' + esc(call.problem) + '</p><p class="cqc-w">' + plate(a) + '<span>' + esc(c.name) + ', ' + esc(c.town) + ', ' + driveTxt(call.district) + ' from the workshop</span></p>' +
         '<p class="cqc-s">' + (v ? '<span class="status green">Assigned to ' + esc(v.name) + ', ' + esc(v.fitter.name) + ': arrives about ' + hm(v.jobs.filter(function (j) { return j.kind === 'callout'; })[0].start) + '</span>' : (function () { var s0 = OPS.suggest(call, call.dispatched)[0]; return '<span class="status red">Not assigned</span><button class="btn small primary cq-assign" data-qassign="' + s0.v.id + '">Assign ' + esc(s0.v.name) + '<span class="cq-eta">arrives ' + hm(s0.arrive) + '</span></button>'; })()) + '</p></article>';
     }
     var recent = D.callouts.slice().reverse().slice(0, 3);
@@ -95,7 +112,7 @@ VIEWS.map = function (el, q) {
     return PL.runs.map(function (rn, i) {
       var v = O.vans.filter(function (x) { return x.run === rn; })[0], towns = rn.seq.map(function (k) { return D.districts.filter(function (d) { return d.key === k; })[0].town.replace(/ \(.*\)$/, ''); });
       return '<div class="run-card" data-run="' + i + '"><div class="rc-top"><span class="rc-name">' + esc(rn.zoneName) + '</span><span class="rc-veh">' + rn.vehicles.length + ' ' + plural(rn.vehicles.length, 'vehicle') + '</span></div>' +
-        '<p class="rc-van">' + (v ? esc(v.name) + ' · ' + esc(v.fitter.name) + ' · back about ' + hm(v.back) : '<span class="status amber">Waiting for a van</span>') + '</p>' +
+        '<p class="rc-van">' + (v ? esc(v.name) + ', ' + esc(v.fitter.name) + ', back about ' + hm(v.back) : '<span class="status amber">Waiting for a van</span>') + '</p>' +
         '<ol class="rc-stops">' + towns.map(function (tw, j) { return '<li><span>' + (j + 1) + '</span>' + esc(tw) + '</li>'; }).join('') + '</ol>' +
         '<div class="rc-nums">' + (rn.savedMi < 5
           ? '<div class="rc-near"><span class="rc-l">Close to the workshop: one trip covers these stops, so there is little driving to save.</span></div>'
@@ -348,7 +365,7 @@ VIEWS.map = function (el, q) {
     return '<div class="vcard panel vancard"><div class="vc-head"><div class="vc-id"><span class="van-chip is-ops">' + esc(v.name) + '</span><span class="vc-type">' + esc(v.fitter.name) + ', ' + esc(v.fitter.role.toLowerCase()) + '</span></div>' +
       '<button class="iconbtn" data-vc-close aria-label="Close van"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>' +
       '<p class="vk-now">' + esc(p.label) + '</p>' +
-      (curJ && p.state === 'working' ? '<p class="vk-job">' + esc(D.clientById[curJ.clientId].name) + ' · ' + curJ.assets.length + ' ' + plural(curJ.assets.length, 'vehicle') + ' · until ' + hm(curJ.end) + '</p>' : '') +
+      (curJ && p.state === 'working' ? '<p class="vk-job">' + esc(D.clientById[curJ.clientId].name) + ', ' + curJ.assets.length + ' ' + plural(curJ.assets.length, 'vehicle') + ', until ' + hm(curJ.end) + '</p>' : '') +
       '<div class="vk-sync" data-off="' + !!off + '"><b>' + (off ? 'No signal here' : 'In signal') + '</b><span>' + (off ? (pend ? pend + ' ' + plural(pend, 'inspection') + ' stored on the tablet. They sync on their own when the van is back in signal.' : 'Readings save on the tablet until the van is back in signal.') : (pend ? pend + ' waiting to sync' : 'Tablet synced')) + (s ? '. Ofcom measured: ' + esc(s.text.split(':')[0].toLowerCase()) : '') + '</span></div>' +
       '<dl class="vc-facts"><div><dt>Next</dt><dd>' + (nextJ ? (nextJ.kind === 'callout' ? 'Callout: ' : '') + esc(D.clientById[nextJ.clientId].name) + '<small>ETA ' + hm(nextJ.start) + '</small>' : 'Back to the yard') + '</dd></div><div><dt>Jobs today</dt><dd>' + jobsDone + ' of ' + v.jobs.length + ' done</dd></div>' +
         '<div><dt>Miles today</dt><dd>' + whyBtn('vc-van-mi', n(mi)) + '</dd></div><div><dt>Back in the yard</dt><dd>' + (v.run ? hm(v.back) + (v.backBefore && Math.round(v.backBefore) !== Math.round(v.back) ? '<small>was ' + hm(v.backBefore) + ' before the callout</small>' : '') : '–') + '</dd></div></dl>' +
@@ -371,20 +388,11 @@ VIEWS.map = function (el, q) {
   function callOpts() { var k = VANS.count + '|' + call.dispatched + '|' + (callAssign()[call.id] || ''); if (!optsKept || optsFor !== k) { optsFor = k; optsKept = rankOpts(); } return optsKept; }
   function rankOpts() { return OPS.suggest(call, call.dispatched).slice().sort(function (a, b) { return a.best ? -1 : b.best ? 1 : a.arrive - b.arrive; }); }
   /* the road from where a van turns off to the callout */
-  function wayOf(x) {
-    var out = [];
-    (x.path || []).forEach(function (g) {
-      var c = LEGS.part(g.from, g.to, g.f0, g.f1);
-      if (!c) { var A = placeOf(g.from), B = placeOf(g.to); c = [[A.lon + (B.lon - A.lon) * g.f0, A.lat + (B.lat - A.lat) * g.f0], [A.lon + (B.lon - A.lon) * g.f1, A.lat + (B.lat - A.lat) * g.f1]]; }
-      out = out.concat(c);
-    });
-    return out;
-  }
   function callDone() { var id = call && callAssign()[call.id], v = id && O.vans.filter(function (x) { return x.id === id; })[0], cj = v && v.jobs.filter(function (j) { return j.kind === 'callout'; })[0]; return !!(cj && crNow() >= cj.end); }
   function wayGeo() {
     if (!call || callDone()) return { type: 'FeatureCollection', features: [] };
     var hot = wayPick(), all = choosing(), f = [];
-    callOpts().forEach(function (x) { var on = x.v.id === hot, c; if (!on && !all) return; if (on && !all && !callAssign()[call.id]) return; c = wayOf(x); if (c.length < 2) return; f.push({ type: 'Feature', properties: { k: on ? 'go' : 'o' }, geometry: { type: 'LineString', coordinates: c } }); var at = OPS.vanAt(x.v, Math.min(crNow(), x.leave)); [[[at.lon, at.lat], c[0]], [c[c.length - 1], [call.asset.lon, call.asset.lat]]].forEach(function (g) { f.push({ type: 'Feature', properties: { k: on ? 'gl' : 'ol' }, geometry: { type: 'LineString', coordinates: g } }); }); });
+    callOpts().forEach(function (x) { var on = x.v.id === hot, c; if (!on && !all) return; if (on && !all && !callAssign()[call.id]) return; c = wayCoords(x); if (c.length < 2) return; f.push({ type: 'Feature', properties: { k: on ? 'go' : 'o' }, geometry: { type: 'LineString', coordinates: c } }); var at = OPS.vanAt(x.v, Math.min(crNow(), x.leave)); [[[at.lon, at.lat], c[0]], [c[c.length - 1], [call.asset.lon, call.asset.lat]]].forEach(function (g) { f.push({ type: 'Feature', properties: { k: on ? 'gl' : 'ol' }, geometry: { type: 'LineString', coordinates: g } }); }); });
     return { type: 'FeatureCollection', features: f };
   }
   function drawWay() {
@@ -430,7 +438,7 @@ VIEWS.map = function (el, q) {
     return '<div class="vcard panel callcard"><div class="cc-top"><div><h2 class="cc-q">' + (callAssign()[call.id] ? 'Callout in ' + esc(c.town) : 'Who goes to ' + esc(c.town) + '?') + '</h2><p class="cc-sub">' + esc(call.problem) + '. ' + esc(call.where) + ', since ' + hm(call.time) + '.</p></div>' +
       '<button class="iconbtn" data-vc-close aria-label="Close callout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>' +
       '<p class="cc-ans" id="ccAns" role="status">' + ansHTML(S) + '</p>' +
-      '<div class="cc-lorry" data-face="' + (t && !/NS/.test(t.pos) ? 'r' : 'l') + '" data-lv="' + (t ? tyreState(t).lv : 'none') + '"><div class="cc-stage" id="ccStage"><div class="pj-flat">' + vehicleArt(a.type, litFor(a.id), 320) + '</div></div>' +
+      '<div class="cc-lorry" data-face="' + (t && !/NS/.test(t.pos) ? 'r' : 'l') + '" data-lv="' + (t ? tyreState(t).lv : 'none') + '"><div class="cc-stage" id="ccStage"><div class="pj-flat">' + vehStill(a) + '</div></div>' +
         (t ? '<svg class="cc-lead" aria-hidden="true"><path id="ccLead"/></svg><i class="cc-ring" id="ccRing" aria-hidden="true"></i><p class="cc-tyre" id="ccTyre"><b>' + (f && !f.none ? f.mmNow.toFixed(1) + ' mm' : esc(t.size)) + '</b><span>Weakest tyre: ' + esc(t.posLabel.toLowerCase()) + '</span></p>' : '') +
         '<div class="cc-id">' + plate(a) + '<span>' + esc(c.name) + '</span></div></div>' +
       '<div class="cc-vans" id="ccVans" role="group" aria-label="Choose a van">' + optsHTML(S) + '</div>' +
@@ -462,7 +470,7 @@ VIEWS.map = function (el, q) {
         lead.setAttribute('d', 'M' + lx + ' ' + ly + 'L' + (q.x + dx / L * R).toFixed(1) + ' ' + (q.y + dy / L * R).toFixed(1));
       }
       lorry = v3Mount(m, host, { near: small ? 0.8 : 0.86, baseX: function () { return small ? 0 : 0.07; }, onSelect: function () {}, onFrame: mark });
-      lorry.load({ type: a.type, colors: V3COL, selected: t.id, view: off ? 'offside' : 'nearside', tyres: a.tyreIds.map(function (id) { var x = D.tyreById[id]; return { id: id, axle: x.axle, side: /NS/.test(x.pos) ? 1 : -1, slot: tyreSlot(x), size: x.size, level: id === t.id ? lv : 'none' }; }) }, true);
+      lorry.load({ type: a.type, colors: V3COL, paint: livery(a.clientId)[1], selected: t.id, view: off ? 'offside' : 'nearside', tyres: a.tyreIds.map(function (id) { var x = D.tyreById[id]; return { id: id, axle: x.axle, side: /NS/.test(x.pos) ? 1 : -1, slot: tyreSlot(x), size: x.size, level: id === t.id ? lv : 'none' }; }) }, true);
     }).catch(function () {});
   }
   function selectCall(fly) {
@@ -476,7 +484,7 @@ VIEWS.map = function (el, q) {
   /* the camera goes to the choice: close in for a van round the corner, back out for one coming the length of the A9 */
   function frameWay(id) {
     var x = callOpts().filter(function (k) { return k.v.id === id; })[0]; if (!x) { goHome(); return; }
-    var c = wayOf(x); if (c.length < 2) { flyTo(call.asset.lon, call.asset.lat, 10.5); return; }
+    var c = wayCoords(x); if (c.length < 2) { flyTo(call.asset.lon, call.asset.lat, 10.5); return; }
     if (flat) { flat.fitBounds(c, 80); return; }
     if (!map || !window.maplibregl) return;
     var a = Infinity, z = -Infinity; c.forEach(function (q) { a = Math.min(a, q[1]); z = Math.max(z, q[1]); });
@@ -514,7 +522,7 @@ VIEWS.map = function (el, q) {
     var as = e.target.closest('[data-send]'); if (as) { assignCall(as.getAttribute('data-send')); return; }
   });
   function assignCall(vid) {
-    var x = callOpts().filter(function (k) { return k.v.id === vid; })[0], line = x ? wayOf(x) : [], gone = x ? x.deferred.map(function (d) { return d.clientId; }) : [], from = tlSpots(vid, gone);
+    var x = callOpts().filter(function (k) { return k.v.id === vid; })[0], line = x ? wayCoords(x) : [], gone = x ? x.deferred.map(function (d) { return d.clientId; }) : [], from = tlSpots(vid, gone);
     var asg = callAssign(); asg[call.id] = vid; asg._at = DEMO_NOW; store('cairn-assign', JSON.stringify(asg)); pick = null;
     replan();
     var v = O.vans.filter(function (k) { return k.id === vid; })[0], cj = v.jobs.filter(function (j) { return j.kind === 'callout'; })[0];
@@ -588,11 +596,7 @@ VIEWS.map = function (el, q) {
   function dusk(now) {
     var k = darkAt(now); if (Math.abs(k - darkNow) < 0.012 && k !== 0 && k !== 1 || k === darkNow) return; darkNow = k;
     stage.style.setProperty('--dark', k.toFixed(3));
-    if (!map || !map.getLayer('land-day')) return;
-    var mix = function (a, b) { var h = function (c, i) { return parseInt(c.slice(i, i + 2), 16); }; return '#' + [1, 3, 5].map(function (i) { return ('0' + Math.round(h(a, i) + (h(b, i) - h(a, i)) * k).toString(16)).slice(-2); }).join(''); };
-    map.setPaintProperty('land-day', 'raster-brightness-max', 1 - 0.7 * k); map.setPaintProperty('land-day', 'raster-saturation', -0.4 * k); map.setPaintProperty('land-day', 'raster-contrast', 0.1 * k);
-    map.setPaintProperty('land-lights', 'raster-opacity', landFade(k)); map.setPaintProperty('sea', 'background-color', mix(SKY.sea[0], SKY.sea[1]));
-    var sky = {}; Object.keys(SKY.day).forEach(function (n2) { var a = SKY.day[n2], b = SKY.night[n2]; sky[n2] = typeof a === 'string' ? mix(a, b) : a + (b - a) * k; }); if (map.setSky) map.setSky(sky);
+    landDark(map, k);
   }
 
   /* each minute: the clock face, the vans and what is next move on; the queue too, unless someone is using it */
@@ -988,7 +992,7 @@ VIEWS.map = function (el, q) {
     /* the callout goes to the suggested van unless someone has already chosen one */
     if (call && !S.called && now >= DEMO_NOW + 4) {
       S.called = true; var asg = callAssign();
-      if (!asg[call.id]) { var sg = OPS.suggest(call, call.dispatched)[0]; var ln = wayOf(sg); asg[call.id] = sg.v.id; store('cairn-assign', JSON.stringify(asg)); pick = null; replan(); $('#cqCalls').innerHTML = callItems(); strip(); drawWay(); runLight(ln); }
+      if (!asg[call.id]) { var sg = OPS.suggest(call, call.dispatched)[0]; var ln = wayCoords(sg); asg[call.id] = sg.v.id; store('cairn-assign', JSON.stringify(asg)); pick = null; replan(); $('#cqCalls').innerHTML = callItems(); strip(); drawWay(); runLight(ln); }
       var av = O.vans.filter(function (v) { return v.id === asg[call.id]; })[0], cj = av.jobs.filter(function (j) { return j.kind === 'callout'; })[0];
       S.callJob = cj; S.callVan = av;
       logLine(now, 'Callout ' + call.id + ' sent to ' + esc(av.name) + ' (' + esc(av.fitter.name) + '): ' + esc(cj.why) + ', arrives about ' + hm(cj.start) + '.', 'call');

@@ -130,19 +130,7 @@
   .fm-step { grid-template-columns: 64px 56px minmax(0,1fr) 56px; }
   .fm-psi { grid-template-columns: 64px 56px minmax(0,1fr) 56px; } .fm-psi .fm-target { grid-column: 1 / -1; }
 }
-.in-head { align-items: center; }
-.in-net { display: flex; gap: var(--s-3); align-items: center; }
 .pill.net[data-state="offline"] { color: var(--risk-amber); border-color: var(--risk-amber); }
-.in-grid { display: grid; grid-template-columns: 300px minmax(0,1fr); gap: var(--s-4); align-items: start; margin-bottom: var(--s-4); }
-.in-list { overflow: hidden; }
-.in-run { height: 38px; font-size: var(--fs-13); max-width: 170px; }
-.in-vlist { max-height: 640px; overflow: auto; }
-.in-v { all: unset; box-sizing: border-box; display: grid; grid-template-columns: 70px minmax(0,1fr) auto; gap: 12px; align-items: center; width: 100%; padding: 10px 16px; border-top: 1px solid var(--hair); cursor: pointer; }
-.in-v > span { display: grid; gap: 3px; min-width: 0; }
-.in-v small { font-size: 12px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.in-v[aria-current="true"] { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }
-.in-v:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
-.in-done { font-style: normal; font-size: 12px; font-weight: 600; color: var(--risk-green); }
 .fm-veh { padding: var(--s-5) var(--s-6); display: grid; gap: var(--s-4); }
 .fm-vtop { display: flex; justify-content: space-between; gap: var(--s-4); align-items: center; flex-wrap: wrap; }
 .fm-client { font-size: var(--fs-17); font-weight: 600; color: var(--text); margin-top: var(--s-2); }
@@ -176,11 +164,14 @@
 .fm-actions { display: flex; gap: var(--s-2); flex-wrap: wrap; }
 .fm-actions .btn { flex: 1 1 200px; }
 .fm-voice-note { font-size: 12px; color: var(--text-3); }
-.in-queue { padding: var(--s-5) var(--s-6); display: grid; gap: var(--s-3); }
-.iq-head { display: grid; gap: 2px; }
-.iq-head b { color: var(--text); font-size: var(--fs-15); }
-.iq-head span { font-size: var(--fs-13); color: var(--text-2); }
-.iq-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; }
-.iq-list li { display: grid; grid-template-columns: auto minmax(0,1fr) auto; gap: 10px; align-items: center; padding: 10px 12px; border: 1px solid var(--hair); border-radius: var(--r-2); font-size: var(--fs-13); color: var(--text-2); }
-.iq-list i { font-style: normal; font-weight: 600; color: var(--risk-green); }
-.iq-list li[data-s="wait"] i { color: var(--risk-amber); }
+
+/* measured on the tyre itself: each third of the tread sits above its own buttons */
+.fm-tyre { display: grid; gap: 6px; } .fm-tyre .tr-art { margin: 0; } .fm-tyre .tr-art text { font-size: 13px; }
+.tb .fm-tread { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; width: 78.2%; margin-left: 1%; }
+.tb .fm-tread .fm-step { display: grid; grid-template-columns: 1fr; justify-items: stretch; gap: 6px; } .tb .fm-tread .fm-l { order: 0; text-align: center; } .tb .fm-tread .fm-b { order: 3; width: 100%; height: 72px; } .tb .fm-tread .fm-b[data-d="0.1"] { order: 1; } .tb .fm-tread .fm-v { order: 2; font-size: clamp(38px, 5vw, 62px); padding: 6px 0; }
+.fm-vtop .still { width: 220px; max-height: 128px; object-fit: contain; }
+.tbj-regs.pics { gap: 18px 26px; align-items: flex-end; } .tbj-regs.pics span { display: grid; justify-items: start; gap: 8px; } .tbj-regs.pics .still { width: 128px; height: 80px; object-fit: contain; object-position: 0 100%; } .tbj-regs em { align-self: center; font-style: normal; color: var(--text-2); }
+.tbo-art .still { width: 104px; max-height: 70px; object-fit: contain; }
+/* on this one plain page the menu and top bar are solid */
+.plain .side, .plain .topbar { background: #07111A; }
+@media (max-width: 767px) { .tb .fm-tread { width: 100%; margin: 0; gap: 8px; } .tb .fm-tread .fm-b { height: 64px; } .tb .fm-tread .fm-v { font-size: 34px; } .tb .fm-v small { display: block; margin: 2px 0 0; } .tbj-regs.pics .still { width: 92px; height: 60px; } }

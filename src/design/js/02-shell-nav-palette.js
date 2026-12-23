@@ -20,29 +20,16 @@ $all('dialog').forEach(function (dlg) {
 
 /* ---------- Sections (names match the summary PDF sent to HTS) ---------- */
 var SECTIONS = [
-  { no: 1, id: 'pitch', group: 'o', name: 'Overview', short: 'Overview', built: true },
-  { no: 2, id: 'check', group: 'f', name: 'Fleet Assessment', short: 'Assess', built: true },
-  { no: 4, id: 'savings', group: 'f', name: 'Savings Forecast', short: 'Savings', built: true },
-  { no: 3, id: 'portal', group: 'f', name: 'Fleet Portal', short: 'Portal', built: true },
-  { no: 5, id: 'map', group: 'r', name: 'Live Operations', short: 'Live Ops', built: true },
-  { no: 'R', id: 'register', group: 'r', name: 'Clients', short: 'Clients', built: true },
-  { no: 6, id: 'inspect', group: 'r', name: 'Inspections', short: 'Inspect', built: true },
-  { no: 7, id: 'triage', group: 'r', name: 'Callout Dispatch', short: 'Dispatch', built: true },
-  { no: 8, id: 'dashboard', group: 'i', name: 'Performance & Analytics', short: 'Performance', built: true }
+  { no: 1, say: 'What HTS offers a fleet, and the five-minute walkthrough', id: 'pitch', group: 'o', name: 'Overview', short: 'Overview', built: true },
+  { no: 2, say: 'Registrations in, tyre risk out', id: 'check', group: 'f', name: 'Fleet Assessment', short: 'Assess', built: true },
+  { no: 3, say: 'Three ways to pay, compared over a year', id: 'savings', group: 'f', name: 'Savings Forecast', short: 'Savings', built: true },
+  { no: 4, say: 'What a client sees: every tyre, and the monthly report', id: 'portal', group: 'f', name: 'Fleet Portal', short: 'Portal', built: true },
+  { no: 5, say: 'Vans, callouts and due work on the land', id: 'map', group: 'r', name: 'Live Operations', short: 'Live Ops', built: true },
+  { no: 6, say: 'Every fleet, and who needs work first', id: 'register', group: 'r', name: 'Clients', short: 'Clients', built: true },
+  { no: 7, say: 'The technician\'s tablet, with or without signal', id: 'inspect', group: 'r', name: 'Inspections', short: 'Inspect', built: true },
+  { no: 8, say: 'Go now, or first thing in the morning', id: 'triage', group: 'r', name: 'Callout Dispatch', short: 'Dispatch', built: true },
+  { no: 9, say: 'Planned work against emergencies', id: 'dashboard', group: 'i', name: 'Performance & Analytics', short: 'Performance', built: true }
 ];
-var GROUPS = { o: 'Command', f: 'Client view', r: 'HTS operations', i: 'Insights' };
-/* Linear "Next step" only on the client assessment journey. Operations screens use contextual deep-links instead. */
-var NEXT = {
-  pitch: ['check', 'Check any fleet\'s tyre risk from its registrations'],
-  check: ['savings', 'What planned tyre care would save this fleet each year'],
-  savings: ['portal', 'What the fleet logs into: every vehicle, every tyre, its compliance']
-};
-function secById(id) { return SECTIONS.filter(function (s) { return s.id === id; })[0]; }
-function nextStepHTML(id) {
-  var nx = NEXT[id]; if (!nx) return '';
-  var s = secById(nx[0]);
-  return '<nav class="next-step" aria-label="Next step"><a href="#/' + s.id + '"><span class="ns-k">Next step</span><span class="ns-t"><b>' + esc(s.name) + '</b><small>' + esc(nx[1]) + '</small></span><span class="ns-go" aria-hidden="true">→</span></a></nav>';
-}
 function tag(kind) { return kind === 'live' ? '<span class="tag live" title="From verified HTS readings and records">Live</span>' : '<span class="tag proj" title="Uses figures you can change in Assumptions">Projection</span>'; }
 var ICON = {
   pitch: '<path d="M3 19 9 10l4 5.5L16.5 9 21 19z"/>',
@@ -57,7 +44,7 @@ var ICON = {
 };
 function navHTML() {
   return ['o', 'f', 'r', 'i'].map(function (g) {
-    return '<div class="nav-grp"><span>' + GROUPS[g] + '</span></div>' + SECTIONS.filter(function (s) { return s.group === g; }).map(function (s) {
+    return SECTIONS.filter(function (s) { return s.group === g; }).map(function (s) {
       return '<a class="navlink" href="#/' + s.id + '" data-sec="' + s.id + '" data-name="' + esc(s.name) + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + ICON[s.id] + '</svg><span class="nm">' + esc(s.name) + '</span><span class="sh" aria-hidden="true">' + esc(s.short) + '</span></a>';
     }).join('');
   }).join('');
@@ -137,7 +124,7 @@ function scrollMotion(v, fresh) {
   if (!fresh || REDUCED || !('IntersectionObserver' in window)) return;
   var vh = window.innerHeight, fold = vh * 0.94, blocks = [], rows = [];
   var cand = $all('.pane, .panel, .kpis > .kpi, .sv-plan, section', v).filter(function (el) {
-    if (el.closest('.ws-head, .page-head, .ph-hero, .tb, dialog, .next-step')) return false;
+    if (el.closest('.ws-head, .page-head, .ph-hero, .tb, dialog')) return false;
     return !el.querySelector('.pane, .panel, .kpi, .sv-plan');
   });
   cand.forEach(function (el) {
@@ -161,7 +148,7 @@ function scrollMotion(v, fresh) {
 /* the top bar firms up once the page slides under it */
 (function () {
   var q = 0, on = false;
-  function tick() { q = 0; var y = window.scrollY > 6; if (y !== on) { on = y; var t = $('.topbar'); if (t) t.classList.toggle('is-scrolled', y); } }
+  function tick() { q = 0; var y = window.scrollY > 6; if (y !== on) { on = y; $('#app').classList.toggle('is-down', y); } }
   window.addEventListener('scroll', function () { if (!q) q = requestAnimationFrame(tick); }, { passive: true });
 })();
 
@@ -195,12 +182,14 @@ function route() {
   $all('dialog[open]').forEach(function (d) { try { d.close(); } catch {} });
   whyRegistry = {};
   $all('.navlink, .tab[data-sec]').forEach(function (a) { if (a.getAttribute('data-sec') === sec.id) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-  $('#crumbGrp').textContent = GROUPS[sec.group]; $('#crumbName').textContent = sec.name; $('#topTitle').textContent = sec.name;
+  $('#topTitle').textContent = sec.name;
   document.title = sec.name + ' · CAIRN · Highland Tyre Services';
   $('#main').classList.toggle('stage', sec.id === 'map');
-  /* the scene runs edge to edge, with the menu and the top bar floating on it */
-  $('#app').classList.toggle('is-full', sec.id === 'map');
+  /* a world screen runs edge to edge under the menu and the top bar; set first, so a screen measures itself at its real size */
+  $('#main').classList.toggle('is-world', sec.id !== 'map' && sec.id !== 'inspect');
   document.body.classList.toggle('ops', sec.id === 'map' || sec.id === 'inspect');
+  /* the technician's screen is a tool for outdoors: daylight unless night has been chosen. Everywhere else is a lit scene. */
+  document.body.classList.toggle('plain', sec.id === 'inspect'); applyTheme(sec.id);
   var ms = $('#modeSw'); if (ms) { ms.hidden = !(sec.id === 'map' || sec.id === 'inspect'); $all('a', ms).forEach(function (a) { if (a.getAttribute('data-m') === sec.id) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }); }
   /* a fresh view element each time, so listeners from the screen just left never fire on the next one */
   var old = $('#view'), v = old.cloneNode(false); old.parentNode.replaceChild(v, old);
@@ -215,7 +204,6 @@ function route() {
   /* the presenter camera: each step moves in from the last, forward or back */
   if (PRES.on && PRES.cam && !REDUCED) { v.classList.add('cam-' + PRES.cam); setTimeout(function () { v.classList.remove('cam-fwd', 'cam-back'); }, 420); }
   PRES.cam = null;
-  if (sec.id !== 'map') v.insertAdjacentHTML('beforeend', nextStepHTML(sec.id));
   scrollMotion(v, fresh); motionIn(v, fresh); segSoon();
   closeMore();
 }
@@ -234,25 +222,19 @@ $('#assumeBtn').addEventListener('click', function () { assumptionsSheet(functio
 $('#msTour').addEventListener('click', function () { closeMore(); presenter(0); });
 $('#msTheme').addEventListener('click', function () { $('#themeBtn').click(); });
 
-/* ---------- Theme (daylight default, night option) and design direction (review only) ---------- */
-(function () {
-  var meta = document.querySelector('meta[name="theme-color"]');
-  function syncMeta() { if (meta) meta.setAttribute('content', document.documentElement.getAttribute('data-theme') === 'light' ? '#F4F5F3' : '#0F1112'); }
-  syncMeta();
-  $('#themeBtn').addEventListener('click', function () {
-    var light = document.documentElement.getAttribute('data-theme') === 'light';
-    if (light) document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', 'light');
-    store('cairn-theme', light ? 'dark' : 'light'); syncMeta();
-    if (window.CAIRN_MAP_RESTYLE) window.CAIRN_MAP_RESTYLE();
-  });
-  
-  $all('.dir-switch button').forEach(function (b) { b.addEventListener('click', function () { setDir(b.getAttribute('data-dir')); store('cairn-direction', b.getAttribute('data-dir')); }); });
-  function setDir(d) {
-    document.documentElement.setAttribute('data-direction', d);
-    $all('.dir-switch button').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-dir') === d); });
-    if (window.CAIRN_MAP_RESTYLE) window.CAIRN_MAP_RESTYLE();
-  }
-})();
+/* ---------- Night or daylight ----------
+   On the lit screens it changes the light in the picture; on the technician's screen it changes the page itself.
+   Until somebody chooses, the scenes open at dusk and the technician's screen opens in daylight. */
+function applyTheme(sec) {
+  var p = store('cairn-theme'), light = p ? p === 'light' : sec === 'inspect', was = document.documentElement.getAttribute('data-theme') === 'light', meta = document.querySelector('meta[name="theme-color"]');
+  if (light) document.documentElement.setAttribute('data-theme', 'light'); else document.documentElement.removeAttribute('data-theme');
+  if (meta) meta.setAttribute('content', light && sec === 'inspect' ? '#F1F2F2' : '#07111A');
+  return was !== light;
+}
+$('#themeBtn').addEventListener('click', function () {
+  store('cairn-theme', document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light');
+  applyTheme($('#view').getAttribute('data-sec')); dispatchEvent(new Event('cairn-theme')); if (window.CAIRN_MAP_RESTYLE) window.CAIRN_MAP_RESTYLE();
+});
 
 /* ---------- Connectivity ---------- */
 function netState() {
@@ -266,7 +248,7 @@ window.addEventListener('online', netState); window.addEventListener('offline', 
 var PAL = { items: [], sel: 0 };
 var palIndex = (function () {
   var idx = [];
-  SECTIONS.forEach(function (s) { idx.push({ kind: 'Section', main: (s.no !== 'R' ? s.no + '. ' : '') + s.name, sub: s.built ? 'Open section' : 'Built in a later step', href: s.built ? '#/' + s.id : null, text: s.name.toLowerCase() }); });
+  SECTIONS.forEach(function (s) { idx.push({ kind: 'Section', main: s.name, sub: s.say, key: s.no, href: '#/' + s.id, text: s.name.toLowerCase() }); });
   /* actions: things to do, not places to go */
   var onPage = function (sec, id) { return function () { var go = function () { var b = $('#' + id); if (b) b.click(); }; if (parseHash().view === sec) go(); else { location.hash = '#/' + sec; setTimeout(go, 350); } }; };
   [['Switch night and daylight display', 'Change the colours for the room you are in', function () { $('#themeBtn').click(); }, 'theme dark light night day display colour'],
@@ -276,8 +258,8 @@ var palIndex = (function () {
    ['Start the walkthrough', 'The five-minute guided story for a sales meeting', function () { presenter(0); }, 'tour walkthrough presenter present story meeting'],
    ['Run a fleet check', 'Fleet Assessment for a sample prospect', function () { location.hash = '#/check'; }, 'check assess prospect registrations dvsa mot']
   ].forEach(function (a) { idx.push({ kind: 'Action', main: a[0], sub: a[1], run: a[2], text: (a[0] + ' ' + a[3]).toLowerCase() }); });
-  D.clients.forEach(function (c) { idx.push({ kind: 'Client', main: c.name, sub: c.segmentLabel + ' · ' + c.town + ' ' + c.district + ' · ' + c.assetIds.length + ' vehicles', href: '#/register?c=' + c.id, text: (c.name + ' ' + c.town + ' ' + c.district + ' ' + c.segmentLabel).toLowerCase() }); });
-  D.assets.forEach(function (a) { var c = D.clientById[a.clientId]; idx.push({ kind: 'Vehicle', main: a.ident + ' · ' + a.make, sub: a.typeLabel + ' · ' + c.name, href: '#/register?c=' + c.id + '&a=' + a.id, text: (a.ident + ' ' + (a.reg || '').replace(/\s/g, '') + ' ' + a.make + ' ' + c.name).toLowerCase() }); });
+  D.clients.forEach(function (c) { idx.push({ kind: 'Client', main: c.name, sub: c.segmentLabel + ', ' + c.town + ' ' + c.district + ', ' + c.assetIds.length + ' vehicles', href: '#/register?c=' + c.id, text: (c.name + ' ' + c.town + ' ' + c.district + ' ' + c.segmentLabel).toLowerCase() }); });
+  D.assets.forEach(function (a) { var c = D.clientById[a.clientId]; idx.push({ kind: 'Vehicle', main: a.ident + ', ' + a.make, sub: a.typeLabel + ', ' + c.name, href: '#/register?c=' + c.id + '&a=' + a.id, text: (a.ident + ' ' + (a.reg || '').replace(/\s/g, '') + ' ' + a.make + ' ' + c.name).toLowerCase() }); });
   return idx;
 })();
 function palSearch(q) {
@@ -299,7 +281,7 @@ function palRender() {
   var html = '', last = '';
   PAL.items.forEach(function (it, i) {
     if (it.kind !== last) { html += '<li class="grp" role="presentation">' + it.kind + 's</li>'; last = it.kind; }
-    html += '<li role="option" id="pal-' + i + '" data-i="' + i + '" aria-selected="' + (i === PAL.sel) + '"' + (it.href || it.run ? '' : ' aria-disabled="true"') + '><div><div class="o-main">' + esc(it.main) + '</div><div class="o-sub">' + esc(it.sub) + '</div></div></li>';
+    html += '<li role="option" id="pal-' + i + '" data-i="' + i + '" aria-selected="' + (i === PAL.sel) + '"' + (it.href || it.run ? '' : ' aria-disabled="true"') + '><div><div class="o-main">' + esc(it.main) + '</div><div class="o-sub">' + esc(it.sub) + '</div></div>' + (it.key ? '<kbd aria-hidden="true">' + it.key + '</kbd>' : '') + '</li>';
   });
   list.innerHTML = html;
   $('#paletteInput').setAttribute('aria-activedescendant', 'pal-' + PAL.sel);

@@ -100,26 +100,6 @@ function countdownWhy(f, key) {
         '<tr><td>Most likely</td><td>' + daysTxt(f.p50) + ', ' + dateIn(f.p50) + '</td></tr>' +
         '<tr><td>Latest (1 in 10 chance later)</td><td>' + daysTxt(f.p90) + ', ' + dateIn(f.p90) + '</td></tr></table>');
 }
-function countdownRows(list, opts) {
-  var MAX = 120;
-  var pct = function (d) { return Math.max(0, Math.min(100, d / MAX * 100)); };
-  return '<div class="cd" role="table" aria-label="Tyre countdown">' +
-    '<div class="cd-axis" aria-hidden="true"><span></span><span class="cd-scale">' + [0, 30, 60, 90, 120].map(function (d) { return '<i style="left:' + pct(d) + '%">' + (d ? '+' + d + ' days' : 'Today') + '</i>'; }).join('') + '</span><span></span></div>' +
-    list.map(function (f) {
-      var a = f.a, st = tyreState(f.t).lv, lv = st === 'green' || st === 'none' ? 'teal' : st;
-      var unit = a.basis === 'hours' ? 'engine hours' : 'miles';
-      var key = 'cd-' + f.t.id;
-      countdownWhy(f, key);
-      return '<div class="cd-row" role="row" data-lv="' + lv + '">' +
-        '<div class="cd-lab" role="cell">' + (opts && opts.noPlate ? '' : plate(a)) + '<span class="cd-pos">' + esc(f.t.posLabel) + '</span><span class="cd-model">' + esc(f.t.model) + ' · ' + (f.n ? 'based on ' + (f.n + 1) + ' readings' : 'based on 1 reading') + '</span></div>' +
-        '<div class="cd-track" role="cell" aria-label="Likely ' + daysTxt(f.p50) + ', range ' + daysTxt(f.p10) + ' to ' + daysTxt(f.p90) + '"><span class="cd-grid"></span>' +
-          '<span class="cd-band" style="left:' + pct(f.p10) + '%;width:' + Math.max(1.2, pct(f.p90) - pct(f.p10)) + '%"></span>' +
-          '<span class="cd-dot" style="left:' + pct(f.p50) + '%"></span>' + (f.p90 > MAX ? '<span class="cd-more">beyond</span>' : '') + '</div>' +
-        '<div class="cd-val" role="cell">' + whyBtn(key, f.p50 <= 0 ? 'Now' : daysTxt(f.p50)) + '<small>' + (f.p50 <= 0 ? 'replace on next visit' : dateIn(f.p50) + (f.useLeft !== null ? ' · ' + n(f.useLeft) + ' ' + unit : '')) + '</small></div>' +
-      '</div>';
-    }).join('') + '</div>';
-}
-
 /* Top-down axle diagram: each tyre split into inner, centre and outer zones, coloured by tread left */
 function axleDiagram(a, selId) {
   var tyres = a.tyreIds.map(function (id) { return D.tyreById[id]; }), axles = {};
@@ -162,11 +142,11 @@ function axleDiagram(a, selId) {
 function tyrePassport(t) {
   var f = FC.tyre(t.id), fit = D.fittings.filter(function (x) { return x.tyreId === t.id; })[0];
   var items = [];
-  items.push({ d: fit ? fit.date : null, k: 'fit', t: fit ? 'Fitted by HTS' : 'Fitted before HTS records', s: fit ? fitterName(fit.fitter) + ' · torqued to ' + fit.torqueNm + ' Nm · Bookar ' + fit.bookar : t.model + ' · DOT ' + t.dot + ' (made week ' + t.dotWeek + ', ' + t.dotYear + ')' });
-  if (fit) items.push({ d: fit.retorque ? fit.retorque.date : null, k: fit.retorque ? 'ok' : 'open', t: fit.retorque ? 'Re-torque checked' : 'Re-torque check open', s: fit.retorque ? fit.retorque.nm + ' Nm · ' + fit.retorque.method + ' · ' + fitterName(fit.retorque.by) : 'Due after 30 min standing or 25 to 50 miles' });
+  items.push({ d: fit ? fit.date : null, k: 'fit', t: fit ? 'Fitted by HTS' : 'Fitted before HTS records', s: fit ? fitterName(fit.fitter) + ', torqued to ' + fit.torqueNm + ' Nm, Bookar ' + fit.bookar : t.model + ', DOT ' + t.dot + ' (made week ' + t.dotWeek + ', ' + t.dotYear + ')' });
+  if (fit) items.push({ d: fit.retorque ? fit.retorque.date : null, k: fit.retorque ? 'ok' : 'open', t: fit.retorque ? 'Re-torque checked' : 'Re-torque check open', s: fit.retorque ? fit.retorque.nm + ' Nm, ' + fit.retorque.method + ', ' + fitterName(fit.retorque.by) : 'Due after 30 min standing or 25 to 50 miles' });
   t.readings.forEach(function (r) {
     var v = D.visitById[r.visitId];
-    items.push({ d: r.date, k: r.cond === 'Good' ? 'read' : 'warn', t: 'Inspection: ' + r.tread.map(function (x) { return x.toFixed(1); }).join(' / ') + ' mm', s: r.psi + ' psi (target ' + t.targetPsi + ') · ' + r.cond + (v ? ' · ' + fitterName(v.fitter) : '') + (v && v.bookar ? ' · photos in Bookar ' + v.bookar : '') });
+    items.push({ d: r.date, k: r.cond === 'Good' ? 'read' : 'warn', t: 'Inspection: ' + r.tread.map(function (x) { return x.toFixed(1); }).join(' / ') + ' mm', s: r.psi + ' psi (target ' + t.targetPsi + '), ' + r.cond + (v ? ', ' + fitterName(v.fitter) : '') + (v && v.bookar ? ', photos in Bookar ' + v.bookar : '') });
   });
   if (!f.none) items.push({ d: U.iso(TODAY + Math.round(f.p50)), k: 'fc', t: 'Forecast: replace ' + (f.p50 <= 0 ? 'on the next visit' : 'between ' + dateIn(f.p10) + ' and ' + dateIn(f.p90)), s: 'Most likely ' + (f.p50 <= 0 ? 'now' : dateIn(f.p50)) + ' at ' + t.policyMm + ' mm' });
   var a = D.assetById[t.assetId] || D.assets.filter(function (x) { return x.tyreIds.indexOf(t.id) >= 0; })[0];
@@ -180,7 +160,7 @@ function tyrePassport(t) {
     var mpg = ASSUME.vehMpg[a.cls], litres = a.annualUse / mpg * 4.546, pounds = litres * ASSUME.fuel * ASSUME.ecoPct / 100;
     eco = '<div class="pp-eco"><p class="pp-eco-h">Eco option at the next change</p><p>Low rolling resistance tyres on this vehicle: about <b>' + fmtGBP(pounds) + '</b> a year in fuel, ' + n(litres * ASSUME.ecoPct / 100) + ' litres less.</p><p class="pp-eco-a">Assumes ' + ASSUME.ecoPct + '% less fuel across ' + n(a.annualUse) + ' miles at ' + mpg + ' mpg and ' + fmtGBP(ASSUME.fuel * 100).replace('£', '') + 'p a litre. All your figures: change them under Assumptions.</p></div>';
   }
-  return '<div class="pp"><div class="pp-head"><b>' + esc(t.posLabel) + '</b><span>' + esc(t.model) + ' · ' + esc(t.size) + ' · DOT ' + esc(t.dot) + ' · ' + tyreAgeYears(t).toFixed(1) + ' years old</span></div>' +
+  return '<div class="pp"><div class="pp-head"><b>' + esc(t.posLabel) + '</b><span>' + esc(t.model) + ', ' + esc(t.size) + ', DOT ' + esc(t.dot) + ', ' + tyreAgeYears(t).toFixed(1) + ' years old</span></div>' +
     '<ol class="pp-line">' + items.map(function (it) { return '<li data-k="' + it.k + '"><span class="pp-date">' + (it.d ? dShort(it.d) + (it.d.slice(0, 4) !== '2026' ? ' ' + it.d.slice(0, 4) : '') : '') + '</span><span class="pp-mark"></span><span class="pp-text"><b>' + esc(it.t) + '</b><small>' + esc(it.s) + '</small></span></li>'; }).join('') + '</ol>' + eco +
     '<p class="pp-values">Old tyres are collected and sent for responsible recycling.</p></div>';
 }
@@ -189,8 +169,8 @@ function vehicleSheet(a, tyreId) {
   var g = FC.asset(a.id), w = worstOf(a.id), c = D.clientById[a.clientId];
   var worstId = (tyreId && a.tyreIds.indexOf(tyreId) >= 0 && tyreId) || (w && w.tyre && w.tyre.id) || (g.worst && g.worst.t.id) || a.tyreIds[0];
   var body = '<div class="vs">' +
-    '<div class="vs-hero">' + vehicleArt(a.type, litFor(a.id), 420) + '</div>' +
-    '<div class="vs-meta">' + plate(a) + '<span>' + esc(a.typeLabel) + ' · ' + esc(a.make) + ' · ' + a.year + '</span><span>' + n(a.annualUse) + (a.basis === 'hours' ? ' engine hours' : ' miles') + ' a year</span></div>' +
+    '<div class="vs-hero">' + vehStill(a) + '</div>' +
+    '<div class="vs-meta">' + plate(a) + '<span>' + esc(a.typeLabel) + ', ' + esc(a.make) + ', ' + a.year + '</span><span>' + n(a.annualUse) + (a.basis === 'hours' ? ' engine hours' : ' miles') + ' a year</span></div>' +
     '<div class="vs-risk"><div class="vs-score"><span class="vs-n" data-lv="' + levelOf(a.id) + '">' + g.score + '</span><span class="vs-l">risk score out of 100</span></div>' +
       '<ul class="vs-why">' + (g.why.length ? g.why.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') : '<li>Nothing flagged at the latest readings</li>') + '</ul></div>' +
     '<div class="vs-grid"><div class="vs-twin"><p class="vs-h">Every tyre, seen from above</p>' + axleDiagram(a, worstId) +
@@ -198,7 +178,7 @@ function vehicleSheet(a, tyreId) {
       '<div class="vs-pass" id="vsPass">' + tyrePassport(D.tyreById[worstId]) + '</div></div>' +
     (alignOffer(a) || rotationOffer(a) ? '<div class="vs-offers">' + alignOffer(a) + rotationOffer(a) + '</div>' : '') +
   '</div>';
-  var dlg = sheet(esc(a.ident) + ' · ' + esc(c.name), 'Digital twin and tyre passport · tap a tyre', body, 'is-sheet wide');
+  var dlg = sheet(esc(a.ident) + ', ' + esc(c.name), 'Tap a tyre to see its passport', body, 'is-sheet wide');
   function pick(id) { $('#vsPass', dlg).innerHTML = tyrePassport(D.tyreById[id]); $all('.ad-tyre', dlg).forEach(function (g) { g.classList.toggle('is-sel', g.getAttribute('data-tyre') === id); }); }
   $all('[data-align]', dlg).forEach(function (b) { b.addEventListener('click', function () { b.textContent = 'Alignment added to the Bookar job'; b.disabled = true; }); });
   $all('.ad-tyre', dlg).forEach(function (gEl) {
@@ -240,9 +220,10 @@ function reportSheet(c, month) {
   var recycled = fits.filter(function (f) { return D.tyreById[f.tyreId].replaces; }).length;
   var tiles = [['Vehicles covered', assets.length], ['Inspections', insp.length], ['Tyres checked', tyresChecked], ['Defects recorded', defects], ['Wheels fitted', fits.length], ['Re-torque checks recorded', fits.filter(function (f) { return f.retorque; }).length + ' of ' + fits.length], ['Steer tyres over 10 years', steerOld], ['Old tyres sent for recycling', recycled]];
   var body = '<article class="rep" id="repDoc">' +
-    '<header class="rep-head"><div class="rep-brand"><span><i class="doc-logo" aria-hidden="true"></i><b>Highland Tyre Services</b><small>Unit 2b Inverbreakie Industrial Estate, Invergordon</small></span></div><div class="rep-title"><b>Monthly tyre compliance report</b><small>' + esc(c.name) + ' · ' + mLabel + '</small></div></header>' +
+    '<header class="rep-head"><div class="rep-brand"><span><i class="doc-logo" aria-hidden="true"></i><b>Highland Tyre Services</b><small>Unit 2b Inverbreakie Industrial Estate, Invergordon</small></span></div><div class="rep-title"><b>Monthly tyre compliance report</b><small>' + esc(c.name) + ', ' + mLabel + '</small></div></header>' +
     '<p class="rep-lede">Tread, pressure, tyre age, wheel torque and defects for every ' + esc(c.name) + ' vehicle inspected by HTS in ' + mLabel + '. Records are kept for at least 15 months, are time-stamped and each one is linked to the one before it, so any later change shows. Aligned with DVSA guidance on tyre checks in the Guide to Maintaining Roadworthiness.</p>' +
-    '<div class="rep-tiles">' + tiles.map(function (x) { return '<div><span>' + x[1] + '</span><small>' + x[0] + '</small></div>'; }).join('') + '</div>' +
+    '<h3 class="rep-big">' + (insp.length ? n(tyresChecked) + ' ' + plural(tyresChecked, 'tyre') + ' checked. ' + (defects ? defects + ' ' + plural(defects, 'defect') + ' found.' : 'No defects found.') : 'No inspection fell due this month.') + '</h3>' +
+    '<dl class="rep-led">' + tiles.map(function (x) { return '<div><dt>' + x[0] + '</dt><dd>' + x[1] + '</dd></div>'; }).join('') + '</dl>' +
     '<table class="rep-table stack"><thead><tr><th>Date</th><th>Vehicle</th><th>Record</th><th>By</th><th>Result</th></tr></thead><tbody>' +
       R.recs.map(function (r) {
         var bits = r.data.split(';'), ok = !bits.some(function (x) { return /:(Sidewall|Cut|Uneven|Bead|Puncture)/.test(x); });
@@ -255,7 +236,7 @@ function reportSheet(c, month) {
   '</article>' +
   '<div class="rep-actions"><button class="btn primary" id="repVerify">Verify this report</button><button class="btn" id="repPrint">Print or save as PDF</button><button class="btn" id="repCopy">Copy summary</button></div>' +
   '<section class="verify" id="verifyBox" hidden></section>';
-  var dlg = sheet('Compliance report', esc(c.name) + ' · ' + mLabel, body, 'is-sheet wide');
+  var dlg = sheet('Compliance report', esc(c.name) + ', ' + mLabel, body, 'is-sheet wide');
   $('#repPrint', dlg).addEventListener('click', printDoc);
   $('#repCopy', dlg).addEventListener('click', function () {
     var txt = 'HTS monthly tyre compliance report, ' + c.name + ', ' + mLabel + '\n' + tiles.map(function (x) { return x[0] + ': ' + x[1]; }).join('\n') + '\nRecord fingerprint: ' + fpShort(R.fingerprint);
@@ -269,7 +250,7 @@ function reportSheet(c, month) {
     var good = broken < 0 && prev === R.fingerprint;
     $('#verifyBox', dlg).hidden = false;
     $('#verifyBox', dlg).innerHTML = '<div class="vf-top" data-ok="' + good + '"><span class="vf-icon" aria-hidden="true">' + (good ? '✓' : '!') + '</span><div><b>' + (good ? 'All ' + recs.length + ' records match the fingerprint issued with this report' : 'Record ' + (broken + 1) + ' has been changed since the report was issued') + '</b><small>' + (good ? 'Every record was re-checked and linked back to the first. Nothing has been altered.' : 'Its check no longer matches, and every record after it breaks the chain. The fingerprint does not match.') + '</small></div></div>' +
-      '<ol class="vf-list">' + recs.map(function (r, i) { return '<li data-ok="' + r.ok + '"><span>' + (i + 1) + '</span><span>' + dShort(r.date) + ' · ' + esc(r.asset) + ' · ' + esc(r.kind) + (r.tampered ? ' <em>edited</em>' : '') + '</span><code>' + r.calc.slice(0, 12) + '</code></li>'; }).join('') + '</ol>' +
+      '<ol class="vf-list">' + recs.map(function (r, i) { return '<li data-ok="' + r.ok + '"><span>' + (i + 1) + '</span><span>' + dShort(r.date) + ', ' + esc(r.asset) + ', ' + esc(r.kind) + (r.tampered ? ' <em>edited</em>' : '') + '</span><code>' + r.calc.slice(0, 12) + '</code></li>'; }).join('') + '</ol>' +
       '<button class="btn small" id="vfTamper">' + (tamper ? 'Undo the change' : 'Show what a changed record looks like') + '</button>';
     $('#vfTamper', dlg).addEventListener('click', function () { verify(!tamper); });
   }

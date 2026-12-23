@@ -17,7 +17,7 @@ function loadMapLibre() {
 }
 function cssVar(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
 /* Live Operations and Callout Dispatch are scenes: their maps stay dark in both themes. The technician's route map follows the theme. */
-function mapLight() { return document.documentElement.getAttribute('data-theme') === 'light' && !document.querySelector('.map-stage, .dx-grid.scene'); }
+function mapLight() { return document.documentElement.getAttribute('data-theme') === 'light' && !document.querySelector('.map-stage, .world'); }
 function mapPalette() {
   var granite = document.documentElement.getAttribute('data-direction') === 'granite';
   var light = mapLight();
@@ -294,7 +294,7 @@ function vehicleCard(a) {
   var c = D.clientById[a.clientId], w = worstOf(a.id), wt = worstTyre(a), dk = districtOf(a), dr = DRIVE.districts[dk];
   var lvl = w ? w.level : 'green';
   var issue = w ? ISSUE[w.key].short : 'All clear at the latest reading';
-  var tt = (w && w.tyre) || (wt && wt.t); var where = tt ? tt.posLabel + ' · ' + tt.size + (w && w.detail ? ' · ' + w.detail : '') : '';
+  var tt = (w && w.tyre) || (wt && wt.t); var where = tt ? tt.posLabel + ', ' + tt.size + (w && w.detail ? ', ' + w.detail : '') : '';
   var hero = heroFor(a, w, wt);
   intervalWhy(a, 'vc-int');
   why('vc-drive', 'Drive time from the HTS workshop', dr ? '<p>Road route from the HTS workshop in Invergordon to the centre of postcode district ' + esc(dk) + ', routed once with OSRM at car speeds. A loaded HGV or service van takes longer.</p><table><tr><td>Drive time</td><td>' + driveTxt(dk) + '</td></tr><tr><td>Road distance</td><td>' + dr.mi + ' miles</td></tr></table>' : '<p>Not routed.</p>');
@@ -303,7 +303,7 @@ function vehicleCard(a) {
     '<div class="vc-head"><div class="vc-id">' + plate(a) + '<span class="vc-type">' + esc(a.typeLabel) + '</span></div>' +
       '<button class="iconbtn" data-vc-close aria-label="Close vehicle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>' +
     '<p class="vc-client">' + esc(c.name) + '<span>' + esc(c.town) + '</span></p>' +
-    '<div class="vc-art">' + vehicleArt(a.type, litFor(a.id), 300) + '</div>' +
+    '<div class="vc-art">' + vehStill(a) + '</div>' +
     '<div class="vc-status"><span class="vc-pills">' + sPill(lvl) + statusWord(lvl, issue) + '</span>' + '<span class="vc-where">' + esc(where) + '</span></div>' +
     (hero ? '<div class="vc-hero"><span class="vc-num">' + whyBtn('vc-hero', hero.num) + '<small>' + hero.unit + '</small></span><span class="vc-lab">' + esc(hero.lab) + '</span></div>' + hero.g : '<p class="vc-lab">Awaiting first HTS inspection</p>') +
     '<dl class="vc-facts">' +
@@ -326,13 +326,6 @@ var CORRIDORS = {
 };
 function corridorOf(key) { for (var c in CORRIDORS) if (CORRIDORS[c].keys.indexOf(key) >= 0) return c; return null; }
 /* Fleet profiles HTS works with, grouped from the vehicle types */
-var PROFILES = [
-  { id: 'artic', name: 'Articulated HGVs', types: ['unit', 'trailer'] },
-  { id: 'rigid', name: 'Rigid and timber hauliers', types: ['rigid', 'tanker', 'tipper'] },
-  { id: 'lcv', name: 'Vans and cars', types: ['van', 'pickup', 'car'] },
-  { id: 'agri', name: 'Agricultural tractors and trailers', types: ['tractor'] },
-  { id: 'plant', name: 'Telehandlers and plant', types: ['tele'] }
-];
 /* Compliance readiness: no fixed-rule breach and inspection within its interval */
 function readiness(assets) {
   var ok = assets.filter(function (a) { return levelOf(a.id) !== 'red' && U.day(a.inspectionDue) >= TODAY; }).length;

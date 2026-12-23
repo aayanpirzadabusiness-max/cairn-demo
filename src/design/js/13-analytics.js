@@ -1,5 +1,6 @@
 /* ======================================================================
-   VIEW: Business dashboard
+   VIEW: Performance & Analytics
+   One mark for one real job, over the weeks since opening: planned work stands up, callouts hang down in red.
    ====================================================================== */
 VIEWS.dashboard = function (el) {
   var weeks = Math.ceil((TODAY - D.meta.openedDay + 1) / 7), W = [];
@@ -20,99 +21,46 @@ VIEWS.dashboard = function (el) {
   D.assets.forEach(function (a) { if (a.cls !== 'HGV' && a.cls !== 'LCV') return; var soon = a.tyreIds.some(function (id) { var f = g.byTyre[id]; return !f.none && f.p50 <= 45; }); if (soon) upsell.push({ kind: 'Eco tyres at the next change', a: a, d: n(a.annualUse) + ' miles a year: low rolling resistance tyres save fuel', v: Math.round(a.annualUse / ASSUME.vehMpg[a.cls] * 4.546 * ASSUME.fuel * ASSUME.ecoPct / 100) }); });
   D.clients.filter(function (c) { return c.segment === 'agri'; }).forEach(function (c) { upsell.push({ kind: 'Farm tyre advice', a: D.assetById[c.assetIds[0]], d: 'The right tyre for each of ' + c.assetIds.length + ' machines and the ground it works', v: 0 }); });
   var byKind = {}; upsell.forEach(function (u) { (byKind[u.kind] = byKind[u.kind] || []).push(u); });
-  var mx = Math.max.apply(null, W.map(function (w) { return w.planned + w.emergency; }).concat([1]));
   why('db-share', 'Planned share of jobs', '<p>Planned visits against emergency callouts since HTS opened. Planned work is cheaper to run and is what the forecasts aim to grow.</p><table><tr><td>Planned visits</td><td>' + planned.length + '</td></tr><tr><td>Emergency callouts</td><td>' + emerg.length + '</td></tr></table>');
   why('db-miles', 'Miles per job', '<p>Return road distance from the HTS workshop to each client\'s postcode district, routed with OSRM. Planned visits cover several vehicles in one trip.</p><table><tr><td>Per planned visit</td><td>' + n(miP / planned.length) + ' miles, ' + (perP / planned.length).toFixed(1) + ' vehicles</td></tr><tr><td>Per vehicle on planned visits</td><td>' + n(miP / perP) + ' miles</td></tr><tr><td>Per callout</td><td>' + n(miE / emerg.length) + ' miles, 1 vehicle</td></tr></table>');
   why('db-income', 'Tyre sales and fitting', '<p>Tyres fitted by HTS for fleet clients since ' + dLong(D.meta.opened) + ', at the list price and fitting charge in CAIRN for each tyre type. An estimate: real figures come from Bookar invoices.</p><table><tr><td>Tyres fitted</td><td>' + D.fittings.length + '</td></tr><tr><td>Estimated value</td><td>' + fmtGBP(income) + '</td></tr></table>');
   var mP = n(miP / perP), mE = n(miE / emerg.length);
   var UPU = { 'Laser wheel alignment': 'cars and vans', 'Laser alignment with new tyres': 'cars and vans', 'Eco tyres at the next change': 'vehicles', 'Farm tyre advice': 'farm clients' };
-  function upItem(u) { return '<li><span class="up-who"><span class="reg' + (u.a.reg ? '' : ' id') + '">' + esc(u.a.ident) + '</span><span>' + esc(D.clientById[u.a.clientId].name) + '</span></span><span class="up-d">' + esc(u.d) + '</span></li>'; }
-  el.innerHTML =
-    /* the scene: the weeks since opening stand on the ground, planned work solid, callouts hatched as on Savings Forecast */
-    '<section class="db-scene scene" id="dbScene" aria-label="Planned work against callouts"><div class="sc-ground" aria-hidden="true"></div><div class="sc-vignette" aria-hidden="true"></div>' +
-    '<header class="ws-head db-head"><div><h1>Performance &amp; Analytics</h1><p class="ws-ctx"><span>The ' + weeks + ' weeks since HTS opened on ' + dLong(D.meta.opened) + '</span><span class="db-watch">Jobs, callouts and sign-ups from the sample data</span></p></div></header>' +
-    /* the answer leads, from the same figures the chart below breaks down by week */
-    '<section class="lead" aria-label="The answer so far"><h2 class="lead-h"><span class="lead-n" data-count>' + whyBtn('db-share', share + '%') + '</span> of jobs were planned visits, not callouts</h2>' +
-      '<p class="statline"><span><b>' + planned.length + '</b> planned visits and <b>' + emerg.length + '</b> callouts</span>' +
-        '<span><b>' + whyBtn('db-miles', mP) + '</b> miles per vehicle on a planned visit, against <b>' + mE + '</b> on a callout</span>' +
-        '<span><b>' + whyBtn('db-income', fmtGBP(income)) + '</b> tyre sales and fitting, estimated at list prices</span>' +
-        '<span><b>' + D.clients.length + '</b> fleet clients, ' + D.assets.length + ' vehicles and machines</span></p></section>' +
-    '<div class="db-chart db-wk"><div class="list-head db-ch"><h2 id="dbJh">Jobs by week</h2><div class="seg" role="group" aria-label="What the weekly chart shows"><button type="button" data-dbm="jobs" aria-pressed="true">Jobs</button><button type="button" data-dbm="share" aria-pressed="false">Planned share</button><button type="button" data-dbm="clients" aria-pressed="false">Clients signed</button></div></div>' +
-      '<div class="db-leg" id="dbLeg"></div><div class="dbc-wrap"><div class="dbc" id="dbJobs" tabindex="0" role="group" aria-labelledby="dbJh" aria-describedby="dbJobsTip"></div><div class="dbc-tip" id="dbJobsTip" role="status" aria-live="polite"></div></div></div>' +
-      '<div class="db-tags" id="dbTags" aria-hidden="true"></div><svg class="tether" id="dbLead" aria-hidden="true"></svg></section>' +
-      '<section class="db-below"><div class="panel db-chart"><div class="list-head db-ch"><h2 id="dbCh">Fleet clients signed</h2><span class="stamp">Running total</span></div>' +
-      '<div class="dbc-wrap"><div class="dbc" id="dbClients" tabindex="0" role="group" aria-labelledby="dbCh" aria-describedby="dbClientsTip"></div><div class="dbc-tip" id="dbClientsTip" role="status" aria-live="polite"></div></div></div></section>' +
-    '<section class="panel db-up"><div class="list-head"><h2>Extra work spotted</h2><span class="stamp">From readings and forecasts. Values are estimates.</span></div><div class="up-cards">' +
-      Object.keys(byKind).map(function (k) {
-        var L = byKind[k], val = L.reduce(function (s, u) { return s + u.v; }, 0);
-        return '<article class="up-card"><div class="up-top">' + vehicleArt(L[0].a.type, null, 128) + '<div><h3>' + esc(k) + '</h3><p><b class="tnum">' + L.length + '</b> ' + (UPU[k] || 'vehicles') + (val ? ' · about <b class="tnum">' + aboutGBP(val) + '</b> of work' : ' · builds trust with farm clients') + '</p></div></div>' +
-          '<ul class="up-list2">' + L.slice(0, 3).map(upItem).join('') + '</ul>' +
-          (L.length > 3 ? '<details class="up-more2"><summary>Show the other ' + (L.length - 3) + '</summary><ul class="up-list2">' + L.slice(3).map(upItem).join('') + '</ul></details>' : '') + '</article>';
-      }).join('') + '</div></section>';
-  /* weekly charts: one renderer, three measures, a crosshair under the pointer or the arrow keys */
-  var cumW = []; W.reduce(function (s, w) { cumW.push(s + w.clients); return s + w.clients; }, 0);
-  var MODES = {
-    jobs: { leg: '<span><i class="p"></i>Planned</span><span><i class="e"></i>Callouts</span>', max: mx, segs: function (w) { return [['e', w.emergency], ['p', w.planned]]; }, lab: function (w) { return String(w.planned + w.emergency); },
-      tip: function (w) { return w.planned + ' planned, ' + w.emergency + ' ' + plural(w.emergency, 'callout'); } },
-    share: { leg: '<span><i class="p"></i>Planned share of the week\'s jobs</span>', max: 100, segs: function (w) { var t = w.planned + w.emergency; return [['p', t ? w.planned / t * 100 : 0]]; }, lab: function (w) { var t = w.planned + w.emergency; return t ? Math.round(w.planned / t * 100) + '%' : '–'; },
-      tip: function (w) { var t = w.planned + w.emergency; return t ? Math.round(w.planned / t * 100) + '% planned: ' + w.planned + ' of ' + t + ' jobs' : 'No jobs yet'; } },
-    clients: { leg: '<span><i class="c"></i>New fleet clients that week</span>', max: Math.max.apply(null, W.map(function (w) { return w.clients; }).concat([1])), segs: function (w) { return [['c', w.clients]]; }, lab: function (w) { return String(w.clients); },
-      tip: function (w) { return w.clients + ' new ' + plural(w.clients, 'client'); } }
-  };
-  function wkLab(i) { return i === W.length - 1 ? 'Week so far' : dShort(U.iso(W[i].start)); }
-  function cols(rows, max, last) { return rows.map(function (r, i) { return '<div class="dbc-col' + (i === last ? ' is-now' : '') + '" style="--i:' + Math.min(i, 10) + '"><span class="dbc-bar">' + r.segs.map(function (s) { return '<i class="' + s[0] + '" style="height:' + (s[1] / max * 100) + '%"></i>'; }).join('') + '</span><span class="dbc-n">' + r.lab + '</span><span class="dbc-x">' + r.x + '</span></div>'; }).join(''); }
-  var mode = 'jobs';
-  function drawJobs() { var M = MODES[mode]; $('#dbLeg').innerHTML = M.leg; $('#dbJobs').innerHTML = cols(W.map(function (w, i) { return { segs: M.segs(w), lab: M.lab(w), x: wkLab(i) }; }), M.max, W.length - 1); $('#dbJobs').setAttribute('data-mode', mode); hot($('#dbJobs'), -1); requestAnimationFrame(tags); }
-  /* two weeks are named on the columns: the one with the most callouts, and the latest full week */
-  function tags() {
-    var sc = $('#dbScene'), box = $('#dbTags'), lead = $('#dbLead'); if (!sc || !box) return;
-    if (mode !== 'jobs' || innerWidth < 1101) { box.innerHTML = ''; lead.innerHTML = ''; return; }
-    var top = 0; W.forEach(function (w, i) { if (w.emergency > W[top].emergency) top = i; });
-    var lastFull = W.length - 2, P = [];
-    if (W[top].emergency) P.push({ i: top, l: 'Most callouts in a week', v: W[top].emergency, s: 'of ' + (W[top].planned + W[top].emergency) + ' jobs' });
-    if (lastFull > 0 && lastFull !== top) P.push({ i: lastFull, l: 'Latest full week', v: W[lastFull].planned, s: 'of ' + (W[lastFull].planned + W[lastFull].emergency) + ' planned' });
-    P.sort(function (x, y) { return x.i - y.i; });
-    box.innerHTML = P.map(function (x) { return '<div class="gx cut-sm db-tag"><span class="sc-lab">' + x.l + '</span><b class="sc-fig sm">' + x.v + '<small>' + x.s + '</small></b><span class="sc-note">Week of ' + dShort(U.iso(W[x.i].start)) + '</span></div>'; }).join('');
-    var R = sc.getBoundingClientRect(), wr = $('#dbJobs').getBoundingClientRect(), cs = $all('#dbJobs .dbc-col'), prev = wr.left - R.left - 14, links = [];
-    $all('.db-tag', box).forEach(function (t, k) {
-      var c = cs[P[k].i].getBoundingClientRect(), bars = $all('.dbc-bar i', cs[P[k].i]).map(function (x) { return x.getBoundingClientRect(); }).filter(function (r) { return r.height > 1; }), cx = c.left - R.left + c.width / 2, w = t.offsetWidth, h = t.offsetHeight, y = wr.top - R.top - h - 6;
-      var x = Math.max(prev + 14, Math.min(wr.right - R.left - w - (P.length - 1 - k) * (w + 14), cx - w / 2)); prev = x + w;
-      t.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px)';
-      links.push({ a: [Math.max(x + 14, Math.min(x + w - 22, cx)), y + h], b: [cx, Math.min.apply(null, bars.map(function (r) { return r.top; })) - R.top - 5], v: true, run: 8 });
-    });
-    sceneTether(lead, R.width, R.height, links);
+  function upItem(u) { return '<li>' + plate(u.a) + '<span><b>' + esc(D.clientById[u.a.clientId].name) + '</b><small>' + esc(u.d) + '</small></span></li>'; }
+  var days = TODAY - D.meta.openedDay + 1, byDay = {}, hi = 1, lo = 1, JOB = [];
+  planned.forEach(function (j) { (byDay[j.day] = byDay[j.day] || { p: [], e: [] }).p.push(j); }); emerg.forEach(function (c) { (byDay[c.day] = byDay[c.day] || { p: [], e: [] }).e.push(c); });
+  Object.keys(byDay).forEach(function (d) { hi = Math.max(hi, byDay[d].p.length); lo = Math.max(lo, byDay[d].e.length); });
+  var marks = ''; for (var d = 0; d < days; d++) { var B = byDay[D.meta.openedDay + d]; if (!B) continue; [['p', B.p], ['e', B.e]].forEach(function (q) { q[1].forEach(function (j, k) { marks += '<i class="' + q[0] + '" data-j="' + JOB.length + '" style="--x:' + d + ';--y:' + k + '"></i>'; JOB.push({ k: q[0], j: j, d: d }); }); }); }
+  var wk = ''; for (var w0 = 0; w0 < weeks; w0++) wk += '<span style="--x:' + (w0 * 7) + '">' + dShort(U.iso(W[w0].start)) + '</span>';
+  var cum = []; W.reduce(function (t, w) { cum.push(t + w.clients); return t + w.clients; }, 0);
+  el.innerHTML = '<div class="world pf"><section class="pf-scene" aria-labelledby="pfH"><div class="w-pic" data-pic="west"></div><div class="w-veil" aria-hidden="true"></div>' +
+      '<div class="pf-lead lead"><h1 id="pfH"><span class="w-fig pf-n" data-count>' + whyBtn('db-share', share + '%') + '</span><span class="pf-t">of the work was planned.</span></h1>' +
+        '<p class="w-sub"><b>' + planned.length + ' visits</b> made before anything failed. <b class="pf-red">' + emerg.length + ' callouts</b> after it did. One mark is one real job, since ' + dLong(D.meta.opened) + '.</p></div>' +
+      '<div class="pf-strip"><p class="pf-cap" id="pfCap" aria-live="polite">Move along the weeks to read each job.</p><div class="pf-m" id="pfM" tabindex="0" role="group" aria-label="Every job by day. Use the left and right arrow keys." style="--n:' + days + ';--hi:' + hi + ';--lo:' + lo + '"><b class="pf-base"></b><u id="pfHot" hidden></u>' + marks + '</div><div class="pf-x" style="--n:' + days + '" aria-hidden="true">' + wk + '</div></div></section>' +
+    '<section class="pf-road w-in" aria-labelledby="pfR"><h2 class="w-h2" id="pfR">A planned visit costs ' + whyBtn('db-miles', mP + ' miles') + ' a vehicle. A callout costs ' + mE + '.</h2><p class="w-sub">On a planned visit one van sees ' + (perP / planned.length).toFixed(1) + ' vehicles on average, so the drive is shared. The roads below are to scale.</p>' +
+      '<div class="pf-r" style="--w:' + Math.max(8, (miP / perP) / (miE / emerg.length) * 100).toFixed(1) + '%"><div class="pf-ln"></div>' + vehStill({ type: 'van', clientId: 'C003' }) + '<p><b>' + mP + ' miles</b> planned</p></div><div class="pf-r red" style="--w:100%"><div class="pf-ln"></div>' + vehStill({ type: 'van', clientId: 'C003' }) + '<p><b>' + mE + ' miles</b> called out</p></div></section>' +
+    '<section class="pf-grow" aria-labelledby="pfG"><div class="w-pic" data-pic="north"></div><div class="w-veil" aria-hidden="true"></div><canvas id="pfLights" aria-hidden="true"></canvas><div class="w-in pf-gt"><h2 class="w-h1" id="pfG"><span class="w-fig" id="pfC">' + D.clients.length + '</span> fleets in ' + weeks + ' weeks.</h2><p class="w-sub">Each light is a client, lit in the week it joined.</p></div>' +
+      '<div class="w-in pf-gs"><button type="button" class="w-btn" id="pfPlay">Play the weeks</button><label class="sr-only" for="pfW">Week</label><input type="range" id="pfW" min="0" max="' + (weeks - 1) + '" value="' + (weeks - 1) + '"><b id="pfWl"></b></div></section>' +
+    '<section class="pf-up w-in" aria-labelledby="pfU"><h2 class="w-h1" id="pfU">The next jobs, already spotted.</h2><p class="w-sub">Found in readings and forecasts. HTS has sold and fitted about ' + whyBtn('db-income', '<b>' + fmtGBP(income) + '</b>') + ' of tyres so far, estimated at list prices.</p><div class="pf-ul">' +
+      Object.keys(byKind).map(function (k) { var L = byKind[k], val = L.reduce(function (t, u) { return t + u.v; }, 0); return '<details class="up-more2"><summary>' + vehStill(L[0].a) + '<span><b>' + esc(k) + '</b><small>' + L.length + ' ' + (UPU[k] || 'vehicles') + '</small></span><em>' + (/Eco/.test(k) ? 'Could save clients about ' + aboutGBP(val) + ' of fuel a year' : val ? 'About ' + aboutGBP(val) + ' of work' : 'Free advice') + '</em><i aria-hidden="true"></i></summary><ul>' + L.map(upItem).join('') + '</ul></details>'; }).join('') + '</div></section></div>';
+
+  /* read any job: the day under the pointer, or the arrow keys */
+  var M = $('#pfM', el), cap = $('#pfCap', el), hotB = $('#pfHot', el), at = -1, alive = true;
+  function say(k) {
+    var x = JOB[k]; if (!x) return; at = k; $all('i.on', M).forEach(function (m) { m.classList.remove('on'); }); var m = $('[data-j="' + k + '"]', M); m.classList.add('on'); hotB.hidden = false; hotB.style.setProperty('--x', x.d);
+    var c = D.clientById[x.j.clientId]; cap.innerHTML = '<b>' + dayName(D.meta.openedDay + x.d) + '.</b> ' + (x.k === 'p' ? 'Planned visit to ' + esc(c.name) + ', ' + esc(c.town) + ': ' + x.j.assets + ' ' + plural(x.j.assets, 'vehicle') + ' checked' + (x.j.tyresFitted ? ', ' + x.j.tyresFitted + ' ' + plural(x.j.tyresFitted, 'tyre') + ' fitted' : '') + '.' : 'Callout at ' + x.j.time + ' to ' + esc(c.name) + ', ' + esc(c.town) + ': ' + esc(x.j.problem.charAt(0).toLowerCase() + x.j.problem.slice(1)) + '.');
   }
-  $('#dbClients').innerHTML = cols(W.map(function (w, i) { return { segs: [['c', cumW[i]]], lab: String(cumW[i]), x: dShort(U.iso(w.start)) }; }), D.clients.length, W.length - 1);
-  function tipFor(box, i) {
-    if (box.id === 'dbJobs') return '<b>' + (i === W.length - 1 ? 'Week so far' : 'Week of ' + dShort(U.iso(W[i].start))) + '</b>' + MODES[mode].tip(W[i]);
-    return '<b>Week of ' + dShort(U.iso(W[i].start)) + '</b>' + cumW[i] + ' fleet ' + plural(cumW[i], 'client') + (W[i].clients ? ', ' + W[i].clients + ' new' : '');
-  }
-  function hot(box, i) {
-    var cs = $all('.dbc-col', box), tip = box.parentNode.querySelector('.dbc-tip');
-    cs.forEach(function (c, k) { c.classList.toggle('is-hot', k === i); });
-    box._hot = i;
-    if (i < 0 || !cs[i]) { tip.classList.remove('on'); return; }
-    var wr = box.parentNode.getBoundingClientRect(), cr = cs[i].getBoundingClientRect(), bar = cs[i].querySelector('.dbc-bar').getBoundingClientRect();
-    tip.innerHTML = tipFor(box, i);
-    var x = cr.left - wr.left + cr.width / 2, tw = tip.offsetWidth, lx = Math.max(4, Math.min(wr.width - tw - 4, x - tw / 2));
-    tip.style.transform = 'translate(' + lx + 'px,' + Math.max(0, bar.top - wr.top - 6) + 'px) translateY(-100%)';
-    tip.classList.add('on');
-  }
-  [$('#dbJobs'), $('#dbClients')].forEach(function (box) {
-    box.addEventListener('pointermove', function (e) { var r = box.getBoundingClientRect(), cs = box.children.length, i = Math.floor((e.clientX - r.left) / r.width * cs); i = Math.max(0, Math.min(cs - 1, i)); if (i !== box._hot) hot(box, i); });
-    box.addEventListener('pointerleave', function () { hot(box, -1); });
-    box.addEventListener('blur', function () { hot(box, -1); });
-    box.addEventListener('keydown', function (e) {
-      var cs = box.children.length, i = box._hot == null || box._hot < 0 ? cs - 1 : box._hot;
-      if (e.key === 'ArrowLeft') i = Math.max(0, i - 1); else if (e.key === 'ArrowRight') i = Math.min(cs - 1, i + 1); else if (e.key === 'Home') i = 0; else if (e.key === 'End') i = cs - 1; else return;
-      e.preventDefault(); hot(box, i);
-    });
-  });
-  el.addEventListener('click', function (e) { var b = e.target.closest('[data-dbm]'); if (!b || b.getAttribute('data-dbm') === mode) return; mode = b.getAttribute('data-dbm'); $all('[data-dbm]', el).forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); drawJobs(); });
-  drawJobs();
-  var dbRO = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(tags) : null, dbPrev = LEAVE; if (dbRO) dbRO.observe($('#dbScene'));
-  setTimeout(tags, 900); /* once the columns have risen */
-  LEAVE = function () { if (dbRO) dbRO.disconnect(); if (dbPrev) dbPrev(); };
+  M.addEventListener('pointermove', function (e) { var r = M.getBoundingClientRect(), dd = Math.max(0, Math.min(days - 1, Math.floor((e.clientX - r.left) / r.width * days))), up = e.clientY < $('.pf-base', M).getBoundingClientRect().top, best = -1, bd = 1e9; JOB.forEach(function (x, k) { var q = Math.abs(x.d - dd) * 10 + ((x.k === 'p') === up ? 0 : 4); if (q < bd) { bd = q; best = k; } }); var hit = e.target.getAttribute && e.target.getAttribute('data-j'); if (hit) best = +hit; if (best !== at) say(best); });
+  M.addEventListener('keydown', function (e) { var k = e.key === 'ArrowRight' ? at + 1 : e.key === 'ArrowLeft' ? at - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? JOB.length - 1 : null; if (k === null) return; e.preventDefault(); say(Math.max(0, Math.min(JOB.length - 1, k))); });
+  M.addEventListener('click', function (e) { var x = JOB[at]; if (!x) return; location.hash = x.k === 'e' ? '#/triage?v=' + x.j.assetId : '#/portal?c=' + x.j.clientId; });
+
+  /* how the client list grew: the same land as Clients, a week at a time */
+  var cv = $('#pfLights', el), wkI = $('#pfW', el), pts = [], timer = 0;
+  function place() { var w = cv.clientWidth, h = cv.clientHeight; pts = D.clients.map(function (c) { var q = worldAt('north', c.lon, c.lat, w, h); if (!q) return null; q.r = Math.max(2, Math.min(4.6, 2 + Math.sqrt(c.assetIds.length) * 0.4)); q.w = Math.max(0, Math.floor((U.day(c.joined) - D.meta.openedDay) / 7)); return q; }).filter(Boolean); week(); }
+  function week() { var k = +wkI.value; worldLights(cv, pts, function (q) { return q.w <= k ? 1 : 0.05; }); $('#pfC', el).textContent = cum[k]; $('#pfWl', el).textContent = k === weeks - 1 ? 'Today' : 'Week of ' + dShort(U.iso(W[k].start)); wkI.setAttribute('aria-valuetext', $('#pfWl', el).textContent + ', ' + cum[k] + ' clients'); }
+  function stop() { clearInterval(timer); timer = 0; $('#pfPlay', el).textContent = 'Play the weeks'; }
+  wkI.addEventListener('input', function () { if (timer) stop(); week(); });
+  $('#pfPlay', el).addEventListener('click', function () { if (timer) { stop(); return; } wkI.value = 0; week(); this.textContent = 'Stop'; timer = setInterval(function () { if (!alive || +wkI.value >= weeks - 1) { stop(); return; } wkI.value = +wkI.value + 1; week(); }, 420); });
+  place(); requestAnimationFrame(function () { if (alive) place(); }); addEventListener('resize', place);
+  var prev = LEAVE; LEAVE = function () { alive = false; stop(); removeEventListener('resize', place); if (prev) prev(); };
 };
-
-

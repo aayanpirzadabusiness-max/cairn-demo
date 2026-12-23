@@ -2,7 +2,7 @@
 Sources: Copernicus Sentinel-2 (free to use with a credit line), ESA WorldCover 2021 (CC BY 4.0), the project's own elevation packs.
 Run fetch.py first (it leaves its pictures in /tmp/land), then: gcc -O3 -march=native -ffast-math -fopenmp light.c -o /tmp/land/light -lm
 Output (out/land, then bundled into site/data/land by pack.py): 1024 px WebP tiles used at tileSize 512, z5 to z10 (20 m a pixel), z11 (10 m) for the land nearest the camera, plus n6 to n9 for after dark.
-python3 build.py = everything; python3 build.py near = only the z11 tiles."""
+python3 build.py = everything; python3 build.py near = only the z11 tiles; python3 build.py plain = the land without light or shadow, for tools/world."""
 import cv2, numpy as np, os, sys, json, math, shutil, subprocess
 from fetch import NEAR
 W='/tmp/land/'; OUT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','out','land'); N=12288; X0,Y0=493,304
@@ -56,6 +56,7 @@ def block(Q,cls,c0,r0,qc,qr,w):
     f=f/np.maximum(tot,.02)/255; e=part(hh,c0,r0,w); wt=cv2.GaussianBlur(((k80==80)|((k80==0)&(e<2))).astype(np.float32),(0,0),1.1*NN/N)[...,None]
     g=f.mean(2,keepdims=True); f=np.clip(g+(f-g)*1.12,0,1)*np.float32([2.25,2.35,2.25]); f=f/(1+.42*f)
     g=f.mean(2,keepdims=True); f=g+(f-g)*.80; br=np.clip((f[...,2:3]-f[...,1:2])*5,0,1); f=f*(1-br*.34)*np.float32([1.0,.97,.95])
+    if PLAIN: return np.clip(f*255,0,255).astype(np.uint8),wt
     l=np.clip(part(L,c0,r0,w).astype(np.float32)/127.5,0,3.2); o=f*l*(1.10-.62*np.clip(part(CL,c0,r0,w),0,1)[...,None])
     m=np.clip(part(low,c0,r0,w),0,1)[...,None]*.42; o=o*(1-m)+np.float32([.62,.55,.50])*m*(.75+.35*np.clip(l.mean(2,keepdims=True),0,1))
     t=np.exp(-np.clip(part(DC,c0,r0,w),0,None)/2600.)[...,None]; sea=np.float32([.150,.092,.040])*(.98+.24*np.clip(part(SW,c0,r0,w),0,1))[...,None]+np.float32([.115,.095,.05])*t
@@ -65,8 +66,8 @@ def light_tile(cls,c0,r0,qc,qr,w):
     pad=128; y,x=r0-qr-pad,c0-qc-pad; b=(cls[y:y+w+2*pad,x:x+w+2*pad]==50).astype(np.float32); near=cv2.GaussianBlur(b,(0,0),1.4); wd=cv2.GaussianBlur(cv2.resize(b,None,fx=.25,fy=.25,interpolation=cv2.INTER_AREA),(0,0),5.2); wd=cv2.resize(wd,(b.shape[1],b.shape[0]))
     r=np.random.default_rng((c0*7919+r0)&0xffff); sp=cv2.GaussianBlur((r.random(b.shape,np.float32)>.80).astype(np.float32),(0,0),.8); m=np.clip(near*(.28+1.9*sp)+wd*.55,0,1.35)[pad:-pad,pad:-pad]
     return cv2.resize(m,(w//2,w//2),interpolation=cv2.INTER_AREA)
-NEAR_ONLY='near' in sys.argv; names=[] if not NEAR_ONLY else [n for n in json.load(open(OUT+'/index.json'))['t'] if not n.startswith('d11/')]; LV={}; LT={}
-if not NEAR_ONLY: shutil.rmtree(OUT,ignore_errors=True)
+NEAR_ONLY='near' in sys.argv; names=[] if not NEAR_ONLY or 'plain' in sys.argv else [n for n in json.load(open(OUT+'/index.json'))['t'] if not n.startswith('d11/')]; LV={}; LT={}
+if not NEAR_ONLY and 'plain' not in sys.argv: shutil.rmtree(OUT,ignore_errors=True)
 def save(kind,z,x,y,im,q):
     d=f'{OUT}/{kind}{z}'; os.makedirs(d,exist_ok=True)
     if im.shape[2]==4 and im[...,3].min()==255: im=im[...,:3]
@@ -81,6 +82,17 @@ def up(prev,half,ch):
                 if p is not None: c[j*half:(j+1)*half,i*half:(i+1)*half]=p
         nxt[(x,y)]=c
     return nxt
+PLAIN='plain' in sys.argv
+def plain():
+    A=np.zeros((6144,6144,3),np.uint8); M=np.zeros((6144,6144),np.uint8)
+    for qy in(0,1):
+        for qx in(0,1):
+            q=f'{qy}{qx}'; Q={k:i for k in WT for i in [rd(q,k)] if i is not None}; cls=rd(q,'cls'); qc,qr=qx*6144-256,qy*6144-256
+            for ty in range(3):
+                for tx in range(3):
+                    c0,r0=qx*6144+tx*2048,qy*6144+ty*2048; f,wt=block(Q,cls,c0,r0,qc,qr,2048); A[r0//2:r0//2+1024,c0//2:c0//2+1024]=cv2.resize(f,(1024,1024),interpolation=cv2.INTER_AREA); M[r0//2:r0//2+1024,c0//2:c0//2+1024]=cv2.resize((wt*255).astype(np.uint8),(1024,1024),interpolation=cv2.INTER_AREA)
+            print(q,flush=True); del Q
+    cv2.imwrite(W+'plain.png',A,[cv2.IMWRITE_PNG_COMPRESSION,1]); cv2.imwrite(W+'water.png',M,[cv2.IMWRITE_PNG_COMPRESSION,1])
 def region():
     for qy in(0,1):
         for qx in(0,1):
@@ -115,6 +127,7 @@ def near():
                 o,ld=block(Q,cls,(x-986)*1024-16,(y-608)*1024-16,qc,qr,1056)
                 if ld>.004: save('d',11,x,y,o[16:-16,16:-16],74)
         print(tag,len(names),flush=True); del Q
+if PLAIN: plain(); sys.exit()
 if not NEAR_ONLY: region()
 near()
 json.dump({'v':1,'t':sorted(names)},open(OUT+'/index.json','w'),separators=(',',':')) # then: python3 pack.py out/land site/data/land; print(len(names),'tiles')

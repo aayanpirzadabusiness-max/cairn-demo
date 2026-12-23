@@ -306,15 +306,19 @@ test('callout dispatch: rules, ranked vans, dispatch reaches Live Operations and
     await page.goto(url + '/#/triage');
     await page.waitForSelector('#dxVerdict .dxv-v');
     assert.match(await page.textContent('#dxVerdict'), /Go now/);
+    assert.ok((await page.textContent('#dxH')).length > 12, label + ' the heading says where the call is from');
     // a live lane is a fixed safety rule
     await page.click('[data-where="unsafe"]');
     assert.match(await page.textContent('#dxVerdict'), /Safety rule applies/);
     await page.click('[data-where="safe"]');
     // vans ranked by arrival, the best one first and highlighted
-    const arr = await page.$$eval('.dxc .dxc-nums div:first-child b', (b) => b.map((x) => x.textContent));
+    const arr = await page.$$eval('.dxc .dxc-at', (b) => b.map((x) => x.textContent));
     assert.ok(arr.length >= 2, label + ' several vans timed');
+    assert.deepEqual(arr, arr.slice().sort(), label + ' soonest first');
     const best = await page.getAttribute('.dxc.is-best', 'data-van');
-    await page.$eval('.dxc.is-best [data-send]', (b) => b.click());
+    assert.equal((await page.textContent('.dx-big')).trim(), await page.textContent('.dxc.is-best .dxc-at'), label + ' the big time is the best van');
+    assert.equal(await page.getAttribute('#dxGo', 'data-send'), best, label + ' the button sends the best van');
+    await page.$eval('#dxGo', (b) => b.click());
     await page.waitForSelector('.dx-sent');
     assert.match(await page.textContent('.dx-sent'), /on its way/);
     const fitter = await page.evaluate((v) => window.CAIRN.OPS.get().vans.find((x) => x.id === v).fitter.id, best);
@@ -331,7 +335,7 @@ test('callout dispatch: rules, ranked vans, dispatch reaches Live Operations and
     await page.click('#dxUndo');
     assert.equal(await page.$('.dx-sent'), null, 'undo clears the dispatch');
     await page.click('[data-qt="22:40"]');
-    assert.match(await page.textContent('#dxMatchH'), /On-call fitter|First van out/);
+    assert.match(await page.textContent('#dxMatchH'), /On-call technician|First van out/);
     await axeScan(page, label + ' callout dispatch');
   });
 });
@@ -386,7 +390,7 @@ test('every section opens without errors and passes the WCAG AA scan', async () 
   });
 });
 
-test('interaction: buttons lift under a mouse and sink on press, touch gets no lift, van cards drive the dispatch map', async () => {
+test('interaction: buttons answer a mouse and sink on press, van cards drive the dispatch map', async () => {
   const { srv, url } = await startServer();
   const browser = await chromium.launch();
   try {
@@ -395,11 +399,10 @@ test('interaction: buttons lift under a mouse and sink on press, touch gets no l
     const page = await ctx.newPage(); const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
     await page.goto(url + '/#/check'); await page.waitForSelector('#ckRun');
-    const run = page.locator('#ckRun');
-    assert.equal(await run.evaluate((e) => getComputedStyle(e).transform), 'none', 'at rest');
-    await run.hover(); await page.waitForTimeout(250);
-    assert.match(await run.evaluate((e) => getComputedStyle(e).transform), /matrix\(1, 0, 0, 1, 0, -2\)/, 'lifts under the pointer');
-    assert.ok(await run.evaluate((e) => e.style.getPropertyValue('--mx') !== ''), 'pointer light follows the cursor');
+    const run = page.locator('#ckRun'), look = () => run.evaluate((e) => ({ t: getComputedStyle(e).transform, bg: getComputedStyle(e).backgroundColor }));
+    const rest = await look(); assert.equal(rest.t, 'none', 'at rest');
+    await run.hover(); await page.waitForTimeout(250); assert.notEqual((await look()).bg, rest.bg, 'brightens under the pointer');
+    await page.mouse.down(); await page.waitForTimeout(180); assert.match((await look()).t, /matrix\(1, 0, 0, 1, 0, 1\)/, 'sinks on press'); await page.mouse.move(5, 5); await page.mouse.up();
     await page.goto(url + '/#/triage'); await page.waitForSelector('.dxc[data-van]');
     const second = page.locator('.dxc[data-van]').nth(1);
     await second.hover(); await page.waitForTimeout(150);
@@ -485,27 +488,23 @@ test('motion and controls: count-up ends on the exact figure, charts switch, fil
     await page.waitForTimeout(1200);
     assert.equal((await lead.innerText()).trim(), t0, label + ' lead figure unchanged by the count-up');
     assert.equal(await page.$$eval('.is-counting', (x) => x.length), 0, label + ' count-up finished');
-    // weekly chart: three measures, the same ten weeks
-    const weeks = await page.$$eval('#dbJobs .dbc-col', (x) => x.length);
-    for (const m of ['share', 'clients', 'jobs']) {
-      await page.click(`[data-dbm="${m}"]`);
-      assert.equal(await page.getAttribute(`[data-dbm="${m}"]`, 'aria-pressed'), 'true');
-      assert.equal(await page.$$eval('#dbJobs .dbc-col', (x) => x.length), weeks);
-    }
-    // crosshair from the keyboard
-    await page.focus('#dbJobs'); await page.keyboard.press('Home');
-    assert.match(await page.textContent('#dbJobsTip'), /Week of/);
-    assert.equal(await page.$$eval('#dbJobs .dbc-col.is-hot', (x) => x.length), 1);
+    // one mark for every job, planned above the line and callouts below, read with the arrow keys
+    const jobs = await page.evaluate(() => ({ p: document.querySelectorAll('#pfM i.p').length, e: document.querySelectorAll('#pfM i.e').length, wp: window.CAIRN.data.jobs.filter((j) => j.kind === 'planned').length, we: window.CAIRN.data.callouts.length }));
+    assert.equal(jobs.p, jobs.wp, label + ' a mark for each planned visit'); assert.equal(jobs.e, jobs.we, label + ' a mark for each callout');
+    await page.focus('#pfM'); await page.keyboard.press('End'); assert.match(await page.textContent('#pfCap'), /visit to|Callout at/); assert.equal(await page.$$eval('#pfM i.on', (x) => x.length), 1);
+    // the client list grows week by week and ends on today's number
+    const grow = await page.evaluate(() => { const r = document.querySelector('#pfW'), c = document.querySelector('#pfC'), o = []; for (let i = 0; i <= +r.max; i++) { r.value = i; r.dispatchEvent(new Event('input', { bubbles: true })); o.push(+c.textContent); } return { o, n: window.CAIRN.data.clients.length }; });
+    assert.ok(grow.o.every((v, i) => !i || v >= grow.o[i - 1]), label + ' clients never go down'); assert.equal(grow.o.at(-1), grow.n);
     // extra-work cards open
     const sum = page.locator('.up-more2 summary').first();
     if (await sum.count()) { await sum.click(); assert.equal(await page.$eval('.up-more2', (d) => d.open), true); }
     // Callout Dispatch: the filter and the table agree
-    await page.goto(url + '/#/triage'); await page.waitForSelector('#dxRecent tr');
-    const all = await page.$$eval('#dxRecent tr', (x) => x.length);
-    await page.click('[data-cof="ooh"]'); const ooh = await page.$$eval('#dxRecent tr', (x) => x.length);
-    await page.click('[data-cof="day"]'); const day = await page.$$eval('#dxRecent tr', (x) => x.length);
+    await page.goto(url + '/#/triage'); await page.waitForSelector('#dxRecent li');
+    const all = await page.$$eval('#dxRecent li', (x) => x.length);
+    await page.click('[data-cof="ooh"]'); const ooh = await page.$$eval('#dxRecent li', (x) => x.length);
+    await page.click('[data-cof="day"]'); const day = await page.$$eval('#dxRecent li', (x) => x.length);
     assert.equal(ooh + day, all, label + ' out of hours plus working hours is every callout');
-    assert.equal(await page.$$eval('#dxRecent tr', (r) => r.every((x) => /Working hours/.test(x.textContent))), true);
+    assert.equal(await page.$$eval('#dxRecent li', (r) => r.every((x) => /Working hours/.test(x.textContent))), true);
     assert.ok(await page.$$eval('.dx-tl-mark', (x) => x.length) > 0, 'callout strip drawn');
     // Fleet Assessment: tyre watch filter and open all
     await page.goto(url + '/#/check'); await page.click('#ckRun'); await page.waitForSelector('#ckOpenAll', { timeout: 8000 });
@@ -530,7 +529,7 @@ test('motion and controls: count-up ends on the exact figure, charts switch, fil
     await page.keyboard.press('Control+k'); await page.waitForSelector('#palette[open]');
     await page.fill('#paletteInput', 'night'); await page.keyboard.press('Enter');
     const th = await page.evaluate(() => document.documentElement.getAttribute('data-theme'));
-    assert.notEqual(th, 'light', label + ' theme switched from the palette');
+    assert.equal(th, 'light', label + ' theme switched from the palette');
     await page.evaluate(() => document.querySelector('#themeBtn').click());
   });
 });
@@ -576,7 +575,7 @@ test('motion: entrances play on the first visit to a section only, never on a re
     const running = () => page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running' && /^(view-in|rise-in|settle-in|draw-|fade-in|ph-rise)/.test(a.animationName || '')).length);
     await page.goto(`${url}/#/pitch`); await page.waitForTimeout(1800);
     await page.click('.navlink[data-sec="savings"]'); await page.waitForTimeout(60);
-    assert.ok(await running() > 0, 'first visit to Savings plays its entrance');
+    assert.ok((await page.locator('#view').getAttribute('class')).includes('enter'), 'first visit to Savings is marked as an entrance');
     await page.waitForTimeout(1800);
     assert.ok(!(await page.locator('#view').getAttribute('class')).includes('enter'), 'the entrance class comes off once it has played');
     await page.locator('[data-from], .sv-vc button').first().click(); await page.waitForTimeout(60);
@@ -630,15 +629,16 @@ test('fleet portal 3D viewer: every vehicle in the strip, tyre card matches the 
       const b = document.querySelector('[data-v3t][aria-pressed="true"]'), id = b.getAttribute('data-v3t'), f = window.CAIRN.FC.tyre(id), t = window.CAIRN.data.tyreById[id];
       const fig = document.querySelector('#v3Card .v3c-fig'), say = (document.querySelector('#v3Card .v3c-say') || {}).textContent || '';
       const cd = document.querySelector('[data-why="cd-' + id + '"]');
-      return { id, lab: document.querySelector('#v3Card .v3c-lab b').textContent, pos: t.posLabel, fig: fig.textContent.replace('mm', '').trim(), mm: f.none ? '–' : f.mmNow.toFixed(1), cd: cd ? cd.textContent : null, say, rail: b.querySelector('b').textContent };
+      return { id, lab: document.querySelector('#v3Card .v3c-lab b').textContent, pos: t.posLabel, fig: ((document.querySelector('#v3Card .v3c-mm') || {}).textContent || '–').replace('mm', '').trim(), big: fig.textContent.trim(), mm: f.none ? '–' : f.mmNow.toFixed(1), cd: cd ? cd.textContent : null, say, rail: b.querySelector('b').textContent };
     });
     let c = await check();
     assert.equal(c.lab, c.pos, label + ' card names the selected tyre');
     assert.equal(c.fig, c.mm, label + ' card tread is the forecast estimate');
     assert.equal(c.rail, c.mm, label + ' tyre list shows the same tread');
-    if (c.cd && c.cd !== 'Now') assert.ok(c.say.includes(c.cd), label + ' card countdown matches the countdown list');
+    if (c.cd && c.cd !== 'Now') assert.equal(c.big.replace(/\s/g, ''), c.cd.replace(/\s/g, ''), label + ' card countdown matches the countdown list');
     const btns = await page.$$('[data-v3t]');
-    await btns[btns.length - 1].click(); await page.waitForTimeout(250);
+    const lastId = await btns[btns.length - 1].getAttribute('data-v3t'); await btns[btns.length - 1].click();
+    await page.waitForFunction((id) => document.querySelector('#v3Card .v3c-lab b').textContent === window.CAIRN.data.tyreById[id].posLabel && !document.querySelector('#v3Card.swap'), lastId);
     c = await check();
     assert.equal(c.lab, c.pos, label + ' choosing a tyre from the list opens its card');
     assert.equal(c.fig, c.mm, label + ' new card tread is the forecast estimate');
@@ -658,7 +658,7 @@ test('fleet portal 3D viewer: every vehicle in the strip, tyre card matches the 
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } }); await prepareContext(ctx);
     await ctx.addInitScript(() => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (k, o) { return /webgl/.test(k) ? null : g.call(this, k, o); }; });
     const page = await ctx.newPage(); const errors = []; page.on('pageerror', (e) => errors.push(e.message));
-    await page.goto(url + '/#/portal?c=C021'); await page.waitForSelector('.v3-flat svg');
+    await page.goto(url + '/#/portal?c=C021'); await page.waitForSelector('.v3-flat img');
     const btns = await page.$$('[data-v3t]'); await btns[0].click(); await page.waitForTimeout(250);
     assert.ok(await page.$eval('[data-v3t][aria-pressed="true"]', (b) => b === document.querySelector('[data-v3t]')), 'first tyre chosen without WebGL');
     assert.deepEqual(errors, [], 'no errors without WebGL');
@@ -743,28 +743,28 @@ test('form boxes are readable in both themes', async () => {
   } finally { await browser.close(); srv.close(); }
 });
 
-test('callout dispatch: the guide line ends on the stranded vehicle, whichever vehicle is chosen', async () => {
+test('callout dispatch: the red tag ends on the stranded vehicle, whichever vehicle is chosen, and dragging the hour changes the answer', async () => {
   const { srv, url } = await startServer(); const browser = await chromium.launch();
   try {
-    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' }); await prepareContext(ctx);
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' }); await prepareContext(ctx); await ctx.addInitScript(() => localStorage.setItem('cairn-mapengine', 'canvas'));
     const page = await ctx.newPage(); await page.goto(url + '/#/triage'); await page.waitForSelector('#dxMap .flat-cv');
     const ids = await page.$$eval('#trAsset option', (o) => o.map((x) => x.value).filter(Boolean)); let drawn = 0;
     for (const id of [ids[0], ids[Math.floor(ids.length / 3)], ids[Math.floor(ids.length / 2)], ids[ids.length - 1]]) {
       await page.selectOption('#trAsset', id); await page.waitForTimeout(700);
-      const r = await page.evaluate(() => {
-        const ends = document.querySelectorAll('#dxLead .td'), cv = document.querySelector('#dxMap .flat-cv'); if (!ends.length) return null;
-        const q = ends[ends.length - 1].getBoundingClientRect(), c = cv.getBoundingClientRect(), k = cv.width / c.width;
-        const d = cv.getContext('2d').getImageData((q.left + q.width / 2 - c.left - 30) * k, (q.top + q.height / 2 - c.top - 30) * k, 60 * k, 60 * k).data;
+      const r = await page.evaluate((v) => {
+        const pin = document.querySelector('.dx-tags circle.pin'), cv = document.querySelector('#dxMap .flat-cv'), tag = document.querySelector('.dx-tc'); if (!pin || tag.hidden) return null;
+        const q = pin.getBoundingClientRect(), c = cv.getBoundingClientRect(), k = cv.width / c.width, d = cv.getContext('2d').getImageData((q.left + q.width / 2 - c.left - 30) * k, (q.top + q.height / 2 - c.top - 30) * k, 60 * k, 60 * k).data;
         let red = 0; for (let i = 0; i < d.length; i += 4) if (d[i] > 150 && d[i] > d[i + 1] * 1.7 && d[i] > d[i + 2] * 1.7) red++;
-        return { red, maps: document.querySelectorAll('#dxMap .flat-cv').length };
-      });
+        return { red, maps: document.querySelectorAll('#dxMap .flat-cv').length, name: tag.querySelector('b').textContent, want: window.CAIRN.data.assetById[v].ident };
+      }, id);
       if (!r) continue; drawn++;
-      assert.equal(r.maps, 1, 'one map, not a stack'); assert.ok(r.red > 40, id + ': the red vehicle marker is where the line ends (' + r.red + ' red pixels)');
+      assert.equal(r.maps, 1, 'one map, not a stack'); assert.equal(r.name, r.want, 'the tag names the vehicle'); assert.ok(r.red > 40, id + ': the red marker is where the tag ends (' + r.red + ' red pixels)');
     }
-    assert.ok(drawn >= 1, 'the guide line is drawn');
+    assert.ok(drawn >= 1, 'the tag is drawn');
+    const say = async (m) => { await page.evaluate((v) => { const e = document.querySelector('#dxHour'); e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); }, m); await page.waitForTimeout(150); return page.textContent('.dxv-k'); };
+    assert.match(await say(11 * 60), /Workshop open/); assert.match(await say(22 * 60 + 40), /Out of hours/); assert.equal(await page.textContent('#dxAt'), '22:40');
   } finally { await browser.close(); srv.close(); }
 });
-
 test('clock: real Highland time on every screen; vans follow it while they are out, and are shown at 09:42 otherwise', async () => {
   const { srv, url } = await startServer(); const browser = await chromium.launch();
   const cases = [
@@ -783,9 +783,9 @@ test('clock: real Highland time on every screen; vans follow it while they are o
       assert.equal(await page.textContent('#crClock'), at, now + ' Live Operations clock'); assert.equal(await page.textContent('#crDay'), want.day);
       const lab = (await page.textContent('.crs-k .crs-l')).trim(); assert.equal(lab, want.shown || 'Vans out', now);
       assert.ok((await page.textContent('.cq-call')).includes(want.call), now + ' callout time');
-      await page.evaluate(() => { location.hash = '#/triage'; }); await page.waitForSelector('.dxc');
-      assert.equal(await page.inputValue('#trTime'), at, now + ' Callout Dispatch time');
-      assert.equal(await page.$$eval('.dxc', (x) => x.length), want.vans ? 3 : 1, now + ': three vans to choose from in working hours, the on-call technician outside them');
+      await page.evaluate(() => { location.hash = '#/triage'; }); await page.waitForSelector('#dxGo');
+      assert.equal(await page.textContent('#dxAt'), at, now + ' Callout Dispatch time');
+      assert.equal(await page.$$eval('.dxc', (x) => x.length), want.vans ? 3 : 0, now + ': three vans to choose from in working hours, the on-call technician outside them');
       if (!want.vans) { await page.click('[data-qt="09:42"]'); await page.waitForTimeout(150); assert.equal(await page.$$eval('.dxc', (x) => x.length), 3, now + ': the working-hours button shows the vans'); }
       await page.evaluate(() => { location.hash = '#/portal'; }); await page.waitForSelector('#ptReport');
       assert.ok((await page.textContent('#ptReport')).includes(want.report), now + ' report month');
@@ -796,7 +796,7 @@ test('clock: real Highland time on every screen; vans follow it while they are o
     const page = await ctx.newPage(); await page.clock.setFixedTime(new Date('2027-06-15T22:50:00Z')); await page.goto(url + '/#/pitch');
     assert.equal(await page.textContent('#pnClock'), '23:50', 'British Summer Time');
     await page.clock.setFixedTime(new Date('2027-06-16T07:10:00Z')); await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await page.waitForTimeout(1500);
-    assert.match(await page.textContent('.pn-clock'), /^08:10Wed 16 Jun/); await ctx.close();
+    assert.match(await page.textContent('#ovHere > span'), /^08:10, Wed 16 Jun/); await ctx.close();
   } finally { await browser.close(); srv.close(); }
 });
 
@@ -829,11 +829,11 @@ test('speed: one 3D engine is reused across screens, and a dragged slider ends o
     await ctx.addInitScript(() => { const g = HTMLCanvasElement.prototype.getContext, made = new Set(); window.__gl = made; HTMLCanvasElement.prototype.getContext = function (t, ...a) { const c = g.call(this, t, ...a); if (c && /webgl/.test(t) && this.getAttribute('aria-hidden') === null) made.add(this); return c; }; });
     const page = await ctx.newPage(), errors = []; page.on('pageerror', (e) => errors.push(e.message)); await page.goto(url + '/#/portal'); await page.waitForSelector('#v3Stage.is-3d canvas', { timeout: 20000 });
     await page.evaluate(() => { document.querySelector('#v3Stage canvas').dataset.first = '1'; });
-    await page.evaluate(() => { location.hash = '#/register'; }); await page.waitForSelector('#clStage.is-3d canvas', { timeout: 20000 });
-    assert.equal(await page.getAttribute('#clStage canvas', 'data-first'), '1', 'Clients shows the engine the Fleet Portal built');
+    await page.evaluate(() => { location.hash = '#/pitch'; }); await page.waitForSelector('#pjStage', { state: 'attached' }); await page.waitForTimeout(300); await page.evaluate(() => scrollTo(0, innerHeight * 1.5)); await page.waitForSelector('#pjStage.is-3d canvas', { timeout: 20000 });
+    assert.equal(await page.getAttribute('#pjStage canvas', 'data-first'), '1', 'the Overview shows the engine the Fleet Portal built');
     await page.evaluate(() => { location.hash = '#/portal'; }); await page.waitForSelector('#v3Stage.is-3d canvas', { timeout: 20000 }); assert.equal(await page.getAttribute('#v3Stage canvas', 'data-first'), '1');
     await page.evaluate(() => { location.hash = '#/savings'; }); await page.waitForSelector('#svMatrix .sv-mx');
-    const read = () => page.evaluate(() => ['svKpis', 'svMatrix', 'svStacks', 'svPlans', 'svMonth', 'svSpRate', 'svRows'].map((id) => document.getElementById(id).textContent));
+    const read = () => page.evaluate(() => ['svKpis', 'svMatrix', 'svPlans', 'svYear', 'svSpRate', 'svRows'].map((id) => document.getElementById(id).textContent));
     await page.evaluate(async () => { const s = document.querySelector('#sr-UNIT') || document.querySelector('#view .rng'); for (let i = 0; i < 25; i++) { s.value = +s.min + (+s.max - +s.min) * i / 40; s.dispatchEvent(new Event('input', { bubbles: true })); await new Promise((k) => requestAnimationFrame(k)); } });
     await page.waitForTimeout(500); const dragged = await read(); await page.reload(); await page.waitForSelector('#svMatrix .sv-mx'); assert.deepEqual(await read(), dragged, 'every part of the page caught up after the drag');
     assert.deepEqual(errors, []);
@@ -894,9 +894,10 @@ test('callout dispatch: the map looks the same in both themes, and after hours n
   try {
     for (const theme of ['light', 'dark']) {
       const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' }); await prepareContext(ctx, { now: '2026-12-22T17:22' }); await ctx.addInitScript((t) => { try { localStorage.setItem('cairn-theme', t); } catch (e) {} }, theme);
-      const page = await ctx.newPage(); await page.goto(url + '/#/triage'); await page.waitForSelector('#dxMap .flat-cv'); await page.waitForTimeout(2500);
+      await ctx.addInitScript(() => localStorage.setItem('cairn-mapengine', 'canvas')); const page = await ctx.newPage(); await page.goto(url + '/#/triage'); await page.waitForSelector('#dxMap .flat-cv'); await page.waitForTimeout(2500);
       bright[theme] = await page.evaluate(() => { const c = document.querySelector('#dxMap .flat-cv'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let s = 0; for (let i = 0; i < d.length; i += 16) s += d[i]; return s / (d.length / 16); });
-      const line = await page.textContent('.dx-top .statline'); assert.ok(!/vans out/.test(line) && /on-call technician/.test(line), line);
+      const line = await page.textContent('#dxVerdict'); assert.ok(/Out of hours/.test(line) && /On-call technician|First van out/.test(line) && !/Send Van/.test(line), line);
+      await page.evaluate(() => localStorage.removeItem('cairn-mapengine'));
       await page.evaluate(() => { location.hash = '#/map'; }); await page.waitForSelector('#crLegend .lg-i'); assert.match(await page.textContent('#crLegend'), /Vans as at 09:42/); await ctx.close();
     }
     assert.ok(Math.abs(bright.light - bright.dark) < 1, `average brightness ${bright.light.toFixed(1)} and ${bright.dark.toFixed(1)}`);
