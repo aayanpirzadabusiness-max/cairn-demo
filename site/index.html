@@ -2154,7 +2154,7 @@ body:has(.map-stage.cr) .side { -webkit-backdrop-filter: none; backdrop-filter: 
 .ov-ping i { position: absolute; left: -16px; top: -16px; width: 76px; height: 76px; border-radius: 50%; border: 2px solid #FF4A5D; opacity: 0; animation: ov-ping 2600ms cubic-bezier(.16,.6,.3,1) var(--d, 0ms) infinite; } .ov-ping i + i { animation-delay: calc(var(--d, 0ms) + 900ms); }
 @keyframes ov-ping { 0% { transform: scale(.16); opacity: 1; } 70% { opacity: .22; } 100% { transform: scale(1); opacity: 0; } }
 .ov-ping span { position: absolute; left: 40px; top: 12px; white-space: nowrap; font: 500 13.5px/1.3 var(--font-ui); color: #E9F0F4; text-shadow: 0 0 5px #0A1016, 0 1px 10px #0A1016, 0 0 2px #0A1016; } .ov-ping b { display: block; font-weight: 650; font-size: 15px; color: #fff; }
-.ov-ping[data-side="l"] span { left: auto; right: 40px; text-align: right; } .ov-ping[data-side="t"] span { left: 13px; top: auto; bottom: 38px; } .ov-ping[data-side="b"] span { left: 13px; top: 37px; }
+.ov-ping[data-side="l"] span { left: auto; right: 40px; text-align: right; } .ov-ping[data-side="t"] span { left: -21px; top: auto; bottom: 38px; } .ov-ping[data-side="b"] span { left: 13px; top: 37px; }
 .ov-run i { position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 50%; background: radial-gradient(circle, #fff 26%, rgba(196,230,250,.75) 48%, rgba(170,214,240,0) 72%); opacity: 0; will-change: transform, opacity; } .ov-run i:first-child { left: -7px; top: -7px; width: 14px; height: 14px; }
 .ov-run.is-red i { background: radial-gradient(circle, #fff 24%, rgba(255,90,106,.85) 48%, rgba(255,43,64,0) 72%); }
 .ov-now { position: absolute; right: var(--ov-gut, 32px); bottom: 34px; width: 348px; padding: 20px 22px 0; background: linear-gradient(180deg, rgba(58,72,80,.52), rgba(26,35,42,.68) 46%, rgba(14,20,26,.80)); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14), inset 0 1px 0 rgba(255,255,255,.34); color: #EAF0F4; }
@@ -4372,6 +4372,10 @@ function onceOver(map) {
 function lightTouch(map) {
   var plain = map.unproject;
   map.unproject = function (p) { var t = this.terrain; if (!t) return plain.call(this, p); this.terrain = null; try { return plain.call(this, p); } finally { this.terrain = t; } };
+  /* the hills now arrive with the first picture, sometimes while the camera is already on its way somewhere. The library only looks up the
+     height it is heading for when a move starts, so look it up here if the hills came later. Without this the map would stop. */
+  var lift = map._updateElevation;
+  if (lift) map._updateElevation = function (k) { if (!this.terrain) return; if (!this._elevationCenter) this._prepareElevation(this.transform.center); return lift.call(this, k); };
   /* on a 3D map the land is drawn twice more, unseen, to work out which names sit behind a hill. While the map is moving that is done every
      fourth drawing, and in full the moment it stops. */
   var deep = map.painter && map.painter.maybeDrawDepthAndCoords, skip = 0;
@@ -8081,7 +8085,7 @@ VIEWS.pitch = function (el) {
     live.innerHTML = NOW.map(function (x, i) {
       var q = spot(x.a.lon, x.a.lat); if (!q || q.x < 12 || q.x > W - 12 || q.y < 60 || q.y > H - 12 || inside(q.x, q.y)) return '';
       var w = Math.max(x.t.length, wide ? x.s.length * 0.86 : 0) * 7.1 + 3, h = wide ? 40 : 20, free = function (bx) { return bx.x > 8 && bx.x + bx.w < W - 8 && bx.y > 66 && !taken.concat(names).some(function (r) { return bx.x < r.x + r.w && bx.x + bx.w > r.x && bx.y < r.y + r.h && bx.y + bx.h > r.y; }); };
-      var side = [['r', { x: q.x + 18, y: q.y - h / 2, w: w, h: h }], ['l', { x: q.x - 18 - w, y: q.y - h / 2, w: w, h: h }], ['t', { x: q.x - 10, y: q.y - 20 - h, w: w, h: h }], ['b', { x: q.x - 10, y: q.y + 18, w: w, h: h }]].filter(function (o) { return free(o[1]); })[0];
+      var side = [['r', { x: q.x + 18, y: q.y - h / 2, w: w, h: h }], ['l', { x: q.x - 18 - w, y: q.y - h / 2, w: w, h: h }], ['t', { x: q.x - 44, y: q.y - 20 - h, w: w, h: h }], ['b', { x: q.x - 10, y: q.y + 18, w: w, h: h }]].filter(function (o) { return free(o[1]); })[0];
       if (side) names.push(side[1]); names.push({ x: q.x - 16, y: q.y - 16, w: 32, h: 32 });
       return '<a class="ov-ping" href="' + x.h + '" tabindex="-1" aria-hidden="true" data-ping="' + x.id + '" data-side="' + (side ? side[0] : '') + '" style="transform:translate(' + q.x.toFixed(1) + 'px,' + q.y.toFixed(1) + 'px);--d:' + (i * 520) + 'ms"><i></i><i></i>' + (side ? '<span><b>' + esc(x.t) + '</b>' + (wide ? esc(x.s) : '') + '</span>' : '') + '</a>';
     }).join('') + (REDUCED ? '' : ways.map(function (w) { return '<div class="ov-run' + (w.red ? ' is-red' : '') + '">' + new Array(10).join('<i></i>') + '</div>'; }).join(''));

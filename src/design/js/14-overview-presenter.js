@@ -67,7 +67,7 @@ VIEWS.pitch = function (el) {
     live.innerHTML = NOW.map(function (x, i) {
       var q = spot(x.a.lon, x.a.lat); if (!q || q.x < 12 || q.x > W - 12 || q.y < 60 || q.y > H - 12 || inside(q.x, q.y)) return '';
       var w = Math.max(x.t.length, wide ? x.s.length * 0.86 : 0) * 7.1 + 3, h = wide ? 40 : 20, free = function (bx) { return bx.x > 8 && bx.x + bx.w < W - 8 && bx.y > 66 && !taken.concat(names).some(function (r) { return bx.x < r.x + r.w && bx.x + bx.w > r.x && bx.y < r.y + r.h && bx.y + bx.h > r.y; }); };
-      var side = [['r', { x: q.x + 18, y: q.y - h / 2, w: w, h: h }], ['l', { x: q.x - 18 - w, y: q.y - h / 2, w: w, h: h }], ['t', { x: q.x - 10, y: q.y - 20 - h, w: w, h: h }], ['b', { x: q.x - 10, y: q.y + 18, w: w, h: h }]].filter(function (o) { return free(o[1]); })[0];
+      var side = [['r', { x: q.x + 18, y: q.y - h / 2, w: w, h: h }], ['l', { x: q.x - 18 - w, y: q.y - h / 2, w: w, h: h }], ['t', { x: q.x - 44, y: q.y - 20 - h, w: w, h: h }], ['b', { x: q.x - 10, y: q.y + 18, w: w, h: h }]].filter(function (o) { return free(o[1]); })[0];
       if (side) names.push(side[1]); names.push({ x: q.x - 16, y: q.y - 16, w: 32, h: 32 });
       return '<a class="ov-ping" href="' + x.h + '" tabindex="-1" aria-hidden="true" data-ping="' + x.id + '" data-side="' + (side ? side[0] : '') + '" style="transform:translate(' + q.x.toFixed(1) + 'px,' + q.y.toFixed(1) + 'px);--d:' + (i * 520) + 'ms"><i></i><i></i>' + (side ? '<span><b>' + esc(x.t) + '</b>' + (wide ? esc(x.s) : '') + '</span>' : '') + '</a>';
     }).join('') + (REDUCED ? '' : ways.map(function (w) { return '<div class="ov-run' + (w.red ? ' is-red' : '') + '">' + new Array(10).join('<i></i>') + '</div>'; }).join(''));

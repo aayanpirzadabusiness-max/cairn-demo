@@ -149,6 +149,10 @@ function onceOver(map) {
 function lightTouch(map) {
   var plain = map.unproject;
   map.unproject = function (p) { var t = this.terrain; if (!t) return plain.call(this, p); this.terrain = null; try { return plain.call(this, p); } finally { this.terrain = t; } };
+  /* the hills now arrive with the first picture, sometimes while the camera is already on its way somewhere. The library only looks up the
+     height it is heading for when a move starts, so look it up here if the hills came later. Without this the map would stop. */
+  var lift = map._updateElevation;
+  if (lift) map._updateElevation = function (k) { if (!this.terrain) return; if (!this._elevationCenter) this._prepareElevation(this.transform.center); return lift.call(this, k); };
   /* on a 3D map the land is drawn twice more, unseen, to work out which names sit behind a hill. While the map is moving that is done every
      fourth drawing, and in full the moment it stops. */
   var deep = map.painter && map.painter.maybeDrawDepthAndCoords, skip = 0;

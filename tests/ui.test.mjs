@@ -1044,3 +1044,14 @@ test('live map: no drawing at rest, tags never trail their vans, and the land is
     assert.ok(lag.n > 3 && lag.worst < 0.5, `tags within half a pixel while the map turns (${lag.worst.toFixed(2)} over ${lag.n})`); await ctx.close();
   } finally { await browser.close(); srv.close(); }
 });
+
+test('maps: opening one while the camera is already moving never stops it', async () => {
+  const { srv, url } = await startServer(); const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  try {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } }); await prepareContext(ctx, { now: '2026-12-22T11:05' });
+    /* the library swallows an error thrown while it draws, so listen at the source */
+    await ctx.addInitScript(() => { window.__bad = []; let v; Object.defineProperty(window, 'maplibregl', { configurable: true, get() { return v; }, set(x) { v = x; const r = x.Map.prototype._render; x.Map.prototype._render = function (t) { try { return r.call(this, t); } catch (e) { window.__bad.push(e.message); throw e; } }; } }); });
+    const page = await ctx.newPage(); await page.goto(url + '/#/map'); const id = await page.evaluate(() => CAIRN.data.assets[40].id);
+    for (const h of ['#/triage', '#/map?v=' + id]) { await page.goto(url + '/'); await page.goto(url + '/' + h); await page.waitForSelector(h === '#/triage' ? '#dxMap.is-on' : '#map.is-in', { timeout: 90000 }); await page.waitForTimeout(6000); assert.deepEqual(await page.evaluate(() => window.__bad), [], h); }
+  } finally { await browser.close(); srv.close(); }
+});
