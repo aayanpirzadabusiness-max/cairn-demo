@@ -1,0 +1,6 @@
+{
+  // Cloudflare: serve the site folder and nothing else. No build step.
+  "name": "cairn-demo",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./site" }
+}
