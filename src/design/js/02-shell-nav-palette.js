@@ -225,6 +225,8 @@ $('#msTheme').addEventListener('click', function () { $('#themeBtn').click(); })
 /* ---------- Night or daylight ----------
    On the lit screens it changes the light in the picture; on the technician's screen it changes the page itself.
    Until somebody chooses, the scenes open at dusk and the technician's screen opens in daylight. */
+/* the menu's width as the page has it now: 0 on a phone and during the walkthrough */
+function railW() { return parseFloat(getComputedStyle(document.body).getPropertyValue('--side-w')) || 0; }
 function applyTheme(sec) {
   var p = store('cairn-theme'), light = p ? p === 'light' : sec === 'inspect', was = document.documentElement.getAttribute('data-theme') === 'light', meta = document.querySelector('meta[name="theme-color"]');
   if (light) document.documentElement.setAttribute('data-theme', 'light'); else document.documentElement.removeAttribute('data-theme');

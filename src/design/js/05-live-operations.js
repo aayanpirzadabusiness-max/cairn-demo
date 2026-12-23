@@ -217,8 +217,8 @@ VIEWS.map = function (el, q) {
   var stage = $('#mapStage'); stage.classList.toggle('has-queue', CR.open);
   $('#mlFold').addEventListener('click', function () { var t = CR.tab; openQueue(null); if (curRun >= 0) { clearRun(); if (CR.layers.runs) showRunsAll(); goHome(); } var b = $('.ml-tabs [data-tab="' + t + '"]', el); if (b) b.focus(); });
 
-  var map = null, alive = true, raf = 0, flat = null, mode = (store('cairn-map3d') || store('cairn-map3dauto')) === '2d' ? '2d' : '3d', curRun = -1, lvNow = null, corr = null, lookOff = 0, tmQ = 0, mapReady = false, offs = [];
-  LEAVE = function () { alive = false; cancelAnimationFrame(raf); stopSim(); window.CAIRN_MAP_RESTYLE = null;
+  var map = null, alive = true, raf = 0, flat = null, mode = (store('cairn-map3d') || store('cairn-map3dauto')) === '2d' ? '2d' : '3d', curRun = -1, lvNow = null, corr = null, lookOff = 0, tmQ = 0, mapReady = false, offs = [], closeLyr = null;
+  LEAVE = function () { alive = false; if (closeLyr) document.removeEventListener('click', closeLyr); dropLorry(); cancelAnimationFrame(raf); stopSim(); window.CAIRN_MAP_RESTYLE = null;
     if (map && mapReady && !small && !flat) { offs.forEach(function (f) { f(); }); offs = []; map.stop(); MAPKEEP.map = map; MAPKEEP.node = $('#map'); MAPKEEP.node.remove(); window.CAIRN_MAP = null; map = null; }
     if (map) { try { map.remove(); } catch {} map = null; } if (flat) { try { flat.destroy(); } catch {} flat = null; } };
   var geo = mapGeo(); geo.cairns = cairnGeo();
@@ -240,7 +240,7 @@ VIEWS.map = function (el, q) {
   function padding() {
     var card = right.classList.contains('has-card'), q = CR.open, f = $('#crStrip'), fh = f ? f.offsetHeight : 80;
     return small ? { top: 130, bottom: card ? Math.min(innerHeight - 330, right.offsetHeight + 90) : fh + 90, left: 44, right: 44 }
-      : { top: 190, bottom: fh + 60, left: q ? 470 : 130, right: card ? 500 : 70 };
+      : { top: 190, bottom: fh + 60, left: (q ? 378 : 38) + railW(), right: card ? 500 : 70 };
   }
 
   /* ----- live layers: vans, signal, drive times ----- */
@@ -924,7 +924,7 @@ VIEWS.map = function (el, q) {
   /* Layers popover */
   var lyrBtn = $('#crLyrBtn'), lyrPop = $('#crLyr');
   lyrBtn.addEventListener('click', function () { var open = lyrPop.hidden; lyrPop.hidden = !open; lyrBtn.setAttribute('aria-expanded', String(open)); tagsSoon(); });
-  document.addEventListener('click', function closeLyr(e) { if (!alive) { document.removeEventListener('click', closeLyr); return; } if (!lyrPop.hidden && !e.target.closest('.cr-lyr')) { lyrPop.hidden = true; lyrBtn.setAttribute('aria-expanded', 'false'); tagsSoon(); } });
+  closeLyr = function (e) { if (!lyrPop.hidden && !e.target.closest('.cr-lyr')) { lyrPop.hidden = true; lyrBtn.setAttribute('aria-expanded', 'false'); tagsSoon(); } }; document.addEventListener('click', closeLyr);
   el.addEventListener('keydown', function (e) { if (e.key !== 'Escape' || PRES.on) return; if (!lyrPop.hidden) { lyrPop.hidden = true; lyrBtn.setAttribute('aria-expanded', 'false'); tagsSoon(); lyrBtn.focus(); e.stopPropagation(); } else if (CR.open) { $('#mlFold').click(); e.stopPropagation(); } });
   $('#tmRange').addEventListener('input', function () { if (!tmQ) tmQ = requestAnimationFrame(applyTM); });
   lyrPop.addEventListener('change', function (e) { var k = e.target.getAttribute('data-layer'); if (!k) return; CR.layers[k] = e.target.checked; applyLayers(); });

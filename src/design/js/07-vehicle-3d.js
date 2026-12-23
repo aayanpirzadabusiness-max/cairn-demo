@@ -156,7 +156,7 @@ function portal3d(el, assets, firstId) {
     if (api) { api.select(id); if (turnTo && S.view !== 'above') { var want = /NS/.test(t.pos) ? 'nearside' : 'offside'; if (want !== S.view) setView(want); } }
   }
   function showView() { $all('[data-v3view]', root).forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-v3view') === S.view)); }); $('#v3Rail', root).classList.toggle('is-off', S.view === 'offside'); }
-  function setView(name) { S.view = name; showView(); if (api) api.view(name); }
+  function setView(name) { S.view = name; showView(); if (api) api.view(name); else { var f = $('.v3-wait, .v3-flat', stage); if (f) f.classList.toggle('flip', name === 'offside'); } }
   function pickAsset(id, first) {
     var a = D.assetById[id]; if (!a) return;
     S.a = a; S.t = v3Worst(a); if (S.view !== 'above') S.view = /NS/.test(D.tyreById[S.t].pos) ? 'nearside' : 'offside'; showView();
@@ -166,9 +166,10 @@ function portal3d(el, assets, firstId) {
     $('#v3Meta', root).textContent = [a.make, a.fleetNo ? 'fleet no. ' + a.fleetNo : '', U.day(a.inspectionDue) < TODAY ? 'inspection overdue since ' + dShort(a.inspectionDue) : 'next HTS inspection ' + dShort(a.inspectionDue)].filter(Boolean).join(', ');
     drawRail(a); card.innerHTML = ''; pickTyre(S.t);
     if (api) api.load(spec(a), first ? true : undefined);
-    else stage.innerHTML = '<div class="' + (V3.failed ? 'v3-flat' : 'v3-wait') + '">' + vehStill(a).replace(' loading="lazy"', '') + '</div>';
+    else picture();
   }
-  function flat() { V3.failed = true; pos = null; stage.classList.remove('is-3d'); stage.innerHTML = '<div class="v3-flat">' + vehStill(S.a).replace(' loading="lazy"', '') + '</div>'; }
+  function flat() { V3.failed = true; pos = null; stage.classList.remove('is-3d'); picture(); }
+  function picture() { stage.innerHTML = '<div class="' + (V3.failed ? 'v3-flat' : 'v3-wait') + (S.view === 'offside' ? ' flip' : '') + (/^(unit|rigid|tipper|tanker|trailer)$/.test(S.a.type) ? '' : ' low') + '">' + vehStill(S.a).replace(' loading="lazy"', '') + '</div>'; }
   root.addEventListener('click', function (e) {
     var b;
     if ((b = e.target.closest('[data-v3t]'))) pickTyre(b.getAttribute('data-v3t'), true);
@@ -183,7 +184,7 @@ function portal3d(el, assets, firstId) {
   var prevLeave = LEAVE;
   LEAVE = function () { alive = false; removeEventListener('resize', onWin); if (api) { api.destroy(); api = null; } if (prevLeave) prevLeave(); };
   pickAsset(firstId, true);
-  var side = function () { return innerWidth >= 1000 ? panel.offsetWidth + 40 : 0; }, rail = function () { return innerWidth >= 768 ? 92 : 0; };
+  var side = function () { return innerWidth >= 1000 ? panel.offsetWidth + 40 : 0; }, rail = railW;
   var go = function (m) {
     if (!alive) return;
     if (!m.webglOK()) { flat(); return; }

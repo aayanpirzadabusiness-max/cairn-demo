@@ -94,7 +94,7 @@ VIEWS.check = function (el) {
   /* k = -1: the fleet photograph, near to far across the yard, each vehicle overlapping the next. Otherwise vehicle k stands in the middle of the clear part
      of the picture with its neighbours either side. Every vehicle moves for itself, so going from one to the other is one flowing move. */
   function frame(k, now) {
-    var W = scene.offsetWidth, H = innerWidth >= 1000 ? scene.offsetHeight : 560, wide = innerWidth >= 1000, L = innerWidth >= 768 ? 92 : 0, free = W - L - (wide ? 450 : 0), mid = L + free / 2, N = items.length; if (!N || !W) return;
+    var W = scene.offsetWidth, H = innerWidth >= 1000 ? scene.offsetHeight : 560, wide = innerWidth >= 1000, L = railW(), free = W - L - (wide ? 450 : 0), mid = L + free / 2, N = items.length; if (!N || !W) return;
     var len = items.map(function (x) { return LEN[x.v.type] || 6; }), near = Math.min(H / 13, free / 8.6), pos = [];
     if (k < 0) {
       var ov = N > 12 ? 0.42 : N > 6 ? 0.55 : N > 3 ? 0.74 : 1.06, r = N > 1 ? Math.pow(N > 6 ? 0.42 : 0.62, 1 / (N - 1)) : 1, sum = 0;

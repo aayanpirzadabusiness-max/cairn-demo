@@ -222,7 +222,7 @@ VIEWS.savings = function (el) {
   var svIO = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) { es.forEach(function (e) { seen[e.target.id] = e.isIntersecting; }); }, { rootMargin: '80px' }) : null;
   if (svIO) ['svMatrix', 'svPlans', 'svYear', 'svSpRate', 'svSpPrev', 'svRows'].forEach(function (id) { var b = $('#' + id); if (b) svIO.observe(b); });
   var svWide = function () { var y = $('#svYear', el), w = y ? y.clientWidth : 0; if (w && w !== monthW) { monthW = w; render(); } };
-  addEventListener('resize', svWide);
+  addEventListener('resize', svWide); LEAVE = function () { removeEventListener('resize', svWide); if (svIO) svIO.disconnect(); };
   /* a typed figure or a button press shows at once; a slider or a dragged marker (moving) draws once a frame */
   function read(moving) {
     var num = function (id, prev, lo, hi, round) { var f = $('#' + id); if (!f || f.value.trim() === '' || !isFinite(+f.value)) return prev; var v = Math.max(lo, Math.min(hi, +f.value)); return round ? Math.round(v) : v; };

@@ -87,7 +87,7 @@ var SAV_RESET = 0;
 var PRES_STEPS = [
   { h: '#/pitch', t: 'Highland Tyre Services, Invergordon', s: 'We look after 73 fleets from Unit 2b, Inverbreakie. CAIRN shows every tyre on your fleet before it becomes a problem.' },
   { h: '#/check', t: 'Start with your own vehicles', s: 'Give us your registrations. We read the public test history and show what it says about your tyres, before we have even met.', act: function () { var b = $('#ckRun'); if (b) b.click(); } },
-  { h: '#/check', t: 'This is what you would log into tomorrow', s: 'Set up from your registrations in under a minute. The first inspection fills in every tyre.', act: function (live) { var b = $('#ckRun'); if (b) b.click(); setTimeout(function () { if (!live()) return; var p = $('#ckPortal'); if (p) p.click(); }, REDUCED ? 50 : 2000); } },
+  { h: '#/check', t: 'This is what you would log into tomorrow', s: 'Set up from your registrations in under a minute. The first inspection fills in every tyre.', act: function (live) { if (!CHECK.ran) { var b = $('#ckRun'); if (b) b.click(); } var n = 0; (function look() { if (!live()) return; var p = $('#ckPortal'); if (p) p.click(); else if (n++ < 90) setTimeout(look, 150); })(); } },
   { h: '#/portal?report=1', t: 'Proof for your records', s: 'Your monthly compliance report. Every record is linked to the one before it, so any later change shows. Aligned with DVSA guidance.', act: function () { var b = $('#repVerify'); if (b) b.click(); } },
   { h: '#/map', t: 'Planned runs, however far out', s: 'Every client vehicle across the Highlands. Remote jobs share a planned run instead of waiting for a breakdown.', act: function (live) { var b = $('[data-tab=runs]'); if (b) setTimeout(function () { if (live() && b.isConnected) b.click(); }, 900); } },
   { h: '#/triage', t: 'Every callout, matched to the right van', s: 'Fixed safety rules come first. Then every van is timed to the vehicle on real roads, and one tap sends the job to the technician\'s tablet.' },
@@ -98,41 +98,35 @@ var PRES_STEPS = [
 function presenter(i) {
   var to = Math.max(0, Math.min(PRES_STEPS.length - 1, i)); PRES.cam = PRES.on && to !== PRES.i ? (to > PRES.i ? 'fwd' : 'back') : null;
   PRES.on = true; PRES.i = to;
-  if (PRES.open === undefined) PRES.open = true;
   var st = PRES_STEPS[PRES.i], last = PRES.i === PRES_STEPS.length - 1;
   var dlg = $('#sheetDialog'); if (dlg && dlg.open) dlg.close();
-  if (location.hash !== st.h) location.hash = st.h; else route();
-  /* the tour sits in the top bar as a pill, with the talking point in a small popover under it */
-  var bar = $('#presBar');
-  if (!bar) { bar = document.createElement('div'); bar.id = 'presBar'; bar.className = 'pres'; bar.setAttribute('role', 'region'); bar.setAttribute('aria-label', 'Guided tour'); var tb = $('.topbar'), sp = $('.topbar .spacer'); tb.insertBefore(bar, sp); PRES.bar = bar; }
-  presPlace();
-  var chev = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
-  bar.innerHTML = '<button class="pres-pill" id="pbPill" aria-expanded="' + PRES.open + '" aria-controls="presPop"><span class="pres-dots" aria-hidden="true">' + PRES_STEPS.map(function (_, k) { return '<i' + (k === PRES.i ? ' class="on"' : k < PRES.i ? ' class="done"' : '') + '></i>'; }).join('') + '</span><span class="pres-n">' + (PRES.i + 1) + '/' + PRES_STEPS.length + '</span><b>' + esc(st.t) + '</b>' + chev + '</button>' +
-    '<button class="iconbtn" id="pbPrev" aria-label="Previous step"' + (PRES.i ? '' : ' disabled') + '><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 6-6 6 6 6"/></svg></button>' +
-    '<button class="iconbtn go" id="pbNext" aria-label="' + (last ? 'Finish the tour' : 'Next step') + '">' + (last ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m5 12 5 5 9-10"/></svg>' : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>') + '</button>' +
-    '<button class="iconbtn full" id="pbFull" aria-label="Full screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>' +
-    '<button class="iconbtn" id="pbExit" aria-label="End the tour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>' +
-    '<div class="pres-pop" id="presPop"' + (PRES.open ? '' : ' hidden') + '><span class="pres-n">Step ' + (PRES.i + 1) + ' of ' + PRES_STEPS.length + '</span><b>' + esc(st.t) + '</b><p>' + esc(st.s) + '</p><span class="pres-keys">Arrow keys move between steps. Esc ends the tour.</span></div>';
-  $('#pbPill').onclick = function () { PRES.open = !PRES.open; this.setAttribute('aria-expanded', PRES.open); $('#presPop').hidden = !PRES.open; };
+  /* like a film: the menu goes, the scene has the whole screen, and the words sit in the letterbox bar underneath, covering nothing.
+     The bar is drawn first, so each scene is laid out for the room that is left. */
+  var bar = $('#presBar'), chev = function (d) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="' + d + '"/></svg>'; };
+  if (!bar) { bar = document.createElement('div'); bar.id = 'presBar'; bar.className = 'pres'; bar.setAttribute('role', 'region'); bar.setAttribute('aria-label', 'Guided walkthrough'); document.body.appendChild(bar); PRES.bar = bar; }
+  PRES.focus = bar.contains(document.activeElement);
+  bar.innerHTML = '<div class="pres-steps">' + PRES_STEPS.map(function (x, k) { return '<button type="button" data-ps="' + k + '"' + (k === PRES.i ? ' aria-current="step"' : '') + (k < PRES.i ? ' class="done"' : '') + ' aria-label="Step ' + (k + 1) + ': ' + esc(x.t) + '" title="' + esc(x.t) + '"></button>'; }).join('') + '</div>' +
+    '<div class="pres-say" role="status"><p class="pres-t">' + esc(st.t) + '</p><p class="pres-s">' + esc(st.s) + '</p></div>' +
+    '<div class="pres-ctl"><button type="button" class="iconbtn" id="pbPrev" aria-label="Previous step"' + (PRES.i ? '' : ' disabled') + '>' + chev('m15 6-6 6 6 6') + '</button><button type="button" class="w-go" id="pbNext" aria-label="' + (last ? 'Finish the walkthrough' : 'Next step') + '">' + (last ? 'Finish' : 'Next') + '</button>' +
+    '<button type="button" class="iconbtn full" id="pbFull" aria-label="Full screen">' + chev('M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5') + '</button><button type="button" class="iconbtn" id="pbExit" aria-label="End the walkthrough">' + chev('M6 6l12 12M18 6 6 18') + '</button></div>';
   $('#pbPrev').onclick = function () { presenter(PRES.i - 1); };
   $('#pbNext').onclick = function () { if (last) endPresenter(); else presenter(PRES.i + 1); };
   $('#pbExit').onclick = endPresenter;
   $('#pbFull').onclick = function () { try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(function () {}); } catch {} };
-  document.body.classList.add('presenting');
+  $all('[data-ps]', bar).forEach(function (b) { b.onclick = function () { presenter(+b.getAttribute('data-ps')); }; });
+  document.body.classList.add('presenting'); presPlace(); document.body.style.setProperty('--pres-h', bar.offsetHeight + 'px');
+  if (location.hash !== st.h) location.hash = st.h; else route();
+  if (PRES.focus) { PRES.focus = false; $('#pbNext').focus({ preventScroll: true }); }
   clearTimeout(PRES.t); var gen = PRES.gen = (PRES.gen || 0) + 1, live = function () { return PRES.on && PRES.gen === gen; };
   if (st.act) PRES.t = setTimeout(function () { if (live()) st.act(live); }, REDUCED ? 30 : 450);
 }
-/* a document open over the page covers the top bar, so the walkthrough's controls come forward with it: Next is never out of reach */
-function presPlace() {
-  var bar = PRES.bar; if (!PRES.on || !bar) return;
-  var d = $('dialog[open]'), tb = $('.topbar');
-  if (d) { if (bar.parentNode !== d) d.appendChild(bar); bar.classList.add('over'); }
-  else { if (bar.parentNode !== tb) tb.insertBefore(bar, $('.topbar .spacer')); bar.classList.remove('over'); }
-}
+/* a document open over the page covers everything else, so the bar comes forward with it: Next is never out of reach */
+function presPlace() { var bar = PRES.bar; if (!PRES.on || !bar) return; var to = $('dialog[open]') || document.body; if (bar.parentNode !== to) to.appendChild(bar); }
+addEventListener('resize', function () { if (PRES.on && PRES.bar) document.body.style.setProperty('--pres-h', PRES.bar.offsetHeight + 'px'); });
 document.addEventListener('close', function () { setTimeout(presPlace, 0); }, true);
 document.addEventListener('click', function () { if (PRES.on) setTimeout(function () { if (PRES.bar && !PRES.bar.isConnected) presPlace(); }, 0); });
 new MutationObserver(function () { if (PRES.on) presPlace(); }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['open'] });
-function endPresenter() { PRES.on = false; clearTimeout(PRES.t); var b = $('#presBar'); if (b) b.remove(); PRES.bar = null; document.body.classList.remove('presenting'); }
+function endPresenter() { PRES.on = false; clearTimeout(PRES.t); var b = $('#presBar'); if (b) b.remove(); PRES.bar = null; document.body.classList.remove('presenting'); document.body.style.removeProperty('--pres-h'); try { if (document.fullscreenElement) document.exitFullscreen(); } catch {} dispatchEvent(new Event('resize')); }
 document.addEventListener('keydown', function (e) {
   if (!PRES.on || e.target.closest('input, textarea, select')) return;
   if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); presenter(PRES.i + 1); }

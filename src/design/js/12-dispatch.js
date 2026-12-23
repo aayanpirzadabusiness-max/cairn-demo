@@ -171,7 +171,7 @@ VIEWS.triage = function (el, q) {
     list.push({ id: 'call', c: 'dx-tc', p: at(state.a.lon, state.a.lat), h: '<b>' + esc(state.a.ident) + '</b><span>' + esc(TRI.problem.split(',')[0]) + '</span>' });
     state.S.forEach(function (x) { var q = OPS.vanAt(x.v, Math.min(state.tm, x.leave)); list.push({ id: x.v.id, c: 'dx-tv', hot: x.v.id === (state.hv || state.pick), p: at(q.lon, q.lat), h: '<span>' + esc(x.v.name) + '</span><b>' + hm(x.arrive) + '</b>' }); });
     list.push({ id: 'base', c: 'dx-tb', p: at(D.base.lon, D.base.lat), h: '<span>HTS, Invergordon</span>' });
-    var L = wide() ? 92 + 396 : 0, R = wide() ? W - 440 : W; $all('.dx-top h1, .dx-top p', el).forEach(function (e) { var r = e.getBoundingClientRect(), b0 = box.getBoundingClientRect(); busy.push([r.left - b0.left, r.top - b0.top, r.width, r.height]); }); list.forEach(function (o) { busy.push([o.p[0] - 10, o.p[1] - 10, 20, 20]); });
+    var L = wide() ? railW() + 396 : 0, R = wide() ? W - 440 : W; $all('.dx-top h1, .dx-top p', el).forEach(function (e) { var r = e.getBoundingClientRect(), b0 = box.getBoundingClientRect(); busy.push([r.left - b0.left, r.top - b0.top, r.width, r.height]); }); list.forEach(function (o) { busy.push([o.p[0] - 10, o.p[1] - 10, 20, 20]); });
     list.forEach(function (o) {
       var b = tagEls[o.id]; if (!b) { b = tagEls[o.id] = document.createElement(o.c === 'dx-tv' ? 'button' : 'div'); b.className = 'dx-t ' + o.c; if (o.c === 'dx-tv') { b.type = 'button'; b.setAttribute('data-vt', o.id); } box.appendChild(b); }
       if (b._h !== o.h) { b._h = o.h; b.innerHTML = o.h; } b.hidden = false; b.classList.toggle('hot', !!o.hot); var w = b.offsetWidth, h = b.offsetHeight, x = o.p[0], y = o.p[1], put = null;

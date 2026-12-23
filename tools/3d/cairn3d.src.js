@@ -47,7 +47,8 @@ const VEH = {
 /* ---------- models: small gzipped files, read straight into the graphics card (format: tools/3d/model/export.py) ---------- */
 const FILES = {};
 function model(name) {
-  return FILES[name] || (FILES[name] = fetch(new URL('./veh/' + name + '.bin', import.meta.url)).then(function (r) { if (!r.ok) throw new Error(name); return r.arrayBuffer(); }).then(function (b) {
+  return FILES[name] || (FILES[name] = fetch(new URL('./veh/' + name + '.json', import.meta.url)).then(function (r) { if (!r.ok) throw new Error(name); return r.json(); }).then(function (j) {
+    const t = atob(j.z), b = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) b[i] = t.charCodeAt(i);
     const u = new Uint8Array(b); if (u[0] !== 0x1f || u[1] !== 0x8b) return b; /* a server may have opened it already */
     return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
   }).then(function (b) {

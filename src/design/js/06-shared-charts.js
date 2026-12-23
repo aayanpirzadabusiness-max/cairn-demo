@@ -44,7 +44,8 @@ function printPrep() {
 }
 function printDone() { document.body.classList.remove('printing-doc'); var r = $('#printRoot'); if (r) r.remove(); }
 addEventListener('beforeprint', printPrep); addEventListener('afterprint', printDone);
-function printDoc() { printPrep(); try { window.print(); } catch {} setTimeout(printDone, 500); }
+/* a phone's print sheet opens slowly and redraws while it is up, so there the copy stays until printing says it has finished (or 30 seconds) */
+function printDoc() { printDone(); printPrep(); try { window.print(); } catch {} setTimeout(printDone, matchMedia('(pointer: coarse)').matches ? 30000 : 500); }
 function sheet(title, sub, body, cls) {
   var dlg = $('#sheetDialog');
   if (!dlg) { dlg = document.createElement('dialog'); dlg.id = 'sheetDialog'; document.body.appendChild(dlg); dlg.addEventListener('click', function (e) { if (e.target === dlg || e.target.closest('[data-close]')) dlg.close(); }); dlg.addEventListener('close', function () { if (dlg._opener) dlg._opener.focus(); }); }

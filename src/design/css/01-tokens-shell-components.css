@@ -2,9 +2,9 @@
    DESIGN TOKENS  (see DESIGN.md)
    Identity: HTS's own colours on graphite. One subject per screen, glass panels
    with a cut corner, one big wide figure per panel. Archivo wide for headings
-   and big figures, IBM Plex Sans to read, IBM Plex Mono for data.
+   and big figures, IBM Plex Sans to read.
    ========================================================================== */
-:root, .scene, .map-stage, .world, dialog, .side, .topbar, .tabbar, .more-sheet {
+:root, .scene, .map-stage, .world, dialog, .side, .topbar, .tabbar, .more-sheet, .pres {
   /* --- HTS brand: red #CD1627, charcoal #404041, steel #B0B5B7 (highlandtyreservices.com) ---
      Red is for the brand and the one main action on a screen. Selection, links, charts and focus are steel. */
   --brand-ink: #0B0D0F;
@@ -54,7 +54,7 @@
   --t-1: 120ms; --t-2: 180ms;
   --stagger: 40ms;
 
-  --side-w: 92px;
+  --side-w: 92px; --vh: 100dvh;
   --rail-w: var(--side-w);
   --top-h: 64px;
   --tab-h: 0px;
@@ -99,7 +99,7 @@ button { font: inherit; color: inherit; }
 .skip-link:focus { top: 8px; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0ms !important; animation-duration: 0ms !important; animation-delay: 0ms !important; }
   /* gentler, not none: the screen, sheets and cards still fade in, without moving */
-  .view.enter, #sheetDialog .xsheet, .vcard, .pres-pop { animation: rm-fade 150ms var(--ease-out) both !important; animation-duration: 150ms !important; } }
+  .view.enter, #sheetDialog .xsheet, .vcard { animation: rm-fade 150ms var(--ease-out) both !important; animation-duration: 150ms !important; } }
 @keyframes rm-fade { from { opacity: 0; } }
 .label { font-size: var(--fs-12); font-weight: 560; color: var(--text-2); }
 .stamp { font-size: var(--fs-13); color: var(--text-2); font-variant-numeric: tabular-nums; }

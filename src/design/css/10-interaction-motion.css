@@ -3,14 +3,14 @@
    never stick mid-lift; movement is dropped under reduced motion, the shadow stays. */
 :root { --t-hover: 160ms; --lift-sh: 0 1px 0 rgba(255,255,255,.05) inset, 0 14px 28px -12px rgba(0,0,0,.8); --lift-sh-accent: 0 14px 30px -12px color-mix(in oklab, var(--action) 80%, transparent); }
 :root[data-theme="light"] { --lift-sh: 0 1px 2px rgba(20,22,23,.06), 0 12px 24px -12px rgba(20,22,23,.34); --lift-sh-accent: 0 12px 26px -10px color-mix(in oklab, var(--accent) 70%, transparent); }
-.btn, .chip, .iconbtn, .assume-btn, .search-btn, .pres-pill, .tb-veh, .cc-van, .cq-call {
+.btn, .chip, .iconbtn, .assume-btn, .search-btn, .tb-veh, .cc-van, .cq-call {
   transition: transform var(--t-hover) var(--ease-out), box-shadow var(--t-hover) var(--ease-out), border-color var(--t-1), background-color var(--t-1), color var(--t-1);
 }
 .btn.primary { position: relative; overflow: hidden; isolation: isolate; }
 .btn.primary::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; opacity: 0;
   background: radial-gradient(140px circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,.34), transparent 70%); transition: opacity var(--t-2) var(--ease-out); }
 @media (hover: hover) and (pointer: fine) {
-  .btn:not(:disabled):hover, .assume-btn:hover, .search-btn:hover, .chip:not(:disabled):hover, .pres-pill:hover { box-shadow: var(--lift-sh); }
+  .btn:not(:disabled):hover, .assume-btn:hover, .search-btn:hover, .chip:not(:disabled):hover { box-shadow: var(--lift-sh); }
   .btn.primary:not(:disabled):hover { box-shadow: 0 0 0 1px var(--accent), var(--lift-sh-accent); }
   .btn.primary:not(:disabled):hover::after { opacity: 1; }
   .iconbtn:hover { background: var(--accent-soft); }
@@ -18,7 +18,7 @@
   .spot .btn.primary:not(:disabled):hover { box-shadow: 0 12px 26px -10px color-mix(in oklab, var(--action) 75%, transparent); }
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .btn:not(:disabled):hover, .assume-btn:hover, .search-btn:hover, .chip:not(:disabled):hover, .pres-pill:hover, .iconbtn:hover { transform: translateY(-2px); }
+  .btn:not(:disabled):hover, .assume-btn:hover, .search-btn:hover, .chip:not(:disabled):hover, .iconbtn:hover { transform: translateY(-2px); }
   .tb-veh:hover { transform: translateY(-3px); }
   .cc-van:hover, .cq-call:hover { transform: translateY(-2px); }
   .navlink svg { transition: transform var(--t-hover) var(--ease-out); }
@@ -133,7 +133,7 @@
 /* Callout Dispatch: numbered steps, callout strip */
 /* Fleet Assessment: risk bar, filter, open all, scan reveal */
 
-/* Figures at headline size (24 px and up) are set in Plex Sans; Plex Mono stays for tables, times, plates and small data */
+/* Figures at headline size (24 px and up) */
 .vs-n, .fm-v, .vc-num, .kpi-v, .crs-clock b {
   font-family: var(--font-big); font-weight: var(--big-weight); font-stretch: var(--big-stretch); font-variant-numeric: tabular-nums lining-nums; letter-spacing: -0.02em; }
 /* a unit after a figure keeps a word space: "4.0 a year", "3 of 4" */

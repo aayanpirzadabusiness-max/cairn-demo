@@ -333,7 +333,7 @@ test('callout dispatch: rules, ranked vans, dispatch reaches Live Operations and
     await page.goto(url + '/#/triage');
     await page.waitForSelector('.dx-sent');
     await page.click('#dxUndo');
-    assert.equal(await page.$('.dx-sent'), null, 'undo clears the dispatch');
+    assert.equal(await page.locator('.dx-sent').count(), 0, 'undo clears the dispatch');
     await page.click('[data-qt="22:40"]');
     assert.match(await page.textContent('#dxMatchH'), /On-call technician|First van out/);
     await axeScan(page, label + ' callout dispatch');
@@ -852,7 +852,7 @@ test('documents: the proposal, compliance report and audit report print as real 
         const spill = await page.evaluate(() => { const d = document.querySelector('dialog[open] .rep, dialog[open] .prop-doc'), r = d.getBoundingClientRect(); return [...d.querySelectorAll('p,h1,b,small,td,th,span')].filter((e) => { const q = e.getBoundingClientRect(); return q.width && q.right > r.right + 1 && !e.closest('section, table'); }).length; });
         assert.equal(spill, 0, `${size.width}px ${name}: text stays on its page`);
         await page.click(btn); const p = await page.evaluate(() => window.__printed); assert.equal(p[0], 'printing-doc'); assert.equal(p[1], 'logo'); assert.ok(p[2] > 300, name + ' has its text');
-        await page.waitForTimeout(600); assert.equal(await page.$('#printRoot'), null, 'nothing is left behind after printing');
+        await page.waitForFunction(() => !document.querySelector('#printRoot') && !document.body.classList.contains('printing-doc'), null, { timeout: 5000 });
         const pages = (await page.pdf({ format: 'A4' })).toString('latin1').match(/\/Type\s*\/Page\b/g).length; assert.ok(pages >= 1 && pages <= 3, `${name}: ${pages} pages`);
       }
       await ctx.close();
@@ -882,9 +882,9 @@ test('walkthrough: Next is always within reach, on a phone and a laptop, also wh
     for (const s of SIZES) {
       const ctx = await browser.newContext({ ...s, reducedMotion: 'reduce' }); await prepareContext(ctx, { now: '2026-12-22T19:30' }); const page = await ctx.newPage(), errors = []; page.on('pageerror', (e) => errors.push(e.message));
       await page.goto(url + '/#/pitch'); await page.click('#phTour'); const seen = [];
-      for (let i = 0; i < 8; i++) { await page.waitForTimeout(700); seen.push(await page.evaluate(() => document.querySelector('#view').dataset.sec + (document.querySelector('dialog[open]') ? '+report' : ''))); await page.click('#pbNext', { timeout: 4000 }); }
+      for (let i = 0; i < 8; i++) { await page.waitForTimeout(700); seen.push(await page.evaluate(() => document.querySelector('#view').dataset.sec + (document.querySelector('dialog[open]') ? '+report' : ''))); await page.click('#pbNext', { timeout: 15000 }); }
       assert.deepEqual(seen, ['pitch', 'check', 'check', 'portal+report', 'map', 'triage', 'savings', 'portal'], s.name);
-      assert.equal(await page.$('#presBar'), null, 'the last step ends the walkthrough'); assert.deepEqual(errors, []); await ctx.close();
+      assert.equal(await page.locator('#presBar').count(), 0, 'the last step ends the walkthrough'); assert.deepEqual(errors, []); await ctx.close();
     }
   } finally { await browser.close(); srv.close(); }
 });
@@ -934,4 +934,17 @@ test('the lit land: every picture the index lists is there, and the overview goe
     for (const n of names) { const b = readFileSync(new URL(n + '.webp', root)), l = idx.p[n]; assert.equal(l.at(-1)[1] + l.at(-1)[2], b.length, n + ' is whole'); l.forEach((t) => assert.equal(b.toString('latin1', t[1], t[1] + 4) + b.toString('latin1', t[1] + 8, t[1] + 12), 'RIFFWEBP', t[0])); }
     assert.match(readFileSync(new URL('../site/sw.js', import.meta.url), 'utf8'), /data\/land\/index\.json/);
   } finally { srv.close(); }
+});
+
+test('memory: going round every screen again and again leaves nothing behind, and only one 3D engine is ever built', async () => {
+  const { srv, url } = await startServer(); const browser = await chromium.launch({ args: ['--js-flags=--expose-gc'] });
+  try {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }); await prepareContext(ctx, { now: '2026-12-22T13:05' });
+    await ctx.addInitScript(() => { const g = HTMLCanvasElement.prototype.getContext, made = new Set(); window.__three = made; HTMLCanvasElement.prototype.getContext = function (t, ...a) { const c = g.call(this, t, ...a); if (c && /webgl/.test(t) && this.dataset.engine) made.add(this); return c; }; });
+    const page = await ctx.newPage(), cdp = await ctx.newCDPSession(page); await cdp.send('Performance.enable'); await page.goto(url + '/#/pitch');
+    const round = async () => { for (const s of ['check', 'portal', 'savings', 'register', 'map', 'inspect', 'triage', 'pitch', 'dashboard']) { await page.evaluate((h) => { location.hash = '#/' + h; }, s); await page.waitForTimeout(s === 'map' || s === 'portal' ? 2400 : 700); } await page.evaluate(async () => { for (let i = 0; i < 3; i++) { window.gc(); await new Promise((r) => setTimeout(r, 120)); } }); const m = (await cdp.send('Performance.getMetrics')).metrics; return { listeners: m.find((x) => x.name === 'JSEventListeners').value, heap: m.find((x) => x.name === 'JSHeapUsedSize').value / 1048576 }; };
+    await round(); const a = await round(); await round(); const z = await round();
+    assert.ok(z.listeners - a.listeners < 60, `listeners ${a.listeners} then ${z.listeners}`); assert.ok(z.heap - a.heap < 6, `memory ${a.heap.toFixed(1)} MB then ${z.heap.toFixed(1)} MB`);
+    assert.ok(await page.evaluate(() => window.__three.size) <= 1, 'one 3D engine');
+  } finally { await browser.close(); srv.close(); }
 });
