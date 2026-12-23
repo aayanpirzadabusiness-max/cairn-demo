@@ -16,7 +16,7 @@
 .mi-town { font-size: var(--fs-13); color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mi-client { font-size: var(--fs-14); color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* Vehicle focus card (ref A: line drawing, one hero number, thin gauge) */
-.vcard { padding: var(--s-5); display: grid; gap: var(--s-3); animation: vc-in 220ms var(--ease-out, cubic-bezier(.2,.7,.2,1)) both; }
+.vcard { padding: var(--s-5); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-3); animation: vc-in 220ms var(--ease-out, cubic-bezier(.2,.7,.2,1)) both; }
 @keyframes vc-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 .vc-head { display: flex; justify-content: space-between; align-items: center; gap: var(--s-3); }
 .vc-id { display: flex; align-items: center; gap: 10px; min-width: 0; }

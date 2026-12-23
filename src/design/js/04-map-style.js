@@ -134,12 +134,44 @@ function onLand(list) {
 }
 function quietLabels(list) { var z = { 'road-shield': 11.7, 'place-label': 10.6 }; list.forEach(function (l) { if (z[l.id]) l.minzoom = z[l.id]; }); return list; }
 var TRUNK = { A9: 1, A82: 1, A96: 1, A835: 1, A87: 1, A99: 1, A86: 1 };
-function buildStyle(geo) {
+/* The land is one 3D surface, and MapLibre paints it again each time a flat layer comes after a floating one. So everything that lies on the
+   land goes first and everything that floats goes after, and the surface is painted once. The picture is the same; the work is a third. */
+var ON_LAND = { background: 1, fill: 1, line: 1, raster: 1, hillshade: 1 };
+function landFirst(list) { return list.filter(function (l) { return ON_LAND[l.type]; }).concat(list.filter(function (l) { return !ON_LAND[l.type]; })); }
+function onceOver(map) {
+  if (!map || !map.getLayersOrder) return;
+  var ids = map.getLayersOrder(), up = false, bad = false;
+  ids.forEach(function (id) { var on = !!ON_LAND[map.getLayer(id).type]; if (!on) up = true; else if (up) bad = true; });
+  if (bad) ids.forEach(function (id) { if (!ON_LAND[map.getLayer(id).type]) map.moveLayer(id); });
+}
+/* moving the pointer over a 3D map makes MapLibre stop and read the picture back from the graphics card, only to know the exact height under
+   the pointer. Nothing here needs that, so the plain position is used and dragging stays smooth. */
+function lightTouch(map) {
+  var plain = map.unproject;
+  map.unproject = function (p) { var t = this.terrain; if (!t) return plain.call(this, p); this.terrain = null; try { return plain.call(this, p); } finally { this.terrain = t; } };
+  /* on a 3D map the land is drawn twice more, unseen, to work out which names sit behind a hill. While the map is moving that is done every
+     fourth drawing, and in full the moment it stops. */
+  var deep = map.painter && map.painter.maybeDrawDepthAndCoords, skip = 0;
+  if (deep) map.painter.maybeDrawDepthAndCoords = function (exact) { if (!exact && map.isMoving() && skip++ % 4) return; return deep.call(this, exact); };
+  /* each piece of land is kept as a finished picture between drawings. The library keeps 30, which a wide screen can run out of, and then it
+     paints them all again every time. The same pictures are also read at a steeper angle here, so the hillsides stay crisp into the distance. */
+  var set = map.setTerrain;
+  map.setTerrain = function (o) {
+    var r = set.call(this, o), T = this.painter && this.painter.renderToTexture, P = T && T.pool, ext = this.painter && this.painter.context.extTextureFilterAnisotropic;
+    if (P && P._createObject && !P.cairn) {
+      P.cairn = true; if (P._size && innerWidth > 1000) P._size = Math.max(P._size, 44); var make = P._createObject, gl = this.painter.context.gl;
+      P._createObject = function (id) { var q = make.call(this, id); if (ext && q.texture) { q.texture.bind(gl.LINEAR, gl.CLAMP_TO_EDGE); gl.texParameterf(gl.TEXTURE_2D, ext.TEXTURE_MAX_ANISOTROPY_EXT, 8); } return q; };
+    }
+    return r;
+  };
+}
+var DEM_SRC = { type: 'raster-dem', tiles: ['cairnd://{z}/{x}/{y}'], tileSize: 256, encoding: 'terrarium', minzoom: 6, maxzoom: 11, bounds: [-8.45, 55.77, -1.40, 59.54] };
+function buildStyle(geo, relief) {
   var P = mapPalette(), light = mapLight();
   var C = { red: '#FF6E61', amber: '#F6B23C', green: '#45D18C', greenCol: '#373C40' };
   if (light) C = { red: '#D63B30', amber: '#C98500', green: '#2E9A5E', greenCol: '#A9D3C1' };
   geo.roads.features.forEach(function (f) { f.properties.trunk = TRUNK[f.properties.ref] ? 1 : 0; });
-  return {
+  var S = {
     version: 8,
     glyphs: 'cairnglyph://{fontstack}/{range}',
     sky: SKY.day,
@@ -160,7 +192,8 @@ function buildStyle(geo) {
       landn: { type: 'raster', tiles: ['cairnl://n/{z}/{x}/{y}'], tileSize: 512, minzoom: 6, maxzoom: 9, bounds: LAND_BOUNDS },
       way: { type: 'geojson', lineMetrics: false, data: { type: 'FeatureCollection', features: [] } },
       spark: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
-      callpt: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } }
+      callpt: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
+      callglow: { type: 'geojson', buffer: 512, tolerance: 0, data: { type: 'FeatureCollection', features: [] } }
     },
     layers: [
       { id: 'sea', type: 'background', paint: { 'background-color': SKY.sea[0] } },
@@ -187,7 +220,7 @@ function buildStyle(geo) {
       { id: 'run-glow', type: 'line', source: 'run', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': '#FFFFFF', 'line-width': 12, 'line-blur': 10, 'line-opacity': 0.2 } },
       { id: 'run-line', type: 'line', source: 'run', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': '#FFFFFF', 'line-width': 2, 'line-opacity': 0.8 } },
       /* a callout: a soft red light on the ground, the roads each van could take in white, and the chosen one in HTS red */
-      { id: 'call-pool', type: 'circle', source: 'callpt', paint: { 'circle-radius': ['interpolate', ['exponential', 1.6], ['zoom'], 6, 48, 9.5, 230, 11, 150, 13, 190], 'circle-color': '#FF1F38', 'circle-blur': 1, 'circle-opacity': 0.72, 'circle-pitch-alignment': 'map', 'circle-pitch-scale': 'map' } },
+      { id: 'call-pool', type: 'line', source: 'callglow', layout: { 'line-cap': 'round' }, paint: { 'line-color': '#FF1F38', 'line-width': ['interpolate', ['exponential', 1.6], ['zoom'], 6, 48, 9.5, 230, 11, 150, 13, 190], 'line-blur': ['interpolate', ['exponential', 1.6], ['zoom'], 6, 24, 9.5, 115, 11, 75, 13, 95], 'line-opacity': 0.72 } },
       way('o-glow', 'o', '#FFFFFF', 15, 13, 0.24), way('o', 'o', '#FFFFFF', 2.4, 0, 0.92),
       way('go-glow', 'go', '#FF1F38', 40, 36, 0.55), way('go', 'go', '#FF2B40', 11, 6, 0.92), way('go-core', 'go', '#FFE3E5', 2.4, 0, 1),
       { id: 'way-link', type: 'line', source: 'way', filter: ['in', ['get', 'k'], ['literal', ['gl', 'ol']]], layout: { 'line-cap': 'butt' }, paint: { 'line-color': ['match', ['get', 'k'], 'gl', '#FF5A69', '#FFFFFF'], 'line-width': 2.2, 'line-dasharray': [2, 1.6], 'line-opacity': ['interpolate', ['linear'], ['zoom'], 9.2, 0, 10, 0.95] } },
@@ -195,7 +228,6 @@ function buildStyle(geo) {
       { id: 'spark', type: 'line', source: 'spark', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': '#FFFFFF', 'line-width': 4 } },
       { id: 'run-stop', type: 'circle', source: 'runstops', paint: { 'circle-radius': 11, 'circle-color': P.accent, 'circle-stroke-color': P.halo, 'circle-stroke-width': 2 } },
       { id: 'run-stop-no', type: 'symbol', source: 'runstops', layout: { 'icon-image': ['get', 'img'], 'icon-allow-overlap': true } },
-      { id: 'sel-ring', type: 'circle', source: 'sel', paint: { 'circle-radius': 16, 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-color': P.accent, 'circle-stroke-width': 2 } },
       { id: 'call-dot', type: 'circle', source: 'callpt', paint: { 'circle-radius': 8.5, 'circle-color': '#E11D33', 'circle-stroke-color': '#FFFFFF', 'circle-stroke-width': 2.4, 'circle-pitch-scale': 'viewport' } },
     ]).concat(quietLabels(osmLabels(light).slice(4))).concat([
       { id: 'towns', type: 'symbol', source: 'towns', layout: { 'icon-image': ['get', 'img'], 'icon-anchor': 'left', 'icon-offset': [5, 0], 'symbol-sort-key': ['get', 'rank'], 'icon-allow-overlap': false }, filter: ['<=', ['get', 'rank'], ['step', ['zoom'], 1, 9, 2]] },
@@ -203,6 +235,10 @@ function buildStyle(geo) {
       { id: 'base-label', type: 'symbol', source: 'base', layout: { 'icon-image': 'base-label', 'icon-anchor': 'left', 'icon-offset': [14, 0], 'icon-allow-overlap': true } }
     ])
   };
+  S.layers = landFirst(S.layers);
+  /* the hills are there from the first picture, instead of rising out of a flat map a moment later */
+  if (relief) { S.sources.dem = Object.assign({ attribution: 'Elevation: SRTM and EU-DEM (Terrain Tiles on AWS)' }, DEM_SRC); S.terrain = { source: 'dem', exaggeration: 1.65 }; }
+  return S;
 }
 function addImages(map, geo) {
   var P = mapPalette();
@@ -372,7 +408,7 @@ function tryTerrain(map) {
   if (!ml || !map || !map.getStyle()) return;
   registerMapProtocols(ml);
   var light = mapLight();
-  var dem = { type: 'raster-dem', tiles: ['cairnd://{z}/{x}/{y}'], tileSize: 256, encoding: 'terrarium', minzoom: 6, maxzoom: 11, bounds: [-8.45, 55.77, -1.40, 59.54] };
+  var dem = DEM_SRC;
   if (!map.getSource('dem')) map.addSource('dem', Object.assign({ attribution: 'Elevation: SRTM and EU-DEM (Terrain Tiles on AWS)' }, dem));
   if (!map.getSource('dem-shade')) map.addSource('dem-shade', dem);
   /* no land pictures (a first visit with no signal): shade the drawn map from the elevation instead */
@@ -393,6 +429,6 @@ function tryTerrain(map) {
       'hillshade-exaggeration': ['interpolate', ['linear'], ['zoom'], 6, 0.25, 14, 0.18],
       'hillshade-illumination-direction': 45, 'hillshade-illumination-anchor': 'map' } }, before);
   });
-  map.setTerrain({ source: 'dem', exaggeration: 1.65 });
+  if (!map.getTerrain()) map.setTerrain({ source: 'dem', exaggeration: 1.65 });
 }
 

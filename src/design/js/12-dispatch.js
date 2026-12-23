@@ -137,6 +137,7 @@ VIEWS.triage = function (el, q) {
     map.getSource('way').setData({ type: 'FeatureCollection', features: f });
     var town = D.clientById[state.a.clientId].town; if (drawWays.t !== town) { drawWays.t = town; map.setFilter('towns', ['all', ['!=', ['get', 'name'], town], ['<=', ['get', 'rank'], ['step', ['zoom'], 1, 9, 2]]]); }
     map.getSource('callpt').setData({ type: 'FeatureCollection', features: [{ type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: [state.a.lon, state.a.lat] } }] });
+    if (map.getSource('callglow')) map.getSource('callglow').setData({ type: 'FeatureCollection', features: [{ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: [[state.a.lon, state.a.lat], [state.a.lon + 1e-5, state.a.lat]] } }] });
   }
   /* the vehicle in the middle of the clear part of the picture, with the road to it in view */
   function view(ms) {
@@ -155,16 +156,17 @@ VIEWS.triage = function (el, q) {
     var host = $('#dxMap'); if (!webglOK() || store('cairn-mapengine') === 'canvas') { goFlat(); return; }
     loadMapLibre().then(function (ml) {
       if (!alive) return; registerMapProtocols(ml); var geo = mapGeo(); geo.cairns = cairnGeo();
-      try { map = new ml.Map({ container: host, style: buildStyle(geo), attributionControl: { compact: true }, center: [state.a.lon, state.a.lat], zoom: 8.4, pitch: 56, maxPitch: 72, maxZoom: 15, minZoom: 5.8, maxBounds: [[-9.5, 55.4], [-0.5, 60.2]], fadeDuration: 0, scrollZoom: false, pixelRatio: Math.min(window.devicePixelRatio || 1, wide() ? 2 : 1.6) }); } catch { goFlat(); return; }
+      try { map = new ml.Map({ container: host, style: buildStyle(geo, true), attributionControl: { compact: true }, center: [state.a.lon, state.a.lat], zoom: 8.4, pitch: 56, maxPitch: 72, maxZoom: 15, minZoom: 5.8, maxBounds: [[-9.5, 55.4], [-0.5, 60.2]], fadeDuration: 0, scrollZoom: false, pixelRatio: Math.min(window.devicePixelRatio || 1, wide() ? 2 : 1.6) }); } catch { goFlat(); return; }
+      lightTouch(map); map.once('style.load', function () { if (alive && map) { dark = -1; light(); } });
       map.getCanvas().addEventListener('webglcontextlost', function () { if (alive) goFlat(); });
       map.on('styleimagemissing', function () {});
       map.on('load', function () {
         if (!alive) return; addImages(map, geo); addShields(map); useStreetPacks(map); ready = true;
         ['asset', 'asset-halo', 'cairns', 'cairn-foot'].forEach(function (id) { if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', 'none'); });
         if (map.getLayer('coast')) map.setPaintProperty('coast', 'line-opacity', 0.25);
-        var M = map, due = 0, again = function () { due = 0; if (alive && map === M && M.getLayer('land-day')) M.setPaintProperty('land-day', 'raster-fade-duration', 0); }, soon = function () { if (!due) due = setTimeout(again, 120); };
+        var M = map, due = 0, again = function () { due = 0; if (alive && map === M && M.getLayer('land-day')) M.setPaintProperty('land-day', 'raster-fade-duration', 0); }, soon = function () { if (!due && !M.isMoving()) due = setTimeout(again, 120); };
         M.on('sourcedata', function (e) { if (e.sourceId === 'landd' && e.tile) soon(); }); M.on('moveend', soon); M.on('render', tagSoon);
-        tryTerrain(map); dark = -1; light(); drawWays(); view(0); var at = $('.maplibregl-ctrl-attrib', el); if (at) at.classList.remove('maplibregl-compact-show'); host.classList.add('is-on');
+        tryTerrain(map); onceOver(map); dark = -1; light(); drawWays(); view(0); var at = $('.maplibregl-ctrl-attrib', el); if (at) at.classList.remove('maplibregl-compact-show'); host.classList.add('is-on');
       });
     }).catch(function () { if (alive) goFlat(); });
   }

@@ -1,9 +1,9 @@
 /* CAIRN offline support: after one visit with signal, the whole demo opens with none.
    Caches the page, its offline files, the 3D vehicle library, the map library, label fonts and the overview map pack;
    street-level packs are cached as each area is viewed. */
-const CACHE = 'cairn-v13';
+const CACHE = 'cairn-v14';
 // Map packs beyond the overview are cached as each area is first viewed, so revisited areas open offline.
-const CORE = ['./', './index.html', './manifest.json', './vendor/cairn3d.js', './img/dawn.webp', './img/dawn-p.webp', './img/yard.webp', './img/yard-p.webp', './data/map/index.json', './data/land/index.json'].concat(['./data/glyphs.json', './data/signal.json', './data/roads.json']);
+const CORE = ['./', './index.html', './manifest.json', './vendor/cairn3d.js', './img/ops.webp', './img/ops-p.webp', './img/dawn.webp', './img/dawn-p.webp', './img/yard.webp', './img/yard-p.webp', './data/map/index.json', './data/land/index.json'].concat(['./data/glyphs.json', './data/signal.json', './data/roads.json']);
 // The other pictures and the 3D vehicles follow quietly once the page itself is safe.
 const V = ['unit', 'rigid', 'tanker', 'tipper', 'trailer', 'van', 'pickup', 'car', 'tractor', 'tele'];
 const LATER = ['./img/north.webp', './img/west.webp', './img/line.webp', './img/yard-day.webp', './img/yard-p-day.webp', './img/line-day.webp'].concat(V.concat(['t-steer', 't-drive', 't-van', 't-farm']).map((v) => './vendor/veh/' + v + '.json'), V.flatMap((v) => ['white', 'navy', 'forest', 'graphite', 'cream', 'teal'].map((c) => './img/v/' + v + '-' + c + '.webp')));

@@ -865,7 +865,7 @@ test('clock: real Highland time on every screen; vans follow it while they are o
     const page = await ctx.newPage(); await page.clock.setFixedTime(new Date('2027-06-15T22:50:00Z')); await page.goto(url + '/#/pitch');
     assert.equal(await page.textContent('#pnClock'), '23:50', 'British Summer Time');
     await page.clock.setFixedTime(new Date('2027-06-16T07:10:00Z')); await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await page.waitForTimeout(1500);
-    assert.match(await page.textContent('#ovHere > span'), /^08:10, Wed 16 Jun/); await ctx.close();
+    assert.match(await page.textContent('.ov-now-h p'), /08:10, Wed 16 Jun/); await ctx.close();
   } finally { await browser.close(); srv.close(); }
 });
 
@@ -1015,5 +1015,32 @@ test('memory: going round every screen again and again leaves nothing behind, an
     await round(); const a = await round(); await round(); const z = await round();
     assert.ok(z.listeners - a.listeners < 60, `listeners ${a.listeners} then ${z.listeners}`); assert.ok(z.heap - a.heap < 6, `memory ${a.heap.toFixed(1)} MB then ${z.heap.toFixed(1)} MB`);
     assert.ok(await page.evaluate(() => window.__three.size) <= 1, 'one 3D engine');
+  } finally { await browser.close(); srv.close(); }
+});
+
+test('Overview: the Live Operations map behind it, today\'s runs lit, what needs doing pinging, and one press opens it', async () => {
+  const { srv, url } = await startServer(); const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  try {
+    for (const [width, height] of [[1440, 900], [1366, 768], [390, 844]]) {
+      const small = width < 768, ctx = await browser.newContext({ viewport: { width, height }, isMobile: small, hasTouch: small }); await prepareContext(ctx, { now: '2026-12-22T11:05' });
+      const page = await ctx.newPage(), errors = []; page.on('pageerror', (e) => errors.push(e.message)); await page.goto(url + '/#/pitch'); await page.waitForSelector('.ov-live.is-on'); await page.waitForTimeout(2200);
+      const s = await page.evaluate(() => { const pings = [...document.querySelectorAll('.ov-ping')].map((e) => { const r = e.getBoundingClientRect(); return { id: e.getAttribute('data-ping'), x: r.x + 22, y: r.y + 22 }; }); const runs = [...document.querySelectorAll('.ov-run')].map((e) => +getComputedStyle(e.firstElementChild).opacity); return { pings, runs, vans: CAIRN.OPS.get().vans.length, wide: document.documentElement.scrollWidth - innerWidth, card: document.querySelector('.ov-now').getBoundingClientRect().toJSON() }; });
+      assert.ok(s.pings.some((p) => p.id === 'call') && s.pings.length === 3, `${width}: the caller and both vehicles to act on ping (${s.pings.map((p) => p.id)})`);
+      assert.ok(s.pings.every((p) => !(p.x > s.card.left && p.x < s.card.right && p.y > s.card.top && p.y < s.card.bottom)), `${width}: no ping under the panel`);
+      assert.equal(s.runs.length, s.vans + 1, `${width}: a light on every run, and one on the road to the callout`); assert.equal(s.wide, 0);
+      await page.click('.ov-ping[data-ping=call]'); await page.waitForSelector('#mapStage'); assert.deepEqual(errors, []); await ctx.close();
+    }
+  } finally { await browser.close(); srv.close(); }
+});
+
+test('live map: no drawing at rest, tags never trail their vans, and the land is painted once a frame', async () => {
+  const { srv, url } = await startServer(); const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  try {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } }); await prepareContext(ctx, { now: '2026-12-22T11:05' }); const page = await ctx.newPage(); await page.goto(url + '/#/map');
+    await page.waitForSelector('#map.is-in', { timeout: 90000 }); await page.waitForTimeout(9000);
+    const rest = await page.evaluate(() => new Promise((ok) => { let n = 0; const m = window.CAIRN_MAP, f = () => n++; m.on('render', f); setTimeout(() => { m.off('render', f); ok(n); }, 3000); })); assert.ok(rest <= 1, `at rest the map drew ${rest} times in 3 s`);
+    const order = await page.evaluate(() => { const m = window.CAIRN_MAP, on = { background: 1, fill: 1, line: 1, raster: 1, hillshade: 1 }; let up = false, bad = []; m.getLayersOrder().forEach((id) => { if (!on[m.getLayer(id).type]) up = true; else if (up) bad.push(id); }); return bad; }); assert.deepEqual(order, [], 'layers on the land come before layers above it');
+    const lag = await page.evaluate(() => new Promise((ok) => { const m = window.CAIRN_MAP, O = CAIRN.OPS.get(); let worst = 0, n = 0; const f = () => { const c = [...document.querySelectorAll('#vanTags circle')].map((e) => [+e.getAttribute('cx'), +e.getAttribute('cy')]); O.vans.forEach((v) => { const t = document.querySelector('[data-vt="' + v.id + '"]'); if (!t || t.hidden) return; const q = CAIRN.OPS.vanAt(v, 665), s = m.project([q.lon, q.lat]); worst = Math.max(worst, Math.min(...c.map((k) => Math.hypot(k[0] - s.x, k[1] - s.y)))); n++; }); }; m.on('render', f); m.easeTo({ bearing: m.getBearing() + 8, duration: 5000 }); setTimeout(() => { m.off('render', f); ok({ worst, n }); }, 6500); }));
+    assert.ok(lag.n > 3 && lag.worst < 0.5, `tags within half a pixel while the map turns (${lag.worst.toFixed(2)} over ${lag.n})`); await ctx.close();
   } finally { await browser.close(); srv.close(); }
 });

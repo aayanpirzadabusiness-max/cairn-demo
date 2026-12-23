@@ -174,7 +174,7 @@ VIEWS.map = function (el, q) {
   var TABS = [['calls', 'Callouts', calls], ['due', 'Due<span class="lw"> this week</span>', dueN], ['runs', 'Runs', PL.runs.length]];
   el.innerHTML =
     '<div class="map-stage cr" id="mapStage"><div id="map" role="region" aria-label="Map of HTS vans, client vehicles and runs across the Highlands"></div><div class="map-veil" aria-hidden="true"><i></i></div>' +
-    '<div class="van-tags" id="vanTags" hidden><svg aria-hidden="true"></svg></div>' +
+    '<div class="map-pingbox" aria-hidden="true"><i class="map-ping" id="mapPing" hidden></i></div><div class="van-tags" id="vanTags" hidden><svg aria-hidden="true"></svg></div>' +
     '<div class="map-loading" id="mapLoading"><span class="ml-spin" aria-hidden="true"></span>Loading the Highland map</div>' +
     '<div class="map-ui">' +
       '<div class="lo-left">' +
@@ -210,8 +210,8 @@ VIEWS.map = function (el, q) {
   var stage = $('#mapStage'); stage.classList.toggle('has-queue', CR.open);
   $('#mlFold').addEventListener('click', function () { var t = CR.tab; openQueue(null); if (curRun >= 0) { clearRun(); if (CR.layers.runs) showRunsAll(); goHome(); } var b = $('.ml-tabs [data-tab="' + t + '"]', el); if (b) b.focus(); });
 
-  var map = null, alive = true, raf = 0, flat = null, mode = (store('cairn-map3d') || store('cairn-map3dauto')) === '2d' ? '2d' : '3d', curRun = -1, lvNow = null, corr = null, lookOff = 0, tmQ = 0, mapReady = false, offs = [], closeLyr = null;
-  LEAVE = function () { alive = false; if (closeLyr) document.removeEventListener('click', closeLyr); dropLorry(); cancelAnimationFrame(raf); stopSim(); window.CAIRN_MAP_RESTYLE = null;
+  var map = null, alive = true, flat = null, mode = store('cairn-map3d') === '2d' ? '2d' : '3d', curRun = -1, lvNow = null, corr = null, lookOff = 0, tmQ = 0, mapReady = false, offs = [], closeLyr = null;
+  LEAVE = function () { alive = false; if (closeLyr) document.removeEventListener('click', closeLyr); dropLorry(); stopSim(); window.CAIRN_MAP_RESTYLE = null;
     if (map && mapReady && !small && !flat) { offs.forEach(function (f) { f(); }); offs = []; map.stop(); MAPKEEP.map = map; MAPKEEP.node = $('#map'); MAPKEEP.node.remove(); window.CAIRN_MAP = null; map = null; }
     if (map) { try { map.remove(); } catch {} map = null; } if (flat) { try { flat.destroy(); } catch {} flat = null; } };
   var geo = mapGeo(); geo.cairns = cairnGeo();
@@ -278,7 +278,7 @@ VIEWS.map = function (el, q) {
       paint: { 'text-color': ['match', ['get', 'band'], 0, light ? '#1C7545' : '#45D18C', 1, light ? '#40474C' : '#8A969E', 2, light ? '#955900' : '#F5B03E', light ? '#C2312A' : '#FF6B5E'], 'text-halo-color': light ? '#FFFFFF' : '#0F1112', 'text-halo-width': 2 } });
     vanImages();
     if (!map.getLayer('vans')) map.addLayer({ id: 'vans', type: 'symbol', source: 'vans', layout: { 'icon-image': ['get', 'img'], 'icon-anchor': ['get', 'anc'], 'icon-offset': ['get', 'off'], 'icon-allow-overlap': true, 'icon-ignore-placement': true, 'symbol-sort-key': 1 } });
-    applyLayers();
+    onceOver(map); applyLayers();
   }
   function applyLayers() {
     store('cairn-layers', JSON.stringify(CR.layers));
@@ -319,17 +319,10 @@ VIEWS.map = function (el, q) {
       '<div class="dk"><span class="dk-l">Miles left ' + CLOCK.word + '</span><b class="dk-v">' + n(miles) + '</b><span class="dk-s">across ' + O.vans.length + ' ' + plural(O.vans.length, 'van') + ', on real roads</span></div>' +
       '<div class="dk"><span class="dk-l">Last van back</span><b class="dk-v">' + hm(back) + '</b><span class="dk-s">' + (back > HOURS.close * 60 ? (back - HOURS.close * 60 <= OVERTIME_MAX ? 'within the 30-minute allowance' : 'after closing') : 'before the workshop closes') + '</span></div>';
   }
-  function pulse() {
-    cancelAnimationFrame(raf); if (REDUCED || !map) return;
-    var t0 = performance.now();
-    (function step(t) {
-      if (!map || !alive || !right.classList.contains('has-card')) return;
-      var p = Math.max(0, Math.min(1, (((t - t0) % 1800) + 1800) % 1800 / 1800));
-      if (map.getLayer('sel-ring')) { map.setPaintProperty('sel-ring', 'circle-radius', 14 + p * 12); map.setPaintProperty('sel-ring', 'circle-stroke-opacity', 1 - p); }
-      raf = requestAnimationFrame(step);
-    })(t0);
-  }
+  /* the ring round the chosen place is an ordinary element moved by CSS, so the map itself can rest while it pings */
+  var selAt = null;
   function selPoint(lon, lat) {
+    selAt = lon === null ? null : [lon, lat]; tagsFrame();
     if (map && map.getSource('sel')) map.getSource('sel').setData({ type: 'FeatureCollection', features: lon === null ? [] : [{ type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: [lon, lat] } }] });
     if (flat) flatDraw();
   }
@@ -344,7 +337,7 @@ VIEWS.map = function (el, q) {
     curSel = { kind: 'asset', id: id };
     right.innerHTML = vehicleCard(a); right.classList.add('has-card');
     $all('.map-item', el).forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-asset') === id ? 'true' : 'false'); });
-    selPoint(a.lon, a.lat); pulse();
+    selPoint(a.lon, a.lat);
     if (fly !== false) flyTo(a.lon, a.lat, 13.2);
   }
   function vanCardHTML(v) {
@@ -370,7 +363,7 @@ VIEWS.map = function (el, q) {
     var v = O.vans.filter(function (x) { return x.id === id; })[0]; if (!v) return;
     curSel = { kind: 'van', id: id };
     right.innerHTML = vanCardHTML(v); right.classList.add('has-card');
-    var p = OPS.vanAt(v, crNow()); selPoint(p.lon, p.lat); pulse();
+    var p = OPS.vanAt(v, crNow()); selPoint(p.lon, p.lat);
     if (fly !== false) flyTo(p.lon, p.lat, 11);
   }
   /* ----- who takes the callout: the answer first, then every van that could go ----- */
@@ -394,7 +387,9 @@ VIEWS.map = function (el, q) {
     map.getSource('way').setData(wayGeo());
     /* the callout carries its own town name, so the map's label for that town steps back */
     var tn = call && !callDone() ? D.clientById[call.clientId].town : ''; if (drawWay.town !== tn || drawWay.map !== map) { drawWay.town = tn; drawWay.map = map; map.setFilter('towns', ['all', ['!=', ['get', 'name'], tn], ['<=', ['get', 'rank'], ['step', ['zoom'], 1, 9, 2]]]); }
-    map.getSource('callpt').setData({ type: 'FeatureCollection', features: !call || callDone() ? [] : [{ type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: [call.asset.lon, call.asset.lat] } }] });
+    var cp = !call || callDone() ? null : [call.asset.lon, call.asset.lat], one = function (g) { return { type: 'FeatureCollection', features: cp ? [{ type: 'Feature', properties: {}, geometry: g }] : [] }; };
+    map.getSource('callpt').setData(one({ type: 'Point', coordinates: cp }));
+    if (map.getSource('callglow')) map.getSource('callglow').setData(one({ type: 'LineString', coordinates: cp ? [cp, [cp[0] + 1e-5, cp[1]]] : [] }));
   }
   function minsTxt(m) { return driveTxtMin(Math.max(1, Math.round(m))).replace(/ /g, '\u00a0'); }
   function ansHTML(S) {
@@ -612,21 +607,16 @@ VIEWS.map = function (el, q) {
       if (v === '2d') to2D(''); else to3D();
     });
   });
-  /* does this run smoothly here? A second of drawing is timed. If it is slow the glass goes solid, then the map draws at normal
-     sharpness, then it goes flat, and the answer is remembered so the next visit opens smoothly straight away. Pressing 3D always overrides it. */
-  function guardFPS(stepN) {
-    if (store('cairn-map3d') === '3d' || mode === '2d' || !map) return;
-    var times = [], last = 0, M = map, t0 = performance.now(), n0 = stepN || 0;
-    function onRender() { var t = performance.now(); if (last) times.push(t - last); last = t; if (alive && map === M && t - t0 < 1300) M.triggerRepaint(); else end(); }
+  /* does this run smoothly here? Ten drawings are timed once the map has settled. Only if they are slow does it draw a little less finely, once,
+     and that is remembered so the next visit opens that way. Nothing else about the map ever changes by itself. */
+  function guardFPS() {
+    if (!map || store('cairn-mapres')) return;
+    var times = [], last = 0, M = map, n0 = 0;
+    function onRender() { var t = performance.now(); if (last) times.push(t - last); last = t; if (alive && map === M && !M.isMoving() && n0++ < 10) M.triggerRepaint(); else end(); }
     function end() {
-      M.off('render', onRender); if (map !== M || !alive) return;
+      M.off('render', onRender); if (map !== M || !alive || times.length < 8) return;
       times.sort(function (x, y) { return x - y; });
-      var med = times.length ? times[Math.floor(times.length / 2)] : 99;
-      if (times.length >= 6 && med <= 24) return;
-      if (n0 === 0) { stage.classList.add('is-solid'); guardFPS(1); return; }
-      if (n0 === 1 && map.getPixelRatio() > 1) { map.setPixelRatio(Math.min(1.25, map.getPixelRatio())); guardFPS(2); return; }
-      if (times.length >= 6 && med <= 34) return;
-      store('cairn-map3dauto', '2d'); to2D('Switched to the map from above for smoother running on this device. Press 3D in Map view to try it again.');
+      if (times[4] > 34 && M.getPixelRatio() > 1.25) { store('cairn-mapres', '1.25'); M.setPixelRatio(1.25); }
     }
     M.on('render', onRender); offs.push(function () { M.off('render', onRender); }); M.triggerRepaint();
   }
@@ -714,10 +704,15 @@ VIEWS.map = function (el, q) {
   /* where the panels are is measured only when one of them changes, never while the map is moving */
   var walls = null;
   function tagsFrame() { if (!tagQ && alive) tagQ = requestAnimationFrame(drawTags); }
+  /* while the map moves they are placed inside the map's own drawing, so they never trail it */
+  function tagsNow() { if (tagQ) { cancelAnimationFrame(tagQ); tagQ = 0; } if (alive) drawTags(); }
   function tagsSoon() { walls = null; tagsFrame(); }
   function drawTags() {
     tagQ = 0; var box = $('#vanTags'); if (!alive || !box) return;
+    var ping = $('#mapPing');
+    if (ping) { var sp0 = selAt && map && mapReady ? map.project(selAt) : null; ping.hidden = !sp0; if (sp0) ping.style.transform = 'translate3d(' + sp0.x.toFixed(2) + 'px,' + sp0.y.toFixed(2) + 'px,0)'; }
     if (!map || !mapReady || !CR.layers.vans) { box.hidden = true; return; }
+    var going = map.isMoving();
     var hk = Math.max(0, Math.min(1, (map.getPitch() - 61) / 6)); if (Math.abs(hk - hzNow) > 0.02) { hzNow = hk; hz.style.setProperty('--hz', hk.toFixed(2)); }
     box.hidden = false;
     var now = crNow(), busy = choosing(), hot = wayPick(), lines = '', dots = '', seen = {}, S = busy ? callOpts() : null, edgeL = small ? 8 : 100, top = 58;
@@ -737,26 +732,28 @@ VIEWS.map = function (el, q) {
       else { var done = v.jobs.filter(function (j) { return j.end <= now; }).length; html = '<b>' + esc(v.name) + '</b><span>' + (small ? done + ' of ' + v.jobs.length + ' done' : done + ' of ' + v.jobs.length + ' jobs done') + '</span>'; lab = v.name + ', ' + o.p.label + '. Open the van'; }
       if (!b) { b = tagEls[o.id] = document.createElement('button'); b.type = 'button'; b.className = v ? 'vt' : 'vt-call'; b.setAttribute(v ? 'data-vt' : 'data-vcall', v ? v.id : '1'); box.appendChild(b); }
       if (b._h !== html) { b._h = html; b.innerHTML = html; b.setAttribute('aria-label', lab); b._w = 0; }
-      b.hidden = false; b.setAttribute('data-hot', String(!v || o.id === hot)); if (!b._w) { b._w = b.offsetWidth; b._ht = b.offsetHeight; }
+      if (b.hidden) b.hidden = false; var hs = String(!v || o.id === hot); if (b._hot !== hs) { b._hot = hs; b.setAttribute('data-hot', hs); } if (!b._w) { b._w = b.offsetWidth; b._ht = b.offsetHeight; }
       var hotPt = !v || o.id === hot, dot = '<circle cx="' + o.pt.x.toFixed(1) + '" cy="' + o.pt.y.toFixed(1) + '" r="' + (small ? 5 : v ? 6 : 8) + '" class="' + (hotPt ? 'hot' : '') + (v ? '' : ' call') + '"/>';
       var tw = b._w, th = b._ht, pt = o.pt, x = 0, y = 0, ok = false, last = b._c;
+      /* while the map moves a tag keeps its place beside its van; it only looks for a better one when the map stops */
+      if (going) { if (!last) { if (!v) dots += dot; return; } x = pt.x + last[0]; y = pt.y + last[1]; ok = true; }
       /* the last clear spot first, so tags hold still as the map moves; then around the van, near and further out */
       var spots = last ? [last] : [], near = small ? [16, 34, 58] : [26, 52, 88];
       near.forEach(function (d) { spots.push([d + 14, -th - d * 0.6], [d + 14, d * 0.6], [-d - 14 - tw, -th - d * 0.6], [-d - 14 - tw, d * 0.6], [d + 18, -th / 2], [-d - 18 - tw, -th / 2]); });
-      spots.some(function (c) { x = pt.x + c[0]; y = pt.y + c[1]; ok = x >= edgeL && x + tw <= W - 8 && y >= top && y + th <= H - 8 && !placed.some(function (q) { return x < q.x + q.w + 6 && x + tw + 6 > q.x && y < q.y + q.h + 6 && y + th + 6 > q.y; }); if (ok) b._c = c; return ok; });
+      if (!ok) spots.some(function (c) { x = pt.x + c[0]; y = pt.y + c[1]; ok = x >= edgeL && x + tw <= W - 8 && y >= top && y + th <= H - 8 && !placed.some(function (q) { return x < q.x + q.w + 6 && x + tw + 6 > q.x && y < q.y + q.h + 6 && y + th + 6 > q.y; }); if (ok) b._c = c; return ok; });
       if (!v) dots += dot;
       if (!ok) { b._c = null; return; }
       placed.push({ x: x, y: y, w: tw, h: th }); seen[o.id] = 1;
-      b.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px)';
-      var ex = x > pt.x ? x : x + tw, ey = Math.round(y + Math.min(th / 2, 26)), mx = (pt.x + (ex - pt.x) * 0.5);
-      lines += '<path' + (!v || o.id === hot ? ' class="hot"' : '') + ' d="M' + pt.x.toFixed(1) + ' ' + pt.y.toFixed(1) + 'L' + mx.toFixed(1) + ' ' + ey + 'H' + Math.round(ex) + '"/>';
+      b.style.transform = going ? 'translate3d(' + x.toFixed(2) + 'px,' + y.toFixed(2) + 'px,0)' : 'translate3d(' + Math.round(x) + 'px,' + Math.round(y) + 'px,0)';
+      var ex = x > pt.x ? x : x + tw, ey = +(y + Math.min(th / 2, 26)).toFixed(1), mx = (pt.x + (ex - pt.x) * 0.5);
+      lines += '<path' + (!v || o.id === hot ? ' class="hot"' : '') + ' d="M' + pt.x.toFixed(1) + ' ' + pt.y.toFixed(1) + 'L' + mx.toFixed(1) + ' ' + ey + 'H' + ex.toFixed(1) + '"/>';
       /* the point itself is drawn again above the haze, so the far ones are as clear as the near ones */
       if (v) dots += dot;
     });
-    Object.keys(tagEls).forEach(function (id) { if (!seen[id]) tagEls[id].hidden = true; });
+    Object.keys(tagEls).forEach(function (id) { if (!seen[id] && !tagEls[id].hidden) tagEls[id].hidden = true; });
     box.querySelector('svg').innerHTML = lines + dots;
     /* a van with no room for a tag carries its own name on the map */
-    var ch = false; O.vans.forEach(function (v) { if (!!seen[v.id] !== !!tagged[v.id]) { tagged[v.id] = !!seen[v.id]; ch = true; } }); if (ch) vansNow();
+    var ch = false; if (!going) O.vans.forEach(function (v) { if (!!seen[v.id] !== !!tagged[v.id]) { tagged[v.id] = !!seen[v.id]; ch = true; } }); if (ch) vansNow();
   }
 
   /* first visit: pictures, street packs and live layers. A kept map only needs today's data, the opening view and a clean slate. */
@@ -770,26 +767,25 @@ VIEWS.map = function (el, q) {
       map.jumpTo(home);
     }
     addLive(); mapReady = true;
-    var l = $('#mapLoading'); if (l) l.remove();
+    var l = $('#mapLoading'); if (l) l.remove(); $('#map').classList.add('is-in');
     var at = $('.maplibregl-ctrl-attrib', el); if (at && small) at.classList.remove('maplibregl-compact-show');
     /* a move that ends exactly on a zoom step can leave the map without its new photos (MapLibre works out which to show before
        they arrive). Setting a property to the value it already has makes it look again: once when photos land, once when it comes to rest. */
     var redo = 0, due = false, M0 = map;
     var again = function () { redo = 0; if (alive && map === M0 && M0.getLayer('land-day')) M0.setPaintProperty('land-day', 'raster-fade-duration', 0); };
-    var fresh = function (e) { if (e.sourceId === 'landd' && e.tile) { due = true; if (!redo) redo = setTimeout(again, 120); } }, ended = function () { due = true; }, rest = function () { if (due) { due = false; again(); } };
+    var fresh = function (e) { if (e.sourceId === 'landd' && e.tile) { due = true; if (!redo && !M0.isMoving()) redo = setTimeout(again, 120); } }, ended = function () { due = true; }, rest = function () { if (due) { due = false; again(); } };
     M0.on('sourcedata', fresh); M0.on('moveend', ended); M0.on('idle', rest);
     offs.push(function () { M0.off('sourcedata', fresh); M0.off('moveend', ended); M0.off('idle', rest); clearTimeout(redo); });
     if (mode === '3d') tryTerrain(map);
     darkNow = -1; dusk(crNow()); drawWay(); tagsSoon();
-    /* one slow move in over the Black Isle the first time, then the land holds still */
-    if (opening) { opening = false; camTo(home, 3000); if (!kept) setTimeout(function () { if (alive) guardFPS(); }, 3300); } else if (!kept) setTimeout(function () { if (alive) guardFPS(); }, 600);
+    if (!kept) setTimeout(function () { if (alive) guardFPS(); }, 1500);
   }
   function wire() {
     var on = function (t, l, f) { if (f) { map.on(t, l, f); offs.push(function () { map.off(t, l, f); }); } else { map.on(t, l); offs.push(function () { map.off(t, l); }); } };
     on('click', 'asset', function (e) { select(e.features[0].properties.id); });
     on('click', 'vans', function (e) { var id = e.features[0].properties.id; if (choosing()) setPick(id); else selectVan(id); });
     on('click', 'call-dot', function () { if (!(curSel && curSel.kind === 'call')) selectCall(); });
-    on('render', tagsFrame);
+    on('render', tagsNow); on('moveend', tagsFrame);
       /* the panels can change size after the map has settled: place the tags again when they do */
       if (typeof ResizeObserver !== 'undefined') { var tagRO = new ResizeObserver(tagsSoon); $all('#crStrip, #crLegend, #mlBox, #mapRight, .lo-head', el).forEach(function (e) { tagRO.observe(e); }); offs.push(function () { tagRO.disconnect(); }); }
       $('#vanTags').addEventListener('click', function (e) { if (e.target.closest('[data-vcall]')) { selectCall(); return; } var b = e.target.closest('[data-vt]'); if (!b) return; if (choosing()) setPick(b.getAttribute('data-vt')); else selectVan(b.getAttribute('data-vt')); });
@@ -797,13 +793,12 @@ VIEWS.map = function (el, q) {
         var key = e.features[0].properties.key, d = D.districts.filter(function (x) { return x.key === key; })[0];
         map.flyTo({ center: [d.lon, d.lat], zoom: 10, pitch: mode === '2d' ? 0 : 58, duration: REDUCED ? 0 : 1800 });
       });
-      ['asset', 'cairns', 'vans', 'call-dot'].forEach(function (lr) {
-      on('mouseenter', lr, function () { map.getCanvas().style.cursor = 'pointer'; });
-      on('mouseleave', lr, function () { map.getCanvas().style.cursor = ''; });
-      });
-      window.CAIRN_MAP_RESTYLE = function () { if (!map) return; map.setStyle(buildStyle(geo)); map.once('styledata', function () { addImages(map, geo); addShields(map); useStreetPacks(map); addLive(); if (curRun >= 0) showRun(curRun); else if (CR.layers.runs) showRunsAll(); if (mode === '3d') tryTerrain(map); darkNow = -1; dusk(crNow()); drawWay(); }); };
+      /* the hand cursor: looked up once the pointer rests, never while the map is moving */
+      var hovT = 0, HOV = ['asset', 'cairns', 'vans', 'call-dot'];
+      on('mousemove', function (e) { clearTimeout(hovT); if (map.isMoving()) return; hovT = setTimeout(function () { if (!map || !alive || map.isMoving()) return; var h = map.queryRenderedFeatures(e.point, { layers: HOV.filter(function (l) { return map.getLayer(l); }) }).length, c = h ? 'pointer' : ''; if (map.getCanvas().style.cursor !== c) map.getCanvas().style.cursor = c; }, 40); });
+      offs.push(function () { clearTimeout(hovT); });
+      window.CAIRN_MAP_RESTYLE = function () { if (!map) return; map.setStyle(buildStyle(geo, mode === '3d')); map.once('styledata', function () { addImages(map, geo); addShields(map); useStreetPacks(map); addLive(); if (curRun >= 0) showRun(curRun); else if (CR.layers.runs) showRunsAll(); if (mode === '3d') tryTerrain(map); darkNow = -1; dusk(crNow()); drawWay(); }); };
   }
-  var opening = !CR.flown && !REDUCED && mode === '3d' && !(PRES && PRES.on); CR.flown = true;
   function start() {
     if (MAPKEEP.map && !small) { var kept = MAPKEEP.map; $('#map').replaceWith(MAPKEEP.node); MAPKEEP.map = MAPKEEP.node = null; map = kept; map.resize(); window.CAIRN_MAP = map; wire(); ready(true); return; }
     if (!webglOK() || store('cairn-mapengine') === 'canvas') { renderFlat('3D needs graphics this device does not offer. Showing the flat map, with every road and vehicle.'); return; }
@@ -812,18 +807,20 @@ VIEWS.map = function (el, q) {
       registerMapProtocols(ml);
       try {
         map = new ml.Map({
-          container: 'map', style: buildStyle(geo), attributionControl: { compact: small },
-          center: opening ? [home.center[0] - 0.12, home.center[1] - 0.2] : home.center, zoom: opening ? home.zoom - 0.5 : home.zoom, pitch: opening ? home.pitch - 12 : home.pitch, bearing: opening ? home.bearing - 16 : home.bearing, maxPitch: 75, maxZoom: 18.5,
-          maxBounds: small ? [[-12, 51], [2, 61.5]] : [[-9.5, 55.4], [-0.5, 60.2]], fadeDuration: 0, pixelRatio: Math.min(window.devicePixelRatio || 1, 2)
+          container: 'map', style: buildStyle(geo, mode === '3d'), attributionControl: { compact: small },
+          center: home.center, zoom: home.zoom, pitch: home.pitch, bearing: home.bearing, maxPitch: 75, maxZoom: 18.5,
+          maxBounds: small ? [[-12, 51], [2, 61.5]] : [[-9.5, 55.4], [-0.5, 60.2]], fadeDuration: 0, pixelRatio: Math.min(window.devicePixelRatio || 1, +store('cairn-mapres') || 2)
         });
         /* phones: MapLibre opens the attribution the moment its text arrives; close it in that same update, before it is drawn */
         if (small) { var shut = function () { var a = $('.maplibregl-ctrl-attrib', el); if (a && a.classList.contains('maplibregl-compact')) { a.classList.remove('maplibregl-compact-show'); map.off('styledata', shut); map.off('sourcedata', shut); } }; map.on('styledata', shut); map.on('sourcedata', shut); }
       } catch { renderFlat('3D could not start on this device. Showing the flat map.'); return; }
-      window.CAIRN_MAP = map;
+      window.CAIRN_MAP = map; lightTouch(map); map.once('style.load', function () { if (alive && map) { darkNow = -1; dusk(crNow()); } });
       map.on('styleimagemissing', function () {});
       var mine = map;
       map.getCanvas().addEventListener('webglcontextlost', function () { if (MAPKEEP.map === mine) { MAPKEEP.map = MAPKEEP.node = null; try { mine.remove(); } catch {} } else renderFlat('The 3D map stopped on this device. Showing the flat map.'); });
       map.on('load', function () { ready(false); });
+      /* on a slow line the map shows itself after a few seconds and sharpens as the rest arrives */
+      setTimeout(function () { var m0 = $('#map'); if (alive && m0) m0.classList.add('is-in'); }, 6000);
       wire();
     }).catch(function () { renderFlat('Offline: showing the flat map. The 3D map needs one visit with signal.'); });
   }
@@ -853,7 +850,7 @@ VIEWS.map = function (el, q) {
     var c = e.target.closest('.cq-call'); if (c) { if (small) openQueue(null); selectCall(); }
   });
   /* pointing at the callout marks the vehicle on the map without opening the card */
-  el.addEventListener('pointerover', function (e) { var c = e.target.closest('.cq-call'); if (c && call && !curSel) { selPoint(call.asset.lon, call.asset.lat); pulse(); } });
+  el.addEventListener('pointerover', function (e) { var c = e.target.closest('.cq-call'); if (c && call && !curSel) selPoint(call.asset.lon, call.asset.lat); });
   el.addEventListener('pointerout', function (e) { var c = e.target.closest('.cq-call'); if (c && !c.contains(e.relatedTarget) && !curSel) selPoint(null); });
   el.addEventListener('keydown', function (e) { var c = e.target.closest('.cq-call'); if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); selectCall(); } });
   function runFeatures(list) {

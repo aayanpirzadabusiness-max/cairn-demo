@@ -12,7 +12,7 @@
 <script>/* Dusk by default; midday only if chosen. Set before first paint so there is no flash. */
 (function () { var d = null; try { d = localStorage.getItem('cairn-theme'); } catch { d = null; } if (d === 'light') document.documentElement.setAttribute('data-theme', 'light');
   /* the Overview's picture starts downloading with the page, not after it */
-  if (!/^#\/(?!pitch)/.test(location.hash)) { var l = document.createElement('link'); l.rel = 'preload'; l.as = 'image'; l.href = 'img/north.webp'; l.setAttribute('fetchpriority', 'high'); document.head.appendChild(l); } })();</script>
+  if (!/^#\/(?!pitch)/.test(location.hash)) { var l = document.createElement('link'); l.rel = 'preload'; l.as = 'image'; l.href = innerWidth < 768 ? 'img/ops-p.webp' : 'img/ops.webp'; l.setAttribute('fetchpriority', 'high'); document.head.appendChild(l); } })();</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23141617' d='M0 0h26l6 6v26H0z'/%3E%3Cg fill='%23fff'%3E%3Cpath d='M12 7h8l1 4H11z'/%3E%3Cpath d='M9 13h14l1.500 5h-17z'/%3E%3C/g%3E%3Cpath fill='%23CD1627' d='M6 20h20l1.500 5h-23z'/%3E%3C/svg%3E">
 <link rel="manifest" href="manifest.json">
 <style>
@@ -785,7 +785,7 @@ svg:has(.ad-tyre:hover) .ad-tyre:not(:hover):not(.is-sel) { opacity: .62; }
 .mi-town { font-size: var(--fs-13); color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mi-client { font-size: var(--fs-14); color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* Vehicle focus card (ref A: line drawing, one hero number, thin gauge) */
-.vcard { padding: var(--s-5); display: grid; gap: var(--s-3); animation: vc-in 220ms var(--ease-out, cubic-bezier(.2,.7,.2,1)) both; }
+.vcard { padding: var(--s-5); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-3); animation: vc-in 220ms var(--ease-out, cubic-bezier(.2,.7,.2,1)) both; }
 @keyframes vc-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 .vc-head { display: flex; justify-content: space-between; align-items: center; gap: var(--s-3); }
 .vc-id { display: flex; align-items: center; gap: 10px; min-width: 0; }
@@ -2123,7 +2123,7 @@ body.presenting #phTour { visibility: hidden; }
 @media (max-width: 767px) { .w-h1 { font-size: clamp(38px, 11.4vw, 54px); } }
 /* the Overview stands over the same surveyed land as every map */
 .w-pic[data-pic="dawn"], :root[data-theme="light"] .w-pic[data-pic="dawn"] { background-image: url(./img/north.webp) !important; }
-.ov-land::after { background: linear-gradient(90deg, rgba(8,13,18,.86), rgba(8,13,18,.52) 36%, transparent 62%), linear-gradient(0deg, rgba(8,13,18,.82), transparent 30%), linear-gradient(180deg, rgba(8,13,18,.55), transparent 18%); }
+.ov-land::after { background: linear-gradient(90deg, rgba(8,13,18,.88), rgba(8,13,18,.6) 32%, transparent 58%), linear-gradient(0deg, rgba(8,13,18,.80), transparent 26%), linear-gradient(180deg, rgba(8,13,18,.6), transparent 20%); }
 /* controls that sit over the lorry carry their own glass */
 .yard .w-btn, .yard .w-pick { background: rgba(18,26,32,.82); }
 @media (min-width: 768px) { .cc-lorry[data-lv="none"] .pj-flat { inset: 14px 26px 12px 158px; } }
@@ -2131,9 +2131,49 @@ body.presenting #phTour { visibility: hidden; }
 /* the technician's tablet is paper white, so the see-through drawing turns to ink */
 .tb .still { filter: invert(1) hue-rotate(180deg) contrast(1.25) brightness(.86); }
 @media (min-width: 1000px) { .cr-top h1, .map-stage h1 { font-size: clamp(44px, 4.6vw, 72px); } }
-@media (max-width: 767px) { .ov-land::after { background: linear-gradient(180deg, rgba(8,13,18,.88), rgba(8,13,18,.55) 46%, transparent 74%), linear-gradient(0deg, rgba(8,13,18,.9), transparent 32%); } }
+@media (max-width: 767px) { .ov-land::after { background: linear-gradient(180deg, rgba(8,13,18,.82), rgba(8,13,18,.5) 50%, transparent 60%), linear-gradient(0deg, rgba(8,13,18,.86), transparent 20%); } }
 /* the caller's line stays on one row, clear of the questions below it */
 @media (min-width: 1000px) { .dx-top .w-sub { max-width: none; margin-top: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } }
+
+/* --- the live map: everything over it is cheap to draw, so the map gets the whole screen's time --- */
+#map { opacity: 0; transition: opacity 260ms ease-out; } #map.is-in, #map:has(.flat) { opacity: 1; }
+.map-pingbox { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
+.map-ping { position: absolute; left: 0; top: 0; width: 0; height: 0; } .map-ping[hidden] { display: none; }
+.map-ping::before { content: ""; position: absolute; left: -26px; top: -26px; width: 52px; height: 52px; border: 2px solid var(--accent); border-radius: 50%; animation: map-ping 1800ms cubic-bezier(.2,.6,.35,1) infinite; }
+@keyframes map-ping { from { transform: scale(.5); opacity: 1; } to { transform: scale(1); opacity: 0; } }
+.van-tags .vt { -webkit-backdrop-filter: none; backdrop-filter: none; will-change: transform; } .vt-call { will-change: transform; }
+body:has(.map-stage.cr) .side { -webkit-backdrop-filter: none; backdrop-filter: none; background: linear-gradient(90deg, rgba(40,52,60,.62), rgba(52,66,75,.44)); }
+@media (prefers-reduced-motion: reduce) { .map-ping::before { animation: none; transform: scale(.62); } #map { transition: none; } }
+
+/* --- the Overview stands over the Live Operations map: today's runs lit, what needs doing pinging red --- */
+.w-pic[data-pic="ops"], :root[data-theme="light"] .w-pic[data-pic="ops"] { background-image: url(./img/ops.webp); filter: none; }
+@media (max-width: 767px) { .w-pic[data-pic="ops"], :root[data-theme="light"] .w-pic[data-pic="ops"] { background-image: url(./img/ops-p.webp); } }
+.ov-live { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 500ms ease-out 300ms; } .ov-live.is-on { opacity: 1; }
+.ov-ping { position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; color: #fff; text-decoration: none; pointer-events: auto; }
+.ov-ping::before { content: ""; position: absolute; left: 15px; top: 15px; width: 14px; height: 14px; border-radius: 50%; background: #FF2B40; border: 2px solid #fff; box-shadow: 0 0 22px 6px rgba(255,36,58,.6); }
+.ov-ping i { position: absolute; left: -16px; top: -16px; width: 76px; height: 76px; border-radius: 50%; border: 2px solid #FF4A5D; opacity: 0; animation: ov-ping 2600ms cubic-bezier(.16,.6,.3,1) var(--d, 0ms) infinite; } .ov-ping i + i { animation-delay: calc(var(--d, 0ms) + 900ms); }
+@keyframes ov-ping { 0% { transform: scale(.16); opacity: 1; } 70% { opacity: .22; } 100% { transform: scale(1); opacity: 0; } }
+.ov-ping span { position: absolute; left: 40px; top: 12px; white-space: nowrap; font: 500 13.5px/1.3 var(--font-ui); color: #E9F0F4; text-shadow: 0 0 5px #0A1016, 0 1px 10px #0A1016, 0 0 2px #0A1016; } .ov-ping b { display: block; font-weight: 650; font-size: 15px; color: #fff; }
+.ov-ping[data-side="l"] span { left: auto; right: 40px; text-align: right; } .ov-ping[data-side="t"] span { left: 13px; top: auto; bottom: 38px; } .ov-ping[data-side="b"] span { left: 13px; top: 37px; }
+.ov-run i { position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 50%; background: radial-gradient(circle, #fff 26%, rgba(196,230,250,.75) 48%, rgba(170,214,240,0) 72%); opacity: 0; will-change: transform, opacity; } .ov-run i:first-child { left: -7px; top: -7px; width: 14px; height: 14px; }
+.ov-run.is-red i { background: radial-gradient(circle, #fff 24%, rgba(255,90,106,.85) 48%, rgba(255,43,64,0) 72%); }
+.ov-now { position: absolute; right: var(--ov-gut, 32px); bottom: 34px; width: 348px; padding: 20px 22px 0; background: linear-gradient(180deg, rgba(58,72,80,.52), rgba(26,35,42,.68) 46%, rgba(14,20,26,.80)); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14), inset 0 1px 0 rgba(255,255,255,.34); color: #EAF0F4; }
+.ov-now-p { display: none; } .ov-now-h { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; } .ov-now-h p { margin: 0; font-size: 14px; color: #DCE5EB; font-variant-numeric: tabular-nums; } .ov-now h2 { margin: 0; font-family: var(--font-big); font-weight: 400; font-size: 24px; letter-spacing: -.02em; line-height: 1.1; color: #fff; } .ov-now-s { margin: 6px 0 0; font-size: 15px; line-height: 1.4; } .ov-now-ok { margin: 14px 0 0; padding: 14px 0; border-top: 1px solid rgba(255,255,255,.14); }
+.ov-now ul { margin: 14px 0 0; padding: 0; list-style: none; } .ov-now li a { display: flex; align-items: center; gap: 14px; min-height: 58px; margin: 0 -22px; padding: 6px 22px; border-top: 1px solid rgba(255,255,255,.13); color: #DCE5EB; text-decoration: none; font-size: 14.5px; line-height: 1.35; }
+.ov-now li i { flex: none; width: 10px; height: 10px; border-radius: 50%; background: #FF2B40; box-shadow: 0 0 0 4px rgba(255,43,64,.24); } .ov-now li b { display: block; font-weight: 650; font-size: 16px; color: #fff; }
+.ov-now-go { display: flex; align-items: center; justify-content: space-between; min-height: 54px; margin: 0 -22px; padding: 0 22px; border-top: 1px solid rgba(255,255,255,.2); color: #fff; font-weight: 650; font-size: 15.5px; text-decoration: none; } .ov-now-go svg { width: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; transition: transform 160ms ease-out; }
+.ov-now li a:hover, .ov-now-go:hover { background: rgba(255,255,255,.08); } .ov-now-go:hover svg { transform: translateX(3px); } .ov-now a:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+@media (min-width: 768px) { .ov-proof { max-width: calc(100% - 400px); } }
+@media (prefers-reduced-motion: reduce) { .ov-ping i { animation: none; transform: scale(.5); opacity: .7; } .ov-ping i + i { display: none; } .ov-live { transition: none; } }
+@media (max-width: 767px) {
+  /* on a phone the map keeps its own clear band, and the panel is one line that opens Live Operations */
+  .ov-proof { display: none; } .ov-now { position: relative; right: auto; bottom: auto; width: auto; margin-top: auto; padding: 13px 54px 14px 16px; } .ov-now-h { justify-content: flex-start; gap: 10px; } .ov-now h2 { font-size: 18px; } .ov-now-h p { font-size: 13.5px; }
+  .ov-now ul, .ov-now-s, .ov-now-ok { display: none; } .ov-now-p { display: block; margin: 4px 0 0; font-size: 14.5px; line-height: 1.35; } .ov-now-go { position: absolute; inset: 0; min-height: 0; margin: 0; padding: 0 16px; border: 0; justify-content: flex-end; font-size: 0; }
+  .ov-alt span { display: none; } .ov-alt { margin-top: 10px; }
+  .ov-ping::before { left: 16px; top: 16px; width: 12px; height: 12px; } .ov-ping i { left: -6px; top: -6px; width: 56px; height: 56px; } .ov-ping b { font-size: 14px; }
+}
+@media (min-width: 768px) and (max-width: 1279px), (min-width: 768px) and (max-height: 820px) { .ov-now ul { display: none; } .ov-now-go { margin-top: 14px; } }
+.ov-here[hidden] { display: none; }
 </style>
 </head>
 <body>
@@ -4317,12 +4357,44 @@ function onLand(list) {
 }
 function quietLabels(list) { var z = { 'road-shield': 11.7, 'place-label': 10.6 }; list.forEach(function (l) { if (z[l.id]) l.minzoom = z[l.id]; }); return list; }
 var TRUNK = { A9: 1, A82: 1, A96: 1, A835: 1, A87: 1, A99: 1, A86: 1 };
-function buildStyle(geo) {
+/* The land is one 3D surface, and MapLibre paints it again each time a flat layer comes after a floating one. So everything that lies on the
+   land goes first and everything that floats goes after, and the surface is painted once. The picture is the same; the work is a third. */
+var ON_LAND = { background: 1, fill: 1, line: 1, raster: 1, hillshade: 1 };
+function landFirst(list) { return list.filter(function (l) { return ON_LAND[l.type]; }).concat(list.filter(function (l) { return !ON_LAND[l.type]; })); }
+function onceOver(map) {
+  if (!map || !map.getLayersOrder) return;
+  var ids = map.getLayersOrder(), up = false, bad = false;
+  ids.forEach(function (id) { var on = !!ON_LAND[map.getLayer(id).type]; if (!on) up = true; else if (up) bad = true; });
+  if (bad) ids.forEach(function (id) { if (!ON_LAND[map.getLayer(id).type]) map.moveLayer(id); });
+}
+/* moving the pointer over a 3D map makes MapLibre stop and read the picture back from the graphics card, only to know the exact height under
+   the pointer. Nothing here needs that, so the plain position is used and dragging stays smooth. */
+function lightTouch(map) {
+  var plain = map.unproject;
+  map.unproject = function (p) { var t = this.terrain; if (!t) return plain.call(this, p); this.terrain = null; try { return plain.call(this, p); } finally { this.terrain = t; } };
+  /* on a 3D map the land is drawn twice more, unseen, to work out which names sit behind a hill. While the map is moving that is done every
+     fourth drawing, and in full the moment it stops. */
+  var deep = map.painter && map.painter.maybeDrawDepthAndCoords, skip = 0;
+  if (deep) map.painter.maybeDrawDepthAndCoords = function (exact) { if (!exact && map.isMoving() && skip++ % 4) return; return deep.call(this, exact); };
+  /* each piece of land is kept as a finished picture between drawings. The library keeps 30, which a wide screen can run out of, and then it
+     paints them all again every time. The same pictures are also read at a steeper angle here, so the hillsides stay crisp into the distance. */
+  var set = map.setTerrain;
+  map.setTerrain = function (o) {
+    var r = set.call(this, o), T = this.painter && this.painter.renderToTexture, P = T && T.pool, ext = this.painter && this.painter.context.extTextureFilterAnisotropic;
+    if (P && P._createObject && !P.cairn) {
+      P.cairn = true; if (P._size && innerWidth > 1000) P._size = Math.max(P._size, 44); var make = P._createObject, gl = this.painter.context.gl;
+      P._createObject = function (id) { var q = make.call(this, id); if (ext && q.texture) { q.texture.bind(gl.LINEAR, gl.CLAMP_TO_EDGE); gl.texParameterf(gl.TEXTURE_2D, ext.TEXTURE_MAX_ANISOTROPY_EXT, 8); } return q; };
+    }
+    return r;
+  };
+}
+var DEM_SRC = { type: 'raster-dem', tiles: ['cairnd://{z}/{x}/{y}'], tileSize: 256, encoding: 'terrarium', minzoom: 6, maxzoom: 11, bounds: [-8.45, 55.77, -1.40, 59.54] };
+function buildStyle(geo, relief) {
   var P = mapPalette(), light = mapLight();
   var C = { red: '#FF6E61', amber: '#F6B23C', green: '#45D18C', greenCol: '#373C40' };
   if (light) C = { red: '#D63B30', amber: '#C98500', green: '#2E9A5E', greenCol: '#A9D3C1' };
   geo.roads.features.forEach(function (f) { f.properties.trunk = TRUNK[f.properties.ref] ? 1 : 0; });
-  return {
+  var S = {
     version: 8,
     glyphs: 'cairnglyph://{fontstack}/{range}',
     sky: SKY.day,
@@ -4343,7 +4415,8 @@ function buildStyle(geo) {
       landn: { type: 'raster', tiles: ['cairnl://n/{z}/{x}/{y}'], tileSize: 512, minzoom: 6, maxzoom: 9, bounds: LAND_BOUNDS },
       way: { type: 'geojson', lineMetrics: false, data: { type: 'FeatureCollection', features: [] } },
       spark: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
-      callpt: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } }
+      callpt: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
+      callglow: { type: 'geojson', buffer: 512, tolerance: 0, data: { type: 'FeatureCollection', features: [] } }
     },
     layers: [
       { id: 'sea', type: 'background', paint: { 'background-color': SKY.sea[0] } },
@@ -4370,7 +4443,7 @@ function buildStyle(geo) {
       { id: 'run-glow', type: 'line', source: 'run', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': '#FFFFFF', 'line-width': 12, 'line-blur': 10, 'line-opacity': 0.2 } },
       { id: 'run-line', type: 'line', source: 'run', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': '#FFFFFF', 'line-width': 2, 'line-opacity': 0.8 } },
       /* a callout: a soft red light on the ground, the roads each van could take in white, and the chosen one in HTS red */
-      { id: 'call-pool', type: 'circle', source: 'callpt', paint: { 'circle-radius': ['interpolate', ['exponential', 1.6], ['zoom'], 6, 48, 9.5, 230, 11, 150, 13, 190], 'circle-color': '#FF1F38', 'circle-blur': 1, 'circle-opacity': 0.72, 'circle-pitch-alignment': 'map', 'circle-pitch-scale': 'map' } },
+      { id: 'call-pool', type: 'line', source: 'callglow', layout: { 'line-cap': 'round' }, paint: { 'line-color': '#FF1F38', 'line-width': ['interpolate', ['exponential', 1.6], ['zoom'], 6, 48, 9.5, 230, 11, 150, 13, 190], 'line-blur': ['interpolate', ['exponential', 1.6], ['zoom'], 6, 24, 9.5, 115, 11, 75, 13, 95], 'line-opacity': 0.72 } },
       way('o-glow', 'o', '#FFFFFF', 15, 13, 0.24), way('o', 'o', '#FFFFFF', 2.4, 0, 0.92),
       way('go-glow', 'go', '#FF1F38', 40, 36, 0.55), way('go', 'go', '#FF2B40', 11, 6, 0.92), way('go-core', 'go', '#FFE3E5', 2.4, 0, 1),
       { id: 'way-link', type: 'line', source: 'way', filter: ['in', ['get', 'k'], ['literal', ['gl', 'ol']]], layout: { 'line-cap': 'butt' }, paint: { 'line-color': ['match', ['get', 'k'], 'gl', '#FF5A69', '#FFFFFF'], 'line-width': 2.2, 'line-dasharray': [2, 1.6], 'line-opacity': ['interpolate', ['linear'], ['zoom'], 9.2, 0, 10, 0.95] } },
@@ -4378,7 +4451,6 @@ function buildStyle(geo) {
       { id: 'spark', type: 'line', source: 'spark', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': '#FFFFFF', 'line-width': 4 } },
       { id: 'run-stop', type: 'circle', source: 'runstops', paint: { 'circle-radius': 11, 'circle-color': P.accent, 'circle-stroke-color': P.halo, 'circle-stroke-width': 2 } },
       { id: 'run-stop-no', type: 'symbol', source: 'runstops', layout: { 'icon-image': ['get', 'img'], 'icon-allow-overlap': true } },
-      { id: 'sel-ring', type: 'circle', source: 'sel', paint: { 'circle-radius': 16, 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-color': P.accent, 'circle-stroke-width': 2 } },
       { id: 'call-dot', type: 'circle', source: 'callpt', paint: { 'circle-radius': 8.5, 'circle-color': '#E11D33', 'circle-stroke-color': '#FFFFFF', 'circle-stroke-width': 2.4, 'circle-pitch-scale': 'viewport' } },
     ]).concat(quietLabels(osmLabels(light).slice(4))).concat([
       { id: 'towns', type: 'symbol', source: 'towns', layout: { 'icon-image': ['get', 'img'], 'icon-anchor': 'left', 'icon-offset': [5, 0], 'symbol-sort-key': ['get', 'rank'], 'icon-allow-overlap': false }, filter: ['<=', ['get', 'rank'], ['step', ['zoom'], 1, 9, 2]] },
@@ -4386,6 +4458,10 @@ function buildStyle(geo) {
       { id: 'base-label', type: 'symbol', source: 'base', layout: { 'icon-image': 'base-label', 'icon-anchor': 'left', 'icon-offset': [14, 0], 'icon-allow-overlap': true } }
     ])
   };
+  S.layers = landFirst(S.layers);
+  /* the hills are there from the first picture, instead of rising out of a flat map a moment later */
+  if (relief) { S.sources.dem = Object.assign({ attribution: 'Elevation: SRTM and EU-DEM (Terrain Tiles on AWS)' }, DEM_SRC); S.terrain = { source: 'dem', exaggeration: 1.65 }; }
+  return S;
 }
 function addImages(map, geo) {
   var P = mapPalette();
@@ -4555,7 +4631,7 @@ function tryTerrain(map) {
   if (!ml || !map || !map.getStyle()) return;
   registerMapProtocols(ml);
   var light = mapLight();
-  var dem = { type: 'raster-dem', tiles: ['cairnd://{z}/{x}/{y}'], tileSize: 256, encoding: 'terrarium', minzoom: 6, maxzoom: 11, bounds: [-8.45, 55.77, -1.40, 59.54] };
+  var dem = DEM_SRC;
   if (!map.getSource('dem')) map.addSource('dem', Object.assign({ attribution: 'Elevation: SRTM and EU-DEM (Terrain Tiles on AWS)' }, dem));
   if (!map.getSource('dem-shade')) map.addSource('dem-shade', dem);
   /* no land pictures (a first visit with no signal): shade the drawn map from the elevation instead */
@@ -4576,7 +4652,7 @@ function tryTerrain(map) {
       'hillshade-exaggeration': ['interpolate', ['linear'], ['zoom'], 6, 0.25, 14, 0.18],
       'hillshade-illumination-direction': 45, 'hillshade-illumination-anchor': 'map' } }, before);
   });
-  map.setTerrain({ source: 'dem', exaggeration: 1.65 });
+  if (!map.getTerrain()) map.setTerrain({ source: 'dem', exaggeration: 1.65 });
 }
 
 /* ======================================================================
@@ -4755,7 +4831,7 @@ VIEWS.map = function (el, q) {
   var TABS = [['calls', 'Callouts', calls], ['due', 'Due<span class="lw"> this week</span>', dueN], ['runs', 'Runs', PL.runs.length]];
   el.innerHTML =
     '<div class="map-stage cr" id="mapStage"><div id="map" role="region" aria-label="Map of HTS vans, client vehicles and runs across the Highlands"></div><div class="map-veil" aria-hidden="true"><i></i></div>' +
-    '<div class="van-tags" id="vanTags" hidden><svg aria-hidden="true"></svg></div>' +
+    '<div class="map-pingbox" aria-hidden="true"><i class="map-ping" id="mapPing" hidden></i></div><div class="van-tags" id="vanTags" hidden><svg aria-hidden="true"></svg></div>' +
     '<div class="map-loading" id="mapLoading"><span class="ml-spin" aria-hidden="true"></span>Loading the Highland map</div>' +
     '<div class="map-ui">' +
       '<div class="lo-left">' +
@@ -4791,8 +4867,8 @@ VIEWS.map = function (el, q) {
   var stage = $('#mapStage'); stage.classList.toggle('has-queue', CR.open);
   $('#mlFold').addEventListener('click', function () { var t = CR.tab; openQueue(null); if (curRun >= 0) { clearRun(); if (CR.layers.runs) showRunsAll(); goHome(); } var b = $('.ml-tabs [data-tab="' + t + '"]', el); if (b) b.focus(); });
 
-  var map = null, alive = true, raf = 0, flat = null, mode = (store('cairn-map3d') || store('cairn-map3dauto')) === '2d' ? '2d' : '3d', curRun = -1, lvNow = null, corr = null, lookOff = 0, tmQ = 0, mapReady = false, offs = [], closeLyr = null;
-  LEAVE = function () { alive = false; if (closeLyr) document.removeEventListener('click', closeLyr); dropLorry(); cancelAnimationFrame(raf); stopSim(); window.CAIRN_MAP_RESTYLE = null;
+  var map = null, alive = true, flat = null, mode = store('cairn-map3d') === '2d' ? '2d' : '3d', curRun = -1, lvNow = null, corr = null, lookOff = 0, tmQ = 0, mapReady = false, offs = [], closeLyr = null;
+  LEAVE = function () { alive = false; if (closeLyr) document.removeEventListener('click', closeLyr); dropLorry(); stopSim(); window.CAIRN_MAP_RESTYLE = null;
     if (map && mapReady && !small && !flat) { offs.forEach(function (f) { f(); }); offs = []; map.stop(); MAPKEEP.map = map; MAPKEEP.node = $('#map'); MAPKEEP.node.remove(); window.CAIRN_MAP = null; map = null; }
     if (map) { try { map.remove(); } catch {} map = null; } if (flat) { try { flat.destroy(); } catch {} flat = null; } };
   var geo = mapGeo(); geo.cairns = cairnGeo();
@@ -4859,7 +4935,7 @@ VIEWS.map = function (el, q) {
       paint: { 'text-color': ['match', ['get', 'band'], 0, light ? '#1C7545' : '#45D18C', 1, light ? '#40474C' : '#8A969E', 2, light ? '#955900' : '#F5B03E', light ? '#C2312A' : '#FF6B5E'], 'text-halo-color': light ? '#FFFFFF' : '#0F1112', 'text-halo-width': 2 } });
     vanImages();
     if (!map.getLayer('vans')) map.addLayer({ id: 'vans', type: 'symbol', source: 'vans', layout: { 'icon-image': ['get', 'img'], 'icon-anchor': ['get', 'anc'], 'icon-offset': ['get', 'off'], 'icon-allow-overlap': true, 'icon-ignore-placement': true, 'symbol-sort-key': 1 } });
-    applyLayers();
+    onceOver(map); applyLayers();
   }
   function applyLayers() {
     store('cairn-layers', JSON.stringify(CR.layers));
@@ -4900,17 +4976,10 @@ VIEWS.map = function (el, q) {
       '<div class="dk"><span class="dk-l">Miles left ' + CLOCK.word + '</span><b class="dk-v">' + n(miles) + '</b><span class="dk-s">across ' + O.vans.length + ' ' + plural(O.vans.length, 'van') + ', on real roads</span></div>' +
       '<div class="dk"><span class="dk-l">Last van back</span><b class="dk-v">' + hm(back) + '</b><span class="dk-s">' + (back > HOURS.close * 60 ? (back - HOURS.close * 60 <= OVERTIME_MAX ? 'within the 30-minute allowance' : 'after closing') : 'before the workshop closes') + '</span></div>';
   }
-  function pulse() {
-    cancelAnimationFrame(raf); if (REDUCED || !map) return;
-    var t0 = performance.now();
-    (function step(t) {
-      if (!map || !alive || !right.classList.contains('has-card')) return;
-      var p = Math.max(0, Math.min(1, (((t - t0) % 1800) + 1800) % 1800 / 1800));
-      if (map.getLayer('sel-ring')) { map.setPaintProperty('sel-ring', 'circle-radius', 14 + p * 12); map.setPaintProperty('sel-ring', 'circle-stroke-opacity', 1 - p); }
-      raf = requestAnimationFrame(step);
-    })(t0);
-  }
+  /* the ring round the chosen place is an ordinary element moved by CSS, so the map itself can rest while it pings */
+  var selAt = null;
   function selPoint(lon, lat) {
+    selAt = lon === null ? null : [lon, lat]; tagsFrame();
     if (map && map.getSource('sel')) map.getSource('sel').setData({ type: 'FeatureCollection', features: lon === null ? [] : [{ type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: [lon, lat] } }] });
     if (flat) flatDraw();
   }
@@ -4925,7 +4994,7 @@ VIEWS.map = function (el, q) {
     curSel = { kind: 'asset', id: id };
     right.innerHTML = vehicleCard(a); right.classList.add('has-card');
     $all('.map-item', el).forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-asset') === id ? 'true' : 'false'); });
-    selPoint(a.lon, a.lat); pulse();
+    selPoint(a.lon, a.lat);
     if (fly !== false) flyTo(a.lon, a.lat, 13.2);
   }
   function vanCardHTML(v) {
@@ -4951,7 +5020,7 @@ VIEWS.map = function (el, q) {
     var v = O.vans.filter(function (x) { return x.id === id; })[0]; if (!v) return;
     curSel = { kind: 'van', id: id };
     right.innerHTML = vanCardHTML(v); right.classList.add('has-card');
-    var p = OPS.vanAt(v, crNow()); selPoint(p.lon, p.lat); pulse();
+    var p = OPS.vanAt(v, crNow()); selPoint(p.lon, p.lat);
     if (fly !== false) flyTo(p.lon, p.lat, 11);
   }
   /* ----- who takes the callout: the answer first, then every van that could go ----- */
@@ -4975,7 +5044,9 @@ VIEWS.map = function (el, q) {
     map.getSource('way').setData(wayGeo());
     /* the callout carries its own town name, so the map's label for that town steps back */
     var tn = call && !callDone() ? D.clientById[call.clientId].town : ''; if (drawWay.town !== tn || drawWay.map !== map) { drawWay.town = tn; drawWay.map = map; map.setFilter('towns', ['all', ['!=', ['get', 'name'], tn], ['<=', ['get', 'rank'], ['step', ['zoom'], 1, 9, 2]]]); }
-    map.getSource('callpt').setData({ type: 'FeatureCollection', features: !call || callDone() ? [] : [{ type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: [call.asset.lon, call.asset.lat] } }] });
+    var cp = !call || callDone() ? null : [call.asset.lon, call.asset.lat], one = function (g) { return { type: 'FeatureCollection', features: cp ? [{ type: 'Feature', properties: {}, geometry: g }] : [] }; };
+    map.getSource('callpt').setData(one({ type: 'Point', coordinates: cp }));
+    if (map.getSource('callglow')) map.getSource('callglow').setData(one({ type: 'LineString', coordinates: cp ? [cp, [cp[0] + 1e-5, cp[1]]] : [] }));
   }
   function minsTxt(m) { return driveTxtMin(Math.max(1, Math.round(m))).replace(/ /g, '\u00a0'); }
   function ansHTML(S) {
@@ -5193,21 +5264,16 @@ VIEWS.map = function (el, q) {
       if (v === '2d') to2D(''); else to3D();
     });
   });
-  /* does this run smoothly here? A second of drawing is timed. If it is slow the glass goes solid, then the map draws at normal
-     sharpness, then it goes flat, and the answer is remembered so the next visit opens smoothly straight away. Pressing 3D always overrides it. */
-  function guardFPS(stepN) {
-    if (store('cairn-map3d') === '3d' || mode === '2d' || !map) return;
-    var times = [], last = 0, M = map, t0 = performance.now(), n0 = stepN || 0;
-    function onRender() { var t = performance.now(); if (last) times.push(t - last); last = t; if (alive && map === M && t - t0 < 1300) M.triggerRepaint(); else end(); }
+  /* does this run smoothly here? Ten drawings are timed once the map has settled. Only if they are slow does it draw a little less finely, once,
+     and that is remembered so the next visit opens that way. Nothing else about the map ever changes by itself. */
+  function guardFPS() {
+    if (!map || store('cairn-mapres')) return;
+    var times = [], last = 0, M = map, n0 = 0;
+    function onRender() { var t = performance.now(); if (last) times.push(t - last); last = t; if (alive && map === M && !M.isMoving() && n0++ < 10) M.triggerRepaint(); else end(); }
     function end() {
-      M.off('render', onRender); if (map !== M || !alive) return;
+      M.off('render', onRender); if (map !== M || !alive || times.length < 8) return;
       times.sort(function (x, y) { return x - y; });
-      var med = times.length ? times[Math.floor(times.length / 2)] : 99;
-      if (times.length >= 6 && med <= 24) return;
-      if (n0 === 0) { stage.classList.add('is-solid'); guardFPS(1); return; }
-      if (n0 === 1 && map.getPixelRatio() > 1) { map.setPixelRatio(Math.min(1.25, map.getPixelRatio())); guardFPS(2); return; }
-      if (times.length >= 6 && med <= 34) return;
-      store('cairn-map3dauto', '2d'); to2D('Switched to the map from above for smoother running on this device. Press 3D in Map view to try it again.');
+      if (times[4] > 34 && M.getPixelRatio() > 1.25) { store('cairn-mapres', '1.25'); M.setPixelRatio(1.25); }
     }
     M.on('render', onRender); offs.push(function () { M.off('render', onRender); }); M.triggerRepaint();
   }
@@ -5295,10 +5361,15 @@ VIEWS.map = function (el, q) {
   /* where the panels are is measured only when one of them changes, never while the map is moving */
   var walls = null;
   function tagsFrame() { if (!tagQ && alive) tagQ = requestAnimationFrame(drawTags); }
+  /* while the map moves they are placed inside the map's own drawing, so they never trail it */
+  function tagsNow() { if (tagQ) { cancelAnimationFrame(tagQ); tagQ = 0; } if (alive) drawTags(); }
   function tagsSoon() { walls = null; tagsFrame(); }
   function drawTags() {
     tagQ = 0; var box = $('#vanTags'); if (!alive || !box) return;
+    var ping = $('#mapPing');
+    if (ping) { var sp0 = selAt && map && mapReady ? map.project(selAt) : null; ping.hidden = !sp0; if (sp0) ping.style.transform = 'translate3d(' + sp0.x.toFixed(2) + 'px,' + sp0.y.toFixed(2) + 'px,0)'; }
     if (!map || !mapReady || !CR.layers.vans) { box.hidden = true; return; }
+    var going = map.isMoving();
     var hk = Math.max(0, Math.min(1, (map.getPitch() - 61) / 6)); if (Math.abs(hk - hzNow) > 0.02) { hzNow = hk; hz.style.setProperty('--hz', hk.toFixed(2)); }
     box.hidden = false;
     var now = crNow(), busy = choosing(), hot = wayPick(), lines = '', dots = '', seen = {}, S = busy ? callOpts() : null, edgeL = small ? 8 : 100, top = 58;
@@ -5318,26 +5389,28 @@ VIEWS.map = function (el, q) {
       else { var done = v.jobs.filter(function (j) { return j.end <= now; }).length; html = '<b>' + esc(v.name) + '</b><span>' + (small ? done + ' of ' + v.jobs.length + ' done' : done + ' of ' + v.jobs.length + ' jobs done') + '</span>'; lab = v.name + ', ' + o.p.label + '. Open the van'; }
       if (!b) { b = tagEls[o.id] = document.createElement('button'); b.type = 'button'; b.className = v ? 'vt' : 'vt-call'; b.setAttribute(v ? 'data-vt' : 'data-vcall', v ? v.id : '1'); box.appendChild(b); }
       if (b._h !== html) { b._h = html; b.innerHTML = html; b.setAttribute('aria-label', lab); b._w = 0; }
-      b.hidden = false; b.setAttribute('data-hot', String(!v || o.id === hot)); if (!b._w) { b._w = b.offsetWidth; b._ht = b.offsetHeight; }
+      if (b.hidden) b.hidden = false; var hs = String(!v || o.id === hot); if (b._hot !== hs) { b._hot = hs; b.setAttribute('data-hot', hs); } if (!b._w) { b._w = b.offsetWidth; b._ht = b.offsetHeight; }
       var hotPt = !v || o.id === hot, dot = '<circle cx="' + o.pt.x.toFixed(1) + '" cy="' + o.pt.y.toFixed(1) + '" r="' + (small ? 5 : v ? 6 : 8) + '" class="' + (hotPt ? 'hot' : '') + (v ? '' : ' call') + '"/>';
       var tw = b._w, th = b._ht, pt = o.pt, x = 0, y = 0, ok = false, last = b._c;
+      /* while the map moves a tag keeps its place beside its van; it only looks for a better one when the map stops */
+      if (going) { if (!last) { if (!v) dots += dot; return; } x = pt.x + last[0]; y = pt.y + last[1]; ok = true; }
       /* the last clear spot first, so tags hold still as the map moves; then around the van, near and further out */
       var spots = last ? [last] : [], near = small ? [16, 34, 58] : [26, 52, 88];
       near.forEach(function (d) { spots.push([d + 14, -th - d * 0.6], [d + 14, d * 0.6], [-d - 14 - tw, -th - d * 0.6], [-d - 14 - tw, d * 0.6], [d + 18, -th / 2], [-d - 18 - tw, -th / 2]); });
-      spots.some(function (c) { x = pt.x + c[0]; y = pt.y + c[1]; ok = x >= edgeL && x + tw <= W - 8 && y >= top && y + th <= H - 8 && !placed.some(function (q) { return x < q.x + q.w + 6 && x + tw + 6 > q.x && y < q.y + q.h + 6 && y + th + 6 > q.y; }); if (ok) b._c = c; return ok; });
+      if (!ok) spots.some(function (c) { x = pt.x + c[0]; y = pt.y + c[1]; ok = x >= edgeL && x + tw <= W - 8 && y >= top && y + th <= H - 8 && !placed.some(function (q) { return x < q.x + q.w + 6 && x + tw + 6 > q.x && y < q.y + q.h + 6 && y + th + 6 > q.y; }); if (ok) b._c = c; return ok; });
       if (!v) dots += dot;
       if (!ok) { b._c = null; return; }
       placed.push({ x: x, y: y, w: tw, h: th }); seen[o.id] = 1;
-      b.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px)';
-      var ex = x > pt.x ? x : x + tw, ey = Math.round(y + Math.min(th / 2, 26)), mx = (pt.x + (ex - pt.x) * 0.5);
-      lines += '<path' + (!v || o.id === hot ? ' class="hot"' : '') + ' d="M' + pt.x.toFixed(1) + ' ' + pt.y.toFixed(1) + 'L' + mx.toFixed(1) + ' ' + ey + 'H' + Math.round(ex) + '"/>';
+      b.style.transform = going ? 'translate3d(' + x.toFixed(2) + 'px,' + y.toFixed(2) + 'px,0)' : 'translate3d(' + Math.round(x) + 'px,' + Math.round(y) + 'px,0)';
+      var ex = x > pt.x ? x : x + tw, ey = +(y + Math.min(th / 2, 26)).toFixed(1), mx = (pt.x + (ex - pt.x) * 0.5);
+      lines += '<path' + (!v || o.id === hot ? ' class="hot"' : '') + ' d="M' + pt.x.toFixed(1) + ' ' + pt.y.toFixed(1) + 'L' + mx.toFixed(1) + ' ' + ey + 'H' + ex.toFixed(1) + '"/>';
       /* the point itself is drawn again above the haze, so the far ones are as clear as the near ones */
       if (v) dots += dot;
     });
-    Object.keys(tagEls).forEach(function (id) { if (!seen[id]) tagEls[id].hidden = true; });
+    Object.keys(tagEls).forEach(function (id) { if (!seen[id] && !tagEls[id].hidden) tagEls[id].hidden = true; });
     box.querySelector('svg').innerHTML = lines + dots;
     /* a van with no room for a tag carries its own name on the map */
-    var ch = false; O.vans.forEach(function (v) { if (!!seen[v.id] !== !!tagged[v.id]) { tagged[v.id] = !!seen[v.id]; ch = true; } }); if (ch) vansNow();
+    var ch = false; if (!going) O.vans.forEach(function (v) { if (!!seen[v.id] !== !!tagged[v.id]) { tagged[v.id] = !!seen[v.id]; ch = true; } }); if (ch) vansNow();
   }
 
   /* first visit: pictures, street packs and live layers. A kept map only needs today's data, the opening view and a clean slate. */
@@ -5351,26 +5424,25 @@ VIEWS.map = function (el, q) {
       map.jumpTo(home);
     }
     addLive(); mapReady = true;
-    var l = $('#mapLoading'); if (l) l.remove();
+    var l = $('#mapLoading'); if (l) l.remove(); $('#map').classList.add('is-in');
     var at = $('.maplibregl-ctrl-attrib', el); if (at && small) at.classList.remove('maplibregl-compact-show');
     /* a move that ends exactly on a zoom step can leave the map without its new photos (MapLibre works out which to show before
        they arrive). Setting a property to the value it already has makes it look again: once when photos land, once when it comes to rest. */
     var redo = 0, due = false, M0 = map;
     var again = function () { redo = 0; if (alive && map === M0 && M0.getLayer('land-day')) M0.setPaintProperty('land-day', 'raster-fade-duration', 0); };
-    var fresh = function (e) { if (e.sourceId === 'landd' && e.tile) { due = true; if (!redo) redo = setTimeout(again, 120); } }, ended = function () { due = true; }, rest = function () { if (due) { due = false; again(); } };
+    var fresh = function (e) { if (e.sourceId === 'landd' && e.tile) { due = true; if (!redo && !M0.isMoving()) redo = setTimeout(again, 120); } }, ended = function () { due = true; }, rest = function () { if (due) { due = false; again(); } };
     M0.on('sourcedata', fresh); M0.on('moveend', ended); M0.on('idle', rest);
     offs.push(function () { M0.off('sourcedata', fresh); M0.off('moveend', ended); M0.off('idle', rest); clearTimeout(redo); });
     if (mode === '3d') tryTerrain(map);
     darkNow = -1; dusk(crNow()); drawWay(); tagsSoon();
-    /* one slow move in over the Black Isle the first time, then the land holds still */
-    if (opening) { opening = false; camTo(home, 3000); if (!kept) setTimeout(function () { if (alive) guardFPS(); }, 3300); } else if (!kept) setTimeout(function () { if (alive) guardFPS(); }, 600);
+    if (!kept) setTimeout(function () { if (alive) guardFPS(); }, 1500);
   }
   function wire() {
     var on = function (t, l, f) { if (f) { map.on(t, l, f); offs.push(function () { map.off(t, l, f); }); } else { map.on(t, l); offs.push(function () { map.off(t, l); }); } };
     on('click', 'asset', function (e) { select(e.features[0].properties.id); });
     on('click', 'vans', function (e) { var id = e.features[0].properties.id; if (choosing()) setPick(id); else selectVan(id); });
     on('click', 'call-dot', function () { if (!(curSel && curSel.kind === 'call')) selectCall(); });
-    on('render', tagsFrame);
+    on('render', tagsNow); on('moveend', tagsFrame);
       /* the panels can change size after the map has settled: place the tags again when they do */
       if (typeof ResizeObserver !== 'undefined') { var tagRO = new ResizeObserver(tagsSoon); $all('#crStrip, #crLegend, #mlBox, #mapRight, .lo-head', el).forEach(function (e) { tagRO.observe(e); }); offs.push(function () { tagRO.disconnect(); }); }
       $('#vanTags').addEventListener('click', function (e) { if (e.target.closest('[data-vcall]')) { selectCall(); return; } var b = e.target.closest('[data-vt]'); if (!b) return; if (choosing()) setPick(b.getAttribute('data-vt')); else selectVan(b.getAttribute('data-vt')); });
@@ -5378,13 +5450,12 @@ VIEWS.map = function (el, q) {
         var key = e.features[0].properties.key, d = D.districts.filter(function (x) { return x.key === key; })[0];
         map.flyTo({ center: [d.lon, d.lat], zoom: 10, pitch: mode === '2d' ? 0 : 58, duration: REDUCED ? 0 : 1800 });
       });
-      ['asset', 'cairns', 'vans', 'call-dot'].forEach(function (lr) {
-      on('mouseenter', lr, function () { map.getCanvas().style.cursor = 'pointer'; });
-      on('mouseleave', lr, function () { map.getCanvas().style.cursor = ''; });
-      });
-      window.CAIRN_MAP_RESTYLE = function () { if (!map) return; map.setStyle(buildStyle(geo)); map.once('styledata', function () { addImages(map, geo); addShields(map); useStreetPacks(map); addLive(); if (curRun >= 0) showRun(curRun); else if (CR.layers.runs) showRunsAll(); if (mode === '3d') tryTerrain(map); darkNow = -1; dusk(crNow()); drawWay(); }); };
+      /* the hand cursor: looked up once the pointer rests, never while the map is moving */
+      var hovT = 0, HOV = ['asset', 'cairns', 'vans', 'call-dot'];
+      on('mousemove', function (e) { clearTimeout(hovT); if (map.isMoving()) return; hovT = setTimeout(function () { if (!map || !alive || map.isMoving()) return; var h = map.queryRenderedFeatures(e.point, { layers: HOV.filter(function (l) { return map.getLayer(l); }) }).length, c = h ? 'pointer' : ''; if (map.getCanvas().style.cursor !== c) map.getCanvas().style.cursor = c; }, 40); });
+      offs.push(function () { clearTimeout(hovT); });
+      window.CAIRN_MAP_RESTYLE = function () { if (!map) return; map.setStyle(buildStyle(geo, mode === '3d')); map.once('styledata', function () { addImages(map, geo); addShields(map); useStreetPacks(map); addLive(); if (curRun >= 0) showRun(curRun); else if (CR.layers.runs) showRunsAll(); if (mode === '3d') tryTerrain(map); darkNow = -1; dusk(crNow()); drawWay(); }); };
   }
-  var opening = !CR.flown && !REDUCED && mode === '3d' && !(PRES && PRES.on); CR.flown = true;
   function start() {
     if (MAPKEEP.map && !small) { var kept = MAPKEEP.map; $('#map').replaceWith(MAPKEEP.node); MAPKEEP.map = MAPKEEP.node = null; map = kept; map.resize(); window.CAIRN_MAP = map; wire(); ready(true); return; }
     if (!webglOK() || store('cairn-mapengine') === 'canvas') { renderFlat('3D needs graphics this device does not offer. Showing the flat map, with every road and vehicle.'); return; }
@@ -5393,18 +5464,20 @@ VIEWS.map = function (el, q) {
       registerMapProtocols(ml);
       try {
         map = new ml.Map({
-          container: 'map', style: buildStyle(geo), attributionControl: { compact: small },
-          center: opening ? [home.center[0] - 0.12, home.center[1] - 0.2] : home.center, zoom: opening ? home.zoom - 0.5 : home.zoom, pitch: opening ? home.pitch - 12 : home.pitch, bearing: opening ? home.bearing - 16 : home.bearing, maxPitch: 75, maxZoom: 18.5,
-          maxBounds: small ? [[-12, 51], [2, 61.5]] : [[-9.5, 55.4], [-0.5, 60.2]], fadeDuration: 0, pixelRatio: Math.min(window.devicePixelRatio || 1, 2)
+          container: 'map', style: buildStyle(geo, mode === '3d'), attributionControl: { compact: small },
+          center: home.center, zoom: home.zoom, pitch: home.pitch, bearing: home.bearing, maxPitch: 75, maxZoom: 18.5,
+          maxBounds: small ? [[-12, 51], [2, 61.5]] : [[-9.5, 55.4], [-0.5, 60.2]], fadeDuration: 0, pixelRatio: Math.min(window.devicePixelRatio || 1, +store('cairn-mapres') || 2)
         });
         /* phones: MapLibre opens the attribution the moment its text arrives; close it in that same update, before it is drawn */
         if (small) { var shut = function () { var a = $('.maplibregl-ctrl-attrib', el); if (a && a.classList.contains('maplibregl-compact')) { a.classList.remove('maplibregl-compact-show'); map.off('styledata', shut); map.off('sourcedata', shut); } }; map.on('styledata', shut); map.on('sourcedata', shut); }
       } catch { renderFlat('3D could not start on this device. Showing the flat map.'); return; }
-      window.CAIRN_MAP = map;
+      window.CAIRN_MAP = map; lightTouch(map); map.once('style.load', function () { if (alive && map) { darkNow = -1; dusk(crNow()); } });
       map.on('styleimagemissing', function () {});
       var mine = map;
       map.getCanvas().addEventListener('webglcontextlost', function () { if (MAPKEEP.map === mine) { MAPKEEP.map = MAPKEEP.node = null; try { mine.remove(); } catch {} } else renderFlat('The 3D map stopped on this device. Showing the flat map.'); });
       map.on('load', function () { ready(false); });
+      /* on a slow line the map shows itself after a few seconds and sharpens as the rest arrives */
+      setTimeout(function () { var m0 = $('#map'); if (alive && m0) m0.classList.add('is-in'); }, 6000);
       wire();
     }).catch(function () { renderFlat('Offline: showing the flat map. The 3D map needs one visit with signal.'); });
   }
@@ -5434,7 +5507,7 @@ VIEWS.map = function (el, q) {
     var c = e.target.closest('.cq-call'); if (c) { if (small) openQueue(null); selectCall(); }
   });
   /* pointing at the callout marks the vehicle on the map without opening the card */
-  el.addEventListener('pointerover', function (e) { var c = e.target.closest('.cq-call'); if (c && call && !curSel) { selPoint(call.asset.lon, call.asset.lat); pulse(); } });
+  el.addEventListener('pointerover', function (e) { var c = e.target.closest('.cq-call'); if (c && call && !curSel) selPoint(call.asset.lon, call.asset.lat); });
   el.addEventListener('pointerout', function (e) { var c = e.target.closest('.cq-call'); if (c && !c.contains(e.relatedTarget) && !curSel) selPoint(null); });
   el.addEventListener('keydown', function (e) { var c = e.target.closest('.cq-call'); if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); selectCall(); } });
   function runFeatures(list) {
@@ -7778,6 +7851,7 @@ VIEWS.triage = function (el, q) {
     map.getSource('way').setData({ type: 'FeatureCollection', features: f });
     var town = D.clientById[state.a.clientId].town; if (drawWays.t !== town) { drawWays.t = town; map.setFilter('towns', ['all', ['!=', ['get', 'name'], town], ['<=', ['get', 'rank'], ['step', ['zoom'], 1, 9, 2]]]); }
     map.getSource('callpt').setData({ type: 'FeatureCollection', features: [{ type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: [state.a.lon, state.a.lat] } }] });
+    if (map.getSource('callglow')) map.getSource('callglow').setData({ type: 'FeatureCollection', features: [{ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: [[state.a.lon, state.a.lat], [state.a.lon + 1e-5, state.a.lat]] } }] });
   }
   /* the vehicle in the middle of the clear part of the picture, with the road to it in view */
   function view(ms) {
@@ -7796,16 +7870,17 @@ VIEWS.triage = function (el, q) {
     var host = $('#dxMap'); if (!webglOK() || store('cairn-mapengine') === 'canvas') { goFlat(); return; }
     loadMapLibre().then(function (ml) {
       if (!alive) return; registerMapProtocols(ml); var geo = mapGeo(); geo.cairns = cairnGeo();
-      try { map = new ml.Map({ container: host, style: buildStyle(geo), attributionControl: { compact: true }, center: [state.a.lon, state.a.lat], zoom: 8.4, pitch: 56, maxPitch: 72, maxZoom: 15, minZoom: 5.8, maxBounds: [[-9.5, 55.4], [-0.5, 60.2]], fadeDuration: 0, scrollZoom: false, pixelRatio: Math.min(window.devicePixelRatio || 1, wide() ? 2 : 1.6) }); } catch { goFlat(); return; }
+      try { map = new ml.Map({ container: host, style: buildStyle(geo, true), attributionControl: { compact: true }, center: [state.a.lon, state.a.lat], zoom: 8.4, pitch: 56, maxPitch: 72, maxZoom: 15, minZoom: 5.8, maxBounds: [[-9.5, 55.4], [-0.5, 60.2]], fadeDuration: 0, scrollZoom: false, pixelRatio: Math.min(window.devicePixelRatio || 1, wide() ? 2 : 1.6) }); } catch { goFlat(); return; }
+      lightTouch(map); map.once('style.load', function () { if (alive && map) { dark = -1; light(); } });
       map.getCanvas().addEventListener('webglcontextlost', function () { if (alive) goFlat(); });
       map.on('styleimagemissing', function () {});
       map.on('load', function () {
         if (!alive) return; addImages(map, geo); addShields(map); useStreetPacks(map); ready = true;
         ['asset', 'asset-halo', 'cairns', 'cairn-foot'].forEach(function (id) { if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', 'none'); });
         if (map.getLayer('coast')) map.setPaintProperty('coast', 'line-opacity', 0.25);
-        var M = map, due = 0, again = function () { due = 0; if (alive && map === M && M.getLayer('land-day')) M.setPaintProperty('land-day', 'raster-fade-duration', 0); }, soon = function () { if (!due) due = setTimeout(again, 120); };
+        var M = map, due = 0, again = function () { due = 0; if (alive && map === M && M.getLayer('land-day')) M.setPaintProperty('land-day', 'raster-fade-duration', 0); }, soon = function () { if (!due && !M.isMoving()) due = setTimeout(again, 120); };
         M.on('sourcedata', function (e) { if (e.sourceId === 'landd' && e.tile) soon(); }); M.on('moveend', soon); M.on('render', tagSoon);
-        tryTerrain(map); dark = -1; light(); drawWays(); view(0); var at = $('.maplibregl-ctrl-attrib', el); if (at) at.classList.remove('maplibregl-compact-show'); host.classList.add('is-on');
+        tryTerrain(map); onceOver(map); dark = -1; light(); drawWays(); view(0); var at = $('.maplibregl-ctrl-attrib', el); if (at) at.classList.remove('maplibregl-compact-show'); host.classList.add('is-on');
       });
     }).catch(function () { if (alive) goFlat(); });
   }
@@ -7939,7 +8014,7 @@ VIEWS.dashboard = function (el) {
 };
 /* ======================================================================
    VIEW: Overview, and the walkthrough
-   First light over the Highlands with every client a light on the land. Scrolling comes down to the yard at Invergordon,
+   The Live Operations map, with today's runs lit along the real roads and what needs doing now pinging red. Scrolling comes down to the yard at Invergordon,
    where one vehicle stands and four short chapters say what HTS does for it.
    ====================================================================== */
 VIEWS.pitch = function (el) {
@@ -7947,7 +8022,7 @@ VIEWS.pitch = function (el) {
   var out = O.vans.filter(function (v) { return OPS.vanAt(v, now).state !== 'yard'; }).length, call = O.openCall;
   var planned = D.jobs.filter(function (j) { return j.kind === 'planned'; }).length, share = Math.round(planned / (planned + D.callouts.length) * 100);
   var jv = assets.slice().sort(function (x, y) { return FC.asset(y.id).score - FC.asset(x.id).score; })[0], wt = v3Worst(jv), f = FC.tyre(wt);
-  var pr = D.prospects[0], SV = savingsCalc(SAV_DEFAULT).T, pic = 'north';
+  var pr = D.prospects[0], SV = savingsCalc(SAV_DEFAULT).T, pic = innerWidth < 768 ? 'ops-p' : 'ops';
   var due = f.p50 <= 0 ? 'This one is due now.' : 'This one has ' + daysTxt(f.p50) + ' left.';
   var CH = [
     { t: 'We read your history before we meet.', s: 'Cars, vans, lorries and trailers have a public test record. It shows past tyre advisories, yearly mileage and the next test date, so the first conversation starts with your vehicles.', a: '#/check', l: 'Open Fleet Assessment', v: 'nearside', ty: null },
@@ -7955,15 +8030,22 @@ VIEWS.pitch = function (el) {
     { t: 'One report that proves it.', s: 'Tread, pressure, tyre age and torque for every vehicle, every month. Each record is linked to the one before it, so any later change shows. Aligned with DVSA guidance.', a: '#/portal?report=1', l: 'See a monthly report', v: 'rear', ty: null },
     { t: 'The bill, before you sign.', s: 'For an example fleet of 22, a managed contract comes out ' + fmtGBP(SV.saved) + ' a year below paying as you go. Put in your own fleet and change any figure.', a: '#/savings', l: 'Open Savings Forecast', v: 'front', ty: null }
   ];
+  /* what needs doing now: the caller waiting, then every vehicle that should not be on the road */
+  var asg = call && callAssign()[call.id], cAt = call ? call.asset : null, reds = FACTS.redAssets.filter(function (a) { return !cAt || a.id !== cAt.id; }), saved = PL.runs.reduce(function (s2, r) { return s2 + r.savedMi; }, 0), town = function (a) { return D.clientById[a.clientId].town; };
+  var NOW = (call ? [{ id: 'call', a: cAt, t: town(cAt), s: call.problem.split(',')[0] + (asg ? ', ' + O.vans.filter(function (v) { return v.id === asg; })[0].name + ' sent' : ', waiting since ' + hm(call.time)), h: '#/map' }] : []).concat(reds.map(function (a) { return { id: a.id, a: a, t: town(a), s: ISSUE[worstOf(a.id).key].short, h: '#/map?v=' + a.id }; }));
+  var when = CLOCK.live ? 'Right now' : (CLOCK.opsDay === TODAY ? 'Today' : dayName(CLOCK.opsDay)) + ', ' + hm(now);
+  var panel = '<aside class="ov-now w-glass" aria-labelledby="ovNowH"><div class="ov-now-h"><h2 id="ovNowH">' + when + '</h2><p>' + (CLOCK.live ? '' : 'Now ') + '<span id="pnClock">' + hm(CLOCK.min) + '</span>, ' + dayName(TODAY) + '</p></div><p class="ov-now-s">' + (out ? n(out) + ' ' + plural(out, 'van') + ' on the road' : 'Every van is in the yard') + (saved >= 1 ? ', and ' + n(saved) + ' miles saved by sharing runs.' : '.') + '</p><p class="ov-now-p">' + n(out) + ' ' + plural(out, 'van') + ' out' + (call && !asg ? ', 1 callout waiting' : '') + ', ' + n(reds.length) + ' ' + plural(reds.length, 'vehicle') + ' to act on now</p>' +
+    (NOW.length ? '<ul>' + NOW.slice(0, 3).map(function (x) { return '<li><a href="' + x.h + '" data-ping="' + x.id + '"><i aria-hidden="true"></i><span><b>' + esc(x.t) + '</b>' + esc(x.s) + '</span></a></li>'; }).join('') + '</ul>' : '<p class="ov-now-ok">Nothing needs acting on.</p>') +
+    '<a class="ov-now-go" href="#/map">Open Live Operations<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></aside>';
   var ROWS = [['#/map', 'Live Operations', out && CLOCK.live ? out + ' of ' + O.vans.length + ' ' + plural(O.vans.length, 'van') + ' out now' : PL.runs.length + ' ' + plural(PL.runs.length, 'run') + ' ' + CLOCK.word], ['#/inspect', 'Inspections', 'Works with no signal'], ['#/triage', 'Callout Dispatch', call ? 'One caller on the 24/7 line' : 'No callout waiting'], ['#/dashboard', 'Performance', share + '% of jobs planned']];
   el.innerHTML = '<div class="world ov"><div class="ov-stage"><div class="ov-yard" aria-hidden="true"><div class="w-pic" data-pic="yard"></div><div class="v3-stage" id="pjStage"><div class="v3-wait">' + vehStill(jv) + '</div></div><div class="w-veil"></div></div>' +
-      '<div class="ov-land" id="ovLand" aria-hidden="true"><div class="w-pic" data-pic="dawn"></div><canvas id="ovLights"></canvas></div>' +
-      '<section class="ov-hero w-in" aria-labelledby="ovH"><div class="ov-copy"><h1 class="w-h1" id="ovH">Your fleet\'s tyres, in sixty seconds.</h1>' +
+      '<div class="ov-land" id="ovLand" aria-hidden="true"><div class="w-pic" data-pic="ops"></div><canvas id="ovLights"></canvas></div>' +
+      '<section class="ov-hero w-in" aria-labelledby="ovH"><div class="ov-live" id="ovLive"></div><div class="ov-copy"><h1 class="w-h1" id="ovH">Your fleet\'s tyres, in sixty seconds.</h1>' +
         '<p class="w-sub">Type a registration. We show which tyres need attention, when the tests fall due and what waiting would cost.</p>' +
         '<form class="ov-reg" id="ovReg" novalidate><label class="sr-only" for="ovIn">Registration</label><input id="ovIn" value="' + esc(pr.vehicles[0].reg) + '" maxlength="60" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go"><button class="w-go" type="submit">Check this fleet</button></form>' +
         '<div class="ov-alt"><span>A sample registration. Any other works once HTS is live with the DVSA.</span><button type="button" class="w-link" id="phTour">Start the walkthrough</button></div></div>' +
-        '<p class="ov-here" id="ovHere"><b>HTS, Invergordon</b><span><span id="pnClock">' + hm(CLOCK.min) + '</span>, ' + dayName(TODAY) + '</span></p>' +
-        '<p class="ov-proof"><b>' + D.clients.length + ' Highland fleets</b>, ' + n(D.assets.length) + ' vehicles, and ' + share + '% of the work planned before anything failed.<span>Each light is a vehicle HTS looks after. Every client, vehicle and figure here is sample data.</span></p></section></div>' +
+        '<p class="ov-here" id="ovBase"><b>HTS workshop</b></p>' +
+        '<p class="ov-proof"><b>' + D.clients.length + ' Highland fleets</b>, ' + n(D.assets.length) + ' vehicles, and ' + share + '% of the work planned before anything failed.<span>The lines are today\'s runs on the real roads. Every client, vehicle and figure here is sample data.</span></p>' + panel + '</section></div>' +
     '<div class="ov-flow"><div class="ov-gap" aria-hidden="true"></div>' +
       CH.map(function (c, i) { return '<section class="ov-ch w-in" data-ch="' + i + '"><div><h2 class="w-h1">' + esc(c.t) + '</h2><p class="w-sub">' + esc(c.s) + '</p><a class="w-btn" href="' + c.a + '">' + c.l + '</a></div></section>'; }).join('') +
       '<section class="ov-ops"><div class="w-pic" data-pic="west"></div><div class="w-veil"></div><div class="w-in"><h2 class="w-h1">And the people who turn up.</h2><nav class="ov-rows" aria-label="HTS operations">' +
@@ -7975,22 +8057,67 @@ VIEWS.pitch = function (el) {
   $('#ovIn').addEventListener('focus', function () { this.select(); });
   CLOCK.on = function () { var pc = $('#pnClock'); if (pc) pc.textContent = hm(CLOCK.min); };
 
-  /* every client at its true place on the picture; they come on outwards from Invergordon, once */
-  var land = $('#ovLand', el), cv = $('#ovLights', el), here = $('#ovHere', el), pts = [], alive = true, lit = 0;
+  /* everything at its true place on the picture: the runs along their real roads, every vehicle that has something to plan, and what needs doing now */
+  var land = $('#ovLand', el), cv = $('#ovLights', el), live = $('#ovLive', el), here = $('#ovBase', el), alive = true, lit = 0, dots = [], ways = [], base = null, W = 0, H = 0, runs = [], q0 = 0;
+  function spot(lon, lat) { return worldAt(pic, lon, lat, W, H, 0); }
+  /* a road as points on the picture, a pixel or more apart, with the distance along it */
+  function trace(line) {
+    var p = [], L = 0; line.forEach(function (c) { var q = spot(c[0], c[1]); if (!q) return; var l = p[p.length - 1], d = l ? Math.hypot(q.x - l.x, q.y - l.y) : 0; if (l && d < 1.2) return; L += d; p.push({ x: q.x, y: q.y, d: L }); });
+    return p.length > 1 ? { p: p, L: L } : null;
+  }
+  function along(w, d) { var p = w.p, a = 0, b = p.length - 1; while (b - a > 1) { var m = (a + b) >> 1; if (p[m].d <= d) a = m; else b = m; } var k = Math.max(0, Math.min(1, (d - p[a].d) / Math.max(0.01, p[b].d - p[a].d))); return [p[a].x + (p[b].x - p[a].x) * k, p[a].y + (p[b].y - p[a].y) * k]; }
+  function box(e, m) { return { x: e.offsetLeft - m, y: e.offsetTop - m, w: e.offsetWidth + m * 2, h: e.offsetHeight + m * 2 }; }
   function place() {
-    var w = land.offsetWidth, h = land.offsetHeight, b = worldAt(pic, D.base.lon, D.base.lat, w, h), cb = $('.ov-copy', el), copy = { left: cb.offsetLeft, right: cb.offsetLeft + cb.offsetWidth, top: cb.offsetTop, bottom: cb.offsetTop + cb.offsetHeight }, top = 0;
-    pts = D.assets.map(function (a) { var q = worldAt(pic, a.lon, a.lat, w, h); if (!q || q.x < 0 || q.x > w || q.y < 0 || q.y > h) return null; q.r = Math.max(0.9, Math.min(2.6, 8 / q.far)); q.k = Math.hypot(q.x - b.x, q.y - b.y); if (q.x < copy.right - 40 && q.y > copy.top - top - 20 && q.y < copy.bottom - top + 14 && q.x > copy.left) return null; return q; }).filter(Boolean);
-    b.r = 4.2; b.c = '255,240,214'; b.k = 0; pts.push(b); land.style.transformOrigin = b.x + 'px ' + b.y + 'px'; here.style.transform = 'translate(' + Math.round(b.x) + 'px,' + Math.round(b.y) + 'px)';
+    pic = innerWidth < 768 ? 'ops-p' : 'ops'; W = land.offsetWidth; H = land.offsetHeight; base = spot(D.base.lon, D.base.lat);
+    land.style.transformOrigin = base.x + 'px ' + base.y + 'px'; here.style.transform = 'translate(' + Math.round(base.x) + 'px,' + Math.round(base.y) + 'px)';
+    ways = O.vans.map(function (v) { var l = OPS.path(v); return l && trace(l); }).filter(Boolean);
+    var red = null; if (call && ROAD_IN) { var S = OPS.suggest(call, call.dispatched), x = S.filter(function (k) { return k.v.id === asg; })[0] || S[0], c = x && wayCoords(x); red = c && c.length > 1 ? trace(c) : null; if (red) red.red = true; }
+    if (red) ways.push(red);
+    var wide = W >= 1000, cb = $('.ov-copy', el), copy = { x: cb.offsetLeft - 14, y: cb.offsetTop - 10, w: Math.min(cb.offsetWidth, 640) + 28, h: cb.offsetHeight + 14 }, taken = [copy, box($('.ov-now', el), 10), box($('.ov-proof', el), 4)].filter(function (q) { return q.w > 40; }), inside = function (x, y) { return taken.some(function (q) { return x > q.x && x < q.x + q.w && y > q.y && y < q.y + q.h; }); };
+    dots = D.assets.map(function (a) { var q = spot(a.lon, a.lat), lv = levelOf(a.id); if (!q || lv === 'red' || q.x < 0 || q.x > W || q.y < 0 || q.y > H || inside(q.x, q.y)) return null; return { x: q.x, y: q.y, am: lv === 'amber', k: Math.hypot(q.x - base.x, q.y - base.y) }; }).filter(Boolean);
+    here.hidden = inside(base.x + 60, base.y - 76);
+    /* the pings, each with its place name where there is room for it */
+    var names = wide ? [{ x: base.x + 9, y: base.y - 88, w: 112, h: 24 }, { x: base.x - 3, y: base.y - 78, w: 6, h: 66 }] : [];
+    live.innerHTML = NOW.map(function (x, i) {
+      var q = spot(x.a.lon, x.a.lat); if (!q || q.x < 12 || q.x > W - 12 || q.y < 60 || q.y > H - 12 || inside(q.x, q.y)) return '';
+      var w = Math.max(x.t.length, wide ? x.s.length * 0.86 : 0) * 7.1 + 3, h = wide ? 40 : 20, free = function (bx) { return bx.x > 8 && bx.x + bx.w < W - 8 && bx.y > 66 && !taken.concat(names).some(function (r) { return bx.x < r.x + r.w && bx.x + bx.w > r.x && bx.y < r.y + r.h && bx.y + bx.h > r.y; }); };
+      var side = [['r', { x: q.x + 18, y: q.y - h / 2, w: w, h: h }], ['l', { x: q.x - 18 - w, y: q.y - h / 2, w: w, h: h }], ['t', { x: q.x - 10, y: q.y - 20 - h, w: w, h: h }], ['b', { x: q.x - 10, y: q.y + 18, w: w, h: h }]].filter(function (o) { return free(o[1]); })[0];
+      if (side) names.push(side[1]); names.push({ x: q.x - 16, y: q.y - 16, w: 32, h: 32 });
+      return '<a class="ov-ping" href="' + x.h + '" tabindex="-1" aria-hidden="true" data-ping="' + x.id + '" data-side="' + (side ? side[0] : '') + '" style="transform:translate(' + q.x.toFixed(1) + 'px,' + q.y.toFixed(1) + 'px);--d:' + (i * 520) + 'ms"><i></i><i></i>' + (side ? '<span><b>' + esc(x.t) + '</b>' + (wide ? esc(x.s) : '') + '</span>' : '') + '</a>';
+    }).join('') + (REDUCED ? '' : ways.map(function (w) { return '<div class="ov-run' + (w.red ? ' is-red' : '') + '">' + new Array(10).join('<i></i>') + '</div>'; }).join(''));
+    runs = $all('.ov-run', live).map(function (e, i) { return { w: ways[i], el: $all('i', e), off: i * 0.31 }; });
     draw(lit);
   }
-  function draw(t) { lit = t; worldLights(cv, pts, t >= 1 ? null : function (q) { return Math.max(0, Math.min(1, (t * 1.35 - q.k / 1100) * 5)); }); }
-  place();
-  if (el.classList.contains('enter') && !REDUCED) { var t0 = performance.now(), step = function (t) { if (!alive) return; var k = Math.min(1, (t - t0) / 1500); draw(k); if (k < 1) requestAnimationFrame(step); }; lit = 0; requestAnimationFrame(step); } else draw(1);
+  function draw(t) {
+    lit = t; var d = Math.min(2, window.devicePixelRatio || 1); if (cv.width !== Math.round(W * d) || cv.height !== Math.round(H * d)) { cv.width = Math.round(W * d); cv.height = Math.round(H * d); }
+    var g = cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, W, H); g.lineCap = g.lineJoin = 'round'; g.globalCompositeOperation = 'lighter';
+    var small = W < 768 ? 0.8 : W > 1700 ? 1.25 : 1, far = t * 1.25 * W;
+    dots.forEach(function (q) { var a = Math.max(0, Math.min(1, (far - q.k) / 120)); if (!a) return; if (q.am) { var r = 9 * small, gr = g.createRadialGradient(q.x, q.y, 0, q.x, q.y, r); gr.addColorStop(0, 'rgba(255,176,60,' + 0.5 * a + ')'); gr.addColorStop(1, 'rgba(255,150,40,0)'); g.fillStyle = gr; g.fillRect(q.x - r, q.y - r, r * 2, r * 2); g.fillStyle = 'rgba(255,190,84,' + a + ')'; } else g.fillStyle = 'rgba(214,232,242,' + 0.42 * a + ')'; g.beginPath(); g.arc(q.x, q.y, (q.am ? 1.9 : 1.1) * small, 0, 7); g.fill(); });
+    ways.forEach(function (w) {
+      var end = w.L * t, c = w.red ? '255,48,70' : '176,216,240'; if (end < 1) return;
+      [[13, 0.07], [6.5, 0.16], [3, 0.42], [1.35, 1]].forEach(function (s2, i) { g.strokeStyle = i === 3 ? (w.red ? 'rgba(255,214,218,1)' : 'rgba(244,250,253,.95)') : 'rgba(' + c + ',' + s2[1] * (w.red ? 1.5 : 1) + ')'; g.lineWidth = s2[0] * small; g.beginPath(); for (var k = 0; k < w.p.length && w.p[k].d <= end; k++) { if (k) g.lineTo(w.p[k].x, w.p[k].y); else g.moveTo(w.p[k].x, w.p[k].y); } g.stroke(); });
+    });
+  }
+  /* one light runs each road, out and home again. Only these few dots move; the picture and the lines are never drawn twice. */
+  function runOn(t) {
+    q0 = 0; if (!alive || REDUCED || !runs.length || lit < 1 || document.hidden || scrollY > H * 0.5) return;
+    runs.forEach(function (r) { var len = r.w.L, sp = Math.max(46, Math.min(84, len / 9)), d = ((t / 1000 * sp) + r.off * len) % (len + 120); r.el.forEach(function (e, i) { var x = d - i * 5.5, on = x >= 0 && x <= len, p = on ? along(r.w, x) : null; e.style.opacity = on ? (1 - i / 9).toFixed(2) : 0; if (on) e.style.transform = 'translate3d(' + p[0].toFixed(1) + 'px,' + p[1].toFixed(1) + 'px,0) scale(' + (1 - i * 0.075).toFixed(2) + ')'; }); });
+    q0 = requestAnimationFrame(runOn);
+  }
+  function runGo() { if (!q0 && alive) q0 = requestAnimationFrame(runOn); }
+  var ROAD_IN = false, first = el.classList.contains('enter') && !REDUCED;
+  function begin() {
+    if (!alive) return; ROAD_IN = true; place();
+    if (!first) { draw(1); live.classList.add('is-on'); runGo(); return; }
+    var t0 = performance.now(), step = function (t) { if (!alive) return; var k = Math.min(1, Math.max(0, (t - t0) / 1600)); draw(1 - Math.pow(1 - k, 2)); if (k < 1) requestAnimationFrame(step); else runGo(); }; live.classList.add('is-on'); requestAnimationFrame(step);
+  }
+  place(); ROAD.load().then(begin, begin);
+  document.addEventListener('visibilitychange', runGo);
   var onSize = function () { place(); }; addEventListener('resize', onSize);
   /* the fall to the yard follows the scroll. Browsers with scroll timelines do it off the main thread (CSS); others get the same thing from here. */
   var fall = null, css = window.CSS && CSS.supports && CSS.supports('animation-timeline: scroll()');
   function follow() { fall = null; $('.ov-stage', el).style.setProperty('--p', Math.max(0, Math.min(1, scrollY / (innerHeight * 0.95))).toFixed(4)); }
-  var onFall = function () { if (!fall) fall = requestAnimationFrame(follow); if (scrollY > 40 && !asked) load(); };
+  var onFall = function () { runGo(); if (!fall) fall = requestAnimationFrame(follow); if (scrollY > 40 && !asked) load(); };
   if (!css) $('.ov-stage', el).classList.add('by-js');
   addEventListener('scroll', onFall, { passive: true }); if (!css) follow();
 
@@ -8010,7 +8137,7 @@ VIEWS.pitch = function (el) {
   if (io) $all('.ov-ch', el).forEach(function (x) { io.observe(x); });
   if (scrollY > 40) load();
   var prevLeave = LEAVE;
-  LEAVE = function () { alive = false; if (io) io.disconnect(); removeEventListener('scroll', onFall); removeEventListener('resize', onSize); if (api) { api.destroy(); api = null; } if (prevLeave) prevLeave(); };
+  LEAVE = function () { alive = false; if (io) io.disconnect(); removeEventListener('scroll', onFall); removeEventListener('resize', onSize); document.removeEventListener('visibilitychange', runGo); if (api) { api.destroy(); api = null; } if (prevLeave) prevLeave(); };
 };
 /* from the number plate on the Overview straight into the check: a sample registration brings its whole fleet */
 function checkFrom(text) {
@@ -8079,7 +8206,7 @@ document.addEventListener('keydown', function (e) {
    ====================================================================== */
 /* WORLD PICTURES: each was rendered from the real land with a known camera, so any place can be found on it exactly.
    worldAt(picture, lon, lat, w, h) gives the point in a box where the picture is shown edge to edge, or null if it is out of sight. */
-var WORLD = {dawn:{m:[[-1.39089,-1.26592,0.0,72.28259],[0.23876,-0.26233,3.32465,-2.38395],[0.66931,-0.73538,-0.10609,4.95761],[0.66931,-0.73537,-0.10609,4.9596]],x0:-743579,y0:7670609,s:[2560,1440]},"dawn-p":{m:[[-2.65289,-1.37307,-0.0,108.66827],[0.12354,-0.23869,1.64243,1.57872],[0.45362,-0.87644,-0.16149,14.13851],[0.45362,-0.87644,-0.16149,14.14048]],x0:-743579,y0:7670609,s:[1170,2100]},north:{m:[[1.90969,-0.45268,0.0,-39.549],[0.17297,0.7297,3.40754,-24.18751],[0.22526,0.9503,-0.21493,-13.21687],[0.22526,0.95029,-0.21493,-13.21485]],x0:-743579,y0:7670609,s:[2560,1440]},west:{m:[[0.72838,2.01702,-0.0,-65.2379],[-0.23725,0.08567,3.8041,4.18409],[-0.93849,0.3389,-0.06616,27.58057],[-0.93849,0.3389,-0.06616,27.58252]],x0:-743579,y0:7670609,s:[2560,1440]}};
+var WORLD = {"ops":{"m":[[0.351826,-0.063229,0,2.025012],[0.102671,0.282039,0,-1.808838],[0.052634,0.144599,0,6.0],[0.052634,0.144599,0,6.0]],"x0":-464202,"y0":7902476,"s":[2880,1800]},"ops-p":{"m":[[0.477183,-0.075579,0,0.942014],[0.020499,0.129424,0,-2.458011],[0.009933,0.06267,0,6.0],[0.009933,0.06267,0,6.0]],"x0":-464202,"y0":7902476,"s":[1170,2340]},dawn:{m:[[-1.39089,-1.26592,0.0,72.28259],[0.23876,-0.26233,3.32465,-2.38395],[0.66931,-0.73538,-0.10609,4.95761],[0.66931,-0.73537,-0.10609,4.9596]],x0:-743579,y0:7670609,s:[2560,1440]},"dawn-p":{m:[[-2.65289,-1.37307,-0.0,108.66827],[0.12354,-0.23869,1.64243,1.57872],[0.45362,-0.87644,-0.16149,14.13851],[0.45362,-0.87644,-0.16149,14.14048]],x0:-743579,y0:7670609,s:[1170,2100]},north:{m:[[1.90969,-0.45268,0.0,-39.549],[0.17297,0.7297,3.40754,-24.18751],[0.22526,0.9503,-0.21493,-13.21687],[0.22526,0.95029,-0.21493,-13.21485]],x0:-743579,y0:7670609,s:[2560,1440]},west:{m:[[0.72838,2.01702,-0.0,-65.2379],[-0.23725,0.08567,3.8041,4.18409],[-0.93849,0.3389,-0.06616,27.58057],[-0.93849,0.3389,-0.06616,27.58252]],x0:-743579,y0:7670609,s:[2560,1440]}};
 function worldAt(pic, lon, lat, w, h, up) {
   var P = WORLD[pic], R = 6378137, x = (R * lon * Math.PI / 180 - P.x0) / 1e4, y = (R * Math.asinh(Math.tan(lat * Math.PI / 180)) - P.y0) / 1e4, z = up || 0.012;
   var f = function (r) { return r[0] * x + r[1] * y + r[2] * z + r[3]; }, q = f(P.m[3]); if (q <= 0) return null;
