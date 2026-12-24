@@ -56,8 +56,8 @@
 /* ---------- Performance & Analytics: the weeks since opening stand on the ground ---------- */
 /* ---------- Inspections (DESIGN-BRIEF.md): solid, never glass. Read in daylight and worked in gloves.
    Same chamfer, type and lit edge as the scenes, on opaque panels that follow the theme. Targets are 56px or more. ---------- */
-.tb { --edge-hi: rgba(255,255,255,.5); --edge-lo: rgba(255,255,255,.1); --seg-off: rgba(200,207,211,.2); --v-green: var(--risk-green); --v-amber: var(--risk-amber); --v-red: var(--risk-red); --v-none: var(--text-3); --v-t1: var(--text); gap: 14px; }
-:root[data-theme="light"] .tb { --edge-hi: rgba(22,24,26,.55); --edge-lo: rgba(22,24,26,.2); --seg-off: rgba(22,24,26,.13); }
+.tb { --edge-hi: rgba(255,255,255,.5); --edge-lo: rgba(255,255,255,.1); --seg-off: rgba(200,203,211,.2); --v-green: var(--risk-green); --v-amber: var(--risk-amber); --v-red: var(--risk-red); --v-none: var(--text-3); --v-t1: var(--text); gap: 14px; }
+:root[data-theme="light"] .tb { --edge-hi: rgba(22,23,26,.55); --edge-lo: rgba(22,23,26,.2); --seg-off: rgba(22,23,26,.13); }
 .tb :is(.tb-bar, .tb-job, .tb-day, .tb-step, .tb-onjob, .fm-veh, .tb-map, .tb-empty) { background: var(--panel-solid); -webkit-backdrop-filter: none; backdrop-filter: none; border: 1px solid; border-color: var(--edge-hi) var(--edge-lo) var(--edge-lo) var(--edge-hi); border-radius: 0; box-shadow: none; }
 /* one chamfer for all of them, its cut edge drawn in the same light */
 .tb :is(.tb-bar, .tb-job, .tb-day, .tb-step, .tb-onjob, .fm-veh, .tb-map, .tb-empty) { --c2: 18px; }

@@ -24,7 +24,7 @@ VIEWS.triage = function (el, q) {
   var days = []; for (var dd = 0; dd < 7; dd++) days.push(U.iso(TODAY + dd));
   var dayLabel = function (iso, i) { return (i === 0 ? 'Today, ' : i === 1 ? 'Tomorrow, ' : '') + DAYS[U.dow(U.day(iso))] + ' ' + dShort(iso); };
   var CO = D.callouts, ooh = CO.filter(function (c) { return c.outOfHours; }).length, sun = sunTimes(CLOCK.opsDay);
-  why('dx-ooh', 'Out of hours', '<p>' + ooh + ' of ' + CO.length + ' callouts came in outside 07:00 to 16:00, Monday to Friday, since HTS opened on ' + dLong(D.meta.opened) + '.</p>');
+  why('dx-ooh', 'Out of hours', '<p>' + ooh + ' of ' + CO.length + ' callouts came in outside 07:00 to 16:00, Monday to Friday, since records began on ' + dLong(D.meta.opened) + '.</p>');
   el.innerHTML = '<div class="world dx"><section class="dx-scene" aria-labelledby="dxH"><div class="dx-map" id="dxMap" role="region" aria-label="Map of the vehicle, the workshop and each van. The van list has the same details."></div><div class="w-veil" aria-hidden="true"></div><div class="dx-tags" id="dxTags"><svg aria-hidden="true"></svg></div>' +
       '<header class="dx-top"><h1 class="w-h1" id="dxH"></h1><p class="w-sub" id="dxWho"></p>' +
         (TRI.reported && TRI.reported.asset === TRI.asset ? '<p class="dx-rep">' + statusWord('amber', 'Reported from the Fleet Portal') + '<span>' + esc(TRI.reported.by) + ', at ' + esc(TRI.reported.at) + '. Location given: ' + esc(TRI.reported.where) + '</span></p>' : '') + '</header>' +
@@ -176,8 +176,8 @@ VIEWS.triage = function (el, q) {
     flat = FlatMap(host, { center: [state.a.lon, state.a.lat], zoom: 8, land: mapGeo().land,
       overlay: function (ctx, px) {
         var ln = roadOf(shown()), r = px(state.a.lon, state.a.lat), b = px(D.base.lon, D.base.lat); state.px = px;
-        if (ln) { ctx.lineJoin = ctx.lineCap = 'round'; [[12, 0.22], [4, 1]].forEach(function (s2) { ctx.strokeStyle = state.verdict === 'now' ? '#FF2B40' : '#FFFFFF'; ctx.globalAlpha = s2[1]; ctx.lineWidth = s2[0]; ctx.beginPath(); ln.forEach(function (c2, i) { var p = px(c2[0], c2[1]); if (i) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); }); ctx.stroke(); }); ctx.globalAlpha = 1; }
-        ctx.fillStyle = '#fff'; ctx.fillRect(b[0] - 5, b[1] - 5, 10, 10); ctx.fillStyle = '#E11D33'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.arc(r[0], r[1], 9, 0, 7); ctx.fill(); ctx.stroke(); tagSoon();
+        if (ln) { ctx.lineJoin = ctx.lineCap = 'round'; [[12, 0.22], [4, 1]].forEach(function (s2) { ctx.strokeStyle = state.verdict === 'now' ? '#2B59FF' : '#FFFFFF'; ctx.globalAlpha = s2[1]; ctx.lineWidth = s2[0]; ctx.beginPath(); ln.forEach(function (c2, i) { var p = px(c2[0], c2[1]); if (i) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); }); ctx.stroke(); }); ctx.globalAlpha = 1; }
+        ctx.fillStyle = '#fff'; ctx.fillRect(b[0] - 5, b[1] - 5, 10, 10); ctx.fillStyle = '#CC342B'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.arc(r[0], r[1], 9, 0, 7); ctx.fill(); ctx.stroke(); tagSoon();
       }, labels: function () {} });
     view(0);
   }
@@ -188,14 +188,14 @@ VIEWS.triage = function (el, q) {
     var at = function (lon, lat) { if (map) { var p = map.project([lon, lat]); return [p.x, p.y]; } return state.px(lon, lat); }, W = box.clientWidth, H = box.clientHeight, svg = '', busy = [], list = [], seen = {};
     list.push({ id: 'call', c: 'dx-tc', p: at(state.a.lon, state.a.lat), h: '<b>' + esc(state.a.ident) + '</b><span>' + esc(TRI.problem.split(',')[0]) + '</span>' });
     state.S.forEach(function (x) { var q = ROAD.where(x.path[0].way, 0) || [state.a.lon, state.a.lat]; list.push({ id: x.v.id, c: 'dx-tv', hot: x.v.id === (state.hv || state.pick), p: at(q[0], q[1]), h: '<span>' + esc(x.v.name) + '</span><b>' + hm(x.arrive) + '</b>' }); });
-    list.push({ id: 'base', c: 'dx-tb', p: at(D.base.lon, D.base.lat), h: '<span>HTS, Invergordon</span>' });
+    list.push({ id: 'base', c: 'dx-tb', p: at(D.base.lon, D.base.lat), h: '<span>Workshop, Invergordon</span>' });
     var L = wide() ? railW() + 396 : 0, R = wide() ? W - 440 : W; $all('.dx-top h1, .dx-top p', el).forEach(function (e) { var r = e.getBoundingClientRect(), b0 = box.getBoundingClientRect(); busy.push([r.left - b0.left, r.top - b0.top, r.width, r.height]); }); list.forEach(function (o) { busy.push([o.p[0] - 10, o.p[1] - 10, 20, 20]); });
     list.forEach(function (o) {
       var b = tagEls[o.id]; if (!b) { b = tagEls[o.id] = document.createElement(o.c === 'dx-tv' ? 'button' : 'div'); b.className = 'dx-t ' + o.c; if (o.c === 'dx-tv') { b.type = 'button'; b.setAttribute('data-vt', o.id); } box.appendChild(b); }
       if (b._h !== o.h) { b._h = o.h; b.innerHTML = o.h; } b.hidden = false; b.classList.toggle('hot', !!o.hot); var w = b.offsetWidth, h = b.offsetHeight, x = o.p[0], y = o.p[1], put = null;
       if (x < 4 || x > W - 4 || y < 60 || y > H - 20) { b.hidden = true; return; } seen[o.id] = 1;
       [[26, -h - 22], [-26 - w, -h - 22], [26, 22], [-26 - w, 22], [30, -h / 2], [-30 - w, -h / 2], [26, -h - 64], [-26 - w, 60]].some(function (s2) { var X = x + s2[0], Y = y + s2[1]; if (X < L + 8 || X + w > R - 8 || Y < 64 || Y + h > H - (wide() ? 160 : 10) || busy.some(function (q) { return X < q[0] + q[2] + 6 && X + w + 6 > q[0] && Y < q[1] + q[3] + 6 && Y + h + 6 > q[1]; })) return false; put = [X, Y]; return true; });
-      if (!put) { b.hidden = true; } else { busy.push([put[0], put[1], w, h]); b.style.transform = 'translate(' + Math.round(put[0]) + 'px,' + Math.round(put[1]) + 'px)'; var ex = put[0] > x ? put[0] : put[0] + w; svg += '<path' + (o.hot || o.id === 'call' ? ' class="hot"' : '') + ' d="M' + x.toFixed(1) + ' ' + y.toFixed(1) + 'L' + ((x + ex) / 2).toFixed(1) + ' ' + (put[1] + h / 2).toFixed(1) + 'H' + ex.toFixed(1) + '"/>'; }
+      if (!put) { b.hidden = true; } else { busy.push([put[0], put[1], w, h]); b.style.transform = 'translate(' + Math.round(put[0]) + 'px,' + Math.round(put[1]) + 'px)'; var ex = put[0] > x ? put[0] : put[0] + w; svg += '<path' + (o.id === 'call' ? ' class="hot call"' : o.hot ? ' class="hot"' : '') + ' d="M' + x.toFixed(1) + ' ' + y.toFixed(1) + 'L' + ((x + ex) / 2).toFixed(1) + ' ' + (put[1] + h / 2).toFixed(1) + 'H' + ex.toFixed(1) + '"/>'; }
       if (o.id !== 'call') svg += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (o.hot ? 6.5 : 5) + '"' + (o.hot ? ' class="hot"' : '') + '/>'; else svg += '<circle class="pin" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="3"/>';
     });
     Object.keys(tagEls).forEach(function (id) { if (!seen[id]) tagEls[id].hidden = true; }); $('svg', box).innerHTML = svg;
@@ -217,7 +217,7 @@ VIEWS.triage = function (el, q) {
     else if ((b = e.target.closest('.dxc[data-van], [data-vt]'))) { var id = b.getAttribute('data-van') || b.getAttribute('data-vt'); if (!state.sent) { pickVan(id, true); var nb = $('.dxc[data-van="' + id + '"]', el); if (nb && b.classList.contains('dxc')) nb.focus({ preventScroll: true }); } }
     else if ((b = e.target.closest('[data-send]'))) { TRI.set = true; sendCall({ id: state.call.id, assetId: state.a.id, problem: TRI.problem + (state.ty ? ', ' + state.ty.posLabel.toLowerCase() : ''), where: state.call.where, tyreId: state.ty ? state.ty.id : null, at: state.tm, go: state.go, van: b.getAttribute('data-send') }); decide(); }
     else if (e.target.closest('#dxUndo')) { clearSentCall(); state.pick = null; state.mine = false; decide(); }
-    else if ((b = e.target.closest('[data-book], #trBook'))) { b.disabled = true; b.textContent = 'Job drafted for Bookar'; $('#dxFoot').textContent = 'Callout job drafted for Bookar: ' + state.a.ident + ', ' + TRI.problem.toLowerCase() + ', ' + (state.verdict === 'now' ? 'go now' : 'first thing ' + state.opensTxt) + '. Live sync to be confirmed with Bookar.'; }
+    else if ((b = e.target.closest('[data-book], #trBook'))) { b.disabled = true; b.textContent = 'Job drafted'; $('#dxFoot').textContent = 'Callout job drafted for your job system: ' + state.a.ident + ', ' + TRI.problem.toLowerCase() + ', ' + (state.verdict === 'now' ? 'go now' : 'first thing ' + state.opensTxt) + '. Live sync to be confirmed with Bookar.'; }
     else if ((b = e.target.closest('[data-cof]'))) { cof = b.getAttribute('data-cof'); press('data-cof'); drawRecent(); }
   });
   $('.dx-ask .dx-det', el).addEventListener('toggle', function () { TRI.more = this.open; });

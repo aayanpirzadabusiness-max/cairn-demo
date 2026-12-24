@@ -103,8 +103,8 @@
 .tmn { font-family: var(--font-num); font-size: var(--fs-20); font-weight: var(--num-weight); margin-right: 2px; }
 .sb-nums .r .tmn { color: var(--risk-red); } .sb-nums .a .tmn { color: var(--risk-amber); } .sb-nums .g .tmn { color: var(--risk-green); }
 .map-loading { position: absolute; inset: 0; display: grid; place-items: center; color: var(--text-2); font-size: var(--fs-14); }
-.maplibregl-ctrl-attrib { font-size: 11px !important; background: rgba(11,12,12,.7) !important; color: #B6B8BA !important; }
-.maplibregl-ctrl-attrib a { color: #DADCDE !important; }
+.maplibregl-ctrl-attrib { font-size: 11px !important; background: rgba(11,11,12,.7) !important; color: #B6B7BA !important; }
+.maplibregl-ctrl-attrib a { color: #DADBDE !important; }
 .mi-meta { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 12px; color: var(--text-2); }
 .mi-meta b { font-family: var(--font-num); font-weight: 500; color: var(--text); font-variant-numeric: tabular-nums; }
 .mi-meta i { font-style: normal; font-family: var(--font-num); font-size: 11px; padding: 1px 6px; border: 1px solid var(--hair-strong); border-radius: 0; color: var(--text-2); }

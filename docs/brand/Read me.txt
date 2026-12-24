@@ -1,0 +1,26 @@
+TyrelogIQ logo files
+
+WHICH FILE TO USE
+On white or light backgrounds   Logo > colour
+On dark backgrounds             Logo > white with blue
+One-colour print, vinyl, stamps Logo > black or white
+App stores                      App icon > square 1024 (the store rounds the corners)
+Slides and documents            App icon > rounded 1024
+Browser tab                     Favicon > favicon.ico
+
+SVG stays sharp at any size: use it for the website, signs and printers.
+PNG is for documents, slides and messages. Backgrounds are see-through, except "on white".
+
+COLOURS
+Ink          #0B1020
+Blue         #2B59FF
+Light blue   #86A2FF   (the Q's tail on dark backgrounds only)
+App icon     #3D68FF fading to #1B3FD6
+
+RULES
+Leave clear space all round the logo: at least half the height of the T.
+Use the logo at 100 px wide or more. Below that, use the IQ mark or the icon.
+Don't stretch it, recolour it, or add a slogan inside it.
+
+The lettering is based on Geist (free for commercial use). The letters are already
+outlined, so nobody needs the font to open these files. The I and Q are custom drawn.

@@ -33,6 +33,10 @@ function prospectVehicle(reg) {
   D.prospects.forEach(function (p) { p.vehicles.forEach(function (v) { if (v.reg.replace(/\s+/g, '') === key) hit = v; }); });
   return hit;
 }
+/* a lorry's or trailer's test runs out at the end of its month, a car's or van's on the day */
+function monthEnd(v) { return CLS_OF_TYPE[v.type] === 'HGV' || CLS_OF_TYPE[v.type] === 'TRL'; }
+function testEnds(v) { var d = v.dvsa.nextDue; return monthEnd(v) ? U.iso(U.day(U.iso(U.day(d.slice(0, 8) + '01') + 31).slice(0, 8) + '01') - 1) : d; }
+function testBy(v) { var d = testEnds(v); return monthEnd(v) ? 'by the end of ' + MONTHS_FULL[+d.slice(5, 7) - 1] + ' ' + d.slice(0, 4) : dLong(d); }
 function testInsight(v) {
   var tests = v.dvsa ? v.dvsa.tests : [], adv = [], miles = [];
   tests.forEach(function (t, i) {
@@ -41,7 +45,7 @@ function testInsight(v) {
   });
   var recent = adv.filter(function (a) { return TODAY - U.day(a.date) <= 730; });
   var edge = adv.some(function (a) { return /edge/.test(a.text); }), limit = adv.some(function (a) { return /legal limit/.test(a.text); }), dmg = adv.some(function (a) { return /damage|perishing/.test(a.text); });
-  var due = v.dvsa ? U.day(v.dvsa.nextDue) - TODAY : null;
+  var due = v.dvsa ? U.day(testEnds(v)) - TODAY : null;
   var pts = recent.length * 2 + adv.length + (edge ? 2 : 0) + (limit ? 3 : 0) + (dmg ? 2 : 0) + (due !== null && due <= 90 ? 2 : 0) + (v.annualUse > 80000 ? 2 : v.annualUse > 50000 ? 1 : 0);
   var watch = pts >= 7 ? 'red' : pts >= 3 ? 'amber' : 'green';
   var notes = [];
@@ -117,7 +121,7 @@ VIEWS.check = function (el) {
   function caption(x) {
     if (!x) { cap.innerHTML = ''; return; }
     var v = x.v, I = x.i;
-    cap.innerHTML = '<div class="ck-ch">' + plate(v) + '<b>' + esc(v.make) + ', ' + v.year + '</b>' + statusWord(I.watch, WORD[I.watch]) + '</div><p>' + I.notes.map(esc).join('. ') + '.</p><p class="ck-c2">' + (v.dvsa ? 'Next test ' + dLong(v.dvsa.nextDue) + (I.due <= 0 ? ', overdue' : ', in ' + daysTxt(I.due)) : 'No annual test needed') + '. About ' + n(Math.round(v.annualUse / 100) * 100) + (D.layouts[v.type].basis === 'hours' ? ' engine hours' : ' miles') + ' a year.</p>' + (items.length > 1 ? '<button type="button" class="w-link" id="ckAll">See the whole line</button>' : '');
+    cap.innerHTML = '<div class="ck-ch">' + plate(v) + '<b>' + esc(v.make) + ', ' + v.year + '</b>' + statusWord(I.watch, WORD[I.watch]) + '</div><p>' + I.notes.map(esc).join('. ') + '.</p><p class="ck-c2">' + (v.dvsa ? 'Next test ' + testBy(v) + (I.due <= 0 ? ', overdue' : ', in ' + daysTxt(I.due)) : 'No annual test needed') + '. About ' + n(Math.round(v.annualUse / 100) * 100) + (D.layouts[v.type].basis === 'hours' ? ' engine hours' : ' miles') + ' a year.</p>' + (items.length > 1 ? '<button type="button" class="w-link" id="ckAll">See the whole line</button>' : '');
     var all = $('#ckAll'); if (all) all.addEventListener('click', function () { pick(-1); });
   }
   function pick(k) {
@@ -167,9 +171,9 @@ VIEWS.check = function (el) {
     more.innerHTML = '<section aria-labelledby="ckLh"><div class="pv-h"><h2 class="w-h2" id="ckLh">What each history says</h2><div class="pv-filter" role="group" aria-label="Show">' + [['all', 'All', list.length], ['red', 'See first', total('red')], ['amber', 'See soon', total('amber')], ['green', 'Clear', total('green')]].map(function (f, k) { return '<button type="button" data-ckf="' + f[0] + '" aria-pressed="' + (k === 0) + '"' + (f[2] ? '' : ' disabled') + '>' + f[1] + '<b class="tnum">' + f[2] + '</b></button>'; }).join('') + '<button type="button" id="ckOpenAll" aria-pressed="false">Open all</button></div></div><ul class="pv-l">' +
       sorted.map(function (x, k) {
         var v = x.v, I = x.i;
-        return '<li class="ck-row" data-w="' + I.watch + '">' + vehStill({ type: v.type, clientId: CHECK.pid }) + '<div>' + plate(v) + '<small>' + esc(v.make) + ', ' + v.year + '</small></div><div class="pv-say">' + statusWord(I.watch, WORD[I.watch]) + '<span>' + esc(I.notes[0]) + '</span></div><div class="pv-d">' + (v.dvsa ? 'Test ' + dShort(v.dvsa.nextDue) + ' ' + v.dvsa.nextDue.slice(0, 4) + '<small>' + (I.due <= 0 ? 'overdue' : 'in ' + daysTxt(I.due)) + '</small>' : 'No annual test') + '</div>' +
+        return '<li class="ck-row" data-w="' + I.watch + '">' + vehStill({ type: v.type, clientId: CHECK.pid }) + '<div>' + plate(v) + '<small>' + esc(v.make) + ', ' + v.year + '</small></div><div class="pv-say">' + statusWord(I.watch, WORD[I.watch]) + '<span>' + esc(I.notes[0]) + '</span></div><div class="pv-d">' + (v.dvsa ? 'Test ' + dShort(testEnds(v)) + ' ' + testEnds(v).slice(0, 4) + '<small>' + (I.due <= 0 ? 'overdue' : 'in ' + daysTxt(I.due)) + '</small>' : 'No annual test') + '</div>' +
           '<button type="button" class="w-btn sm ck-tog" aria-expanded="false" aria-controls="ckd' + k + '">History<span class="sr-only"> of ' + esc(v.reg) + '</span></button>' +
-          '<div class="ckd" id="ckd' + k + '" hidden><ol>' + (v.dvsa ? v.dvsa.tests.slice().reverse().slice(0, 6).map(function (t, q, A) { var p = A[q + 1], it = t.advisories.concat(t.failures.map(function (f) { return { tyre: f.tyre, text: f.text, fail: 1 }; })).filter(function (a) { return a.tyre; }); return '<li><b>' + dShort(t.date) + ' ' + t.date.slice(0, 4) + '</b><span>' + n(t.odometer) + ' miles' + (p ? ', ' + n(t.odometer - p.odometer) + ' since the last' : '') + '</span><p>' + (it.length ? it.map(function (a) { return (a.fail ? '<em>Failed:</em> ' : '') + esc(a.text); }).join('. ') : 'No tyre items') + '</p></li>'; }).join('') : '<li><p>Tractors and telehandlers usually have no annual test, so there is nothing public to read. The first HTS tyre check starts their record.</p></li>') + '</ol></div></li>';
+          '<div class="ckd" id="ckd' + k + '" hidden><ol>' + (v.dvsa ? v.dvsa.tests.slice().reverse().slice(0, 6).map(function (t, q, A) { var p = A[q + 1], it = t.advisories.concat(t.failures.map(function (f) { return { tyre: f.tyre, text: f.text, fail: 1 }; })).filter(function (a) { return a.tyre; }); return '<li><b>' + dShort(t.date) + ' ' + t.date.slice(0, 4) + '</b><span>' + n(t.odometer) + ' miles' + (p ? ', ' + n(t.odometer - p.odometer) + ' since the last' : '') + '</span><p>' + (it.length ? it.map(function (a) { return (a.fail ? '<em>Failed:</em> ' : '') + esc(a.text); }).join('. ') : 'No tyre items') + '</p></li>'; }).join('') : '<li><p>Tractors and telehandlers usually have no annual test, so there is nothing public to read. The first tyre check starts their record.</p></li>') + '</ol></div></li>';
       }).join('') + '</ul></section><div id="ckBase"></div>';
     $('#ckAgain').addEventListener('click', function () { CHECK.ran = false; $('#ckH').textContent = 'Bring us your registrations.'; ready(); $('#ckRegs').focus(); });
     $('#ckPortal').addEventListener('click', function () { portalPreview(sorted); });
@@ -183,17 +187,17 @@ VIEWS.check = function (el) {
     baselineBox(list);
   }
 
-  /* the four figures HTS starts a tyre plan from: two read from the history, two asked */
+  /* the four figures the workshop starts a tyre plan from: two read from the history, two asked */
   function baselineBox(list) {
     var B = baseline(list), box = $('#ckBase'), name = esc(CHECK.name), nowOpts = ['Not on a schedule', 'Driver walkround only', 'Every 6 weeks', 'Every 8 weeks', 'Every 13 weeks', 'Every 6 months'];
     var cal = CHECK.callouts === '' ? null : Math.max(0, +CHECK.callouts || 0), far = Math.max.apply(null, B.freq.map(function (f) { return f.months; }).concat([1]));
-    why('ck-b-spend', 'Tyre spend per vehicle, estimated', '<p>For each vehicle: miles a year from its MOT odometer readings, times the average wear for each tyre type across HTS readings, gives the tyres it gets through in a year at planned wear. Priced at HTS sample tyre and fitting prices. Replace with the fleet\'s own invoices when you have them.</p><table><tr><td>Vehicles</td><td>' + list.length + '</td></tr><tr><td>Fleet total a year</td><td>' + fmtGBP(B.spend) + '</td></tr><tr><td>Per vehicle a year</td><td>' + fmtGBP(B.spendPer) + '</td></tr></table>');
+    why('ck-b-spend', 'Tyre spend per vehicle, estimated', '<p>For each vehicle: miles a year from its MOT odometer readings, times the average wear for each tyre type across every reading, gives the tyres it gets through in a year at planned wear. Priced at sample tyre and fitting prices. Replace with the fleet\'s own invoices when you have them.</p><table><tr><td>Vehicles</td><td>' + list.length + '</td></tr><tr><td>Fleet total a year</td><td>' + fmtGBP(B.spend) + '</td></tr><tr><td>Per vehicle a year</td><td>' + fmtGBP(B.spendPer) + '</td></tr></table>');
     why('ck-b-freq', 'Replacement frequency by axle, estimated', '<p>Months a tyre lasts on each axle: the tread it can use (new depth down to the replacement point) divided by its wear at this fleet\'s mileage. Drive tyres wear fastest, trailers slowest.</p><table>' + B.freq.map(function (f) { return '<tr><td>' + esc(f.g) + '</td><td>every ' + Math.round(f.months) + ' months</td></tr>'; }).join('') + '</table>');
     box.innerHTML = '<section class="ckb" aria-labelledby="ckbh"><h2 class="w-h2" id="ckbh">Where ' + name + ' starts from</h2><p class="w-sub">Four figures set the plan. The history gives two; a short talk with the fleet manager gives the others. We look at them again every six months.</p>' +
       '<div class="ckb-g"><div><p class="ckb-v w-fig">' + whyBtn('ck-b-spend', fmtGBP(B.spendPer)) + '</p><p class="ckb-k">a year in tyres for each vehicle, worked out from its mileage. ' + fmtGBP(B.spend) + ' across the fleet at planned wear.</p>' +
           '<p class="ckb-t">How long a tyre lasts on each axle</p><ul class="ckb-axles">' + B.freq.slice(0, 5).map(function (f) { return '<li><span>' + esc(f.g) + '</span><i style="--w:' + (f.months / far * 100).toFixed(1) + '%"></i><b>' + whyBtn('ck-b-freq', Math.round(f.months) + ' months') + '</b></li>'; }).join('') + '</ul></div>' +
         '<div><label class="ckb-t" for="ckNow">How often are tyres checked now?</label><span class="w-pick full"><select id="ckNow"><option value="">Choose an answer</option>' + nowOpts.map(function (o) { return '<option' + (CHECK.now === o ? ' selected' : '') + '>' + o + '</option>'; }).join('') + '</select></span>' +
-          '<p class="ckb-k">HTS would check ' + B.plan.map(function (p) { return p.n + ' ' + p.label.toLowerCase(); }).join(', ') + '.</p>' +
+          '<p class="ckb-k">The plan checks ' + B.plan.map(function (p) { return p.n + ' ' + p.label.toLowerCase(); }).join(', ') + '.</p>' +
           '<label class="ckb-t" for="ckCall">How many roadside tyre callouts last year?</label><input class="ck-in" id="ckCall" type="number" inputmode="numeric" min="0" max="999" value="' + esc(CHECK.callouts) + '" placeholder="Number of callouts">' +
           '<p class="ckb-k">' + (cal === null ? 'The history shows ' + B.dvsaFails + ' tyre ' + plural(B.dvsaFails, 'failure', 'failures') + ' at test in the past year.' : 'About <b>' + fmtGBP(cal * (ASSUME.callout + ASSUME.dayOffRoad.HGV)) + '</b> a year, at ' + fmtGBP(ASSUME.callout) + ' a callout and ' + fmtGBP(ASSUME.dayOffRoad.HGV) + ' a day off the road.') + '</p>' +
           '<button type="button" class="w-btn" id="ckPlans">Price three plans for ' + name + '</button></div></div></section>';
@@ -212,7 +216,7 @@ VIEWS.check = function (el) {
     var card = function (x) {
       var v = x.v, I = x.i, role = D.layouts[v.type].axles[0][0], co = D.cohorts[role], rate = (co.rate[0] + co.rate[1]) / 2, mm = (co.newMm + co.policyMm) / 2, days = (mm - co.policyMm) / (rate * (v.annualUse / 365 / (hrs(x) ? 100 : 1000))), num = daysTxt(days).match(/^([\d,]+) (.+)$/);
       return '<p class="v3c-lab"><b>' + esc(v.reg) + '</b>, ' + esc(v.make) + '</p><p class="v3c-fig w-fig">' + (num ? num[1] + '<small>' + num[2] + '</small>' : daysTxt(days)) + '</p><p class="v3c-to">on the front tyres, if they are half worn</p>' + treadArt({ d: [mm, mm, mm], newMm: co.newMm, policyMm: co.policyMm }) +
-        '<p class="v3c-say">An example, from typical wear at ' + n(Math.round(v.annualUse / 100) * 100) + (hrs(x) ? ' hours' : ' miles') + ' a year. The first HTS tyre check replaces it with real readings on every tyre.</p><p class="ck-pn">' + statusWord(I.watch, WORD[I.watch]) + ' <span>' + esc(I.notes[0]) + '.</span></p>';
+        '<p class="v3c-say">An example, from typical wear at ' + n(Math.round(v.annualUse / 100) * 100) + (hrs(x) ? ' hours' : ' miles') + ' a year. The first tyre check replaces it with real readings on every tyre.</p><p class="ck-pn">' + statusWord(I.watch, WORD[I.watch]) + ' <span>' + esc(I.notes[0]) + '.</span></p>';
     };
     box.innerHTML = '<section class="yard ck-portal" tabindex="-1" id="ckPortalBox" aria-labelledby="ckPh"><div class="w-pic" data-pic="yard"></div><div class="w-veil" aria-hidden="true"></div><div class="ck-big" id="ckBig"></div>' +
       '<header class="pt-head"><h2 class="w-h1" id="ckPh">' + name + '</h2><p class="w-sub">This is what you would log into tomorrow: ' + list.length + ' ' + plural(list.length, 'vehicle') + ', set up from nothing but registrations.</p><div class="w-row"><a class="w-btn sm" href="#/portal">See a client six weeks on</a></div></header>' +
@@ -231,21 +235,21 @@ VIEWS.check = function (el) {
     if (F.hi) recs.push('First visit to the ' + F.hi + ' high tyre-watch ' + plural(F.hi, 'vehicle', 'vehicles') + ' within two weeks');
     recs.push('Inspections on our fleet tyre plan (vans monthly, HGVs every 4 to 13 weeks by mileage) with a monthly compliance report, aligned with DVSA guidance');
     var body = '<article class="rep">' +
-      '<header class="rep-head"><div class="rep-brand"><span><i class="doc-logo" aria-hidden="true"></i><b>Highland Tyre Services</b><small>Unit 2b Inverbreakie Industrial Estate, Invergordon</small></span></div><div class="rep-title"><b>Fleet assessment</b><small>' + name + ', ' + dLong(D.meta.today) + '</small></div></header>' +
-      '<p class="rep-lede">We read the public MOT test history for ' + list.length + ' of your vehicles. Here is what it says about your tyres, and what we would do first. No cost and no obligation.' + (CHECK.who === 'sole' ? ' You gave Highland Tyre Services permission for this check, recorded on ' + dLong(D.meta.today) + '.' : '') + ' We looked up vehicles, not people.</p>' +
+      '<header class="rep-head"><div class="rep-brand"><span><i class="doc-logo" role="img" aria-label="TyrelogIQ"></i>' + madeBy() + '</span></div><div class="rep-title"><b>Fleet assessment</b><small>' + name + ', ' + dLong(D.meta.today) + '</small></div></header>' +
+      '<p class="rep-lede">We read the public MOT test history for ' + list.length + ' of your vehicles. Here is what it says about your tyres, and what we would do first. No cost and no obligation.' + (CHECK.who === 'sole' ? ' You gave permission for this check, recorded on ' + dLong(D.meta.today) + '.' : '') + ' We looked up vehicles, not people.</p>' +
       '<h3 class="rep-big">' + (F.withAdv ? (F.withAdv === list.length && F.withAdv > 1 ? 'All ' + list.length + ' of your vehicles ' : F.withAdv + ' of your ' + list.length + ' vehicles ') + (F.withAdv === 1 ? 'has' : 'have') + ' had a tyre warning at test.' : 'No tyre warnings at test on your ' + list.length + ' vehicles.') + '</h3>' +
       '<dl class="rep-led">' + [['Tyre advisories and failures', F.advTotal], ['Annual tests due in 90 days', F.due90], ['Average miles a year', n(F.avg)], ['Vehicles checked', list.length]].map(function (x) { return '<div><dt>' + x[0] + '</dt><dd>' + x[1] + '</dd></div>'; }).join('') + '</dl>' +
       '<table class="rep-table stack"><thead><tr><th>Vehicle</th><th>Next test</th><th>What the test history shows</th><th>Tyre watch</th></tr></thead><tbody>' +
-        list.map(function (x) { return '<tr><td>' + esc(x.v.reg) + ', ' + esc(x.v.make) + '</td><td>' + (x.v.dvsa ? dShort(x.v.dvsa.nextDue) + ' ' + x.v.dvsa.nextDue.slice(0, 4) : 'Not required') + '</td><td>' + esc(x.i.notes.join('. ')) + '</td><td>' + (x.i.watch === 'red' ? 'High' : x.i.watch === 'amber' ? 'Medium' : 'Low') + '</td></tr>'; }).join('') +
+        list.map(function (x) { return '<tr><td>' + esc(x.v.reg) + ', ' + esc(x.v.make) + '</td><td>' + (x.v.dvsa ? dShort(testEnds(x.v)) + ' ' + testEnds(x.v).slice(0, 4) : 'Not required') + '</td><td>' + esc(x.i.notes.join('. ')) + '</td><td>' + (x.i.watch === 'red' ? 'High' : x.i.watch === 'amber' ? 'Medium' : 'Low') + '</td></tr>'; }).join('') +
       '</tbody></table>' +
       (function () { var B = baseline(list); return '<div class="rep-base"><b>Your baseline</b><table><tr><td>Tyre spend per vehicle</td><td>' + fmtGBP(B.spendPer) + ' a year (estimated from mileage)</td></tr><tr><td>Replacement frequency by axle</td><td>' + B.freq.slice(0, 4).map(function (f) { return esc(f.g) + ' every ' + Math.round(f.months) + ' months'; }).join(', ') + '</td></tr><tr><td>Current inspection intervals</td><td>' + (CHECK.now ? esc(CHECK.now) : 'To confirm with you') + '. Our plan: ' + B.plan.map(function (p) { return p.n + ' ' + p.label.toLowerCase(); }).join(', ') + '</td></tr><tr><td>Emergency callouts, past year</td><td>' + (CHECK.callouts !== '' ? esc(CHECK.callouts) : 'To confirm with you') + '</td></tr></table></div>'; })() +
       '<div class="rep-recs"><b>What we would do first</b><ol>' + recs.map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('') + '</ol></div>' +
-      '<p class="rep-sample">Prepared by Highland Tyre Services from public MOT test records. Sample data for the CAIRN demo.</p>' +
+      '<p class="rep-sample">Prepared from public MOT test records. Sample data.</p>' +
     '</article><div class="rep-actions"><button class="btn primary" id="auPrint">Print or save as PDF</button><button class="btn" id="auCopy">Copy summary</button></div>';
     var dlg = sheet('Audit report', name + ', free fleet tyre check', body, 'is-sheet wide');
     $('#auPrint', dlg).addEventListener('click', printDoc);
     $('#auCopy', dlg).addEventListener('click', function () {
-      var txt = 'Fleet assessment for ' + CHECK.name + ' by Highland Tyre Services\n' + list.length + ' vehicles checked, ' + F.withAdv + ' with tyre advisories at test, ' + F.due90 + ' tests due in 90 days.\n' + recs.map(function (r, i) { return (i + 1) + '. ' + r; }).join('\n');
+      var txt = 'Fleet assessment for ' + CHECK.name + ' by TyrelogIQ\n' + list.length + ' vehicles checked, ' + F.withAdv + ' with tyre advisories at test, ' + F.due90 + ' tests due in 90 days.\n' + recs.map(function (r, i) { return (i + 1) + '. ' + r; }).join('\n');
       try { navigator.clipboard.writeText(txt).then(function () { $('#auCopy', dlg).textContent = 'Copied'; }, function () { $('#auCopy', dlg).textContent = 'Copy not allowed here'; }); } catch { $('#auCopy', dlg).textContent = 'Copy not allowed here'; }
     });
   }

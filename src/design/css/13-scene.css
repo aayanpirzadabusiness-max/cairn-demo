@@ -8,11 +8,11 @@
    Light comes from the top left. Edges facing it are bright, edges facing away fall into shadow.
    ========================================================================== */
 :root, .scene {
-  --steel: #DDE1E3; --steel-dim: rgba(221,225,227,.42);
+  --steel: #DDDFE3; --steel-dim: rgba(221,223,227,.42);
   --gx-cut: 20px;
-  --gx-tint: linear-gradient(180deg, rgba(255,255,255,.06) 0, rgba(255,255,255,0) 34%), linear-gradient(158deg, rgba(39,45,49,.99) 0%, rgba(19,22,25,.99) 46%, rgba(9,11,13,.99) 100%);
+  --gx-tint: linear-gradient(180deg, rgba(255,255,255,.06) 0, rgba(255,255,255,0) 34%), linear-gradient(158deg, rgba(39,42,49,.99) 0%, rgba(19,21,25,.99) 46%, rgba(9,10,13,.99) 100%);
   --rim: linear-gradient(135deg, rgba(255,255,255,.78) 0%, rgba(255,255,255,.30) 22%, rgba(255,255,255,.07) 50%, rgba(0,0,0,.35) 78%, rgba(0,0,0,.6) 100%);
-  --lab: #C3C8CB;
+  --lab: #C3C5CB;
 }
 /* --- glass ------------------------------------------------------------- */
 .vt, .map-stage .panel {
@@ -43,15 +43,15 @@
 /* --- instruments -------------------------------------------------------- */
 /* segmented bar: one segment is one real thing (a vehicle, a tyre, a week) */
 .segs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(2px, 1fr); gap: 2px; height: 10px; min-width: 0; }
-.segs i { background: rgba(200,207,211,.16); }
+.segs i { background: rgba(200,203,211,.16); }
 .segs i.on { background: var(--steel); }
 .segs[data-lv="red"] i.on, .segs i.red { background: var(--risk-red); } .segs[data-lv="amber"] i.on, .segs i.amber { background: var(--risk-amber); } .segs[data-lv="green"] i.on, .segs i.green { background: var(--risk-green); }
-.segs i.on:last-of-type, .segs i.tip { box-shadow: 0 0 10px rgba(221,225,227,.55); }
+.segs i.on:last-of-type, .segs i.tip { box-shadow: 0 0 10px rgba(221,223,227,.55); }
 .segs.tall { height: 16px; } .segs.thin { height: 5px; gap: 1px; }
 /* tick ladder: a ruled scale under a bar */
 /* curved arc with a soft glow at the active point */
 .arc { display: block; flex: none; overflow: visible; }
-.arc .at { fill: none; stroke: rgba(200,207,211,.14); stroke-width: 3; }
+.arc .at { fill: none; stroke: rgba(200,203,211,.14); stroke-width: 3; }
 .arc .av { fill: none; stroke: var(--steel); stroke-width: 3; }
 .arc[data-lv="red"] .av { stroke: var(--risk-red); } .arc[data-lv="amber"] .av { stroke: var(--risk-amber); } .arc[data-lv="green"] .av { stroke: var(--risk-green); }
 /* slim status strip along the top of a scene */
@@ -68,10 +68,10 @@
 .scene .seg, .scene .seg button, .scene .chip, .scene .toggle, .scene .switch, .scene input[type="range"] { border-radius: 0; }
 
 /* --- buttons and inputs on glass ---------------------------------------- */
-.scene .input, :root[data-theme="light"] .scene .input { background: rgba(10,12,14,.66); border-color: rgba(200,207,211,.3); color: var(--text); }
+.scene .input, :root[data-theme="light"] .scene .input { background: rgba(10,11,14,.66); border-color: rgba(200,203,211,.3); color: var(--text); }
 /* a scene stays dark in the light theme: undo the page rules that would brighten parts of it */
 .map-stage { color: var(--text); }
-:root[data-theme="light"] .map-stage, :root[data-theme="light"] .scene { --inset: #0C0D0D; --inset-hair: rgba(222,224,226,.1); }
+:root[data-theme="light"] .map-stage, :root[data-theme="light"] .scene { --inset: #0C0C0D; --inset-hair: rgba(222,223,226,.1); }
 :root[data-theme="light"] .scene .iconbtn:hover, :root[data-theme="light"] .map-stage .iconbtn:hover { background: rgba(244,245,246,.08); }
 /* the drawing gives way to the 3D view once its first frame is ready: nothing blank in between */
 .is-3d > canvas { opacity: 1 !important; }

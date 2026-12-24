@@ -54,8 +54,8 @@ VIEWS.inspect = function (el, q) {
 
   function bar() {
     var f = fitter(), v = van(), qd = inspQueue().filter(function (x) { return x.pending; }).length, cur = current();
-    var net = INSP.offline ? '<span class="tb-net" data-s="off" role="status"><i></i><b>Offline' + (qd ? '<em>, ' + qd + ' stored</em>' : '') + '</b><span>' + (qd ? qd + ' ' + plural(qd, 'inspection') + ' stored on this tablet' : 'Ready: readings save on this tablet') + '</span></span>'
-      : '<span class="tb-net" data-s="on" role="status"><i></i><b>Online</b><span>' + (inspQueue().length ? 'Everything synced to HTS' : 'Readings go straight to HTS') + '</span></span>';
+    var net = INSP.offline ? '<span class="tb-net" data-s="off" role="status"><i></i><b>Offline' + (qd ? '<em>, ' + qd + ' stored</em>' : '') + '</b><span>' + (qd ? qd + ' ' + plural(qd, 'inspection') + ' stored on this device' : 'Ready: readings save on this device') + '</span></span>'
+      : '<span class="tb-net" data-s="on" role="status"><i></i><b>Online</b><span>' + (inspQueue().length ? 'Everything synced' : 'Readings go straight to the office') + '</span></span>';
     $('#tbBar').innerHTML =
       '<div class="tb-who"><span class="tb-av" aria-hidden="true">' + esc(initials(f.name)) + '</span><label class="tb-pick"><span class="sr-only">Technician</span><select id="tbFitter" class="tb-sel">' + OPS.get().fitters.map(function (x) { var vv = OPS.get().vans.filter(function (w) { return w.fitter.id === x.id; })[0]; var nm = x.name.split(' '); return '<option value="' + x.id + '"' + (x.id === f.id ? ' selected' : '') + '>' + esc(nm[0]) + ', ' + (vv ? vv.name : 'Workshop') + '</option>'; }).join('') + '</select></label>' +
         '<span class="tb-run">' + (v && v.run ? esc(v.run.zoneName) + ' run' : v ? 'No run ' + CLOCK.word : 'Workshop bays') + (CLOCK.live ? '' : ', as at ' + hm(SHOW_AT)) + '</span></div>' +
@@ -64,7 +64,7 @@ VIEWS.inspect = function (el, q) {
     $('#tbFitter').addEventListener('change', function (e) { FIT.fitter = e.target.value; FIT.step = 'jobs'; FIT.job = null; FIT.tab = 'jobs'; saveFit(); draw(); });
     $('#tbSig').addEventListener('click', function () {
       INSP.offline = !INSP.offline;
-      if (!INSP.offline) { var qq = inspQueue(), n0 = qq.filter(function (x) { return x.pending; }).length; qq.forEach(function (x) { x.pending = false; }); setQueue(qq); if (n0) FIT.flash = n0 + ' ' + plural(n0, 'inspection') + ' synced to HTS: the control room, client portal and monthly report now have them.'; }
+      if (!INSP.offline) { var qq = inspQueue(), n0 = qq.filter(function (x) { return x.pending; }).length; qq.forEach(function (x) { x.pending = false; }); setQueue(qq); if (n0) FIT.flash = n0 + ' ' + plural(n0, 'inspection') + ' synced: the control room, client portal and monthly report now have them.'; }
       draw();
     });
   }
@@ -78,7 +78,7 @@ VIEWS.inspect = function (el, q) {
       '<p class="tbj-where">' + esc(place(j)) + ' <span>' + esc(j.district) + '</span>' + (j.kind === 'yard' ? '' : dr ? '<span>' + driveTxtMin(driveOf(j.assets[0]).min) + ' from the workshop</span>' : '') + '</p>' +
       (j.kind === 'callout' ? '<p class="tbj-problem">' + esc(j.problem) + '. ' + esc(j.where) + '. Called in ' + hm(OPS.get().openCall ? OPS.get().openCall.time : DEMO_NOW - 11) + '.</p>' : '') + (j.added ? '<p class="tbj-added">Added to your run by the office</p>' : '') +
       '<div class="tbj-regs' + (big ? ' pics' : '') + '">' + j.assets.slice(0, big ? 6 : 12).map(function (a) { return big ? '<span>' + vehStill(a) + plate(a) + '</span>' : plate(a); }).join('') + (j.assets.length > (big ? 6 : 12) ? '<em>and ' + (j.assets.length - (big ? 6 : 12)) + ' more</em>' : '') + '</div>' +
-      (big ? '<dl class="tbj-facts"><div><dt>Tyres to take</dt><dd>' + (need.sizes.length ? need.sizes.map(function (x) { return x.n + ' × ' + esc(x.size); }).join('<br>') + '<small>Check van stock in Bookar</small>' : 'Inspection only') + '</dd></div>' +
+      (big ? '<dl class="tbj-facts"><div><dt>Tyres to take</dt><dd>' + (need.sizes.length ? need.sizes.map(function (x) { return x.n + ' × ' + esc(x.size); }).join('<br>') + '<small>Check van stock before you leave</small>' : 'Inspection only') + '</dd></div>' +
         '<div><dt>Access</dt><dd>' + (j.kind === 'yard' ? 'In the workshop' : acc ? 'Steep climb within 4 km: ' + acc[0] + '%' : 'No steep climbs nearby') + '<small>From elevation data</small></dd></div>' +
         '<div><dt>Signal</dt><dd data-sig="' + s.level + '">' + esc(s.text) + '<small>' + (s.level === 'unknown' ? 'Not on an Ofcom test route' : 'Ofcom measured, 2024') + '</small></dd></div></dl>' : '') +
       '</article>';
@@ -94,7 +94,7 @@ VIEWS.inspect = function (el, q) {
       '<div class="tb-grid">' +
         '<section class="tb-now" aria-labelledby="tbNowH"><h2 class="tb-h" id="tbNowH">' + (cur ? 'Current job' : 'All done for today') + '</h2>' +
           (cur ? jobCard(cur, true) + '<div class="tb-go"><button class="btn primary tb-big" id="tbStart">' + (FIT.job === cur.id && FIT.step !== 'jobs' ? 'Carry on with this job' : 'Start job') + '</button>' + (cur.kind !== 'yard' ? '<a class="btn tb-big tb-nav2" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&amp;destination=' + cur.assets[0].lat.toFixed(5) + ',' + cur.assets[0].lon.toFixed(5) + '">Navigate</a>' : '') + '</div>'
-            : '<div class="panel tb-empty"><p>' + esc(f.name.split(' ')[0]) + ', every job on your tablet is signed off.' + (inspQueue().some(function (x) { return x.pending; }) ? ' Some readings are still stored on this tablet: they sync when you are back in signal.' : '') + '</p></div>') +
+            : '<div class="panel tb-empty"><p>' + esc(f.name.split(' ')[0]) + ', every job on your tablet is signed off.' + (inspQueue().some(function (x) { return x.pending; }) ? ' Some readings are still stored on this device: they sync when you are back in signal.' : '') + '</p></div>') +
           (next[0] ? '<h2 class="tb-h">Next up</h2>' + jobCard(next[0], false) : '') + '</section>' +
         '<section class="tb-day panel" aria-labelledby="tbDayH"><div class="tbd-head"><h2 class="tb-h" id="tbDayH">' + CLOCK.word.charAt(0).toUpperCase() + CLOCK.word.slice(1) + ', ' + L.length + ' ' + plural(L.length, 'job') + '</h2><span>' + (v && v.jobs.length ? 'Back about ' + hm(v.back) : 'Workshop 07:00 to 16:00') + '</span></div>' +
           (function () { var dn = L.filter(function (j) { return j.isDone; }).length; return '<div class="tbd-prog"><b class="tbd-fig">' + dn + '<small>of ' + L.length + ' done</small></b>' + sceneSegs(L.length, dn, { cls: 'tall', lv: 'green' }) + '</div>'; })() +
@@ -121,7 +121,7 @@ VIEWS.inspect = function (el, q) {
         var b = px(D.base.lon, D.base.lat); ctx.fillStyle = P.accent; ctx.beginPath(); ctx.arc(b[0], b[1], 6, 0, 7); ctx.fill();
         if (pos) { var q = px(pos.lon, pos.lat); ctx.fillStyle = P.halo; ctx.beginPath(); ctx.arc(q[0], q[1], 11, 0, 7); ctx.fill(); ctx.fillStyle = '#0B57D0'; ctx.beginPath(); ctx.arc(q[0], q[1], 7, 0, 7); ctx.fill(); }
       },
-      labels: function (text, px) { var P = mapPalette(), b = px(D.base.lon, D.base.lat); text('HTS workshop', b[0] + 58, b[1], '650 13px Archivo, sans-serif', P.accent, P.halo); }
+      labels: function (text, px) { var P = mapPalette(), b = px(D.base.lon, D.base.lat); text('Workshop', b[0] + 58, b[1], '650 13px Archivo, sans-serif', P.accent, P.halo); }
     });
     fm.fitBounds(pts, 50);
   }
@@ -194,8 +194,8 @@ VIEWS.inspect = function (el, q) {
     $('#tbBody').innerHTML = (j.extra ? '' : rail(1)) +
       '<div class="tbs-head tb-ihead"><button class="btn tb-back" id="tbBack">' + (j.extra ? 'Back to jobs' : 'Job list') + '</button><p class="tbs-k">' + esc(c.name) + ', ' + esc(place(j)) + '</p>' + (j.extra ? '' : '<button class="btn' + (allDone ? ' primary' : '') + ' tb-sign" id="tbToSign"' + (allDone ? '' : ' disabled') + '>' + (allDone ? 'Complete and sign off' : j.assets.filter(vehDone).length + ' of ' + j.assets.length + ' vehicles done') + '</button>') + '</div>' +
       (j.assets.length > 1 ? '<div class="tb-vehs" role="tablist" aria-label="Vehicles on this job">' + j.assets.map(function (x) { var dn = vehDone(x); return '<button role="tab" class="tb-veh" data-a="' + x.id + '" aria-selected="' + (x.id === a.id) + '">' + plate(x) + '<span>' + (dn ? 'Done' : x.tyreIds.filter(tyreDone).length + ' of ' + x.tyreIds.length + ' tyres') + '</span></button>'; }).join('') + '</div>' : '') +
-      '<div class="panel fm-veh"><div class="fm-vtop"><div>' + plate(a) + '<p class="fm-client">' + esc(a.typeLabel) + '</p><p class="stamp">' + doneN + ' of ' + tyres.length + ' tyres done, HTS tyre check ' + a.interval.label.toLowerCase() + '</p>' + sceneSegs(tyres.length, doneN, { cls: 'tall', lv: 'green' }) + '</div>' + vehStill(a) + '</div>' +
-        (hasMeter(a) ? '<div class="fm-meter" data-ok="' + M.ok + '"><label for="fmUse">' + unit + ' now<small>' + (LM ? n(LM.use) + ' on ' + dShort(LM.date) : 'First HTS check') + '</small></label><input class="input" id="fmUse" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="From the dash" value="' + esc(mt.unread ? '' : mt.v || '') + '"' + (mt.unread ? ' disabled' : '') + (M.say ? ' aria-invalid="true" aria-describedby="fmUseSay"' : '') + '><button type="button" class="chip big" id="fmUnread" aria-pressed="' + !!mt.unread + '">Cannot read it</button><p id="fmUseSay" role="status">' + (M.say || '') + '</p></div>' : '') +
+      '<div class="panel fm-veh"><div class="fm-vtop"><div>' + plate(a) + '<p class="fm-client">' + esc(a.typeLabel) + '</p><p class="stamp">' + doneN + ' of ' + tyres.length + ' tyres done, tyre check ' + a.interval.label.toLowerCase() + '</p>' + sceneSegs(tyres.length, doneN, { cls: 'tall', lv: 'green' }) + '</div>' + vehStill(a) + '</div>' +
+        (hasMeter(a) ? '<div class="fm-meter" data-ok="' + M.ok + '"><label for="fmUse">' + unit + ' now<small>' + (LM ? n(LM.use) + ' on ' + dShort(LM.date) : 'First check') + '</small></label><input class="input" id="fmUse" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="From the dash" value="' + esc(mt.unread ? '' : mt.v || '') + '"' + (mt.unread ? ' disabled' : '') + (M.say ? ' aria-invalid="true" aria-describedby="fmUseSay"' : '') + '><button type="button" class="chip big" id="fmUnread" aria-pressed="' + !!mt.unread + '">Cannot read it</button><p id="fmUseSay" role="status">' + (M.say || '') + '</p></div>' : '') +
         '<div class="fm-body"><div class="fm-twin">' + axleDiagram(a, t.id, function (x) { return measured(FIT.edits[x.id]) ? FIT.edits[x.id] : null; }) + '<p class="fm-tip">Fills in as you read each tyre</p></div>' +
         '<div class="fm-edit"><p class="fm-pos">' + esc(t.posLabel) + '<small>' + esc(t.size) + ', ' + esc(t.model) + '</small><small class="fm-last">' + (L ? 'Last time, ' + dShort(L.date) + ': ' + L.tread.map(function (x) { return x.toFixed(1); }).join(', ') + ' mm, ' + L.psi + ' psi' : 'No earlier reading') + '</small></p>' +
           (e.skip ? '<div class="fm-skipped"><p><b>Not checked.</b> ' + esc(e.skip) + '. The report will say so.</p><button class="btn big" id="fmUnskip">Check it after all</button></div>' : '<div class="fm-tyre" data-empty="' + (e.tread.indexOf(null) >= 0) + '">' + treadArt({ d: e.tread.map(function (x) { return x === null ? 0 : x; }), blank: e.tread.indexOf(null) >= 0, newMm: t.newMm, policyMm: t.policyMm, legalMm: t.legalMm, wide: true }) + '<div class="fm-tread">' + tread(0, 'Inner') + tread(1, 'Centre') + tread(2, 'Outer') + '</div></div>' +
@@ -236,7 +236,7 @@ VIEWS.inspect = function (el, q) {
       var left = tyresLeft(a);
       if (left.length) { FIT.warn = left.length + ' ' + plural(left.length, 'tyre has', 'tyres have') + ' no reading yet. Read ' + (left.length === 1 ? 'it' : 'them') + ', or say why not.'; FIT.tyre = left[0]; draw(); return; }
       if (!meterState(a).ok) { FIT.warn = (a.basis === 'hours' ? 'Engine hours are' : 'Mileage is') + ' missing. Type it in, or press “Cannot read it”.'; draw(); var mu = $('#fmUse'); if (mu) mu.focus(); return; }
-      if (j.extra) { queueVehicle(j, a); FIT.flash = a.ident + ' saved' + (INSP.offline ? ' on this tablet. It syncs when you are back in signal.' : ' and synced to HTS.'); FIT.step = 'jobs'; FIT.job = null; draw(); return; }
+      if (j.extra) { queueVehicle(j, a); FIT.flash = a.ident + ' saved' + (INSP.offline ? ' on this device. It syncs when you are back in signal.' : ' and synced.'); FIT.step = 'jobs'; FIT.job = null; draw(); return; }
       if (j.assets.every(vehDone)) { FIT.step = 'sign'; draw(); window.scrollTo({ top: 0, behavior: 'auto' }); return; }
       var nx = j.assets.filter(function (x) { return !vehDone(x); })[0]; FIT.asset = nx.id; FIT.tyre = null; draw(); window.scrollTo({ top: 0, behavior: 'auto' });
     });
@@ -262,7 +262,7 @@ VIEWS.inspect = function (el, q) {
       '<table class="tb-sum stack"><thead><tr><th>Vehicle</th><th>Tyres</th><th>Meter</th><th>Lowest tread</th><th>Found</th></tr></thead><tbody>' + rows.map(function (r) {
         return '<tr><td>' + plate(r.a) + '</td><td>' + r.n + ' of ' + r.a.tyreIds.length + ' checked' + (r.fitted ? ', ' + r.fitted + ' fitted' : '') + '</td><td class="tnum">' + (!hasMeter(r.a) ? 'None' : r.meter.unread ? 'Could not read' : n(r.meter.use) + (r.a.basis === 'hours' ? ' h' : ' miles')) + '</td><td class="tnum">' + (r.low === null ? '–' : r.low.toFixed(1) + ' mm') + '</td><td>' + r.skipped.map(function (s) { return '<span class="status amber">' + esc(s[0] + ' not checked: ' + s[1].toLowerCase()) + '</span>'; }).join('') + (r.flags.length ? r.flags.map(function (f) { return '<span class="status ' + (f[0] === 'red' ? 'red' : 'amber') + '">' + esc(f[1].split(':')[0]) + '</span>'; }).join('') : r.n ? '<span class="status green">' + (r.skipped.length ? 'The rest within limits' : 'Within limits') + '</span>' : '') + '</td></tr>';
       }).join('') + '</tbody></table>' +
-      '<ul class="tb-follow">' + (retq ? '<li>Re-torque check booked for ' + retq + ' ' + plural(retq, 'wheel') + ': after 30 min standing or 25 to 50 miles</li>' : '') + (align ? '<li>Laser wheel alignment offered for ' + align + ' ' + plural(align, 'vehicle') + ', added to the Bookar job</li>' : '') + '<li>Readings go to the ' + esc(c.name) + ' portal and its monthly compliance report</li></ul>' +
+      '<ul class="tb-follow">' + (retq ? '<li>Re-torque check booked for ' + retq + ' ' + plural(retq, 'wheel') + ': after 30 min standing or 25 to 50 miles</li>' : '') + (align ? '<li>Laser wheel alignment offered for ' + align + ' ' + plural(align, 'vehicle') + ', added to the job</li>' : '') + '<li>Readings go to the ' + esc(c.name) + ' portal and its monthly compliance report</li></ul>' +
       '<label class="tb-signer" for="tbSigner">Signed for by<input class="input" id="tbSigner" autocomplete="off" placeholder="Driver or yard manager" value="' + esc(FIT.signer) + '"></label>' +
       '<div class="tb-pad"><canvas id="tbPad" aria-label="Signature pad: sign with a finger" role="img"></canvas><button class="btn small" id="tbClear">Clear</button><span class="tb-padh">Sign here</span></div>' +
       '<button class="btn primary tb-big" id="tbDone">Complete and sign off</button><p class="tb-padnote">Signing creates the compliance record for this visit, linked to the one before it so any later change shows.</p></section>';
@@ -270,7 +270,7 @@ VIEWS.inspect = function (el, q) {
     $('#tbSigner').addEventListener('input', function (e) { FIT.signer = e.target.value; });
     var cv = $('#tbPad'), ctx = cv.getContext('2d'), dpr = window.devicePixelRatio || 1, drawn = false;
     var r0 = cv.getBoundingClientRect(); cv.width = r0.width * dpr; cv.height = r0.height * dpr; ctx.scale(dpr, dpr);
-    ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--text').trim() || '#141617';
+    ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--text').trim() || '#141517';
     var down = false, pt = function (e) { var r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
     cv.addEventListener('pointerdown', function (e) { down = true; cv.setPointerCapture(e.pointerId); var p = pt(e); ctx.beginPath(); ctx.moveTo(p[0], p[1]); });
     cv.addEventListener('pointermove', function (e) { if (!down) return; var p = pt(e); ctx.lineTo(p[0], p[1]); ctx.stroke(); drawn = true; cv.parentNode.classList.add('is-signed'); });
@@ -285,7 +285,7 @@ VIEWS.inspect = function (el, q) {
       FIT.records[j.id] = { hash: hash, prev: prev, at: at, signer: FIT.signer.trim() };
       j.assets.forEach(function (a) { queueVehicle(j, a, hash); });
       FIT.done[j.id] = at; saveFit();
-      FIT.flash = 'Signed off by ' + FIT.signer.trim() + '. Record ' + fpShort(hash) + (INSP.offline ? ' saved on this tablet: it syncs when you are back in signal.' : ' synced to HTS.');
+      FIT.flash = 'Signed off by ' + FIT.signer.trim() + '. Record ' + fpShort(hash) + (INSP.offline ? ' saved on this device: it syncs when you are back in signal.' : ' synced.');
       FIT.signer = ''; FIT.step = 'jobs'; FIT.job = null; FIT.tab = 'jobs';
       draw(); window.scrollTo({ top: 0, behavior: REDUCED ? 'auto' : 'smooth' });
     });

@@ -50,7 +50,7 @@ function tyreState(t) {
   if (red) return { lv: 'red', word: ISSUE[red.key].short };
   if (!f.none && t.legalMm !== null && f.mmNow <= t.legalMm + 0.5) return { lv: 'red', word: 'Estimated near the legal limit' };
   if (fl.length) return { lv: 'amber', word: ISSUE[fl[0].key].short };
-  if (f.none) return { lv: 'none', word: 'Awaiting a first HTS reading' };
+  if (f.none) return { lv: 'none', word: 'Awaiting a first reading' };
   if (f.p50 <= 0) return { lv: 'amber', word: 'Replace on the next visit' };
   if (f.p10 <= 30) return { lv: 'amber', word: 'Could be due within 30 days' };
   return { lv: 'green', word: 'All clear' };
@@ -99,7 +99,7 @@ function treadArt(o) {
 function v3Card(t) {
   var f = FC.tyre(t.id), st = tyreState(t), r = lastReading(t), nr = f.n ? f.n + 1 : 1, key = 'v3-' + t.id, role = ROLE_WORD[t.role];
   var h = '<p class="v3c-lab"><b>' + esc(t.posLabel) + '</b>' + (role ? ', ' + role + ' axle' : '') + '</p>';
-  if (f.none) return h + '<p class="v3c-fig w-fig long" data-lv="none">Not read yet</p><p class="v3c-to">The countdown starts after the first HTS tyre check.</p><p class="v3c-say">Until then this tyre is planned on the average for the same tyre on the same axle.</p><div class="v3c-act"><button type="button" class="w-link" data-v3pass="' + t.id + '">Tyre passport</button></div>';
+  if (f.none) return h + '<p class="v3c-fig w-fig long" data-lv="none">Not read yet</p><p class="v3c-to">The countdown starts after the first tyre check.</p><p class="v3c-say">Until then this tyre is planned on the average for the same tyre on the same axle.</p><div class="v3c-act"><button type="button" class="w-link" data-v3pass="' + t.id + '">Tyre passport</button></div>';
   countdownWhy(f, key);
   var low = (t.targetPsi - r.psi) / t.targetPsi, due = f.p50 <= 0, a = D.assetById[t.assetId], unit = a.basis === 'hours' ? 'engine hours' : 'miles';
   var fig = due ? 'Due now' : daysTxt(f.p50), num = fig.match(/^([\d,]+) (.+)$/);
@@ -163,7 +163,7 @@ function portal3d(el, assets, firstId) {
     $all('[data-v3a]', root).forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-v3a') === id)); });
     $('#v3Plate', root).innerHTML = plate(a);
     $('#v3h', root).textContent = a.typeLabel;
-    $('#v3Meta', root).textContent = [a.make, a.fleetNo ? 'fleet no. ' + a.fleetNo : '', U.day(a.inspectionDue) < TODAY ? 'HTS tyre check overdue since ' + dShort(a.inspectionDue) : 'next HTS tyre check ' + dShort(a.inspectionDue)].filter(Boolean).join(', ');
+    $('#v3Meta', root).textContent = [a.make, a.fleetNo ? 'fleet no. ' + a.fleetNo : '', U.day(a.inspectionDue) < TODAY ? 'Tyre check overdue since ' + dShort(a.inspectionDue) : 'next tyre check ' + dShort(a.inspectionDue)].filter(Boolean).join(', ');
     drawRail(a); card.innerHTML = ''; pickTyre(S.t);
     if (api) api.load(spec(a), first ? true : undefined);
     else picture();

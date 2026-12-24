@@ -1,6 +1,6 @@
 /* ======================================================================
    THE ROADS (tools/roads-fetch.py, roads-net.py, roads-pack.py)
-   Every junction and stretch of road between HTS, 51 postcode districts and every vehicle, from OpenStreetMap,
+   Every junction and stretch of road between the workshop, 51 postcode districts and every vehicle, from OpenStreetMap,
    with the time each stretch takes and the turns that may be made. CAIRN finds its own way through it, so a van that
    is half-way along a road turns off at the nearest junction, and nothing is asked of any server.
    Ferries are left out: a tyre van cannot count on one in winter. Junctions, times and turns are in the page;

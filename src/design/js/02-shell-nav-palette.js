@@ -20,7 +20,7 @@ $all('dialog').forEach(function (dlg) {
 
 /* ---------- Sections (names match the summary PDF sent to HTS) ---------- */
 var SECTIONS = [
-  { no: 1, say: 'What HTS offers a fleet, and the five-minute walkthrough', id: 'pitch', group: 'o', name: 'Overview', short: 'Overview', built: true },
+  { no: 1, say: 'What a fleet gets, and the five-minute walkthrough', id: 'pitch', group: 'o', name: 'Overview', short: 'Overview', built: true },
   { no: 2, say: 'Registrations in, tyre risk out', id: 'check', group: 'f', name: 'Fleet Assessment', short: 'Assess', built: true },
   { no: 3, say: 'Three ways to pay, compared over a year', id: 'savings', group: 'f', name: 'Savings Forecast', short: 'Savings', built: true },
   { no: 4, say: 'What a client sees: every tyre, and the monthly report', id: 'portal', group: 'f', name: 'Fleet Portal', short: 'Portal', built: true },
@@ -30,7 +30,7 @@ var SECTIONS = [
   { no: 8, say: 'Go now, or first thing in the morning', id: 'triage', group: 'r', name: 'Callout Dispatch', short: 'Dispatch', built: true },
   { no: 9, say: 'Planned work against emergencies', id: 'dashboard', group: 'i', name: 'Performance & Analytics', short: 'Performance', built: true }
 ];
-function tag(kind) { return kind === 'live' ? '<span class="tag live" title="From verified HTS readings and records">Live</span>' : '<span class="tag proj" title="Uses figures you can change in Assumptions">Projection</span>'; }
+function tag(kind) { return kind === 'live' ? '<span class="tag live" title="From verified readings and records">Live</span>' : '<span class="tag proj" title="Uses figures you can change in Assumptions">Projection</span>'; }
 var ICON = {
   pitch: '<path d="M3 19 9 10l4 5.5L16.5 9 21 19z"/>',
   check: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8M8 10.5h5M10.5 8v5"/>',
@@ -183,7 +183,7 @@ function route() {
   whyRegistry = {};
   $all('.navlink, .tab[data-sec]').forEach(function (a) { if (a.getAttribute('data-sec') === sec.id) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   $('#topTitle').textContent = sec.name;
-  document.title = sec.name + ' · CAIRN · Highland Tyre Services';
+  document.title = sec.name + ' · TyrelogIQ';
   $('#main').classList.toggle('stage', sec.id === 'map');
   /* a world screen runs edge to edge under the menu and the top bar; set first, so a screen measures itself at its real size */
   $('#main').classList.toggle('is-world', sec.id !== 'map' && sec.id !== 'inspect');
@@ -230,7 +230,7 @@ function railW() { return parseFloat(getComputedStyle(document.body).getProperty
 function applyTheme(sec) {
   var p = store('cairn-theme'), light = p ? p === 'light' : sec === 'inspect', was = document.documentElement.getAttribute('data-theme') === 'light', meta = document.querySelector('meta[name="theme-color"]');
   if (light) document.documentElement.setAttribute('data-theme', 'light'); else document.documentElement.removeAttribute('data-theme');
-  if (meta) meta.setAttribute('content', light && sec === 'inspect' ? '#F1F2F2' : '#07111A');
+  if (meta) meta.setAttribute('content', light && sec === 'inspect' ? '#F1F1F2' : '#090D18');
   return was !== light;
 }
 $('#themeBtn').addEventListener('click', function () {
@@ -317,10 +317,10 @@ document.addEventListener('keydown', function (e) {
 function registerActionWhys() {
   ISSUE_ORDER.forEach(function (k) {
     var assets = Object.keys(FACTS.assetsFlagged[k]).length;
-    why('iss-' + k, ISSUE[k].title, '<p>' + esc(ISSUE[k].d) + '</p><p>Counted from the latest HTS reading of every tyre (or the tyre check calendar for overdue visits), as at ' + dLong(D.meta.today) + '.</p><table><tr><td>Tyres or checks</td><td>' + n(FACTS.counts[k]) + '</td></tr><tr><td>Vehicles affected</td><td>' + n(assets) + '</td></tr></table>');
+    why('iss-' + k, ISSUE[k].title, '<p>' + esc(ISSUE[k].d) + '</p><p>Counted from the latest reading of every tyre (or the tyre check calendar for overdue visits), as at ' + dLong(D.meta.today) + '.</p><table><tr><td>Tyres or checks</td><td>' + n(FACTS.counts[k]) + '</td></tr><tr><td>Vehicles affected</td><td>' + n(assets) + '</td></tr></table>');
   });
   why('need-now', 'Vehicles that need action now', '<p>A vehicle needs action now when any tyre breaks a fixed safety rule at its latest reading: over 10 years old on an HGV front steer axle, within 0.5 mm of the legal tread limit, or sidewall damage recorded.</p><table>' +
     ['steer10', 'legal', 'bulge'].map(function (k) { return '<tr><td>' + ISSUE[k].short + '</td><td>' + n(Object.keys(FACTS.assetsFlagged[k]).length) + '</td></tr>'; }).join('') + '<tr><td><b>Vehicles (counted once)</b></td><td>' + n(FACTS.redAssets.length) + '</td></tr></table>');
-  why('on-schedule', 'Tyre checks on schedule', '<p>A vehicle is on schedule when its next HTS tyre check has not passed. The interval comes from the HTS tyre plan: cars and vans monthly, HGVs and trailers every 4 to 13 weeks by mileage. New clients get their first check within 3 weeks of signing. The safety inspection on the operator licence is separate and booked by the operator.</p><table><tr><td>On schedule</td><td>' + n(FACTS.onSchedule) + '</td></tr><tr><td>Overdue</td><td>' + n(D.assets.length - FACTS.onSchedule) + '</td></tr><tr><td>All vehicles</td><td>' + n(D.assets.length) + '</td></tr><tr><td>Share on schedule</td><td>' + Math.round(100 * FACTS.onSchedule / D.assets.length) + '%</td></tr></table>');
+  why('on-schedule', 'Tyre checks on schedule', '<p>A vehicle is on schedule when its next tyre check has not passed. The interval comes from the tyre plan: cars and vans monthly, HGVs and trailers every 4 to 13 weeks by mileage. New clients get their first check within 3 weeks of signing. The safety inspection on the operator licence is separate and booked by the operator.</p><table><tr><td>On schedule</td><td>' + n(FACTS.onSchedule) + '</td></tr><tr><td>Overdue</td><td>' + n(D.assets.length - FACTS.onSchedule) + '</td></tr><tr><td>All vehicles</td><td>' + n(D.assets.length) + '</td></tr><tr><td>Share on schedule</td><td>' + Math.round(100 * FACTS.onSchedule / D.assets.length) + '%</td></tr></table>');
 }
 

@@ -1,3 +1,10 @@
+# TyrelogIQ (branch `tyrelogiq`), said "tyre logic"
+
+**This branch is the TyrelogIQ brand, not the HTS demo.** Same software, own brand, for any tyre company or fleet. What differs from the notes below, and wins over them:
+- Name TyrelogIQ everywhere. No HTS, CAIRN or Bookar on any screen ("your job system"). The sample phone number is 07700 900118.
+- Colours: ink #0B1020, blue #2B59FF. White is fact, blue is the next move (main button, chosen van and its road), red is trouble, amber is due, green is checked. Logo rules: `docs/brand/`.
+- The HTS version lives on `glass-look`. Do not mix them.
+
 # CAIRN demo: AI fleet tyre system for Highland Tyre Services (HTS)
 
 Read this first. Background research is in `docs/HTS fleet tyre AI plan v4.pdf`. Where the PDF and this file disagree, this file wins (it includes HTS's own answers).

@@ -29,10 +29,10 @@ var ISSUE = {
   bulge:     { level: 'red',   rank: 3, title: 'Sidewall damage recorded', short: 'Sidewall damage', d: 'Recorded at the last tyre check. Off the road until checked.' },
   policy:    { level: 'amber', rank: 4, title: 'Within 0.6 mm of the replacement point', short: 'Near replacement point', d: 'Fleet policy is usually 3 mm on road tyres. Plan the change.' },
   pressure:  { level: 'amber', rank: 5, title: 'Repeat under-inflation', short: 'Repeat under-inflation', d: 'Low at two visits in a row. Opens an investigation: valve, puncture or rim.' },
-  shoulder:  { level: 'amber', rank: 6, title: 'Uneven shoulder wear', short: 'Uneven shoulder wear', d: 'Inner or outer shoulder wearing faster: the wheel alignment needs checking. HTS does laser alignment for cars and vans at Invergordon.' },
+  shoulder:  { level: 'amber', rank: 6, title: 'Uneven shoulder wear', short: 'Uneven shoulder wear', d: 'Inner or outer shoulder wearing faster: the wheel alignment needs checking. The workshop does laser alignment for cars and vans.' },
   retorque:  { level: 'amber', rank: 7, title: 'Re-torque check open', short: 'Re-torque check open', d: 'Wheel nuts to be re-checked after 30 min standing or 25 to 50 miles.' },
   steer9:    { level: 'amber', rank: 8, title: 'Steer tyre reaching 10 years', short: 'Steer tyre nearing 10 years', d: 'Plan the change before the 10-year ban applies.' },
-  overdue:   { level: 'amber', rank: 9, title: 'HTS tyre check overdue', short: 'Tyre check overdue', d: 'Past the interval in the HTS tyre plan. This is not the safety inspection on the operator licence, which the operator books separately.' }
+  overdue:   { level: 'amber', rank: 9, title: 'Tyre check overdue', short: 'Tyre check overdue', d: 'Past the interval in the tyre plan. This is not the safety inspection on the operator licence, which the operator books separately.' }
 };
 var ISSUE_ORDER = ['steer10', 'legal', 'bulge', 'policy', 'pressure', 'shoulder', 'retorque', 'steer9', 'overdue'];
 
@@ -159,7 +159,7 @@ var FC = (function () {
         var s = chance * w;
         if (s > best.s) best = { s: s, tyre: f, why: why.concat(t.role === 'steer' ? ['Steer axle: worst place for a failure'] : []) };
       });
-      if (flags.some(function (x) { return x.key === 'overdue'; })) { best.s = Math.max(best.s, 0.45); best.why.push('HTS tyre check overdue'); }
+      if (flags.some(function (x) { return x.key === 'overdue'; })) { best.s = Math.max(best.s, 0.45); best.why.push('Tyre check overdue'); }
       var base = red ? 1 : best.s, score = Math.round(100 * (0.7 * base + 0.3 * base * remote));
       if (dr && base > 0.2) best.why.push(driveTxtMin(dr.min) + ' from Invergordon: a breakdown there costs more');
       byAsset[a.id] = { score: score, worst: best.tyre, why: best.why, remote: remote, red: red };
@@ -209,7 +209,7 @@ function dateIn(d) { return dShort(U.iso(TODAY + Math.round(d))); }
 
 /* ======================================================================
    ROUTE PLANNER
-   Flagged vehicles grouped by area; each run starts and ends at the HTS workshop. Towns are put in order nearest-first and
+   Flagged vehicles grouped by area; each run starts and ends at the workshop. Towns are put in order nearest-first and
    improved by 2-opt; inside a town the van goes from vehicle to vehicle, one client at a time, the shortest way round.
    Every drive is counted, to the vehicle and between vehicles, so a run only takes on what fits a 9-hour day.
    A town next to a run is pulled in when it adds under 10 minutes of driving.

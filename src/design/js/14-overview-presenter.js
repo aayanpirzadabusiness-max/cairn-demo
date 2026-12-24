@@ -1,7 +1,7 @@
 /* ======================================================================
    VIEW: Overview, and the walkthrough
    The Live Operations map, with today's runs lit along the real roads and what needs doing now pinging red. Scrolling comes down to the yard at Invergordon,
-   where one vehicle stands and four short chapters say what HTS does for it.
+   where one vehicle stands and four short chapters say what the software does for it.
    ====================================================================== */
 VIEWS.pitch = function (el) {
   var O = OPS.get(), PL = PLAN.get(), now = crNow(), c1 = D.clientById['C001'], assets = c1.assetIds.map(function (id) { return D.assetById[id]; }), risk = FC.atRisk(assets, 30);
@@ -29,14 +29,14 @@ VIEWS.pitch = function (el) {
       '<section class="ov-hero w-in" aria-labelledby="ovH"><div class="ov-live" id="ovLive"></div><div class="ov-copy"><h1 class="w-h1" id="ovH">Your fleet\'s tyres, in sixty seconds.</h1>' +
         '<p class="w-sub">Type a registration. We show which tyres need attention, when the tests fall due and what waiting would cost.</p>' +
         '<form class="ov-reg" id="ovReg" novalidate><label class="sr-only" for="ovIn">Registration</label><input id="ovIn" value="' + esc(pr.vehicles[0].reg) + '" maxlength="60" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go"><button class="w-go" type="submit">Check this fleet</button></form>' +
-        '<div class="ov-alt"><span>A sample registration. Any other works once HTS is live with the DVSA.</span><button type="button" class="w-link" id="phTour">Start the walkthrough</button></div></div>' +
-        '<p class="ov-here" id="ovBase"><b>HTS workshop</b></p>' +
+        '<div class="ov-alt"><span>A sample registration. Any other works once the DVSA link is live.</span><button type="button" class="w-link" id="phTour">Start the walkthrough</button></div></div>' +
+        '<p class="ov-here" id="ovBase"><b>Workshop</b></p>' +
         '<p class="ov-proof"><b>' + D.clients.length + ' Highland fleets</b>, ' + n(D.assets.length) + ' vehicles, and ' + share + '% of the work planned before anything failed.<span>The lines are today\'s runs on the real roads. Every client, vehicle and figure here is sample data.</span></p>' + panel + '</section></div>' +
     '<div class="ov-flow"><div class="ov-gap" aria-hidden="true"></div>' +
       CH.map(function (c, i) { return '<section class="ov-ch w-in" data-ch="' + i + '"><div><h2 class="w-h1">' + esc(c.t) + '</h2><p class="w-sub">' + esc(c.s) + '</p><a class="w-btn" href="' + c.a + '">' + c.l + '</a></div></section>'; }).join('') +
-      '<section class="ov-ops"><div class="w-pic" data-pic="west"></div><div class="w-veil"></div><div class="w-in"><h2 class="w-h1">And the people who turn up.</h2><nav class="ov-rows" aria-label="HTS operations">' +
+      '<section class="ov-ops"><div class="w-pic" data-pic="west"></div><div class="w-veil"></div><div class="w-in"><h2 class="w-h1">And the people who turn up.</h2><nav class="ov-rows" aria-label="Operations">' +
         ROWS.map(function (r) { return '<a href="' + r[0] + '"><b>' + r[1] + '</b><span>' + esc(r[2]) + '</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>'; }).join('') + '</nav>' +
-        '<div class="ov-end"><a class="w-go" href="#/check">Check a fleet now</a><p>Or ring the 24/7 line on <a href="tel:+447517278416">07517 278416</a>. HTS, Unit 2b, Inverbreakie, Invergordon.</p></div>' +
+        '<div class="ov-end"><a class="w-go" href="#/check">Check a fleet now</a><p>Or ring the 24/7 line on <a href="tel:+447700900118">07700 900118</a>. A sample number.</p></div>' +
         '<p class="w-note ov-src">Pictures drawn from real land and height data: contains modified Copernicus Sentinel data and ESA WorldCover. Hills are drawn taller than life.</p></div></section></div></div>';
   $('#phTour').addEventListener('click', function () { presenter(0); });
   $('#ovReg').addEventListener('submit', function (e) { e.preventDefault(); checkFrom($('#ovIn').value); });
@@ -78,10 +78,10 @@ VIEWS.pitch = function (el) {
     lit = t; var d = Math.min(2, window.devicePixelRatio || 1); if (cv.width !== Math.round(W * d) || cv.height !== Math.round(H * d)) { cv.width = Math.round(W * d); cv.height = Math.round(H * d); }
     var g = cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, W, H); g.lineCap = g.lineJoin = 'round'; g.globalCompositeOperation = 'lighter';
     var small = W < 768 ? 0.8 : W > 1700 ? 1.25 : 1, far = t * 1.25 * W;
-    dots.forEach(function (q) { var a = Math.max(0, Math.min(1, (far - q.k) / 120)); if (!a) return; if (q.am) { var r = 9 * small, gr = g.createRadialGradient(q.x, q.y, 0, q.x, q.y, r); gr.addColorStop(0, 'rgba(255,176,60,' + 0.5 * a + ')'); gr.addColorStop(1, 'rgba(255,150,40,0)'); g.fillStyle = gr; g.fillRect(q.x - r, q.y - r, r * 2, r * 2); g.fillStyle = 'rgba(255,190,84,' + a + ')'; } else g.fillStyle = 'rgba(214,232,242,' + 0.42 * a + ')'; g.beginPath(); g.arc(q.x, q.y, (q.am ? 1.9 : 1.1) * small, 0, 7); g.fill(); });
+    dots.forEach(function (q) { var a = Math.max(0, Math.min(1, (far - q.k) / 120)); if (!a) return; if (q.am) { var r = 9 * small, gr = g.createRadialGradient(q.x, q.y, 0, q.x, q.y, r); gr.addColorStop(0, 'rgba(255,176,60,' + 0.5 * a + ')'); gr.addColorStop(1, 'rgba(255,150,40,0)'); g.fillStyle = gr; g.fillRect(q.x - r, q.y - r, r * 2, r * 2); g.fillStyle = 'rgba(255,190,84,' + a + ')'; } else g.fillStyle = 'rgba(216,223,240,' + 0.42 * a + ')'; g.beginPath(); g.arc(q.x, q.y, (q.am ? 1.9 : 1.1) * small, 0, 7); g.fill(); });
     ways.forEach(function (w) {
-      var end = w.L * t, c = w.red ? '255,48,70' : '176,216,240'; if (end < 1) return;
-      [[13, 0.07], [6.5, 0.16], [3, 0.42], [1.35, 1]].forEach(function (s2, i) { g.strokeStyle = i === 3 ? (w.red ? 'rgba(255,214,218,1)' : 'rgba(244,250,253,.95)') : 'rgba(' + c + ',' + s2[1] * (w.red ? 1.5 : 1) + ')'; g.lineWidth = s2[0] * small; g.beginPath(); for (var k = 0; k < w.p.length && w.p[k].d <= end; k++) { if (k) g.lineTo(w.p[k].x, w.p[k].y); else g.moveTo(w.p[k].x, w.p[k].y); } g.stroke(); });
+      var end = w.L * t, c = w.red ? '43,89,255' : '176,216,240'; if (end < 1) return;
+      [[13, 0.07], [6.5, 0.16], [3, 0.42], [1.35, 1]].forEach(function (s2, i) { g.strokeStyle = i === 3 ? (w.red ? 'rgba(226,233,255,1)' : 'rgba(244,250,253,.95)') : 'rgba(' + c + ',' + s2[1] * (w.red ? 1.5 : 1) + ')'; g.lineWidth = s2[0] * small; g.beginPath(); for (var k = 0; k < w.p.length && w.p[k].d <= end; k++) { if (k) g.lineTo(w.p[k].x, w.p[k].y); else g.moveTo(w.p[k].x, w.p[k].y); } g.stroke(); });
     });
   }
   /* one light runs each road, out and home again. Only these few dots move; the picture and the lines are never drawn twice. */
@@ -137,7 +137,7 @@ function checkFrom(text) {
 var PRES = { on: false, i: 0 };
 var SAV_RESET = 0;
 var PRES_STEPS = [
-  { h: '#/pitch', t: 'Highland Tyre Services, Invergordon', s: 'We look after 73 fleets from Unit 2b, Inverbreakie. CAIRN shows every tyre on your fleet before it becomes a problem.' },
+  { h: '#/pitch', t: 'Every tyre, before it becomes a problem', s: 'TyrelogIQ counts down every tyre on the fleet, plans the visits and keeps the proof.' },
   { h: '#/check', t: 'Start with your own vehicles', s: 'Give us your registrations. We read the public test history and show what it says about your tyres, before we have even met.', act: function () { var b = $('#ckRun'); if (b) b.click(); } },
   { h: '#/check', t: 'This is what you would log into tomorrow', s: 'Set up from your registrations in under a minute. The first inspection fills in every tyre.', act: function (live) { if (!CHECK.ran) { var b = $('#ckRun'); if (b) b.click(); } var n = 0; (function look() { if (!live()) return; var p = $('#ckPortal'); if (p) p.click(); else if (n++ < 90) setTimeout(look, 150); })(); } },
   { h: '#/portal?report=1', t: 'Proof for your records', s: 'Your monthly compliance report. Every record is linked to the one before it, so any later change shows. Aligned with DVSA guidance.', act: function () { var b = $('#repVerify'); if (b) b.click(); } },

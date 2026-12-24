@@ -26,7 +26,7 @@ function exportClients(list) {
     rowsOut.push([c.name, c.segmentLabel, c.town, c.district, c.zoneName, DRIVE.districts[c.districtKey] ? driveTxt(c.districtKey) : '', c.assetIds.length, cnt.red, cnt.amber, cnt.green, W[clientLevel(c)], top ? ISSUE[top.f.key].short : 'All clear', last ? last.date : '', last ? last.bookar : '']);
   });
   var csv = '\ufeff' + rowsOut.map(function (r) { return r.map(cell).join(','); }).join('\r\n');
-  var name = 'CAIRN clients ' + D.meta.today + ' sample data.csv';
+  var name = 'TyrelogIQ clients ' + D.meta.today + ' sample data.csv';
   var plain = function () {
     var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
     a.download = name; document.body.appendChild(a); a.click();
@@ -53,7 +53,7 @@ VIEWS.register = function (el, q) {
     '<section class="cl-all w-in" aria-labelledby="clh"><div class="pv-h"><h2 class="w-h2" id="clh">Every client<span class="cl-count tnum" id="clCount"></span></h2><div class="w-row">' +
         '<label class="w-pick" for="clSec">Type<select id="clSec">' + ['All'].concat(groups).map(function (g) { return '<option' + (REG.group === g ? ' selected' : '') + '>' + esc(g) + '</option>'; }).join('') + '</select></label>' +
         '<label class="w-pick" for="clSort">First<select id="clSort">' + [['need', 'Most urgent'], ['name', 'Name'], ['drive', 'Nearest'], ['far', 'Furthest'], ['veh', 'Largest fleet'], ['visit', 'Longest since a visit']].map(function (o) { return '<option value="' + o[0] + '"' + (REG.sort === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label>' +
-        '<button type="button" class="w-btn sm" id="clExport">Export list</button></div></div><p class="sr-only" id="clExportMsg" role="status"></p><div id="issueBar"></div><div class="pv-l" id="clientRows"></div><button type="button" class="w-btn cl-long" id="clLong"></button><p class="w-note cl-foot">Job references come from Bookar. Live sync to be confirmed with Bookar.</p></section></div>';
+        '<button type="button" class="w-btn sm" id="clExport">Export list</button></div></div><p class="sr-only" id="clExportMsg" role="status"></p><div id="issueBar"></div><div class="pv-l" id="clientRows"></div><button type="button" class="w-btn cl-long" id="clLong"></button><p class="w-note cl-foot">Job references come from your own job system. The live link is set up with you.</p></section></div>';
   var alive = true, sel = null, hov = null, pts = {}, cv = $('#clLights', el), scene = $('.cl-scene', el);
   var driveMin = function (c) { var d = DRIVE.districts[c.districtKey]; return d ? d.min : 0; }, lastJob = function (c) { var j = D.jobs.filter(function (x) { return x.clientId === c.id && x.kind === 'planned'; }); return j[j.length - 1]; };
   var rank = function (c) { var l = FACTS.byClient[c.id]; return l.length ? l[0].f.rank : 99; }, COL = { red: '255,72,58', amber: '255,176,54', green: '255,226,188' };
@@ -81,7 +81,7 @@ VIEWS.register = function (el, q) {
     var top = FACTS.byClient[id][0], a = D.assetById[top ? top.assetId : c.assetIds[0]], f = top && top.f, t = f && f.tyre, flagged = {}; FACTS.byClient[id].forEach(function (x) { flagged[x.assetId] = 1; }); var more = Object.keys(flagged).length - 1, last = lastJob(c);
     card.innerHTML = '<p class="cl-w">' + esc(c.segmentLabel) + ', ' + esc(c.town) + (DRIVE.districts[c.districtKey] ? ', a town ' + driveTxt(c.districtKey) + ' away' : '') + '</p><h2>' + esc(c.name) + '</h2><div class="cl-v">' + vehStill(a) + '</div><p class="cl-pl">' + plate(a) + '<span>' + esc(a.typeLabel) + '</span></p>' +
       (f ? '<p class="cl-say"><b data-lv="' + f.level + '">' + esc(ISSUE[f.key].short) + '.</b> ' + (t ? esc(t.posLabel) + (f.detail ? ', ' + esc(f.detail) : '') + '. ' : '') + esc(ISSUE[f.key].d) + '</p>' : '<p class="cl-say"><b data-lv="green">All clear</b> at the latest reading of every tyre.</p>') +
-      '<p class="w-note">' + c.assetIds.length + ' ' + plural(c.assetIds.length, 'vehicle') + ' in all' + (more > 0 ? ', ' + more + ' more flagged' : '') + '. ' + (last ? 'Last visit ' + dShort(last.date) + ', Bookar ' + esc(last.bookar) + '.' : 'First tyre check due ' + dShort(D.assetById[c.assetIds[0]].inspectionDue) + '.') + '</p>' +
+      '<p class="w-note">' + c.assetIds.length + ' ' + plural(c.assetIds.length, 'vehicle') + ' in all' + (more > 0 ? ', ' + more + ' more flagged' : '') + '. ' + (last ? 'Last visit ' + dShort(last.date) + ', job ' + esc(last.bookar) + '.' : 'First tyre check due ' + dShort(D.assetById[c.assetIds[0]].inspectionDue) + '.') + '</p>' +
       '<a class="w-go" href="#/portal?c=' + id + '">Open their Fleet Portal</a><button type="button" class="w-link" data-clopen="' + a.id + '" data-c="' + id + '">See all ' + c.assetIds.length + ' ' + plural(c.assetIds.length, 'vehicle') + '</button>';
     draw();
   }
@@ -93,7 +93,7 @@ VIEWS.register = function (el, q) {
     $('#clientRows').innerHTML = list.length ? list.map(function (c, at) {
       var is = FACTS.byClient[c.id], top = is[0], fl = {}; is.forEach(function (x) { fl[x.assetId] = 1; }); var k = Object.keys(fl).length, last = lastJob(c);
       return '<div class="crow"' + (at >= 10 && !REG.long ? ' hidden' : '') + ' data-c="' + c.id + '" tabindex="0" role="button" aria-label="' + esc(c.name) + '. Open client">' + vehStill(D.assetById[top ? top.assetId : c.assetIds[0]]) + '<div><b>' + esc(c.name) + '</b><small>' + esc(c.segmentLabel) + ', ' + esc(c.town) + '</small></div>' +
-        '<div class="pv-say">' + (top ? statusWord(top.f.level, ISSUE[top.f.key].short) + (k > 1 ? '<small>and ' + (k - 1) + ' more ' + plural(k - 1, 'vehicle') + ' to look at</small>' : '') : statusWord('green', 'All clear')) + '</div><div class="pv-d">' + c.assetIds.length + ' ' + plural(c.assetIds.length, 'vehicle') + '<small>' + (DRIVE.districts[c.districtKey] ? driveTxt(c.districtKey) + ' away' : '') + '</small></div><div class="pv-d">' + (last ? 'Visited ' + dShort(last.date) + '<small>Bookar ' + esc(last.bookar) + '</small>' : 'Not visited yet<small>due ' + dShort(D.assetById[c.assetIds[0]].inspectionDue) + '</small>') + '</div></div>';
+        '<div class="pv-say">' + (top ? statusWord(top.f.level, ISSUE[top.f.key].short) + (k > 1 ? '<small>and ' + (k - 1) + ' more ' + plural(k - 1, 'vehicle') + ' to look at</small>' : '') : statusWord('green', 'All clear')) + '</div><div class="pv-d">' + c.assetIds.length + ' ' + plural(c.assetIds.length, 'vehicle') + '<small>' + (DRIVE.districts[c.districtKey] ? driveTxt(c.districtKey) + ' away' : '') + '</small></div><div class="pv-d">' + (last ? 'Visited ' + dShort(last.date) + '<small>Job ' + esc(last.bookar) + '</small>' : 'Not visited yet<small>due ' + dShort(D.assetById[c.assetIds[0]].inspectionDue) + '</small>') + '</div></div>';
     }).join('') : '<p class="cl-none">No clients match. Clear the filters or try a town such as Wick or Portree.</p>';
     var lg = $('#clLong'); lg.hidden = list.length <= 10; lg.textContent = REG.long ? 'Show the first 10' : 'Show all ' + list.length;
     if (!list.some(function (c) { return c.id === sel; })) { var b = list.slice().sort(function (x, y) { return rank(x) - rank(y); })[0]; show(b ? b.id : null); } else draw();
@@ -135,7 +135,7 @@ function openClient(cid, focusAsset) {
     '<div class="ss-body">' + assets.map(function (a) {
       var w = worstOf(a.id), nRead = a.tyreIds.reduce(function (s, id) { return s + D.tyreById[id].readings.length; }, 0), test = a.dvsa ? 'Annual test due ' + dLong(a.dvsa.nextDue) : (a.basis === 'hours' ? 'No annual test' : 'First annual test at 3 years');
       return '<article class="asset-card" id="as-' + a.id + '">' + vehStill(a) + '<div><p class="ac-top">' + plate(a) + '<span>' + esc(a.typeLabel) + '</span></p><p class="ac-main">' + (w ? statusWord(w.level, ISSUE[w.key].short + (w.tyre ? ', ' + w.tyre.posLabel.toLowerCase() : '') + (w.detail ? ': ' + w.detail : '')) : statusWord('green', 'All clear at the latest reading')) + '</p>' +
-        '<p class="ac-sub">' + esc(a.make) + ', ' + a.year + ', fleet no. ' + esc(a.fleetNo) + '. About ' + n(a.annualUse) + (a.basis === 'hours' ? ' engine hours' : ' miles') + ' a year. ' + test + '. ' + (nRead ? n(nRead) + ' readings since ' + dShort(D.meta.opened) : 'Awaiting first HTS tyre check') + '.</p></div></article>';
+        '<p class="ac-sub">' + esc(a.make) + ', ' + a.year + ', fleet no. ' + esc(a.fleetNo) + '. About ' + n(a.annualUse) + (a.basis === 'hours' ? ' engine hours' : ' miles') + ' a year. ' + test + '. ' + (nRead ? n(nRead) + ' readings since ' + dShort(D.meta.opened) : 'Awaiting first tyre check') + '.</p></div></article>';
     }).join('') + '</div></div>';
   openDialog(dlg, document.activeElement);
   if (focusAsset) { var t = $('#as-' + focusAsset, dlg); if (t) { t.classList.add('hl'); t.scrollIntoView({ block: 'center' }); } }

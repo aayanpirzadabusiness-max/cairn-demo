@@ -219,7 +219,7 @@ test('fitter tablet: safety check, inspection, sign-off offline, then sync', asy
     await page.$eval('#tbDone', (b) => b.click());
     const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('cairn-queue')).filter((x) => x.pending && x.record).length);
     assert.ok(stored > 0, label + ' signed-off inspections stored on the tablet');
-    assert.match(await page.textContent('.tb-flash'), /saved on this tablet/);
+    assert.match(await page.textContent('.tb-flash'), /saved on this device/);
     await page.click('#tbSig');
     assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('cairn-queue')).filter((x) => x.pending).length), 0, label + ' all synced');
     await axeScan(page, label + ' tablet');
@@ -514,7 +514,7 @@ test('HTS-only flows: driver report reaches Callout Dispatch, fleet approves cha
     await page.goto(url + '/#/portal?c=C001'); await page.waitForSelector('.pt-cost');
     if (await page.$('#ptApproveGo')) {
       await page.click('#ptApproveGo'); await page.waitForSelector('#ptUnapprove');
-      assert.match(await page.textContent('#ptApprove'), /Job drafted in Bookar/);
+      assert.match(await page.textContent('#ptApprove'), /Job drafted for your job system/);
       await page.reload(); await page.waitForSelector('#ptUnapprove');
       await page.click('#ptUnapprove'); await page.waitForSelector('#ptApproveGo');
     }
@@ -592,7 +592,7 @@ test('motion and controls: count-up ends on the exact figure, charts switch, fil
     await page.click('[data-st="red"]');
     assert.equal(await page.$$eval('#clientRows .crow', (x) => x.length), counts[1]);
     const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#clExport')]);
-    assert.match(dl.suggestedFilename(), /^CAIRN clients .*\.csv$/);
+    assert.match(dl.suggestedFilename(), /^TyrelogIQ clients .*\.csv$/);
     await page.click('[data-st="all"]');
     // palette: actions run
     await page.keyboard.press('Control+k'); await page.waitForSelector('#palette[open]');

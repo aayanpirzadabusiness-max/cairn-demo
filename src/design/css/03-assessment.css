@@ -8,7 +8,7 @@
 .rep-recs { display: grid; gap: 8px; padding: 14px 16px; background: #F1F1F1; border-radius: 0; }
 .rep-base { display: grid; gap: 8px; }
 .rep-base table { width: 100%; border-collapse: collapse; font-size: 13px; }
-.rep-base td { padding: 7px 0; border-bottom: 1px solid #E2E3E3; vertical-align: top; color: #3E4042; }
-.rep-base td:first-child { width: 38%; font-weight: 600; color: #141617; padding-right: 12px; }
-.rep-recs ol { margin: 0; padding-left: 20px; display: grid; gap: 4px; color: #3E4042; }
+.rep-base td { padding: 7px 0; border-bottom: 1px solid #E2E3E3; vertical-align: top; color: #3E3F42; }
+.rep-base td:first-child { width: 38%; font-weight: 600; color: #141517; padding-right: 12px; }
+.rep-recs ol { margin: 0; padding-left: 20px; display: grid; gap: 4px; color: #3E3F42; }
 

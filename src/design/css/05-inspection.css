@@ -173,7 +173,7 @@
 .tbj-regs.pics { gap: 18px 26px; align-items: flex-end; } .tbj-regs.pics span { display: grid; justify-items: start; gap: 8px; } .tbj-regs.pics .still { width: 128px; height: 80px; object-fit: contain; object-position: 0 100%; } .tbj-regs em { align-self: center; font-style: normal; color: var(--text-2); }
 .tbo-art .still { width: 104px; max-height: 70px; object-fit: contain; }
 /* on this one plain page the menu and top bar are solid */
-.plain .side, .plain .topbar { background: #07111A; }
+.plain .side, .plain .topbar { background: #090D18; }
 @media (max-width: 767px) { .tb .fm-tread { width: 100%; margin: 0; gap: 8px; } .tb .fm-tread .fm-b { height: 64px; } .tb .fm-tread .fm-v { font-size: 34px; } .tb .fm-v small { display: block; margin: 2px 0 0; } .tbj-regs.pics .still { width: 92px; height: 60px; } }
 /* readings start empty; the meter is asked for once a vehicle; a tyre that cannot be checked says why */
 .fm-none { font-style: normal; font-weight: 500; color: var(--text-3, var(--text-2)); } .fm-pos .fm-last { color: var(--text); }

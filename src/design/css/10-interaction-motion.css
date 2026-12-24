@@ -2,7 +2,7 @@
    Lift and shadow say "this is pressable"; a press sinks it back. Only on a real pointer, so touch screens
    never stick mid-lift; movement is dropped under reduced motion, the shadow stays. */
 :root { --t-hover: 160ms; --lift-sh: 0 1px 0 rgba(255,255,255,.05) inset, 0 14px 28px -12px rgba(0,0,0,.8); --lift-sh-accent: 0 14px 30px -12px color-mix(in oklab, var(--action) 80%, transparent); }
-:root[data-theme="light"] { --lift-sh: 0 1px 2px rgba(20,22,23,.06), 0 12px 24px -12px rgba(20,22,23,.34); --lift-sh-accent: 0 12px 26px -10px color-mix(in oklab, var(--accent) 70%, transparent); }
+:root[data-theme="light"] { --lift-sh: 0 1px 2px rgba(20,21,23,.06), 0 12px 24px -12px rgba(20,21,23,.34); --lift-sh-accent: 0 12px 26px -10px color-mix(in oklab, var(--accent) 70%, transparent); }
 .btn, .chip, .iconbtn, .assume-btn, .search-btn, .tb-veh, .cc-van, .cq-call {
   transition: transform var(--t-hover) var(--ease-out), box-shadow var(--t-hover) var(--ease-out), border-color var(--t-1), background-color var(--t-1), color var(--t-1);
 }
@@ -70,7 +70,7 @@
 .fm-src > span { font-size: var(--fs-14); color: var(--text-2); margin-right: 4px; }
 /* ===== Product layer v2 (shared by the workspaces): three levels of depth, a lead figure, sliders and steppers ===== */
 :root { --e-3: inset 0 1px 0 rgba(255,255,255,.06), 0 30px 60px -30px rgba(0,0,0,.95); --spot-amber: #8A5300; --spot-red: #B3261E; --spot-green: #1B6B45; }
-:root[data-theme="light"] { --e-3: inset 0 1px 0 rgba(255,255,255,.9), 0 2px 4px rgba(20,22,23,.05), 0 28px 50px -26px rgba(20,22,23,.3); --spot-amber: #F5B03E; --spot-red: #FF8A7E; --spot-green: #5FDBA0; }
+:root[data-theme="light"] { --e-3: inset 0 1px 0 rgba(255,255,255,.9), 0 2px 4px rgba(20,21,23,.05), 0 28px 50px -26px rgba(20,21,23,.3); --spot-amber: #F5B03E; --spot-red: #FF8A7E; --spot-green: #5FDBA0; }
 .kpis { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0,1fr); gap: var(--s-3); background: none; border: 0; box-shadow: none; overflow: visible; border-radius: 0; }
 .kpi { padding: 15px 18px 16px; gap: 5px; border-radius: var(--r-3); background: var(--panel); border: 1px solid var(--hair); box-shadow: var(--e-1); transition: box-shadow var(--t-2) var(--ease-out), border-color var(--t-1); }
 .kpi:first-child { grid-column: span 2; background: var(--spot-bg); color: var(--spot-text); border-color: transparent; box-shadow: var(--spot-shadow); overflow: hidden; isolation: isolate; }
