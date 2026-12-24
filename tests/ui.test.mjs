@@ -219,7 +219,7 @@ test('fitter tablet: safety check, inspection, sign-off offline, then sync', asy
     await page.$eval('#tbDone', (b) => b.click());
     const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('cairn-queue')).filter((x) => x.pending && x.record).length);
     assert.ok(stored > 0, label + ' signed-off inspections stored on the tablet');
-    assert.match(await page.textContent('.tb-flash'), /saved on this tablet/);
+    assert.match(await page.textContent('.tb-flash'), /saved on this device/);
     await page.click('#tbSig');
     assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('cairn-queue')).filter((x) => x.pending).length), 0, label + ' all synced');
     await axeScan(page, label + ' tablet');

@@ -124,6 +124,7 @@ svg:has(.ad-tyre:hover) .ad-tyre:not(:hover):not(.is-sel) { opacity: .62; }
 .vf-list li[data-ok="true"] span:first-child { color: var(--risk-green); }
 .vf-list li[data-ok="false"] { background: var(--risk-red-soft); color: var(--text); }
 .vf-list li[data-ok="false"] span:first-child { color: var(--risk-red); }
+@media (prefers-reduced-motion: no-preference) { .vf-list li { animation: vfIn 160ms cubic-bezier(.16,1,.3,1) both; animation-delay: calc(var(--i, 0) * 24ms); } @keyframes vfIn { from { opacity: 0; transform: translateY(4px); } } }
 .vf-list em { font-style: normal; color: var(--risk-red); font-weight: 600; }
 .vf-list code { font: 12px ui-monospace, Menlo, monospace; color: var(--text-3); }
 .verify .btn { justify-self: start; }

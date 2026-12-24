@@ -54,7 +54,7 @@ VIEWS.inspect = function (el, q) {
 
   function bar() {
     var f = fitter(), v = van(), qd = inspQueue().filter(function (x) { return x.pending; }).length, cur = current();
-    var net = INSP.offline ? '<span class="tb-net" data-s="off" role="status"><i></i><b>Offline' + (qd ? '<em>, ' + qd + ' stored</em>' : '') + '</b><span>' + (qd ? qd + ' ' + plural(qd, 'inspection') + ' stored on this tablet' : 'Ready: readings save on this tablet') + '</span></span>'
+    var net = INSP.offline ? '<span class="tb-net" data-s="off" role="status"><i></i><b>Offline' + (qd ? '<em>, ' + qd + ' stored</em>' : '') + '</b><span>' + (qd ? qd + ' ' + plural(qd, 'inspection') + ' stored on this device' : 'Ready: readings save on this device') + '</span></span>'
       : '<span class="tb-net" data-s="on" role="status"><i></i><b>Online</b><span>' + (inspQueue().length ? 'Everything synced to HTS' : 'Readings go straight to HTS') + '</span></span>';
     $('#tbBar').innerHTML =
       '<div class="tb-who"><span class="tb-av" aria-hidden="true">' + esc(initials(f.name)) + '</span><label class="tb-pick"><span class="sr-only">Technician</span><select id="tbFitter" class="tb-sel">' + OPS.get().fitters.map(function (x) { var vv = OPS.get().vans.filter(function (w) { return w.fitter.id === x.id; })[0]; var nm = x.name.split(' '); return '<option value="' + x.id + '"' + (x.id === f.id ? ' selected' : '') + '>' + esc(nm[0]) + ', ' + (vv ? vv.name : 'Workshop') + '</option>'; }).join('') + '</select></label>' +
@@ -94,7 +94,7 @@ VIEWS.inspect = function (el, q) {
       '<div class="tb-grid">' +
         '<section class="tb-now" aria-labelledby="tbNowH"><h2 class="tb-h" id="tbNowH">' + (cur ? 'Current job' : 'All done for today') + '</h2>' +
           (cur ? jobCard(cur, true) + '<div class="tb-go"><button class="btn primary tb-big" id="tbStart">' + (FIT.job === cur.id && FIT.step !== 'jobs' ? 'Carry on with this job' : 'Start job') + '</button>' + (cur.kind !== 'yard' ? '<a class="btn tb-big tb-nav2" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&amp;destination=' + cur.assets[0].lat.toFixed(5) + ',' + cur.assets[0].lon.toFixed(5) + '">Navigate</a>' : '') + '</div>'
-            : '<div class="panel tb-empty"><p>' + esc(f.name.split(' ')[0]) + ', every job on your tablet is signed off.' + (inspQueue().some(function (x) { return x.pending; }) ? ' Some readings are still stored on this tablet: they sync when you are back in signal.' : '') + '</p></div>') +
+            : '<div class="panel tb-empty"><p>' + esc(f.name.split(' ')[0]) + ', every job on your tablet is signed off.' + (inspQueue().some(function (x) { return x.pending; }) ? ' Some readings are still stored on this device: they sync when you are back in signal.' : '') + '</p></div>') +
           (next[0] ? '<h2 class="tb-h">Next up</h2>' + jobCard(next[0], false) : '') + '</section>' +
         '<section class="tb-day panel" aria-labelledby="tbDayH"><div class="tbd-head"><h2 class="tb-h" id="tbDayH">' + CLOCK.word.charAt(0).toUpperCase() + CLOCK.word.slice(1) + ', ' + L.length + ' ' + plural(L.length, 'job') + '</h2><span>' + (v && v.jobs.length ? 'Back about ' + hm(v.back) : 'Workshop 07:00 to 16:00') + '</span></div>' +
           (function () { var dn = L.filter(function (j) { return j.isDone; }).length; return '<div class="tbd-prog"><b class="tbd-fig">' + dn + '<small>of ' + L.length + ' done</small></b>' + sceneSegs(L.length, dn, { cls: 'tall', lv: 'green' }) + '</div>'; })() +
@@ -236,7 +236,7 @@ VIEWS.inspect = function (el, q) {
       var left = tyresLeft(a);
       if (left.length) { FIT.warn = left.length + ' ' + plural(left.length, 'tyre has', 'tyres have') + ' no reading yet. Read ' + (left.length === 1 ? 'it' : 'them') + ', or say why not.'; FIT.tyre = left[0]; draw(); return; }
       if (!meterState(a).ok) { FIT.warn = (a.basis === 'hours' ? 'Engine hours are' : 'Mileage is') + ' missing. Type it in, or press “Cannot read it”.'; draw(); var mu = $('#fmUse'); if (mu) mu.focus(); return; }
-      if (j.extra) { queueVehicle(j, a); FIT.flash = a.ident + ' saved' + (INSP.offline ? ' on this tablet. It syncs when you are back in signal.' : ' and synced to HTS.'); FIT.step = 'jobs'; FIT.job = null; draw(); return; }
+      if (j.extra) { queueVehicle(j, a); FIT.flash = a.ident + ' saved' + (INSP.offline ? ' on this device. It syncs when you are back in signal.' : ' and synced to HTS.'); FIT.step = 'jobs'; FIT.job = null; draw(); return; }
       if (j.assets.every(vehDone)) { FIT.step = 'sign'; draw(); window.scrollTo({ top: 0, behavior: 'auto' }); return; }
       var nx = j.assets.filter(function (x) { return !vehDone(x); })[0]; FIT.asset = nx.id; FIT.tyre = null; draw(); window.scrollTo({ top: 0, behavior: 'auto' });
     });
@@ -285,7 +285,7 @@ VIEWS.inspect = function (el, q) {
       FIT.records[j.id] = { hash: hash, prev: prev, at: at, signer: FIT.signer.trim() };
       j.assets.forEach(function (a) { queueVehicle(j, a, hash); });
       FIT.done[j.id] = at; saveFit();
-      FIT.flash = 'Signed off by ' + FIT.signer.trim() + '. Record ' + fpShort(hash) + (INSP.offline ? ' saved on this tablet: it syncs when you are back in signal.' : ' synced to HTS.');
+      FIT.flash = 'Signed off by ' + FIT.signer.trim() + '. Record ' + fpShort(hash) + (INSP.offline ? ' saved on this device: it syncs when you are back in signal.' : ' synced to HTS.');
       FIT.signer = ''; FIT.step = 'jobs'; FIT.job = null; FIT.tab = 'jobs';
       draw(); window.scrollTo({ top: 0, behavior: REDUCED ? 'auto' : 'smooth' });
     });

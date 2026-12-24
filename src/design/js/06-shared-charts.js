@@ -262,7 +262,7 @@ function reportSheet(c, month) {
     var good = broken < 0 && prev === R.fingerprint;
     $('#verifyBox', dlg).hidden = false;
     $('#verifyBox', dlg).innerHTML = '<div class="vf-top" data-ok="' + good + '"><span class="vf-icon" aria-hidden="true">' + (good ? '✓' : '!') + '</span><div><b>' + (good ? 'All ' + recs.length + ' records match the fingerprint issued with this report' : 'Record ' + (broken + 1) + ' has been changed since the report was issued') + '</b><small>' + (good ? 'Every record was re-checked and linked back to the first. Nothing has been altered.' : 'Its check no longer matches, and every record after it breaks the chain. The fingerprint does not match.') + '</small></div></div>' +
-      '<ol class="vf-list">' + recs.map(function (r, i) { return '<li data-ok="' + r.ok + '"><span>' + (i + 1) + '</span><span>' + dShort(r.date) + ', ' + esc(r.asset) + ', ' + esc(r.kind) + (r.tampered ? ' <em>edited</em>' : '') + '</span><code>' + r.calc.slice(0, 12) + '</code></li>'; }).join('') + '</ol>' +
+      '<ol class="vf-list">' + recs.map(function (r, i) { return '<li data-ok="' + r.ok + '" style="--i:' + i + '"><span>' + (i + 1) + '</span><span>' + dShort(r.date) + ', ' + esc(r.asset) + ', ' + esc(r.kind) + (r.tampered ? ' <em>edited</em>' : '') + '</span><code>' + r.calc.slice(0, 12) + '</code></li>'; }).join('') + '</ol>' +
       '<button class="btn small" id="vfTamper">' + (tamper ? 'Undo the change' : 'Show what a changed record looks like') + '</button>';
     $('#vfTamper', dlg).addEventListener('click', function () { verify(!tamper); });
   }

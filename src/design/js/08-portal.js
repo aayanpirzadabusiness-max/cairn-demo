@@ -29,7 +29,7 @@ VIEWS.portal = function (el, q) {
       '<div class="w-row"><label class="w-pick" for="ptClient">Client<select id="ptClient">' + D.clients.slice().sort(function (x, y) { return x.name.localeCompare(y.name); }).map(function (x) { return '<option value="' + x.id + '"' + (x.id === c.id ? ' selected' : '') + '>' + esc(x.name) + ' (' + x.assetIds.length + ')</option>'; }).join('') + '</select></label>' +
       '<button type="button" class="w-btn sm" id="ptReport">' + monthName + ' report</button><button type="button" class="w-btn sm" id="ptDriver">Report a tyre problem</button></div></header>';
   var costHTML = '<div class="pt-cost">' + (risk.tyres
-      ? '<p class="pt-ask">' + risk.tyres + ' ' + plural(risk.tyres, 'tyre') + ' in this fleet could fail in the next 30 days. On the road that costs about <b class="pt-big">' + whyBtn('pt-risk', fmtGBP(risk.total)) + '</b>. On a planned visit, <b>' + fmtGBP(planned) + '</b>.</p><div class="pt-approve" id="ptApprove"></div>'
+      ? '<p class="pt-ask">' + risk.tyres + ' ' + (risk.tyres === 1 ? 'tyre in this fleet is' : 'tyres in this fleet are') + ' due in the next 30 days. Left to fail on the road, that costs about <b class="pt-big">' + whyBtn('pt-risk', fmtGBP(risk.total)) + '</b>. On a planned visit, <b>' + fmtGBP(planned) + '</b>.</p><div class="pt-approve" id="ptApprove"></div>'
       : '<p class="pt-ask">Nothing in this fleet is due in the next 30 days. Left alone it costs <b class="pt-big">' + whyBtn('pt-risk', fmtGBP(risk.total)) + '</b>.</p>') +
       '<button type="button" class="w-link" id="ptAssume">Change the figures behind this</button></div>';
   /* the year ahead: one mark for one tyre, on the fortnight it is most likely due */
