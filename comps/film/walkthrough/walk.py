@@ -37,7 +37,7 @@ L=lambda ry,rx=4,rz=0,z=.78,dx=0: (720+dx,450,z,rx,ry,rz,650,548)    # tablet on
 X=lambda x,y,z,rx=2,ry=5,rz=0,fx=960,fy=540: (x,y,z,rx,ry,rz,fx,fy)  # close up
 Pw=lambda ry,rx=3,z=1.04: (720+PX,450,z,rx,ry,0,1310,546)
 Pc=lambda x,y,z,rx=2,ry=5,rz=0: (720+PX+x-195,450+y-422,z,rx,ry,rz,1230,540)
-K=[(4.45,*X(720,442,1.36,0,0)),(5.15,*X(724,443,1.37,.3,.5)),(5.85,*X(880,575,2.12,3,6)),(7.05,*X(860,585,2.18,2,3)),(7.75,*R(-17,6,.7)),(10.65,*R(-9,3,0,.80)),
+K=[(4.45,*X(720,442,1.36,0,0)),(5.15,*X(724,443,1.37,.3,.5)),(5.85,*X(722,410,1.46,3,5)),(7.05,*X(712,404,1.53,2,2)),(7.75,*R(-17,6,.7)),(10.65,*R(-9,3,0,.80)),
  (11.25,*X(545,362,1.82,3,6)),(13.70,*X(556,368,1.89,2,3)),(14.42,*L(17,6,-.7)),(17.55,*L(9,3,0,.80)),
  (18.15,*X(775,385,1.31,3,-6)),(20.95,*X(782,378,1.36,2,-3)),(21.75,*X(700,430,1.22,4,5,.4)),(24.25,*X(712,450,1.27,3,2)),
  (24.95,*R(-17,6,.7)),(28.2,*R(-9,3,0,.80)),(28.85,*X(600,430,1.88,3,7)),(31.15,*X(630,450,1.98,2,4)),
@@ -164,6 +164,7 @@ def studio_frame(g):
     if not cov and(90<g<110 or g>126.2): device(im,PHO,None,g,pplace,.58+.2*dk)
     z=C(g)[2]*(1 if g<91.5 or g>108 else .75)
     if z>1.1: v=cl((z-1.1)/.3); im=cv2.multiply(im,VG if v>=1 else cv2.addWeighted(VG,v,np.full_like(VG,255),1-v,0),scale=1/255.)
+    if os.environ.get('CLEAN'): return im if g<=130.75 else cv2.convertScaleAbs(im,alpha=1-so((g-130.75)/.75))
     captions(im,g); words(im,g)
     if g>126:
         PL.setdefault('line',plate('line')); u=out3((g-127.5)/.7); put(im,PL['line'],460*S,(1080-128)*S+(1-u)*24*S,u,(1-u)*10*S)
@@ -184,7 +185,7 @@ if __name__=='__main__':
     if sys.argv[1]=='still':
         for a in sys.argv[2:]: t=time.time(); im=frame(float(a)); t=time.time()-t; cv2.imwrite(f'{O}st/{float(a):07.2f}.jpg',im,[1,92]); print(a,round(t,2),'s')
     else:
-        name,a,b=sys.argv[2],int(sys.argv[3]),int(sys.argv[4]); tmp=f'{O}out/{name}.tmp.mp4'; ff=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s',f'{W}x{H}','-r','30','-i','-','-vf','scale=out_color_matrix=bt709:out_range=tv','-c:v','libx264','-preset','medium','-crf','18','-g','60','-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-r','30','-threads','2',tmp],stdin=subprocess.PIPE); t0=time.time()
+        name,a,b=sys.argv[2],int(sys.argv[3]),int(sys.argv[4]); tmp=f'{O}out/{name}.tmp.mp4'; ff=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s',f'{W}x{H}','-r','30','-i','-','-vf','scale=out_color_matrix=bt709:out_range=tv','-c:v','libx264','-preset',os.environ.get('PRE','medium'),'-crf',os.environ.get('CRF','18'),'-g','60','-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-r','30','-threads','2',tmp],stdin=subprocess.PIPE); t0=time.time()
         for f in range(a,b):
             ff.stdin.write(frame(f/30).tobytes())
             if (f-a)%60==59: print(name,f,'of',b,round((time.time()-t0)/(f-a+1),2),'s a frame',flush=True)
