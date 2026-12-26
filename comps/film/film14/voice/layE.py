@@ -1,7 +1,7 @@
 import json,numpy as np,soundfile as sf,re; from scipy.signal import butter,sosfilt
-SR=48000; O='/tmp/w/tl/cam/'; LN=json.load(open(O+'words12.json')); CO={q['n']:q for q in json.load(open(O+'clock.json'))['seg']}; CE=json.load(open(O+'clockE.json')); EN={q['n']:q for q in CE['seg']}; END=CE['end']; NW=json.load(open('/tmp/w/r5/n.json'))['n0']; SAY=json.load(open('/tmp/w/r5/say.json')); A=json.load(open('/tmp/w/r5/al.json'))['1']; y1,_=sf.read('/tmp/w/r5/d1.wav'); yh,_=sf.read('/tmp/w/r5/h1.wav'); AH=json.load(open('/tmp/w/r5/hg.json'))['1']; A1=A; LN[3]=[['HGVs,' if q[0]=='lorries,' else q[0]]+q[1:] for q in LN[3]]; rr=lambda x:np.sqrt(np.mean(x[np.abs(x)>.01]**2)); yh=yh*rr(y1)/rr(yh); N=int(SR*END); vo=np.zeros(N); NEW=[]; pe=-9; dev=[]
+SR=48000; O='/tmp/w/tl/cam/'; LN=json.load(open(O+'words12.json')); CO={q['n']:q for q in json.load(open(O+'clock.json'))['seg']}; CE=json.load(open(O+'clockE.json')); EN={q['n']:q for q in CE['seg']}; END=CE['end']; NW=json.load(open('/tmp/w/r5/n.json'))['n0'][:11]+json.load(open('/tmp/w/r5/k0b.json')); SAY=json.load(open('/tmp/w/r5/say.json')); A=json.load(open('/tmp/w/r5/al.json'))['1']; y1,_=sf.read('/tmp/w/r5/d1.wav'); yh,_=sf.read('/tmp/w/r5/h1.wav'); AH=json.load(open('/tmp/w/r5/hg.json'))['1']; A1=A; LN[3]=[['HGVs,' if q[0]=='lorries,' else q[0]]+q[1:] for q in LN[3]]; rr=lambda x:np.sqrt(np.mean(x[np.abs(x)>.01]**2)); yh=yh*rr(y1)/rr(yh); N=int(SR*END); vo=np.zeros(N); NEW=[]; pe=-9; dev=[]
 sc=lambda t:next(q['n'] for q in CO.values() if t<q['t']+q['d'])
-yn,_=sf.read('/tmp/w/r5/n0.wav'); yn=yn*rr(y1)/rr(yn); L2=[]; SRC=[]; JJ=json.load(open('/tmp/w/r5/jj.json'))['j1']; yj,_=sf.read('/tmp/w/r5/j1.wav'); yj=yj*rr(y1)/rr(yj); OVR={14:(3,0.),15:(4,0.),16:(5,-.12),47:(9,0.)}
+yn,_=sf.read('/tmp/w/r5/n0.wav'); yn=yn*rr(y1)/rr(yn); yk,_=sf.read('/tmp/w/r5/k0b.wav'); yk=yk*rr(y1)/rr(yk); L2=[]; SRC=[]; JJ=json.load(open('/tmp/w/r5/jj.json'))['j1']; yj,_=sf.read('/tmp/w/r5/j1.wav'); yj=yj*rr(y1)/rr(yj); OVR={14:(3,0.),15:(4,0.),16:(5,-.12),47:(9,0.)}
 for i,L in enumerate(LN):
     n_=sc(L[0][1])
     if n_ in SAY: continue
@@ -9,12 +9,12 @@ for i,L in enumerate(LN):
     if i in OVR: W0=JJ[OVR[i][0]]; o=L[0][1]+d+OVR[i][1]-W0[0][1]; L2.append([[w[0],w[1]+o,w[2]+o] for w in W0]); SRC.append((yj,[(len(L2)-1,j,w[0],w[1],w[2],1.) for j,w in enumerate(W0)])); continue
     L2.append([[q[0],q[1]+d,q[2]+d] for q in L]); SRC.append((yh,[(len(L2)-1,)+tuple(q[1:]) for q in AH if q[0]==i]) if i in(2,3,4) else (y1,[(len(L2)-1,)+tuple(q[1:]) for q in A1 if q[0]==i]))
 for n_,q in SAY.items():
-    for li,at in q: W0=NW[li]; o=EN[n_]['t']+at-W0[0][1]; L2.append([[w[0],w[1]+o,w[2]+o] for w in W0]); SRC.append((yn,[(len(L2)-1,j,w[0],w[1],w[2],1.) for j,w in enumerate(W0)]))
+    for li,at in q: W0=NW[li]; o=EN[n_]['t']+at-W0[0][1]; L2.append([[w[0],w[1]+o,w[2]+o] for w in W0]); SRC.append((yk if li>=11 else yn,[(len(L2)-1,j,w[0],w[1],w[2],1.) for j,w in enumerate(W0)]))
 AL={}; 
 for y_,a_ in SRC: AL.setdefault(id(y_),[y_,[]])[1].extend(a_)
 KEY={i:id(SRC[i][0]) for i in range(len(L2))}
 for k_ in AL: AL[k_][1].sort(key=lambda q:q[3])
-od=sorted(range(len(L2)),key=lambda i:L2[i][0][1]); LN=L2; FIX={i for i in range(len(L2)) if SRC[i][0] is yn or SRC[i][0] is yj}
+od=sorted(range(len(L2)),key=lambda i:L2[i][0][1]); LN=L2; FIX={i for i in range(len(L2)) if SRC[i][0] is yn or SRC[i][0] is yk or SRC[i][0] is yj}
 J=[]
 for i in od:
     L=LN[i]; c=0
