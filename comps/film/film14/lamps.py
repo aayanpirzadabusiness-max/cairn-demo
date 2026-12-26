@@ -64,4 +64,4 @@ def shot(f,w,ax,ay,u=None,lat=1.,yaw=0.,haz=(0.,0.),tail=0.,head=0.,look='night'
         for a,b in((317.,181.),(374.,189.)): glow(a,b,(.02,.022,1.),tail,.75)
     return finish(o,look)
 def finish(o,look):
-    b=np.minimum(np.maximum(o-.45,0),5.); s=cv2.resize(b,(W//4,H//4),interpolation=cv2.INTER_AREA); g=G(s,2.2)*.5+G(s,9)*.5+G(s,30)*.35; o=o+cv2.resize(g,(W,H),interpolation=cv2.INTER_LINEAR); o=o/(1+o*.22)*1.12; return (np.clip(o,0,1)**(1/2.2)*255+.5).astype(np.uint8)
+    o=np.nan_to_num(o,nan=.05,posinf=5.,neginf=0.); b=np.minimum(np.maximum(o-.45,0),5.); s=cv2.resize(b,(W//4,H//4),interpolation=cv2.INTER_AREA); g=G(s,2.2)*.5+G(s,9)*.5+G(s,30)*.35; o=o+cv2.resize(g,(W,H),interpolation=cv2.INTER_LINEAR); o=o/(1+o*.22)*1.12; return (np.clip(o,0,1)**(1/2.2)*255+.5).astype(np.uint8)

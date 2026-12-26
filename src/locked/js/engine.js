@@ -108,6 +108,10 @@ function legLine(g) { return ROAD.line(wayOf(g), g.f0, g.f1) || []; }
 function legMiles(g, f0) { var W = wayOf(g); return Math.abs(ROAD.metres(W, g.f1) - ROAD.metres(W, f0 === undefined ? g.f0 : f0)) / 1609.344; }
 var ASSUME_DEFAULT = { traffic: 5, dayOffRoad: { HGV: 800, TRL: 350, LCV: 450, AGRI: 600, PLANT: 550 }, callout: 180, mpg: 30, fuel: 1.45, workMin: 25, kCohort: 2,
   labour: 45, ecoPct: 3, vehMpg: { HGV: 8.5, LCV: 30 }, managedMargin: 10, fullUplift: 20, lifeLost: 10, alignPrice: 95 };
+/* how each fleet pays, which decides who pays for a callout. Pay as you go and the managed contract pay for each one; the full contract has them included.
+   Sample customers: set from their place in the list, so every screen says the same. The real ones come from the customer's agreement. */
+var DEALS = { payg: { name: 'Pay as you go', callout: false }, managed: { name: 'Managed contract', callout: false }, full: { name: 'Full outsourcing', callout: true } };
+function dealOf(clientId) { var i = -1; D.clients.some(function (c, k) { if (c.id === clientId) { i = k; return true; } return false; }); return DEALS[['managed', 'payg', 'managed', 'full', 'payg'][Math.max(0, i) % 5]]; }
 var ASSUME = (function () {
   var d = JSON.parse(JSON.stringify(ASSUME_DEFAULT));
   try { var s = JSON.parse(store('cairn-assume') || 'null'); if (s && s.dayOffRoad) { Object.keys(d).forEach(function (k) { if (s[k] === undefined) s[k] = d[k]; }); return s; } } catch {}
