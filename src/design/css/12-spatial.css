@@ -99,6 +99,7 @@
 .tb .fm-step { grid-template-columns: 84px 76px minmax(0, 1fr) 76px; gap: 12px; } .tb .fm-psi { grid-template-columns: 84px 76px minmax(0, 1fr) 76px; } .tb .fm-psi .fm-target { grid-column: 2 / -1; text-align: center; margin-top: -6px; font-size: var(--fs-15); }
 .tb .fm-l { font-size: var(--fs-17); }
 .tb .fm-b { width: 76px; height: 72px; font-size: 38px; font-weight: 600; line-height: 1; background: var(--panel-raised); border-color: var(--text-3); }
+.tb .fm-b:active { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .tb .fm-v { font-family: var(--font-big); font-weight: 300; font-size: 54px; line-height: 1; letter-spacing: -.04em; } .tb .fm-v small { font: 600 var(--fs-15)/1 var(--font-ui); letter-spacing: 0; margin-left: 6px; }
 .tb .chip.big { min-height: 56px; padding: 12px 18px; font-size: var(--fs-15); border-color: var(--text-3); color: var(--text); } .tb .chip.big[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
 .tb .fm-dot .input { height: 56px; } .tb .fm-fit { min-height: 56px; font-size: var(--fs-17); } .tb .fm-fit input { width: 32px; height: 32px; }

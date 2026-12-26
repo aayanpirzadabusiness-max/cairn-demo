@@ -488,7 +488,7 @@ var OPS = (function () {
       /* the furthest lorry under two hours away on a clear road, so the traffic figure never changes who called */
       var pickd = cand.filter(function (x) { return x.s < 7200; })[0] || cand[0], a = pickd && pickd.a;
       var at = sampleCallAt(), id = callId(at);
-      return a ? { id: id, kind: 'callout', asset: a, clientId: a.clientId, district: districtOf(a), problem: 'Puncture, tyre deflating', where: 'Layby, loaded', time: at, dispatched: asg[id] && asg._at >= at ? asg._at : Math.max(DEMO_NOW, at) } : null;
+      return a ? { id: id, kind: 'callout', asset: a, clientId: a.clientId, district: districtOf(a), problem: 'Tyre blown', where: 'Layby, loaded', time: at, dispatched: asg[id] && asg._at >= at ? asg._at : Math.max(DEMO_NOW, at) } : null;
     })();
     /* a callout dispatched from Callout Dispatch takes the place of the sample callout, so it reaches the map and the fitter's tablet */
     var sent = sentCall();

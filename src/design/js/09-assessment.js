@@ -72,7 +72,7 @@ VIEWS.check = function (el) {
   var P = D.prospects.filter(function (p) { return p.id === CHECK.pid; })[0] || D.prospects[0];
   if (!CHECK.regs) { CHECK.name = P.name; CHECK.regs = P.vehicles.map(function (v) { return v.reg; }).join('\n'); CHECK.who = ''; CHECK.yes = false; }
   if (!CHECK.who) CHECK.who = CHECK_WHO[P.id] || 'company';
-  var WORD = { red: 'See first', amber: 'See soon', green: 'Nothing in the history' }, LEN = { car: 4.4, pickup: 5.2, van: 5.6, unit: 6, rigid: 8.2, tanker: 8.4, tipper: 8.8, trailer: 12, tractor: 4.6, tele: 5 };
+  var WORD = { red: 'See first', amber: 'See soon', green: 'Nothing flagged' }, LEN = { car: 4.4, pickup: 5.2, van: 5.6, unit: 6, rigid: 8.2, tanker: 8.4, tipper: 8.8, trailer: 12, tractor: 4.6, tele: 5 };
   el.innerHTML = '<div class="world ck"><section class="ck-scene" id="ckScene" aria-labelledby="ckH"><div class="w-pic" data-pic="line" id="ckPic"></div><div class="w-veil" aria-hidden="true"></div>' +
       '<div class="ck-line" id="ckLine"></div>' +
       '<header class="ck-top"><h1 class="w-h1" id="ckH">Bring us your registrations.</h1><p class="w-sub" id="ckSay">Cars, vans, lorries and trailers have a public test record. We read past tyre advisories, yearly mileage and the next test date before we have even met.</p></header>' +
@@ -81,7 +81,7 @@ VIEWS.check = function (el) {
         '<label for="ckRegs">Registrations, one per line</label><textarea class="ck-in" id="ckRegs" rows="6" spellcheck="false" autocapitalize="characters">' + esc(CHECK.regs) + '</textarea>' +
         '<div class="ck-samples" role="group" aria-label="Sample fleets"><span>Or a sample fleet</span>' + D.prospects.map(function (p) { return '<button type="button" class="ck-s" data-p="' + p.id + '" aria-pressed="' + (p.id === CHECK.pid) + '">' + esc(p.name) + '</button>'; }).join('') + '</div>' +
         '<div class="ck-samples ck-who" role="group" aria-label="Who runs this fleet"><span>Who runs it</span>' + [['company', 'Limited company'], ['sole', 'Sole trader or partnership']].map(function (w) { return '<button type="button" class="ck-s" data-who="' + w[0] + '" aria-pressed="' + (CHECK.who === w[0]) + '">' + w[1] + '</button>'; }).join('') + '</div>' +
-        '<div class="ck-perm" id="ckPerm"' + (CHECK.who === 'sole' ? '' : ' hidden') + '><label><input type="checkbox" id="ckYes"' + (CHECK.yes ? ' checked' : '') + '> They have said yes to this check</label><p class="w-note" id="ckNote" role="status">A sole trader\'s registrations can count as personal details, so ask first. The audit says that you did.</p></div>' +
+        '<div class="ck-perm" id="ckPerm"' + (CHECK.who === 'sole' ? '' : ' hidden') + '><label><input type="checkbox" id="ckYes"' + (CHECK.yes ? ' checked' : '') + '> They have said yes to this check</label><p class="w-note" id="ckNote" role="status">A sole trader’s registrations can count as personal details, so ask first. The audit says that you did.</p></div>' +
         '<button type="button" class="w-go" id="ckRun">Read the history</button><p class="w-note">This demo answers from sample records. Live checks use the free DVSA MOT History service.</p></div>' +
       '<div id="ckOut" class="ck-out" aria-live="polite"></div></aside></section>' +
     '<div id="ckMore" class="ck-more w-in"></div><div id="ckPrev"></div></div>';
@@ -106,13 +106,17 @@ VIEWS.check = function (el) {
      of the picture with its neighbours either side. Every vehicle moves for itself, so going from one to the other is one flowing move. */
   function frame(k, now) {
     var W = scene.offsetWidth, H = innerWidth >= 1000 ? scene.offsetHeight : 560, wide = innerWidth >= 1000, L = railW(), free = W - L - (wide ? 450 : 0), mid = L + free / 2, N = items.length; if (!N || !W) return;
-    var len = items.map(function (x) { return LEN[x.v.type] || 6; }), near = Math.min(H / 13, free / 8.6), pos = [];
+    var len = items.map(function (x) { return LEN[x.v.type] || 6; }), near = Math.min(H / 13, free / 8.6), pos = [], q;
     if (k < 0) {
-      var ov = N > 12 ? 0.42 : N > 6 ? 0.55 : N > 3 ? 0.74 : 1.06, r = N > 1 ? Math.pow(N > 6 ? 0.42 : 0.62, 1 / (N - 1)) : 1, sum = 0;
-      len.forEach(function (l, q) { sum += l * Math.pow(r, q) * (q === N - 1 ? 1 : ov); }); var s0 = Math.min(near * 1.05, (free - 50) / sum), x = mid - sum * s0 / 2, yn = wide ? 0.70 : 0.66, yf = 0.535;
-      len.forEach(function (l, q) { var m = s0 * Math.pow(r, q), t = N > 1 ? (m / s0 - Math.pow(r, N - 1)) / (1 - Math.pow(r, N - 1)) : 1; pos.push([x, (yf + (yn - yf) * t * (N > 3 ? 1 : 0.7)) * H, m]); x += l * m * ov; });
+      var ov = N > 12 ? 0.42 : N > 6 ? 0.55 : N > 3 ? 0.74 : 1.06, r = N > 1 ? Math.pow(N > 6 ? (wide ? 0.42 : 0.74) : 0.62, 1 / (N - 1)) : 1, sum = 0;
+      /* each one shows at least 26 px past the one in front, so a short van behind a long lorry can still be tapped */
+      var walk = function (s) { var x = 0; return len.map(function (l, q) { var at = x, m = s * Math.pow(r, q), nx = len[q + 1] * m * r; x += Math.max(l * m * ov, q < N - 1 ? l * m + 26 - nx : 0); return [at, m, at + l * m]; }); };
+      len.forEach(function (l, q) { sum += l * Math.pow(r, q) * (q === N - 1 ? 1 : ov); }); var s0 = Math.min(near * 1.05, (free - 50) / sum), at0 = walk(s0), yn = wide ? 0.70 : 0.66, yf = 0.535, end = function () { return Math.max.apply(null, at0.map(function (o) { return o[2]; })); };
+      for (q = 0; q < 6 && end() > free - 49; q++) { s0 *= (free - 50) / end(); at0 = walk(s0); }
+      var x0 = mid - end() / 2;
+      at0.forEach(function (o) { var m = o[1], t = N > 1 ? (m / s0 - Math.pow(r, N - 1)) / (1 - Math.pow(r, N - 1)) : 1; pos.push([x0 + o[0], (yf + (yn - yf) * t * (N > 3 ? 1 : 0.7)) * H, m]); });
     } else {
-      var c = 0, q; for (q = 0; q < k; q++) c += len[q] + 1.6; c += len[k] / 2; var at = 0; len.forEach(function (l) { pos.push([mid + (at - c) * near, (wide ? 0.66 : 0.64) * H, near]); at += l + 1.6; });
+      var c = 0; for (q = 0; q < k; q++) c += len[q] + 1.6; c += len[k] / 2; var at = 0; len.forEach(function (l) { pos.push([mid + (at - c) * near, (wide ? 0.66 : 0.64) * H, near]); at += l + 1.6; });
     }
     line.classList.toggle('still-now', !!now); line.classList.toggle('is-all', k < 0); line.style.setProperty('--m', near.toFixed(2) + 'px');
     $all('.ck-v', line).forEach(function (b, q) { var o = pos[q], m = o[2] / near; b.style.zIndex = N - q; b.style.transform = 'translate3d(' + o[0].toFixed(1) + 'px,' + o[1].toFixed(1) + 'px,0) scale(' + m.toFixed(4) + ') translateY(-100%)'; b.style.setProperty('--inv', (1 / m).toFixed(3)); });
@@ -121,7 +125,7 @@ VIEWS.check = function (el) {
   function caption(x) {
     if (!x) { cap.innerHTML = ''; return; }
     var v = x.v, I = x.i;
-    cap.innerHTML = '<div class="ck-ch">' + plate(v) + '<b>' + esc(v.make) + ', ' + v.year + '</b>' + statusWord(I.watch, WORD[I.watch]) + '</div><p>' + I.notes.map(esc).join('. ') + '.</p><p class="ck-c2">' + (v.dvsa ? 'Next test ' + testBy(v) + (I.due <= 0 ? ', overdue' : ', in ' + daysTxt(I.due)) : 'No annual test needed') + '. About ' + n(Math.round(v.annualUse / 100) * 100) + (D.layouts[v.type].basis === 'hours' ? ' engine hours' : ' miles') + ' a year.</p>' + (items.length > 1 ? '<button type="button" class="w-link" id="ckAll">See the whole line</button>' : '');
+    cap.innerHTML = '<div class="ck-ch">' + plate(v) + '<b>' + esc(v.make) + ', ' + v.year + '</b>' + statusWord(I.watch, WORD[I.watch]) + '</div><ul class="ck-why">' + I.notes.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul><p class="ck-c2">' + (v.dvsa ? 'Next test ' + testBy(v) + (I.due <= 0 ? ', overdue' : ', in ' + daysTxt(I.due)) : 'No annual test needed') + '. About ' + n(Math.round(v.annualUse / 100) * 100) + (D.layouts[v.type].basis === 'hours' ? ' engine hours' : ' miles') + ' a year.</p>' + (items.length > 1 ? '<button type="button" class="w-link" id="ckAll">See the whole line</button>' : '');
     var all = $('#ckAll'); if (all) all.addEventListener('click', function () { pick(-1); });
   }
   function pick(k) {
@@ -150,7 +154,7 @@ VIEWS.check = function (el) {
       if (!alive) return;
       if (i >= order.length) { clearInterval(clock); CHECK.ran = true; results(found, regs, (performance.now() - t0) / 1000); return; }
       var o = order[i];
-      if (o.v && !found.some(function (x) { return x.v === o.v; })) { var x = items[o.k]; x.i = testInsight(o.v); found.push(x); var b = $('[data-k="' + o.k + '"]', line); b.setAttribute('data-s', 'ok'); b.setAttribute('data-w', x.i.watch); if (step && !calm) { frame(o.k); cap.innerHTML = '<div class="ck-ch">' + plate(o.v) + '<b>' + esc(o.v.make) + ', ' + o.v.year + '</b></div><p>' + (o.v.dvsa ? o.v.dvsa.tests.length + ' annual tests read. ' : 'No annual test for this type. ') + esc(x.i.notes[0]) + '.</p>'; } }
+      if (o.v && !found.some(function (x) { return x.v === o.v; })) { var x = items[o.k]; x.i = testInsight(o.v); found.push(x); var b = $('[data-k="' + o.k + '"]', line); b.setAttribute('data-s', 'ok'); b.setAttribute('data-w', x.i.watch); if (step && !calm) { frame(o.k); cap.innerHTML = '<div class="ck-ch">' + plate(o.v) + '<b>' + esc(o.v.make) + ', ' + o.v.year + '</b></div><p>' + (!o.v.dvsa ? 'No annual test for this type. ' + esc(x.i.notes[0]) + '.' : !o.v.dvsa.tests.length ? 'Too new for its first annual test.' : o.v.dvsa.tests.length + ' annual ' + plural(o.v.dvsa.tests.length, 'test') + ' read. ' + esc(x.i.notes[0]) + '.') + '</p>'; } }
       i++; var nn = $('#ckN'); if (nn) nn.textContent = i + ' of ' + regs.length; if (step) setTimeout(next, step); else next();
     })();
   }
@@ -162,10 +166,10 @@ VIEWS.check = function (el) {
     if (!list.length) { form.hidden = false; out.innerHTML = '<div class="ck-err">None of these could be checked. Pick a sample fleet to see how it works.' + skipped + '</div>'; return; }
     var F = checkFindings(list), name = esc(CHECK.name), rank = { red: 0, amber: 1, green: 2 };
     var sorted = list.slice().sort(function (x, y) { return rank[x.i.watch] - rank[y.i.watch] || (x.i.due === null ? 1e9 : x.i.due) - (y.i.due === null ? 1e9 : y.i.due); });
-    lastList = list; form.hidden = true; $('#ckH').textContent = CHECK.name; $('#ckSay').innerHTML = 'Checked ' + list.length + ' of ' + regs.length + ' ' + plural(regs.length, 'registration') + (secs >= 0.1 ? ' in ' + secs.toFixed(1) + ' seconds' : '') + ', from public test records.';
+    lastList = list; form.hidden = true; $('#ckH').textContent = CHECK.name; $('#ckSay').innerHTML = 'Checked ' + list.length + ' of ' + regs.length + ' ' + plural(regs.length, 'registration') + (secs >= 0.1 ? ' in ' + secs.toFixed(1) + ' seconds' : '') + ', from sample test records.';
     out.innerHTML = '<div class="ck-res"><p class="w-fig ck-hi"><span id="ckHi">' + F.hi + '</span><small>of ' + list.length + '</small></p><p class="ck-hl">' + (F.hi === 1 ? 'vehicle needs' : 'vehicles need') + ' looking at first</p>' +
         '<p class="ck-say">' + F.withAdv + ' ' + (F.withAdv === 1 ? 'has' : 'have') + ' had tyre advisories at test' + (F.edge ? ', ' + F.edge + ' for edge wear' : '') + '. ' + (F.due90 ? F.due90 + ' ' + plural(F.due90, 'test falls', 'tests fall') + ' due within 90 days.' : 'No test falls due within 90 days.') + '</p>' + skipped +
-        '<button type="button" class="w-go" id="ckPortal">Show ' + name + '\'s portal</button><button type="button" class="w-btn" id="ckAudit">Open the audit report</button><button type="button" class="w-link" id="ckAgain">Check another fleet</button></div>';
+        '<button type="button" class="w-go" id="ckPortal">Show ' + name + '’s portal</button><button type="button" class="w-btn" id="ckAudit">Open the audit report</button><button type="button" class="w-link" id="ckAgain">Check another fleet</button></div>';
     pick(-1);
     var total = function (k) { return list.filter(function (x) { return x.i.watch === k; }).length; };
     more.innerHTML = '<section aria-labelledby="ckLh"><div class="pv-h"><h2 class="w-h2" id="ckLh">What each history says</h2><div class="pv-filter" role="group" aria-label="Show">' + [['all', 'All', list.length], ['red', 'See first', total('red')], ['amber', 'See soon', total('amber')], ['green', 'Clear', total('green')]].map(function (f, k) { return '<button type="button" data-ckf="' + f[0] + '" aria-pressed="' + (k === 0) + '"' + (f[2] ? '' : ' disabled') + '>' + f[1] + '<b class="tnum">' + f[2] + '</b></button>'; }).join('') + '<button type="button" id="ckOpenAll" aria-pressed="false">Open all</button></div></div><ul class="pv-l">' +
@@ -214,13 +218,14 @@ VIEWS.check = function (el) {
   function portalPreview(list) {
     var box = $('#ckPrev'), name = esc(CHECK.name), at = 0, hrs = function (x) { return D.layouts[x.v.type].basis === 'hours'; };
     var card = function (x) {
-      var v = x.v, I = x.i, role = D.layouts[v.type].axles[0][0], co = D.cohorts[role], rate = (co.rate[0] + co.rate[1]) / 2, mm = (co.newMm + co.policyMm) / 2, days = (mm - co.policyMm) / (rate * (v.annualUse / 365 / (hrs(x) ? 100 : 1000))), num = daysTxt(days).match(/^([\d,]+) (.+)$/);
-      return '<p class="v3c-lab"><b>' + esc(v.reg) + '</b>, ' + esc(v.make) + '</p><p class="v3c-fig w-fig">' + (num ? num[1] + '<small>' + num[2] + '</small>' : daysTxt(days)) + '</p><p class="v3c-to">on the front tyres, if they are half worn</p>' + treadArt({ d: [mm, mm, mm], newMm: co.newMm, policyMm: co.policyMm }) +
-        '<p class="v3c-say">An example, from typical wear at ' + n(Math.round(v.annualUse / 100) * 100) + (hrs(x) ? ' hours' : ' miles') + ' a year. The first tyre check replaces it with real readings on every tyre.</p><p class="ck-pn">' + statusWord(I.watch, WORD[I.watch]) + ' <span>' + esc(I.notes[0]) + '.</span></p>';
+      var v = x.v, I = x.i, nx = v.dvsa && v.dvsa.nextDue;
+      return '<p class="v3c-lab"><b>' + esc(v.reg) + '</b>, ' + esc(v.make) + '</p><p class="v3c-fig w-fig long">Not measured yet</p><p class="v3c-to">The first tyre check puts a date on every tyre.</p>' +
+        '<dl class="v3c-f"><div><dt>A year</dt><dd>' + n(Math.round(v.annualUse / 100) * 100) + (hrs(x) ? ' hours' : ' miles') + '</dd></div>' + (nx ? '<div><dt>Annual test</dt><dd>' + dShort(nx) + '</dd></div>' : '') + '</dl>' +
+        '<p class="ck-pn">' + statusWord(I.watch, WORD[I.watch]) + ' <span>' + esc(I.notes[0]) + '.</span></p>';
     };
     box.innerHTML = '<section class="yard ck-portal" tabindex="-1" id="ckPortalBox" aria-labelledby="ckPh"><div class="w-pic" data-pic="yard"></div><div class="w-veil" aria-hidden="true"></div><div class="ck-big" id="ckBig"></div>' +
-      '<header class="pt-head"><h2 class="w-h1" id="ckPh">' + name + '</h2><p class="w-sub">This is what you would log into tomorrow: ' + list.length + ' ' + plural(list.length, 'vehicle') + ', set up from nothing but registrations.</p><div class="w-row"><a class="w-btn sm" href="#/portal">See a client six weeks on</a></div></header>' +
-      '<aside class="pt-card w-glass" aria-label="Example countdown"><div class="v3-card" id="ckCard" aria-live="polite"></div></aside>' +
+      '<header class="pt-head"><h2 class="w-h1" id="ckPh">' + name + '</h2><p class="w-sub">What you would log into tomorrow, from ' + list.length + ' ' + plural(list.length, 'registration') + '. Trailers join at the first tyre check.</p><div class="w-row"><a class="w-btn sm" href="#/portal">See a fleet once it is measured</a></div></header>' +
+      '<aside class="pt-card w-glass" aria-label="What is known so far"><div class="v3-card" id="ckCard" aria-live="polite"></div></aside>' +
       '<nav class="v3-strip" aria-label="Choose a vehicle">' + list.map(function (x, k) { return '<button type="button" class="v3-v" data-pk="' + k + '" aria-pressed="false">' + vehStill({ type: x.v.type, clientId: CHECK.pid }) + plate(x.v) + statusWord(x.i.watch, WORD[x.i.watch]) + '</button>'; }).join('') + '</nav></section>';
     var show = function (k) { at = k; $all('[data-pk]', box).forEach(function (b, i) { b.setAttribute('aria-pressed', String(i === k)); }); $('#ckBig').innerHTML = (function (im) { return im + im; })(vehStill({ type: list[k].v.type, clientId: CHECK.pid }).replace(' loading="lazy"', '')); $('#ckCard').innerHTML = card(list[k]); };
     $all('[data-pk]', box).forEach(function (b) { b.addEventListener('click', function () { if (+b.getAttribute('data-pk') !== at) show(+b.getAttribute('data-pk')); }); }); show(0);

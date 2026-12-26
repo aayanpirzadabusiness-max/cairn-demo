@@ -1,0 +1,22 @@
+/* beside the lorry in the dark, at the height of a wheel. The hazards light a row of them, all the same. Down, and in to the nearest, and it is the tyre the next shot opens on. t = 0 is 1.6 s before the cut; from there the lamps keep the next shot's own beat */
+yardLight({ key: 0, sun: 0, fill: 0, env: 0, pic: 0 }); matt(); [floorP, back].forEach((m) => { m.visible = false; }); uK.value = 1;
+const D = 1.6, SC = .53775 / .10886, HY = .53775, Q = [0, HY, .034 * SC], XS = [0, -1.36, -2.72, -5.35, -6.71];
+const rot = [-.5 * (1 - out(.3 / 1.6, 3)), .9, 2.3, .4, 1.7], TY = XS.map((x, i) => { const g = tyre('steer'); g.position.set(x, 0, 0); g.userData.sp.rotation.z = rot[i]; return g; });
+XS.forEach((x) => { const u = under(1.5, .8, .92); u.position.x = x; }); { const u = under(16, 3.4, .95); u.position.set(-3, .0008, -1.35); }
+/* what is over them: guards, the frame, the belly of a tank */
+const dark = new MeshStandardMaterial({ color: 0x050506, roughness: .85, metalness: 0, side: DoubleSide }), plast = new MeshStandardMaterial({ color: 0x0b0b0c, roughness: .62, metalness: 0, side: DoubleSide }), tank = new MeshStandardMaterial({ color: 0x24272a, roughness: .42, metalness: .55 });
+const guard = (x) => { const P = [], I = [], seg = 48; for (let i = 0; i <= seg; i++) { const a = (12 + 156 * i / seg) * DEG, r = .655; for (const [z, k] of [[.165, .985], [.175, 1], [.165, 1.03], [-.30, 1.03]]) P.push(x + Math.cos(a) * r * k, HY + Math.sin(a) * r * k, z); if (i < seg) for (let k = 0; k < 3; k++) { const b = i * 4 + k; I.push(b, b + 4, b + 1, b + 1, b + 4, b + 5); } } const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals(); S.add(new Mesh(g, plast)); };
+XS.forEach(guard); const box = (x, y, z, w, h, d, m = dark) => { const b = new Mesh(new BoxGeometry(w, h, d), m); b.position.set(x, y, z); S.add(b); return b; };
+box(-3, 1.335, -.10, 14, .14, .10, plast); box(-3, 1.12, -.62, 14, .32, .5); box(-3, .62, -1.35, 14, 1.1, .2); box(-4.03, .80, -.12, .92, .55, .34, plast);
+{ const c = new Mesh(new THREE.CylinderGeometry(1.18, 1.18, 14, 72, 1, true), tank); c.rotation.z = Math.PI / 2; c.position.set(-3, 2.48, -1.22); S.add(c); }
+/* the marker lamps along the side: they go with the hazards */
+const LX = [.68, -.68, -2.04, -4.03, -6.03], lens = LX.map((x) => { const m = new Mesh(new PlaneGeometry(.105, .042), new MeshBasicMaterial({ color: 0x3a1a04, toneMapped: false })); m.position.set(x, 1.335, -.046); S.add(m); return m; });
+const LT = [0, 1, 2, 3, 4].map(() => { const l = new PointLight(0xffa02a, 0, 15, 1.7); S.add(l); return l; }); const [a1, a2, ...far] = LT; a1.color.set(0xff9a26); a2.color.set(0xffa640);
+a1.position.set(Q[0] + .30 * SC, Q[1] + .06 * SC, Q[2] + .13 * SC); a2.position.set(Q[0] - .26 * SC, Q[1] - .10 * SC, Q[2] + .10 * SC); [-2.04, -4.03, -6.03].forEach((x, i) => { far[i].position.set(x, 1.05, .62); far[i].distance = 3.0; far[i].color.set(0xff9a26); });
+key.position.set(Q[0] - .18 * SC, Q[1] + .26 * SC, Q[2] + .26 * SC); key.target.position.set(...Q); key.target.updateMatrixWorld();
+const moon = new SpotLight(0xaec4ff, 0, 14, .75, 1, 1.4); moon.position.set(-1.6, 3.2, 4.6); moon.target.position.set(-2.4, .4, 0); S.add(moon, moon.target); moon.target.updateMatrixWorld();
+/* the next shot's own camera, so ours ends exactly where that one is when it starts */
+const q = (t, x, y, z, lx, ly, lz) => [t, Q[0] + x * SC, Q[1] + y * SC, Q[2] + z * SC, Q[0] + lx * SC, Q[1] + ly * SC, Q[2] + lz * SC, 30], nx = path([q(-.4, .10, -.035, .40, .004, -.003, -.02), q(.69, .036, -.010, .47, 0, 0, 0), q(1.01, .008, 0, .50, -.012, 0, 0)])(0);
+const cp = path([[-.2, 2.02, 1.12, 1.62, -1.45, .52, -.05, 37], [.42, 1.80, .92, 1.66, -1.18, .53, -.05, 37], [1.54, ...nx.slice(0)], [2.2, ...nx.slice(0)]]);
+globalThis.__state = (t) => { const c = cp(t), fd = mix(2.35, Math.hypot(c[0] - c[3], c[1] - c[4], c[2] - c[5]) * .97, io((t - .3) / 1.0)); return { ...cam([...c, fd, mix(.014, .030, io((t - .4) / 1.1))]), noTruck: true, near: .08, clear: 0x04060a, set: () => { const p = (((t - D + .12) * 1.4) % 1 + 1) % 1, hz = io(p / .08) * (1 - io((p - .50) / .12)), I = Math.pow(SC, 1.6), nr = io((t - .5) / .9);
+    a1.intensity = .42 * hz * I; a2.intensity = .20 * hz * I; far.forEach((l) => { l.intensity = 3.2 * hz; }); key.intensity = .12 * I; moon.intensity = 5 * (1 - .8 * nr); lens.forEach((m) => { m.material.color.setRGB(.05 + 3.2 * hz, .02 + 1.35 * hz, .004 + .16 * hz); }); } }; };

@@ -8,7 +8,8 @@
 .w-h1 { font-weight: 300; font-size: clamp(40px, 5.2vw, 82px); line-height: 1; letter-spacing: -.035em; margin-left: -.04em; }
 .w-h2 { font-weight: 400; letter-spacing: -.025em; }
 .w-fig { font-weight: 300; letter-spacing: -.045em; }
-.w-pic[data-pic="yard"], .w-pic[data-pic="line"], :root[data-theme="light"] .w-pic[data-pic="yard"], :root[data-theme="light"] .w-pic[data-pic="line"] { background: radial-gradient(64% 70% at 46% 54%, #343B4C, #1A202C 52%, #0C1018) !important; filter: none; }
+.w-pic[data-pic="yard"], :root[data-theme="light"] .w-pic[data-pic="yard"] { background: #0C1220 url(./img/yard.webp) 50% 50% / cover no-repeat; filter: none; } .w-pic[data-pic="line"], :root[data-theme="light"] .w-pic[data-pic="line"] { background: #0C1220 url(./img/line.webp) 50% 50% / cover no-repeat; filter: none; }
+@media (max-width: 767px) { .w-pic[data-pic="yard"], :root[data-theme="light"] .w-pic[data-pic="yard"] { background-image: url(./img/yard-p.webp); } }
 .side { background: linear-gradient(90deg, rgba(41,46,59,.34), rgba(59,65,79,.24)); -webkit-backdrop-filter: blur(9px) saturate(1.5); backdrop-filter: blur(9px) saturate(1.5); border-right: 0; box-shadow: inset -1px 0 0 rgba(255,255,255,.2); }
 @media (max-width: 767px) { .w-h1 { font-size: clamp(38px, 11.4vw, 54px); } }
 /* the Overview stands over the same surveyed land as every map */

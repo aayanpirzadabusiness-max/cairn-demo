@@ -831,6 +831,7 @@ test('callout dispatch: the red tag ends on the stranded vehicle, whichever vehi
     }
     assert.ok(drawn >= 1, 'the tag is drawn');
     const say = async (m) => { await page.evaluate((v) => { const e = document.querySelector('#dxHour'); e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); }, m); await page.waitForTimeout(150); return page.textContent('.dxv-k'); };
+    assert.match(await say(11 * 60), /Safety rule applies/, 'a blown tyre on a lorry outranks the clock'); await page.click('[data-pb="Puncture, tyre deflating"]');
     assert.match(await say(11 * 60), /Workshop open/); assert.match(await say(22 * 60 + 40), /Out of hours/); assert.equal(await page.textContent('#dxAt'), '22:40');
   } finally { await browser.close(); srv.close(); }
 });
@@ -965,6 +966,7 @@ test('callout dispatch: the map looks the same in both themes, and after hours n
       const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' }); await prepareContext(ctx, { now: '2026-12-22T17:22' }); await ctx.addInitScript((t) => { try { localStorage.setItem('cairn-theme', t); } catch (e) {} }, theme);
       await ctx.addInitScript(() => localStorage.setItem('cairn-mapengine', 'canvas')); const page = await ctx.newPage(); await page.goto(url + '/#/triage'); await page.waitForSelector('#dxMap .flat-cv'); await page.waitForTimeout(2500);
       bright[theme] = await page.evaluate(() => { const c = document.querySelector('#dxMap .flat-cv'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let s = 0; for (let i = 0; i < d.length; i += 16) s += d[i]; return s / (d.length / 16); });
+      await page.click('[data-pb="Puncture, tyre deflating"]'); await page.waitForTimeout(200);
       const line = await page.textContent('#dxVerdict'); assert.ok(/Out of hours/.test(line) && /On-call technician|First van out/.test(line) && !/Send Van/.test(line), line);
       await page.evaluate(() => localStorage.removeItem('cairn-mapengine'));
       await page.evaluate(() => { location.hash = '#/map'; }); await page.waitForSelector('#crLegend .lg-i'); assert.match(await page.textContent('#crLegend'), /Vans as at 09:42/); await ctx.close();

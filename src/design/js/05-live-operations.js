@@ -406,10 +406,13 @@ VIEWS.map = function (el, q) {
     }).join('');
   }
   function saveTxt(x) { return x.savedMi >= 1 ? 'Saves about ' + n(x.savedMi) + ' miles against a trip from Invergordon.' : 'Saves no miles against a trip from Invergordon.'; }
+  /* the size the job needs, ticked by whoever loads or phones the van: the nearest van is no use without it */
+  var onVan = null;
   function ctaHTML(S) {
     var asg = callAssign()[call.id], x = S.filter(function (k) { return k.v.id === (pick || asg); })[0] || S[0];
     if (asg && x.v.id === asg) return '<button type="button" class="btn primary cc-cta" data-bookar="BK-C0942">Create job</button>';
-    return '<button type="button" class="btn primary cc-cta" data-send="' + x.v.id + '">Send ' + esc(x.v.name) + (asg ? ' instead' : '') + '</button>';
+    var ty = weakTyre(call.asset) || D.tyreById[call.asset.tyreIds[0]], tz = ty && ty.size;
+    return (tz ? '<label class="cc-on"><input type="checkbox" id="ccOn"' + (onVan === x.v.id ? ' checked' : '') + ' data-onvan="' + x.v.id + '"><span>' + esc(tz) + ' is on ' + esc(x.v.name) + '</span></label>' : '') + '<button type="button" class="btn primary cc-cta" data-send="' + x.v.id + '">Send ' + esc(x.v.name) + (asg ? ' instead' : '') + '</button>';
   }
   function ccWhys(S) {
     var best = S[0];
@@ -509,14 +512,15 @@ VIEWS.map = function (el, q) {
     var pk = e.target.closest('[data-pick]'); if (pk) { setPick(pk.getAttribute('data-pick')); return; }
     var as = e.target.closest('[data-send]'); if (as) { assignCall(as.getAttribute('data-send')); return; }
   });
+  right.addEventListener('change', function (e) { var o = e.target.closest('[data-onvan]'); if (o) onVan = o.checked ? o.getAttribute('data-onvan') : null; });
   function assignCall(vid) {
-    var x = callOpts().filter(function (k) { return k.v.id === vid; })[0], line = x ? wayCoords(x) : [], gone = x ? x.deferred.filter(function (d) { return !d.part; }).map(function (d) { return d.clientId; }) : [], from = tlSpots(vid, gone);
+    var has = onVan === vid, x = callOpts().filter(function (k) { return k.v.id === vid; })[0], line = x ? wayCoords(x) : [], gone = x ? x.deferred.filter(function (d) { return !d.part; }).map(function (d) { return d.clientId; }) : [], from = tlSpots(vid, gone);
     var asg = callAssign(); asg[call.id] = vid; asg._at = DEMO_NOW; store('cairn-assign', JSON.stringify(asg)); pick = null;
     replan();
     var v = O.vans.filter(function (k) { return k.id === vid; })[0], cj = v.jobs.filter(function (j) { return j.kind === 'callout'; })[0];
     $('#cqCalls').innerHTML = callItems(); strip(); if (curSel && curSel.kind === 'call') { patchCall(); applyLayers(); } else selectCall(false);
-    drawWay(); vansNow(); runLight(line); slideOff(from);
-    var w = $('#ccWhy'); if (w) { w.hidden = false; w.textContent = 'Sent to ' + v.name + ': arrives about ' + hm(cj.start) + ', back in the yard ' + hm(v.back) + '. It is next on ' + v.fitter.name.split(' ')[0] + '\'s tablet, with the roadside safety check.'; }
+    drawWay(); vansNow(); runLight(line); slideOff(from, x ? x.moved : 0);
+    var w = $('#ccWhy'); if (w) { w.hidden = false; w.textContent = 'Sent to ' + v.name + ': arrives about ' + hm(cj.start) + ', back in the yard ' + hm(v.back) + '. It is next on ' + v.fitter.name.split(' ')[0] + '\'s tablet, with the roadside safety check. ' + (has ? 'The tyre is on board.' : 'Check the tyre is on the van.'); }
     var b = $('#ccCta .btn', right); if (b) b.focus({ preventScroll: true });
   }
   /* sending: one light runs up the road to the callout, once */
@@ -540,12 +544,12 @@ VIEWS.map = function (el, q) {
     v.jobs.forEach(function (j) { if (j.start > crNow() && clients.indexOf(j.clientId) >= 0) out.push(tp(j.start)); });
     return out;
   }
-  function slideOff(at) {
+  function slideOff(at, moved) {
     var host = $('#tlMain .tl-in'); if (!host || !at.length) return;
     at.forEach(function (l) { var g = document.createElement('i'); g.className = 'tl-s is-off'; g.setAttribute('data-s', 'next'); g.style.left = l; host.appendChild(g);
       var dx = host.clientWidth - g.offsetLeft; if (REDUCED || !g.animate) { g.remove(); return; }
       g.animate([{ transform: 'translate(0,0)', opacity: 1 }, { transform: 'translate(' + dx + 'px,0)', opacity: 1, offset: 0.8 }, { transform: 'translate(' + (dx + 26) + 'px,0)', opacity: 0 }], { duration: 1000, delay: 250, easing: 'cubic-bezier(.45,0,.2,1)', fill: 'both' }).onfinish = function () { g.remove(); }; });
-    note(at.length + ' ' + plural(at.length, 'stop moves', 'stops move') + ' to tomorrow');
+    note(moved + ' ' + plural(moved, 'vehicle moves', 'vehicles move') + ' to tomorrow');
   }
   /* rebuild today's plan after a change (callout assigned, vehicle added to a run) and redraw it */
   function replan() {

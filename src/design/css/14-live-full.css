@@ -15,7 +15,7 @@
     linear-gradient(0deg, rgba(5,8,14,.88), transparent 28%),
     radial-gradient(78% 74% at 47% 40%, transparent 42%, rgba(4,6,11,.56) 100%); }
 /* the last light along the horizon; it goes with the sun */
-.cr .map-veil i { position: absolute; left: 0; right: 0; top: 11%; height: 13%; background: radial-gradient(56% 50% at 58% 50%, rgba(255,196,150,.30), transparent 100%); opacity: calc((1 - var(--dark)) * var(--hz, 1)); }
+.cr .map-veil i { position: absolute; left: 0; right: 0; top: 11%; height: 13%; background: radial-gradient(56% 50% at 58% 50%, rgba(176,200,240,.22), transparent 100%); opacity: calc((1 - var(--dark)) * var(--hz, 1)); }
 
 /* --- glass --- */
 .map-stage.cr .panel { --gc: 0px; background: var(--lg-tint); -webkit-backdrop-filter: blur(24px) saturate(.75) brightness(.72); backdrop-filter: blur(24px) saturate(.75) brightness(.72); box-shadow: none; clip-path: none; }
@@ -120,6 +120,7 @@
 .cc-note { margin: 0; font-size: 13px; line-height: 1.5; color: var(--soft); }
 .cc-note .why { color: #fff; }
 .cr .cc-cta { width: 100%; min-height: 52px; justify-content: center; border: 0; border-radius: 0; background: var(--action); color: #fff; font: 650 17px/1 var(--font-ui); clip-path: polygon(0 0, calc(100% - 13px) 0, 100% 13px, 100% 100%, 0 100%); }
+.cc-on { display: flex; align-items: center; gap: 10px; min-height: 30px; margin: 0 0 9px; font-size: 15px; color: #EEF0F6; cursor: pointer; } .cc-on input { flex: none; width: 24px; height: 24px; margin: 0; accent-color: #1F9D62; cursor: pointer; } .cc-on span { font-variant-numeric: tabular-nums; }
 .cr .cc-cta:hover { background: var(--action-strong); } .cr .cc-cta:focus-visible { outline: 3px solid #fff; outline-offset: -6px; }
 .cr .cc-why { margin: 0; color: #fff; }
 .cc-more { justify-self: start; font-size: 13px; font-weight: 600; color: #EAEDF4; text-underline-offset: 3px; }

@@ -52,7 +52,7 @@ function tyreState(t) {
   if (fl.length) return { lv: 'amber', word: ISSUE[fl[0].key].short };
   if (f.none) return { lv: 'none', word: 'Awaiting a first reading' };
   if (f.p50 <= 0) return { lv: 'amber', word: 'Replace on the next visit' };
-  if (f.p10 <= 30) return { lv: 'amber', word: 'Could be due within 30 days' };
+  if (f.p10 <= 30) return { lv: 'amber', word: 'Due soon' };
   return { lv: 'green', word: 'All clear' };
 }
 /* a vehicle's state in the viewer: its worst tyre, or an overdue inspection */
@@ -106,7 +106,8 @@ function v3Card(t) {
   h += '<p class="v3c-fig w-fig" data-lv="' + st.lv + '">' + whyBtn(key, num ? num[1] + '<small>' + num[2] + '</small>' : fig) + '</p>' +
     '<p class="v3c-to">' + (due ? 'At the ' + t.policyMm + ' mm replacement point' + (f.legal50 !== null && f.legal50 > 0 ? ', ' + daysTxt(f.legal50) + ' from the legal limit' : '') : 'left before ' + t.policyMm + ' mm, around ' + dateIn(f.p50)) + '</p>' +
     treadArt({ d: r.tread, now: f.mmNow, newMm: t.newMm, policyMm: t.policyMm, legalMm: t.legalMm }) +
-    '<p class="v3c-say">Measured ' + dShort(r.date) + ', about <b class="v3c-mm">' + f.mmNow.toFixed(1) + ' mm</b> today. ' + (due ? '' : 'Likely between ' + dateIn(f.p10) + ' and ' + dateIn(f.p90) + (f.useLeft !== null ? ', or ' + n(f.useLeft) + ' ' + unit : '') + '. ') + 'Based on ' + nr + ' ' + plural(nr, 'reading') + ' and similar tyres. Pressure ' + r.psi + ' psi' + (low >= 0.05 ? ', <b>' + Math.round(low * 100) + '% under</b> its ' + t.targetPsi + ' psi target' : ', on target') + '.</p>' +
+    '<dl class="v3c-f"><div><dt>Tread today</dt><dd class="v3c-mm">' + f.mmNow.toFixed(1) + ' mm</dd></div><div' + (low >= 0.05 ? ' data-low' : '') + '><dt>Pressure</dt><dd>' + r.psi + ' psi</dd></div><div><dt>Age</dt><dd>' + tyreAgeYears(t).toFixed(1) + ' years</dd></div></dl>' +
+    '<p class="v3c-say">Measured ' + dShort(r.date) + '. ' + (due ? '' : 'Likely between ' + dateIn(f.p10) + ' and ' + dateIn(f.p90) + (f.useLeft !== null ? ', or ' + n(f.useLeft) + ' ' + unit : '') + '. ') + 'Based on ' + nr + ' ' + plural(nr, 'reading') + ' and similar tyres.' + (low >= 0.05 ? ' Pressure is <b>' + Math.round(low * 100) + '% under</b> its ' + t.targetPsi + ' psi target.' : '') + '</p>' +
     '<div class="v3c-act">' + (st.lv === 'green' ? '' : statusWord(st.lv, st.word)) + '<button type="button" class="w-link" data-v3pass="' + t.id + '">Tyre passport</button></div>';
   return h;
 }
@@ -119,7 +120,7 @@ function v3HTML(assets, x) {
     '<aside class="pt-card w-glass" aria-label="Selected tyre and what to do"><div class="v3-card" id="v3Card" aria-live="polite"></div>' + x.cost + '</aside>' +
     '<nav class="v3-strip" id="v3Strip" aria-label="Choose a vehicle">' + assets.map(function (a) {
       var st = v3VehState(a);
-      return '<button type="button" class="v3-v" data-v3a="' + a.id + '" data-lv="' + st.lv + '" aria-pressed="false">' + vehStill(a) + plate(a) + statusWord(st.lv, st.word) + '</button>';
+      return '<button type="button" class="v3-v" data-v3a="' + a.id + '" data-lv="' + st.lv + '" aria-pressed="false">' + vehStill(a) + plate(a) + statusWord(st.lv, st.word === 'Near replacement point' ? 'Change soon' : st.word) + '</button>';
     }).join('') + '</nav></section>';
 }
 function portal3d(el, assets, firstId) {

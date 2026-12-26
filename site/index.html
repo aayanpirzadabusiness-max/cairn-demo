@@ -1381,6 +1381,7 @@ p, li, dd { text-wrap: pretty; }
 .tb .fm-step { grid-template-columns: 84px 76px minmax(0, 1fr) 76px; gap: 12px; } .tb .fm-psi { grid-template-columns: 84px 76px minmax(0, 1fr) 76px; } .tb .fm-psi .fm-target { grid-column: 2 / -1; text-align: center; margin-top: -6px; font-size: var(--fs-15); }
 .tb .fm-l { font-size: var(--fs-17); }
 .tb .fm-b { width: 76px; height: 72px; font-size: 38px; font-weight: 600; line-height: 1; background: var(--panel-raised); border-color: var(--text-3); }
+.tb .fm-b:active { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .tb .fm-v { font-family: var(--font-big); font-weight: 300; font-size: 54px; line-height: 1; letter-spacing: -.04em; } .tb .fm-v small { font: 600 var(--fs-15)/1 var(--font-ui); letter-spacing: 0; margin-left: 6px; }
 .tb .chip.big { min-height: 56px; padding: 12px 18px; font-size: var(--fs-15); border-color: var(--text-3); color: var(--text); } .tb .chip.big[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
 .tb .fm-dot .input { height: 56px; } .tb .fm-fit { min-height: 56px; font-size: var(--fs-17); } .tb .fm-fit input { width: 32px; height: 32px; }
@@ -1490,7 +1491,7 @@ p, li, dd { text-wrap: pretty; }
     linear-gradient(0deg, rgba(5,8,14,.88), transparent 28%),
     radial-gradient(78% 74% at 47% 40%, transparent 42%, rgba(4,6,11,.56) 100%); }
 /* the last light along the horizon; it goes with the sun */
-.cr .map-veil i { position: absolute; left: 0; right: 0; top: 11%; height: 13%; background: radial-gradient(56% 50% at 58% 50%, rgba(255,196,150,.30), transparent 100%); opacity: calc((1 - var(--dark)) * var(--hz, 1)); }
+.cr .map-veil i { position: absolute; left: 0; right: 0; top: 11%; height: 13%; background: radial-gradient(56% 50% at 58% 50%, rgba(176,200,240,.22), transparent 100%); opacity: calc((1 - var(--dark)) * var(--hz, 1)); }
 
 /* --- glass --- */
 .map-stage.cr .panel { --gc: 0px; background: var(--lg-tint); -webkit-backdrop-filter: blur(24px) saturate(.75) brightness(.72); backdrop-filter: blur(24px) saturate(.75) brightness(.72); box-shadow: none; clip-path: none; }
@@ -1595,6 +1596,7 @@ p, li, dd { text-wrap: pretty; }
 .cc-note { margin: 0; font-size: 13px; line-height: 1.5; color: var(--soft); }
 .cc-note .why { color: #fff; }
 .cr .cc-cta { width: 100%; min-height: 52px; justify-content: center; border: 0; border-radius: 0; background: var(--action); color: #fff; font: 650 17px/1 var(--font-ui); clip-path: polygon(0 0, calc(100% - 13px) 0, 100% 13px, 100% 100%, 0 100%); }
+.cc-on { display: flex; align-items: center; gap: 10px; min-height: 30px; margin: 0 0 9px; font-size: 15px; color: #EEF0F6; cursor: pointer; } .cc-on input { flex: none; width: 24px; height: 24px; margin: 0; accent-color: #1F9D62; cursor: pointer; } .cc-on span { font-variant-numeric: tabular-nums; }
 .cr .cc-cta:hover { background: var(--action-strong); } .cr .cc-cta:focus-visible { outline: 3px solid #fff; outline-offset: -6px; }
 .cr .cc-why { margin: 0; color: #fff; }
 .cc-more { justify-self: start; font-size: 13px; font-weight: 600; color: #EAEDF4; text-underline-offset: 3px; }
@@ -1811,7 +1813,7 @@ main.is-world .view { max-width: none; animation: none; }
 .v3-stage { position: absolute; inset: 0; z-index: 0; touch-action: pan-y; } .v3-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 260ms ease-out; } .v3-stage.is-3d canvas { opacity: 1; }
 /* the still stands where the 3D vehicle will: same size, same spot on the ground, same way round, so the change cannot be seen */
 .v3-wait, .v3-flat { --vw: calc(.575 * (100vw - 540px)); position: absolute; z-index: 0; left: calc((100% + var(--side-w) - 440px) / 2); top: calc(48.9% + .172 * var(--vw)); width: var(--vw); transform: translate(-50%, -94%); transition: opacity 260ms ease-out; } .v3-wait::before, .v3-flat::before { content: ""; position: absolute; z-index: -1; left: 0; right: 0; bottom: 1%; height: 21%; background: radial-gradient(50% 50% at 50% 50%, rgba(3,4,8,.86), rgba(3,4,8,.55) 52%, transparent); transform: rotate(-4.5deg); } .v3-wait.flip::before, .v3-flat.flip::before { transform: rotate(4.5deg); } .v3-wait.low, .v3-flat.low { margin-top: 4.6vh; } .v3-stage.is-3d .v3-wait { opacity: 0; }
-.v3-wait .still, .v3-flat .still { width: 100%; -webkit-box-reflect: below -11% linear-gradient(transparent 40%, rgba(0,0,0,.34)); } .v3-wait.flip .still, .v3-flat.flip .still { transform: scaleX(-1); }
+.v3-wait .still, .v3-flat .still { width: 100%; } .v3-wait.flip .still, .v3-flat.flip .still { transform: scaleX(-1); }
 .v3-lead { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; pointer-events: none; }
 .v3-lead path.tl { fill: none; stroke: rgba(255,255,255,.75); stroke-width: 1.25; } .v3-lead .dim { opacity: .3; } .v3-lead .tn { fill: #fff; } .v3-lead .th { display: none; } .v3-lead .td { display: none; }
 .pt-head { position: absolute; z-index: 3; left: var(--in-l); top: calc(var(--top-h) + 14px); width: calc(100% - var(--in-l) - 470px); }
@@ -1829,13 +1831,14 @@ main.is-world .view { max-width: none; animation: none; }
 .v3-tb:hover { border-color: #fff; } .v3-tb[aria-pressed="true"] { background: #EEF0F5; border-color: #EEF0F5; color: #0B0C0F; } .v3-tb:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .v3-views { display: flex; gap: 6px; margin-top: 8px; } .v3-views button { min-height: 32px; padding: 0 12px; border: 0; border-bottom: 2px solid transparent; background: none; color: #DCE1EB; font: 500 14.5px/1 var(--font-ui); cursor: pointer; } .v3-views button:first-child { padding-left: 0; } .v3-views button[aria-pressed="true"] { color: #fff; } .v3-views button[aria-pressed="true"] span { box-shadow: 0 7px 0 -5px #fff; } .v3-views button:hover { color: #fff; }
 
-.pt-card { position: absolute; z-index: 3; right: var(--in-r); top: calc(var(--top-h) + 14px); width: 408px; max-height: calc(100% - var(--top-h) - 30px); overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.pt-card { position: absolute; z-index: 3; right: var(--in-r); top: calc(var(--top-h) + 14px); width: 408px; max-height: calc(100% - var(--top-h) - 30px); overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; } .pt-card.w-glass::before { display: none; } .pt-card.w-glass { box-shadow: inset 0 0 0 1px rgba(196,208,236,.24); }
 .v3-card { padding: 22px 24px 18px; transition: opacity 110ms ease-out; } .v3-card.swap { opacity: 0; }
 .v3c-lab { margin: 0; font-size: 16px; color: #E6EAF2; } .v3c-lab b { font-weight: 650; color: #fff; }
 .v3c-fig { margin: 14px 0 0; font-size: 58px; } .v3c-fig[data-lv="red"] { color: #FFD9D5; } .v3c-fig.long { font-size: 40px; }
 .v3c-to { margin: 8px 0 0; font-size: 16px; color: #E6EAF2; }
 .tr-art { display: block; width: 100%; height: auto; margin: 16px 0 0; }
 .tr-art text { fill: var(--text-2, #DCE1EB); font: 500 12.5px var(--font-ui); font-variant-numeric: tabular-nums; } .tr-art text.in { fill: #DCE1EB; } .tr-art text.big { fill: #fff; font: 650 17px var(--font-ui); } .tr-art path.tn, .tr-art path.tp, .tr-art path.tt { fill: none; } .tr-art path.tn { stroke: var(--text-2, #DCE1EB); stroke-dasharray: 2 4; opacity: .6; } .tr-art path.tp { stroke: var(--text, #fff); opacity: .9; } .tr-art path.tt { stroke: #F4F6F9; stroke-width: 2; stroke-linejoin: round; } .world .tr-art { --text: #fff; --text-2: #DCE1EB; }
+.v3c-f { display: flex; gap: 26px; margin: 14px 0 0; } .v3c-f dt { font-size: 13.5px; color: #C3CADB; } .v3c-f dd { margin: 2px 0 0; font-size: 19px; font-weight: 600; color: #fff; font-variant-numeric: tabular-nums; white-space: nowrap; } .v3c-f [data-low] dd { color: #F5C06A; }
 .v3c-say { margin: 12px 0 0; font-size: 14.5px; line-height: 1.5; color: #D8DDE9; }
 .v3c-act { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: 10px; }
 .pt-cost { padding: 18px 24px 22px; border-top: 1px solid var(--lg-line); }
@@ -1945,7 +1948,7 @@ main.is-world .view { max-width: none; animation: none; }
 .ck-im { position: relative; display: block; filter: brightness(.17) saturate(.5); transition: filter 420ms ease-out; } .ck-v[data-s="ok"] .ck-im { filter: brightness(1.04); } .has-sel .ck-v[aria-pressed="false"] .ck-im { filter: brightness(.42); }
 :root[data-theme="light"] .ck-v:not([data-s="ok"]) .ck-im { filter: brightness(.38) saturate(.5); }
 .ck-im .still { position: relative; width: 100%; } .ck-im .still + .still { position: absolute; left: 0; top: 97.5%; transform: scaleY(-1); opacity: .30; filter: blur(3px); -webkit-mask: linear-gradient(0deg, #000, transparent 72%); mask: linear-gradient(0deg, #000, transparent 72%); }
-.ck-v > i { position: absolute; z-index: -1; left: -6%; right: -6%; bottom: -5%; height: 22%; background: radial-gradient(50% 50% at 50% 50%, rgba(215,222,239,.34), transparent); opacity: 0; transition: opacity 420ms ease-out; } .ck-v[data-s="ok"] > i { opacity: 1; } .ck-v[data-w="red"] > i { background: radial-gradient(50% 50% at 50% 50%, rgba(255,86,72,.62), transparent); } .ck-v[data-w="amber"] > i { background: radial-gradient(50% 50% at 50% 50%, rgba(245,176,62,.50), transparent); }
+.ck-v > i { position: absolute; z-index: -1; left: -4%; right: -4%; bottom: -3%; height: 19%; background: radial-gradient(50% 50% at 50% 50%, rgba(215,222,239,.34), transparent); opacity: 0; transition: opacity 420ms ease-out; } .ck-v[data-s="ok"] > i { opacity: 1; } .ck-v[data-w="red"] > i { background: radial-gradient(50% 50% at 50% 50%, rgba(255,86,72,.62), transparent); } .ck-v[data-w="amber"] > i { background: radial-gradient(50% 50% at 50% 50%, rgba(245,176,62,.50), transparent); }
 .ck-pl { position: absolute; left: 50%; top: 100%; transform: translate(-50%, 16px) scale(var(--inv, 1)); transform-origin: 50% 0; opacity: 0; transition: opacity 200ms ease-out; } .is-all .ck-v .ck-pl { opacity: 0; } .is-all .ck-v:hover .ck-pl, .is-all .ck-v:focus-visible .ck-pl { opacity: 1; } .ck-v:focus-visible { outline: 2px solid #fff; outline-offset: 6px; } .ck-v:hover .ck-im { filter: brightness(1.18); } .ck-v[data-s="wait"]:hover .ck-im { filter: brightness(.2); }
 .ck-cap { position: absolute; z-index: 3; left: var(--in-l); bottom: 34px; width: min(620px, calc(100% - var(--in-l) - 480px)); min-height: 108px; text-shadow: 0 1px 8px rgba(4,5,9,.9); } .ck-cap p { margin: 10px 0 0; font-size: 18px; line-height: 1.4; color: #F1F3F8; } .ck-cap .ck-c2 { margin-top: 4px; font-size: 15.5px; color: #DCE1EB; } .ck-cap .w-link { margin-top: 8px; } .ck-ch { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; font-size: 16px; } .ck-ch b { font-weight: 600; }
 .ck-panel { position: absolute; z-index: 3; right: var(--in-r); top: calc(var(--top-h) + 14px); width: 408px; max-height: calc(100% - var(--top-h) - 40px); overflow: auto; padding: 24px; scrollbar-width: thin; }
@@ -1990,14 +1993,14 @@ main.is-world .view { max-width: none; animation: none; }
 .dx-pbs { display: flex; flex-wrap: wrap; gap: 6px; } .dx-pbs button, .dx-two button { min-height: 38px; padding: 0 12px; border: 1px solid rgba(255,255,255,.26); border-radius: 0; background: rgba(6,10,18,.5); color: #EEF0F6; font: 500 14.5px/1.2 var(--font-ui); cursor: pointer; transition: background-color 140ms ease-out, border-color 140ms ease-out; } .dx-two { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; } .dx-two button { min-height: 44px; } .dx-pbs button:hover, .dx-two button:hover { border-color: #fff; } .dx-pbs button[aria-pressed="true"], .dx-two button[aria-pressed="true"] { background: #EEF0F5; border-color: #EEF0F5; color: #0B0C0F; font-weight: 600; } .dx-pbs button:focus-visible, .dx-two button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .dx-det { margin-top: 12px; } .dx-det summary { min-height: 32px; display: inline-flex; align-items: center; font-size: 14.5px; font-weight: 500; color: #DDE2ED; text-decoration: underline; text-decoration-color: rgba(255,255,255,.4); text-underline-offset: 4px; cursor: pointer; list-style: none; } .dx-det summary::-webkit-details-marker { display: none; } .dx-det summary:hover { color: #fff; } .dx-det ul { margin: 6px 0 10px; padding: 0 0 0 18px; font-size: 14.5px; line-height: 1.5; color: #DCE1EB; } .dx-ask .dx-det > div > :first-child { margin-top: 8px; }
 .dx-panel { position: absolute; z-index: 3; right: var(--in-r); top: calc(var(--top-h) + 14px); width: 408px; max-height: calc(100% - var(--top-h) - 190px); overflow: auto; padding: 22px 24px 18px; scrollbar-width: thin; }
-.dxv-k { margin: 0; font-size: 15.5px; color: #E6EAF2; } .dxv-k[data-sev="red"] { color: #FFC4BE; font-weight: 600; } .dxv-v { margin: 6px 0 0; font-family: var(--font-big); font-weight: 300; font-size: 36px; line-height: 1.04; letter-spacing: -.025em; color: #fff; text-wrap: balance; } .dxv-why { margin: 10px 0 0; font-size: 16px; line-height: 1.45; color: #E6EAF2; }
+.dxv-k { margin: 0; font-size: 15.5px; color: #E6EAF2; } .dxv-k[data-sev="red"] { color: #FFC4BE; font-weight: 600; } .dxv-need { margin: 6px 0 0; font-size: 15px; font-weight: 600; color: #F2F5FB; } .dxv-v { margin: 6px 0 0; font-family: var(--font-big); font-weight: 300; font-size: 36px; line-height: 1.04; letter-spacing: -.025em; color: #fff; text-wrap: balance; } .dxv-why { margin: 10px 0 0; font-size: 16px; line-height: 1.45; color: #E6EAF2; }
 .dx-big { margin: 22px 0 0; font-size: 72px; } .dx-bigl { margin: 8px 0 0; font-size: 16px; line-height: 1.45; color: #E6EAF2; } .dx-bigl b { font-weight: 650; color: #fff; }
 .dx-vans { display: grid; margin-top: 16px; border-top: 1px solid var(--lg-line); } .dxc { display: grid; grid-template-columns: minmax(0, 1fr) auto 64px; align-items: center; gap: 12px; min-height: 46px; margin: 0 -10px; padding: 0 10px; border: 0; border-bottom: 1px solid var(--lg-line); background: none; color: #E6EAF2; font: 400 15.5px/1.2 var(--font-ui); text-align: left; cursor: pointer; } .dxc em { margin-left: 10px; font-style: normal; font-size: 14px; color: var(--soft); } .dxc b { text-align: right; font-weight: 650; color: #fff; } .dxc:hover, .dxc.is-hover { background: rgba(255,255,255,.09); } .dxc[aria-pressed="true"] { background: rgba(255,255,255,.15); box-shadow: inset 3px 0 0 #fff; } .dxc[aria-pressed="true"] > span:first-child { font-weight: 650; color: #fff; } .dxc:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
 .dx-panel .w-go { width: 100%; margin-top: 18px; } .dx-note { margin: 14px 0 0; font-size: 14.5px; line-height: 1.45; color: #DCE1EB; } .dx-sent .w-row { gap: 6px 22px; margin-top: 12px; }
 .dx-day { position: absolute; z-index: 3; left: var(--in-l); right: var(--in-r); bottom: 20px; } .dx-dh { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; } .dx-dh label { font-size: 16px; color: #EEF0F6; } .dx-dh label b { margin-left: 6px; font-family: var(--font-big); font-size: 22px; font-variant-numeric: tabular-nums; color: #fff; }
 .dx-quick { display: flex; flex-wrap: wrap; gap: 4px 20px; } .dx-quick button { min-height: 32px; padding: 0; border: 0; background: none; color: #DCE1EB; font: 500 14.5px/1 var(--font-ui); cursor: pointer; } .dx-quick span { margin-left: 6px; font-variant-numeric: tabular-nums; } .dx-quick button[aria-pressed="true"] { color: #fff; font-weight: 650; box-shadow: inset 0 -2px 0 #fff; } .dx-quick button:hover { color: #fff; }
 /* the day itself: night, sunrise, daylight, sunset, night, at the real times for the date */
-.dx-dt { position: relative; margin-top: 10px; } .dx-dt::before { content: ""; position: absolute; left: 0; right: 0; top: 12px; height: 12px; background: linear-gradient(90deg, #0E1424 calc(var(--rise) - 5%), #5D6D91 var(--rise), #A9B6D5 calc(var(--rise) + 7%), #C4CDE3 50%, #A9B6D5 calc(var(--set) - 7%), #B0694C var(--set), #0E1424 calc(var(--set) + 5%)); box-shadow: 0 0 0 1px rgba(255,255,255,.2); }
+.dx-dt { position: relative; margin-top: 10px; } .dx-dt::before { content: ""; position: absolute; left: 0; right: 0; top: 12px; height: 12px; background: linear-gradient(90deg, #0E1424 calc(var(--rise) - 5%), #5D6D91 var(--rise), #A9B6D5 calc(var(--rise) + 7%), #C4CDE3 50%, #A9B6D5 calc(var(--set) - 7%), #6F7BA0 var(--set), #0E1424 calc(var(--set) + 5%)); box-shadow: 0 0 0 1px rgba(255,255,255,.2); }
 .dx-dt .wk { position: absolute; top: 28px; height: 3px; background: #fff; } .dx-dx { position: relative; height: 18px; margin-top: 4px; font-size: 13px; color: var(--soft); } .dx-dx span { position: absolute; transform: translateX(-50%); font-variant-numeric: tabular-nums; } .dx-dx span:first-child { transform: none; } .dx-dx span:last-child { transform: translateX(-100%); }
 .dx-dt input { position: relative; display: block; width: 100%; height: 36px; margin: 0; background: none; appearance: none; -webkit-appearance: none; cursor: ew-resize; touch-action: pan-y; } .dx-dt input::-webkit-slider-runnable-track { height: 36px; background: none; } .dx-dt input::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 36px; border: 0; border-radius: 0; background: var(--go); box-shadow: 0 0 0 2px #fff, 0 6px 18px rgba(0,0,0,.5); } .dx-dt input::-moz-range-track { height: 36px; background: none; } .dx-dt input::-moz-range-thumb { width: 14px; height: 36px; border: 0; border-radius: 0; background: var(--go); box-shadow: 0 0 0 2px #fff; } .dx-dt input:focus-visible { outline: 0; } .dx-dt input:focus-visible::-webkit-slider-thumb { outline: 3px solid #fff; outline-offset: 3px; }
 /* callouts so far: the day across, the hour down, the light behind */
@@ -2069,7 +2072,7 @@ main.is-world .view { max-width: none; animation: none; }
 .sv-panel { position: absolute; z-index: 3; right: var(--in-r); top: calc(var(--top-h) + 14px); width: 408px; padding: 14px 24px 22px; }
 .sv-plan { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; min-height: 54px; padding: 0; border: 0; border-bottom: 1px solid var(--lg-line); background: none; color: #E6EAF2; font: 500 16.5px/1.2 var(--font-ui); text-align: left; cursor: pointer; } .sv-plan i { width: 18px; height: 18px; border: 2px solid rgba(255,255,255,.6); border-radius: 50%; } .sv-plan[aria-checked="true"] i { border-color: #fff; background: radial-gradient(circle, #fff 0 4.5px, transparent 5px); } .sv-plan[aria-checked="true"] { color: #fff; font-weight: 650; } .sv-plan em { margin-left: 10px; font-style: normal; font-weight: 400; font-size: 14px; color: var(--soft); } .sv-plan b { font-weight: 650; font-size: 18px; color: #fff; } .sv-plan:hover { background: linear-gradient(90deg, rgba(255,255,255,.08), transparent); } .sv-plan:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .sv-lead { margin: 18px 0 0; font: 500 18px/1.35 var(--font-ui); color: #EEF0F6; } .sv-lead .lead-n { display: block; margin: 8px 0 6px; font-family: var(--font-big); font-weight: 300; font-size: calc(58px * var(--fit, 1)); line-height: .95; letter-spacing: -.035em; color: #fff; } .sv-panel .statline { margin: 14px 0 0; font-size: 15.5px; line-height: 1.5; color: #DCE1EB; } .sv-panel .statline b { color: #fff; font-weight: 650; } .sv-panel .w-go { width: 100%; margin-top: 18px; } .sv-panel .w-btn { width: 100%; margin-top: 10px; }
-.sv-year { position: absolute; left: var(--side-w); right: 0; bottom: 0; z-index: 1; cursor: crosshair; } .sv-cap { margin: 22px 0 0; min-height: 50px; font-size: 17px; line-height: 1.45; color: #EEF0F6; text-shadow: 0 1px 8px rgba(5,8,14,.9); } .sv-cap b { font-weight: 650; color: #fff; } .sv-land { height: min(54vh, 520px); } .sv-land svg { display: block; } .sv-land rect.f, .sv-land rect.g { fill: var(--go); stroke: #fff; stroke-width: 1.5; } .sv-land text { fill: #E6EAF2; font: 500 14px var(--font-ui); } .sv-land line { stroke: rgba(255,255,255,.55); stroke-width: 1; } .sv-land circle { fill: #fff; stroke: #0A0F1A; stroke-width: 2; }
+.sv-year { position: absolute; left: var(--side-w); right: 0; bottom: 0; z-index: 1; cursor: crosshair; } .sv-cap { margin: 22px 0 0; min-height: 50px; font-size: 17px; line-height: 1.45; color: #EEF0F6; text-shadow: 0 1px 8px rgba(5,8,14,.9); } .sv-cap b { font-weight: 650; color: #fff; } .sv-cap > b { margin-right: 18px; } .sv-k { display: inline-block; margin-right: 20px; } .sv-k::before { content: ""; display: inline-block; width: 22px; height: 0; margin-right: 9px; border-top: 3px solid #FFC2B0; vertical-align: 5px; } .sv-k[data-k="c"]::before { border-top-width: 4px; border-top-color: #fff; } .sv-kw { display: block; } .sv-land { height: min(54vh, 520px); } .sv-land svg { display: block; } .sv-land rect.f, .sv-land rect.g { fill: var(--go); stroke: #fff; stroke-width: 1.5; } .sv-land text { fill: #E6EAF2; font: 500 14px var(--font-ui); } .sv-land line { stroke: rgba(255,255,255,.55); stroke-width: 1; } .sv-land circle { fill: #fff; stroke: #0A0F1A; stroke-width: 2; }
 .sv-fleet, .sv-what, .sv-cmp { padding-top: 84px; background: #0A0F1A; } .sv-cmp { padding-bottom: 96px; } .sv-fleet > *, .sv-what > *, .sv-cmp > * { max-width: 1340px; } .sv-name { display: grid; gap: 6px; width: min(320px, 100%); font-size: 14.5px; font-weight: 600; } #svCfgNote.is-warn { color: #FFD28A; }
 .sv-vcs { margin-top: 26px; border-bottom: 1px solid var(--lg-line); } .sv-vc { display: grid; grid-template-columns: 140px minmax(130px, 210px) auto minmax(220px, 300px) minmax(0, 1fr); align-items: center; gap: 30px; min-height: 124px; border-top: 1px solid var(--lg-line); } .sv-vc .still { width: 136px; max-height: 96px; object-fit: contain; transition: opacity 160ms ease-out; } .sv-vc.is-off .still { opacity: .3; } .sv-vc h3 { margin: 0; font-size: 19px; font-weight: 650; color: #fff; } .sv-vn p { margin: 3px 0 0; font-size: 14.5px; color: var(--soft); } .sv-say { margin: 0; font-size: 15.5px; line-height: 1.45; color: #DCE1EB; }
 .world .qty { display: flex; } .world .qty-b { width: 46px; height: 48px; border: 1px solid rgba(255,255,255,.34); border-radius: 0; background: rgba(6,10,18,.5); color: #fff; font-size: 20px; cursor: pointer; } .world .qty-b:hover { background: rgba(255,255,255,.14); } .world .qty-b:focus-visible { outline: 2px solid #fff; outline-offset: 2px; z-index: 1; } .world .num-in { width: 78px; height: 48px; padding: 0 8px; border: 1px solid rgba(255,255,255,.34); border-radius: 0; background: rgba(6,9,15,.62); color: #fff; font: 650 18px/1 var(--font-ui); font-variant-numeric: tabular-nums; text-align: center; appearance: textfield; -moz-appearance: textfield; } .world .num-in::-webkit-inner-spin-button { display: none; } .world .qty .num-in { margin: 0 -1px; } .world .num-in:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
@@ -2109,11 +2112,17 @@ body.presenting #phTour { visibility: hidden; }
 @media (prefers-reduced-motion: no-preference) { .pres-say { animation: say-in 260ms var(--ease-out) both; } @keyframes say-in { from { opacity: 0; } } }
 @media (max-width: 999px) { .pres { grid-template-columns: 1fr; gap: 12px; padding: 0 18px calc(14px + env(safe-area-inset-bottom, 0px)); } .pres-steps { gap: 4px; margin: 0 -18px -10px; } .pres-t { font-size: 20px; } .pres-s { font-size: 15px; } .pres .w-go { flex: 1; } .pres .full { display: none; } }
 @media print { .pres { display: none !important; } }
+@media (min-width: 1200px) { .ck-portal .ck-big { left: calc((100% + var(--side-w) - 440px) / 2 + 120px); } .ck-portal .pt-head .w-sub { max-width: 21em; } .ck-portal .v3-v { flex-basis: 136px; } .ck-portal .v3-strip { right: calc(var(--in-r) + 60px); padding-right: 0; -webkit-mask: none; mask: none; } .ck-portal .pt-card { bottom: auto; } }
 .ck-portal { scroll-margin-top: calc(-16px - var(--top-h)); }
 
 /* Callout Dispatch: three answers side by side, and when the lorry is rolling again */
 .dx-two.three { grid-template-columns: repeat(3, 1fr); }
 .dx-roll { margin: 2px 0 0; font-size: 15px; }
+
+.pt-approve .pt-day { margin: 10px 0 6px; font-size: 34px; font: 400 34px/1.1 var(--font-big); letter-spacing: -.02em; color: var(--text); } .pt-oks b { font-weight: 600; white-space: nowrap; } .pt-approve .w-note { margin: 10px 0 0; font-size: 13px; color: var(--text-3); }
+.ck-why { list-style: none; margin: 10px 0 0; padding: 0; font-size: 19px; line-height: 1.45; color: #F1F3F8; } .ck-hi span { font-size: 1.2em; }
+/* dry ground: a soft shadow under each vehicle, no shine */
+.ck-im .still + .still, .ck-big .still + .still { display: none; } .ck-v .ck-im::after { content: ""; position: absolute; z-index: -1; left: 1%; right: 0; bottom: -1%; height: 8%; background: radial-gradient(50% 50% at 50% 50%, rgba(3,5,10,.85), rgba(3,5,10,.5) 55%, transparent); }
 /* ==========================================================================
    THE GLASS LOOK (23 Dec 2026): light wide type, clear smoked glass, see-through vehicles on a dark studio floor.
    One layer over the shared scene kit, so every screen wears it and no screen loses a control.
@@ -2124,7 +2133,8 @@ body.presenting #phTour { visibility: hidden; }
 .w-h1 { font-weight: 300; font-size: clamp(40px, 5.2vw, 82px); line-height: 1; letter-spacing: -.035em; margin-left: -.04em; }
 .w-h2 { font-weight: 400; letter-spacing: -.025em; }
 .w-fig { font-weight: 300; letter-spacing: -.045em; }
-.w-pic[data-pic="yard"], .w-pic[data-pic="line"], :root[data-theme="light"] .w-pic[data-pic="yard"], :root[data-theme="light"] .w-pic[data-pic="line"] { background: radial-gradient(64% 70% at 46% 54%, #343B4C, #1A202C 52%, #0C1018) !important; filter: none; }
+.w-pic[data-pic="yard"], :root[data-theme="light"] .w-pic[data-pic="yard"] { background: #0C1220 url(./img/yard.webp) 50% 50% / cover no-repeat; filter: none; } .w-pic[data-pic="line"], :root[data-theme="light"] .w-pic[data-pic="line"] { background: #0C1220 url(./img/line.webp) 50% 50% / cover no-repeat; filter: none; }
+@media (max-width: 767px) { .w-pic[data-pic="yard"], :root[data-theme="light"] .w-pic[data-pic="yard"] { background-image: url(./img/yard-p.webp); } }
 .side { background: linear-gradient(90deg, rgba(41,46,59,.34), rgba(59,65,79,.24)); -webkit-backdrop-filter: blur(9px) saturate(1.5); backdrop-filter: blur(9px) saturate(1.5); border-right: 0; box-shadow: inset -1px 0 0 rgba(255,255,255,.2); }
 @media (max-width: 767px) { .w-h1 { font-size: clamp(38px, 11.4vw, 54px); } }
 /* the Overview stands over the same surveyed land as every map */
@@ -3495,7 +3505,7 @@ var OPS = (function () {
       /* the furthest lorry under two hours away on a clear road, so the traffic figure never changes who called */
       var pickd = cand.filter(function (x) { return x.s < 7200; })[0] || cand[0], a = pickd && pickd.a;
       var at = sampleCallAt(), id = callId(at);
-      return a ? { id: id, kind: 'callout', asset: a, clientId: a.clientId, district: districtOf(a), problem: 'Puncture, tyre deflating', where: 'Layby, loaded', time: at, dispatched: asg[id] && asg._at >= at ? asg._at : Math.max(DEMO_NOW, at) } : null;
+      return a ? { id: id, kind: 'callout', asset: a, clientId: a.clientId, district: districtOf(a), problem: 'Tyre blown', where: 'Layby, loaded', time: at, dispatched: asg[id] && asg._at >= at ? asg._at : Math.max(DEMO_NOW, at) } : null;
     })();
     /* a callout dispatched from Callout Dispatch takes the place of the sample callout, so it reaches the map and the fitter's tablet */
     var sent = sentCall();
@@ -5073,10 +5083,13 @@ VIEWS.map = function (el, q) {
     }).join('');
   }
   function saveTxt(x) { return x.savedMi >= 1 ? 'Saves about ' + n(x.savedMi) + ' miles against a trip from Invergordon.' : 'Saves no miles against a trip from Invergordon.'; }
+  /* the size the job needs, ticked by whoever loads or phones the van: the nearest van is no use without it */
+  var onVan = null;
   function ctaHTML(S) {
     var asg = callAssign()[call.id], x = S.filter(function (k) { return k.v.id === (pick || asg); })[0] || S[0];
     if (asg && x.v.id === asg) return '<button type="button" class="btn primary cc-cta" data-bookar="BK-C0942">Create job</button>';
-    return '<button type="button" class="btn primary cc-cta" data-send="' + x.v.id + '">Send ' + esc(x.v.name) + (asg ? ' instead' : '') + '</button>';
+    var ty = weakTyre(call.asset) || D.tyreById[call.asset.tyreIds[0]], tz = ty && ty.size;
+    return (tz ? '<label class="cc-on"><input type="checkbox" id="ccOn"' + (onVan === x.v.id ? ' checked' : '') + ' data-onvan="' + x.v.id + '"><span>' + esc(tz) + ' is on ' + esc(x.v.name) + '</span></label>' : '') + '<button type="button" class="btn primary cc-cta" data-send="' + x.v.id + '">Send ' + esc(x.v.name) + (asg ? ' instead' : '') + '</button>';
   }
   function ccWhys(S) {
     var best = S[0];
@@ -5176,14 +5189,15 @@ VIEWS.map = function (el, q) {
     var pk = e.target.closest('[data-pick]'); if (pk) { setPick(pk.getAttribute('data-pick')); return; }
     var as = e.target.closest('[data-send]'); if (as) { assignCall(as.getAttribute('data-send')); return; }
   });
+  right.addEventListener('change', function (e) { var o = e.target.closest('[data-onvan]'); if (o) onVan = o.checked ? o.getAttribute('data-onvan') : null; });
   function assignCall(vid) {
-    var x = callOpts().filter(function (k) { return k.v.id === vid; })[0], line = x ? wayCoords(x) : [], gone = x ? x.deferred.filter(function (d) { return !d.part; }).map(function (d) { return d.clientId; }) : [], from = tlSpots(vid, gone);
+    var has = onVan === vid, x = callOpts().filter(function (k) { return k.v.id === vid; })[0], line = x ? wayCoords(x) : [], gone = x ? x.deferred.filter(function (d) { return !d.part; }).map(function (d) { return d.clientId; }) : [], from = tlSpots(vid, gone);
     var asg = callAssign(); asg[call.id] = vid; asg._at = DEMO_NOW; store('cairn-assign', JSON.stringify(asg)); pick = null;
     replan();
     var v = O.vans.filter(function (k) { return k.id === vid; })[0], cj = v.jobs.filter(function (j) { return j.kind === 'callout'; })[0];
     $('#cqCalls').innerHTML = callItems(); strip(); if (curSel && curSel.kind === 'call') { patchCall(); applyLayers(); } else selectCall(false);
-    drawWay(); vansNow(); runLight(line); slideOff(from);
-    var w = $('#ccWhy'); if (w) { w.hidden = false; w.textContent = 'Sent to ' + v.name + ': arrives about ' + hm(cj.start) + ', back in the yard ' + hm(v.back) + '. It is next on ' + v.fitter.name.split(' ')[0] + '\'s tablet, with the roadside safety check.'; }
+    drawWay(); vansNow(); runLight(line); slideOff(from, x ? x.moved : 0);
+    var w = $('#ccWhy'); if (w) { w.hidden = false; w.textContent = 'Sent to ' + v.name + ': arrives about ' + hm(cj.start) + ', back in the yard ' + hm(v.back) + '. It is next on ' + v.fitter.name.split(' ')[0] + '\'s tablet, with the roadside safety check. ' + (has ? 'The tyre is on board.' : 'Check the tyre is on the van.'); }
     var b = $('#ccCta .btn', right); if (b) b.focus({ preventScroll: true });
   }
   /* sending: one light runs up the road to the callout, once */
@@ -5207,12 +5221,12 @@ VIEWS.map = function (el, q) {
     v.jobs.forEach(function (j) { if (j.start > crNow() && clients.indexOf(j.clientId) >= 0) out.push(tp(j.start)); });
     return out;
   }
-  function slideOff(at) {
+  function slideOff(at, moved) {
     var host = $('#tlMain .tl-in'); if (!host || !at.length) return;
     at.forEach(function (l) { var g = document.createElement('i'); g.className = 'tl-s is-off'; g.setAttribute('data-s', 'next'); g.style.left = l; host.appendChild(g);
       var dx = host.clientWidth - g.offsetLeft; if (REDUCED || !g.animate) { g.remove(); return; }
       g.animate([{ transform: 'translate(0,0)', opacity: 1 }, { transform: 'translate(' + dx + 'px,0)', opacity: 1, offset: 0.8 }, { transform: 'translate(' + (dx + 26) + 'px,0)', opacity: 0 }], { duration: 1000, delay: 250, easing: 'cubic-bezier(.45,0,.2,1)', fill: 'both' }).onfinish = function () { g.remove(); }; });
-    note(at.length + ' ' + plural(at.length, 'stop moves', 'stops move') + ' to tomorrow');
+    note(moved + ' ' + plural(moved, 'vehicle moves', 'vehicles move') + ' to tomorrow');
   }
   /* rebuild today's plan after a change (callout assigned, vehicle added to a run) and redraw it */
   function replan() {
@@ -6313,20 +6327,20 @@ function sheet(title, sub, body, cls) {
   if (!dlg.open) openDialog(dlg, document.activeElement);
   return dlg;
 }
-/* the tyre company that sends a report or a proposal, printed under the logo when it has been filled in */
+/* the company that sends a report or a proposal, printed under the logo when it has been filled in */
 function madeBy() { return ASSUME.company ? '<small class="doc-by">Prepared by <b>' + esc(ASSUME.company) + '</b></small>' : ''; }
 function assumptionsSheet(onSave) {
   var A = ASSUME, f = function (id, label, val, unit, help) { return '<label class="as-row" for="' + id + '"><span><b>' + label + '</b><small>' + help + '</small></span><span class="as-in">' + (unit === '£' ? '<i>£</i>' : '') + '<input class="input" id="' + id + '" type="number" inputmode="decimal" min="0" step="any" value="' + val + '">' + (unit && unit !== '£' ? '<i>' + unit + '</i>' : '') + '</span><span class="as-err" id="' + id + '-err" hidden></span></label>'; };
   var dlg = sheet('Your figures', 'Every cost and saving in TyrelogIQ uses these. Change them to match the client.',
     '<form id="asForm" class="as-form" novalidate>' +
-      '<p class="as-h">On reports and proposals</p><label class="as-row as-co" for="asCo"><span><b>Tyre company name</b><small>Printed under the logo. Leave it empty for none</small></span><span class="as-in"><input class="input as-text" id="asCo" type="text" maxlength="60" autocomplete="organization" value="' + esc(A.company || '') + '"></span></label>' +
+      '<p class="as-h">On reports and proposals</p><label class="as-row as-co" for="asCo"><span><b>Company name</b><small>Printed under the logo. Leave it empty for none</small></span><span class="as-in"><input class="input as-text" id="asCo" type="text" maxlength="60" autocomplete="organization" value="' + esc(A.company || '') + '"></span></label>' +
       '<p class="as-h">Cost of a vehicle off the road for a day</p>' +
       f('asHGV', 'HGV', A.dayOffRoad.HGV, '£', 'Lost work, hire cover or a missed delivery') + f('asTRL', 'Trailer', A.dayOffRoad.TRL, '£', 'Idle load, rescheduling') + f('asLCV', 'Van or pick-up', A.dayOffRoad.LCV, '£', 'Missed jobs for the day') + f('asAGRI', 'Tractor', A.dayOffRoad.AGRI, '£', 'Field work lost') + f('asPLANT', 'Telehandler', A.dayOffRoad.PLANT, '£', 'Site work held up') +
       '<p class="as-h">Other figures</p>' +
       f('asCall', 'Emergency callout', A.callout, '£', 'Extra cost of an unplanned roadside visit') + f('asMpg', 'Service van fuel use', A.mpg, 'mpg', 'For fuel saved on planned runs') + f('asFuel', 'Diesel price', A.fuel, '£ per litre', 'Pump price') + f('asWork', 'Time at each vehicle', A.workMin, 'min', 'Used to fit runs into a 9-hour day') + f('asTraf', 'Extra drive time for traffic and weather', A.traffic, '%', 'On top of a clear road. Put it up on an icy day and every arrival time follows') +
       '<p class="as-h">Plans and eco tyres</p>' +
-      f('asLab', 'Technician time', A.labour, '£ per hour', 'Charged rate, used to cost inspections in a plan') + f('asLife', 'Tyre life lost without regular checks', A.lifeLost, '%', 'Under-inflation and missed alignment wear tyres early. Use the fleet\'s own figure') + f('asMarg', 'Managed contract margin', A.managedMargin, '%', 'Example only: the tyre company sets the real fee') + f('asFull', 'Full outsourcing on top of managed', A.fullUplift, '%', 'Example only: the tyre company sets the real fee') +
-      f('asEco', 'Fuel saved by low rolling resistance tyres', A.ecoPct, '%', 'Varies by tyre and duty: check the EU tyre label') + f('asAlign', 'Laser wheel alignment', A.alignPrice, '£', 'Example price for the extra-work list: the tyre company sets the real price') + f('asHmpg', 'HGV fuel use', A.vehMpg.HGV, 'mpg', 'For eco tyre savings') + f('asVmpg', 'Van fuel use', A.vehMpg.LCV, 'mpg', 'For eco tyre savings') +
+      f('asLab', 'Technician time', A.labour, '£ per hour', 'Charged rate, used to cost inspections in a plan') + f('asLife', 'Tyre life lost without regular checks', A.lifeLost, '%', 'Under-inflation and missed alignment wear tyres early. Use the fleet\'s own figure') + f('asMarg', 'Managed contract margin', A.managedMargin, '%', 'Example only: the real fee is agreed with each fleet') + f('asFull', 'Full outsourcing on top of managed', A.fullUplift, '%', 'Example only: the real fee is agreed with each fleet') +
+      f('asEco', 'Fuel saved by low rolling resistance tyres', A.ecoPct, '%', 'Varies by tyre and duty: check the EU tyre label') + f('asAlign', 'Laser wheel alignment', A.alignPrice, '£', 'Example price for the extra-work list: the real price is agreed with each fleet') + f('asHmpg', 'HGV fuel use', A.vehMpg.HGV, 'mpg', 'For eco tyre savings') + f('asVmpg', 'Van fuel use', A.vehMpg.LCV, 'mpg', 'For eco tyre savings') +
       '<div class="as-actions"><button type="button" class="btn" id="asReset">Back to starting figures</button><button type="submit" class="btn primary">Save figures</button></div>' +
       '<p class="as-note">These are starting assumptions for the demo, not measured figures. They are kept on this device only.</p>' +
     '</form>', 'is-sheet');
@@ -6488,6 +6502,9 @@ function reportSheet(c, month) {
     var bad = r.visit.readings.filter(function (x) { return x.cond !== 'Good'; }), ch = bad.map(function (x) { var t = D.tyreById[x.tyreId]; return D.fittings.filter(function (f) { return f.assetId === r.assetId && f.date >= r.date && D.tyreById[f.tyreId].pos === t.pos; })[0]; }).filter(Boolean);
     return ch.length ? 'Defect recorded. ' + (ch.length === 1 ? 'Tyre' : ch.length + ' tyres') + ' changed ' + dShort(ch[0].date) + (ch.length < bad.length ? ', ' + (bad.length - ch.length) + ' on the plan' : '') : 'Defect recorded. Change is on the plan';
   }
+  /* sound and legal, but within 2 mm of the point it is changed at: work to plan, not a defect */
+  function near2(v) { return v.readings.filter(function (x) { var t = D.tyreById[x.tyreId]; return x.cond === 'Good' && Math.min.apply(null, x.tread) <= t.policyMm + 2; }).length; }
+  var toPlan = insp.reduce(function (s, r) { return s + near2(r.visit); }, 0);
   var recycled = fits.filter(function (f) { return D.tyreById[f.tyreId].replaces; }).length;
   var tiles = [['Vehicles checked', (assets.length - unseen.length) + ' of ' + assets.length], ['Not checked, named below', unseen.length], ['Tyres checked', tyresChecked], ['Defects recorded', defects], ['Wheels fitted', fits.length], ['Re-torque checks recorded', fits.filter(function (f) { return f.retorque; }).length + ' of ' + fits.length], ['Steer tyres over 10 years', steerOld], ['Old tyres sent for recycling', recycled]];
   /* every reading the opening paragraph promises, tyre by tyre */
@@ -6500,14 +6517,14 @@ function reportSheet(c, month) {
   var missed = unseen.length ? '<section class="rep-missed"><h3>Not checked in ' + mLabel + '</h3><ul>' + unseen.map(function (a) { var L = D.visits.filter(function (v) { return v.assetId === a.id && v.date.slice(0, 7) <= month; }).pop(); return '<li><b>' + esc(a.ident) + '</b><span>' + esc(a.typeLabel) + '. ' + (L ? 'Last checked ' + dShort(L.date) : 'Not yet checked') + ', next due ' + dShort(L ? U.iso(U.nextDue(a, L.day)) : a.inspectionDue) + '</span></li>'; }).join('') + '</ul></section>' : '';
   var body = '<article class="rep" id="repDoc">' +
     '<header class="rep-head"><div class="rep-brand"><span><i class="doc-logo" role="img" aria-label="TyrelogIQ"></i>' + madeBy() + '</span></div><div class="rep-title"><b>Monthly tyre compliance report</b><small>' + esc(c.name) + ', ' + mLabel + '</small></div></header>' +
-    '<p class="rep-lede">Tread, pressure, tyre age, wheel torque and defects for every ' + esc(c.name) + ' vehicle checked in ' + mLabel + (unseen.length ? ', and the ' + unseen.length + ' it did not' : '') + '. These are tyre checks: the safety inspection on the operator licence is separate. Records are kept for at least 15 months, are time-stamped and each one is linked to the one before it, so any later change shows. Aligned with DVSA guidance on tyre checks in the Guide to Maintaining Roadworthiness.</p>' +
-    '<h3 class="rep-big">' + (insp.length ? n(tyresChecked) + ' ' + plural(tyresChecked, 'tyre') + ' checked. ' + (defects ? defects + ' ' + plural(defects, 'defect') + ' found.' : 'No defects found.') : 'No tyre check fell due this month.') + '</h3>' +
+    '<p class="rep-lede">Tread, pressure, tyre age, wheel torque and defects for every ' + esc(c.name) + ' vehicle checked in ' + mLabel + (unseen.length ? ', and the ' + unseen.length + ' it did not' : '') + '. These are tyre checks. Safety inspections for your operator licence stay with you. Records are kept for at least 15 months, are time-stamped and each one is linked to the one before it, so any later change shows. Aligned with DVSA guidance on tyre checks in the Guide to Maintaining Roadworthiness.</p>' +
+    '<h3 class="rep-big">' + (insp.length ? n(tyresChecked) + ' ' + plural(tyresChecked, 'tyre') + ' checked. ' + (defects ? defects + ' ' + plural(defects, 'defect') + ' found.' : 'No defects found.') + (toPlan ? ' ' + toPlan + ' to plan.' : '') : 'No tyre check fell due this month.') + '</h3>' +
     '<dl class="rep-led">' + tiles.map(function (x) { return '<div><dt>' + x[0] + '</dt><dd>' + x[1] + '</dd></div>'; }).join('') + '</dl>' +
     '<table class="rep-table stack"><thead><tr><th>Date</th><th>Vehicle</th><th>Record</th><th>By</th><th>Result</th></tr></thead><tbody>' +
       R.recs.map(function (r) {
         var bits = r.data.split(';'), ok = bits.every(function (x) { return /:Good$/.test(x); });
         var minT = r.visit ? Math.min.apply(null, r.visit.readings.map(function (x) { return Math.min.apply(null, x.tread); })) : null;
-        return '<tr><td>' + dShort(r.date) + '</td><td>' + esc(r.asset) + '</td><td>' + (r.visit ? 'Tyre check: ' + bits.length + ' tyres, lowest tread ' + minT.toFixed(1) + ' mm' : esc(r.show)) + '</td><td>' + esc(r.fitter) + '</td><td>' + (r.visit ? (ok ? 'No defect' : doneFor(r)) : (r.ok ? 'Done' : 'Open')) + '</td></tr>';
+        return '<tr><td>' + dShort(r.date) + '</td><td>' + esc(r.asset) + '</td><td>' + (r.visit ? 'Tyre check: ' + bits.length + ' tyres, lowest tread ' + minT.toFixed(1) + ' mm' : esc(r.show)) + '</td><td>' + esc(r.fitter) + '</td><td>' + (r.visit ? (ok ? 'No defect' : doneFor(r)) + (near2(r.visit) ? '. ' + near2(r.visit) + ' ' + plural(near2(r.visit), 'tyre') + ' to plan' : '') : (r.ok ? 'Done' : 'Open')) + '</td></tr>';
       }).join('') + (R.recs.length ? '' : '<tr><td colspan="5">No records for ' + mLabel + '.</td></tr>') +
     '</tbody></table>' + missed + (every ? '<h3 class="rep-every">Every reading</h3>' + every : '') +
     '<footer class="rep-foot">' + qrSvg(code, 112) + '<div><b>Record fingerprint</b><code>' + fpShort(R.fingerprint) + '</code><small>Issued ' + dLong(issued) + ' for ' + R.recs.length + ' records. Scan the code, or press Verify, to check that no record has been changed since this report was issued.</small></div></footer>' +
@@ -6522,14 +6539,14 @@ function reportSheet(c, month) {
     try { navigator.clipboard.writeText(txt).then(function () { $('#repCopy', dlg).textContent = 'Copied'; }, function () { $('#repCopy', dlg).textContent = 'Copy not allowed here'; }); } catch { $('#repCopy', dlg).textContent = 'Copy not allowed here'; }
   });
   function verify(tamper) {
-    var recs = R.recs.map(function (r) { return { kind: r.kind, date: r.date, asset: r.asset, data: r.data, hash: r.hash }; });
-    if (tamper && recs.length) { var i = Math.min(2, recs.length - 1); recs[i].data = recs[i].data.replace(/(\d+\.\d)\//, function (m, v) { return (parseFloat(v) + 2).toFixed(1) + '/'; }); recs[i].tampered = true; }
+    var recs = R.recs.map(function (r) { return { kind: r.kind, date: r.date, asset: r.asset, data: r.data, hash: r.hash, visit: r.visit, fit: r.visit ? '' : r.ok }; }), readOf = function (r) { var m = r.visit && r.data.match(/([A-Z0-9]+):(\d+(?:\.\d)?)\//); if (!m) return r.fit ? 're-torque checked' : 're-torque open'; var x = r.visit.readings[0]; return D.tyreById[x.tyreId].posLabel.toLowerCase() + ' <b>' + (+m[2]).toFixed(1) + ' mm</b>'; };
+    if (tamper && recs.length) { var i = Math.min(1, recs.length - 1); recs[i].data = recs[i].data.replace(/(\d+(?:\.\d)?)\//, function (m, v) { return (parseFloat(v) + 2).toFixed(1) + '/'; }); recs[i].tampered = true; }
     var prev = sha256('CAIRN|' + c.id + '|' + month), broken = -1;
     recs.forEach(function (r, i) { var h = sha256(prev + '|' + r.kind + '|' + r.date + '|' + r.asset + '|' + r.data); r.ok = h === r.hash && broken < 0; if (!r.ok && broken < 0) broken = i; r.calc = h; prev = h; });
     var good = broken < 0 && prev === R.fingerprint;
     $('#verifyBox', dlg).hidden = false;
     $('#verifyBox', dlg).innerHTML = '<div class="vf-top" data-ok="' + good + '"><span class="vf-icon" aria-hidden="true">' + (good ? '✓' : '!') + '</span><div><b>' + (good ? 'All ' + recs.length + ' records match the fingerprint issued with this report' : 'Record ' + (broken + 1) + ' has been changed since the report was issued') + '</b><small>' + (good ? 'Every record was re-checked and linked back to the first. Nothing has been altered.' : 'Its check no longer matches, and every record after it breaks the chain. The fingerprint does not match.') + '</small></div></div>' +
-      '<ol class="vf-list">' + recs.map(function (r, i) { return '<li data-ok="' + r.ok + '" style="--i:' + i + '"><span>' + (i + 1) + '</span><span>' + dShort(r.date) + ', ' + esc(r.asset) + ', ' + esc(r.kind) + (r.tampered ? ' <em>edited</em>' : '') + '</span><code>' + r.calc.slice(0, 12) + '</code></li>'; }).join('') + '</ol>' +
+      '<ol class="vf-list">' + recs.map(function (r, i) { return '<li data-ok="' + r.ok + '" style="--i:' + i + '"><span>' + (i + 1) + '</span><span>' + dShort(r.date) + ', ' + esc(r.asset) + ', ' + (r.visit ? '' : 'wheel fitting, ') + readOf(r) + (r.tampered ? ' <em>edited</em>' : '') + '</span><code>' + r.calc.slice(0, 12) + '</code></li>'; }).join('') + '</ol>' +
       '<button class="btn small" id="vfTamper">' + (tamper ? 'Undo the change' : 'Show what a changed record looks like') + '</button>';
     $('#vfTamper', dlg).addEventListener('click', function () { verify(!tamper); });
   }
@@ -6591,7 +6608,7 @@ function tyreState(t) {
   if (fl.length) return { lv: 'amber', word: ISSUE[fl[0].key].short };
   if (f.none) return { lv: 'none', word: 'Awaiting a first reading' };
   if (f.p50 <= 0) return { lv: 'amber', word: 'Replace on the next visit' };
-  if (f.p10 <= 30) return { lv: 'amber', word: 'Could be due within 30 days' };
+  if (f.p10 <= 30) return { lv: 'amber', word: 'Due soon' };
   return { lv: 'green', word: 'All clear' };
 }
 /* a vehicle's state in the viewer: its worst tyre, or an overdue inspection */
@@ -6645,7 +6662,8 @@ function v3Card(t) {
   h += '<p class="v3c-fig w-fig" data-lv="' + st.lv + '">' + whyBtn(key, num ? num[1] + '<small>' + num[2] + '</small>' : fig) + '</p>' +
     '<p class="v3c-to">' + (due ? 'At the ' + t.policyMm + ' mm replacement point' + (f.legal50 !== null && f.legal50 > 0 ? ', ' + daysTxt(f.legal50) + ' from the legal limit' : '') : 'left before ' + t.policyMm + ' mm, around ' + dateIn(f.p50)) + '</p>' +
     treadArt({ d: r.tread, now: f.mmNow, newMm: t.newMm, policyMm: t.policyMm, legalMm: t.legalMm }) +
-    '<p class="v3c-say">Measured ' + dShort(r.date) + ', about <b class="v3c-mm">' + f.mmNow.toFixed(1) + ' mm</b> today. ' + (due ? '' : 'Likely between ' + dateIn(f.p10) + ' and ' + dateIn(f.p90) + (f.useLeft !== null ? ', or ' + n(f.useLeft) + ' ' + unit : '') + '. ') + 'Based on ' + nr + ' ' + plural(nr, 'reading') + ' and similar tyres. Pressure ' + r.psi + ' psi' + (low >= 0.05 ? ', <b>' + Math.round(low * 100) + '% under</b> its ' + t.targetPsi + ' psi target' : ', on target') + '.</p>' +
+    '<dl class="v3c-f"><div><dt>Tread today</dt><dd class="v3c-mm">' + f.mmNow.toFixed(1) + ' mm</dd></div><div' + (low >= 0.05 ? ' data-low' : '') + '><dt>Pressure</dt><dd>' + r.psi + ' psi</dd></div><div><dt>Age</dt><dd>' + tyreAgeYears(t).toFixed(1) + ' years</dd></div></dl>' +
+    '<p class="v3c-say">Measured ' + dShort(r.date) + '. ' + (due ? '' : 'Likely between ' + dateIn(f.p10) + ' and ' + dateIn(f.p90) + (f.useLeft !== null ? ', or ' + n(f.useLeft) + ' ' + unit : '') + '. ') + 'Based on ' + nr + ' ' + plural(nr, 'reading') + ' and similar tyres.' + (low >= 0.05 ? ' Pressure is <b>' + Math.round(low * 100) + '% under</b> its ' + t.targetPsi + ' psi target.' : '') + '</p>' +
     '<div class="v3c-act">' + (st.lv === 'green' ? '' : statusWord(st.lv, st.word)) + '<button type="button" class="w-link" data-v3pass="' + t.id + '">Tyre passport</button></div>';
   return h;
 }
@@ -6658,7 +6676,7 @@ function v3HTML(assets, x) {
     '<aside class="pt-card w-glass" aria-label="Selected tyre and what to do"><div class="v3-card" id="v3Card" aria-live="polite"></div>' + x.cost + '</aside>' +
     '<nav class="v3-strip" id="v3Strip" aria-label="Choose a vehicle">' + assets.map(function (a) {
       var st = v3VehState(a);
-      return '<button type="button" class="v3-v" data-v3a="' + a.id + '" data-lv="' + st.lv + '" aria-pressed="false">' + vehStill(a) + plate(a) + statusWord(st.lv, st.word) + '</button>';
+      return '<button type="button" class="v3-v" data-v3a="' + a.id + '" data-lv="' + st.lv + '" aria-pressed="false">' + vehStill(a) + plate(a) + statusWord(st.lv, st.word === 'Near replacement point' ? 'Change soon' : st.word) + '</button>';
     }).join('') + '</nav></section>';
 }
 function portal3d(el, assets, firstId) {
@@ -6767,7 +6785,7 @@ VIEWS.portal = function (el, q) {
       '<div class="w-row"><label class="w-pick" for="ptClient">Client<select id="ptClient">' + D.clients.slice().sort(function (x, y) { return x.name.localeCompare(y.name); }).map(function (x) { return '<option value="' + x.id + '"' + (x.id === c.id ? ' selected' : '') + '>' + esc(x.name) + ' (' + x.assetIds.length + ')</option>'; }).join('') + '</select></label>' +
       '<button type="button" class="w-btn sm" id="ptReport">' + monthName + ' report</button><button type="button" class="w-btn sm" id="ptDriver">Report a tyre problem</button></div></header>';
   var costHTML = '<div class="pt-cost">' + (risk.tyres
-      ? '<p class="pt-ask">' + risk.tyres + ' ' + (risk.tyres === 1 ? 'tyre in this fleet is' : 'tyres in this fleet are') + ' due in the next 30 days. Left to fail on the road, that costs about <b class="pt-big">' + whyBtn('pt-risk', fmtGBP(risk.total)) + '</b>. On a planned visit, <b>' + fmtGBP(planned) + '</b>.</p><div class="pt-approve" id="ptApprove"></div>'
+      ? '<p class="pt-ask">' + risk.tyres + ' ' + (risk.tyres === 1 ? 'tyre in this fleet is' : 'tyres in this fleet are') + ' due in the next 30 days. ' + (risk.tyres === 1 ? 'If it failed on the road' : risk.tyres === 2 ? 'If both failed on the road' : 'If all ' + risk.tyres + ' failed on the road') + (risk.vehicles > 1 ? ' and stopped ' + risk.vehicles + ' vehicles' : '') + ', about <b class="pt-big">' + whyBtn('pt-risk', fmtGBP(risk.total)) + '</b>. On a planned visit, <b>' + fmtGBP(planned) + '</b>.</p><div class="pt-approve" id="ptApprove"></div>'
       : '<p class="pt-ask">Nothing in this fleet is due in the next 30 days. Left alone it costs <b class="pt-big">' + whyBtn('pt-risk', fmtGBP(risk.total)) + '</b>.</p>') +
       '<button type="button" class="w-link" id="ptAssume">Change the figures behind this</button></div>';
   /* the year ahead: one mark for one tyre, on the fortnight it is most likely due */
@@ -6799,9 +6817,9 @@ VIEWS.portal = function (el, q) {
   function approvals() { try { return JSON.parse(store('cairn-approve') || '{}') || {}; } catch { return {}; } }
   function drawApprove() {
     var box = $('#ptApprove'); if (!box) return;
-    var ok = approvals()[c.id];
+    var ok = approvals()[c.id], ins = risk.rows.map(function (r) { return '<b>' + esc(r.a.ident) + '</b>'; }); ins = ins.length > 1 ? ins.slice(0, -1).join(', ') + ' and ' + ins[ins.length - 1] : ins[0] || '';
     box.innerHTML = ok
-      ? '<p class="pt-ok">' + statusWord('green', 'Approved ' + dShort(ok.day) + ' at ' + ok.time) + '</p><p class="pt-oks">' + ok.tyres + ' ' + plural(ok.tyres, 'tyre') + ' will be changed on the next planned visit, ' + dLong(nextVisit) + '. Job drafted for your job system; the live link is set up with you.</p><button type="button" class="w-link" id="ptUnapprove">Undo approval</button>'
+      ? '<p class="pt-ok">' + statusWord('green', 'Approved ' + dShort(ok.day) + ' at ' + ok.time) + '</p><p class="pt-day">' + ({ Sun: 'Sunday', Mon: 'Monday', Tue: 'Tuesday', Wed: 'Wednesday', Thu: 'Thursday', Fri: 'Friday', Sat: 'Saturday' })[DAYS[U.dow(U.day(nextVisit))]] + ' ' + (+nextVisit.slice(8)) + ' ' + MONTHS_FULL[+nextVisit.slice(5, 7) - 1] + '</p><p class="pt-oks">' + ok.tyres + ' ' + plural(ok.tyres, 'tyre') + ' changed on one visit. Have ' + ins + ' parked up for us.</p><p class="w-note">Job drafted for your job system. The live link is set up with you.</p><button type="button" class="w-link" id="ptUnapprove">Undo approval</button>'
       : '<button type="button" class="w-go" id="ptApproveGo">Approve ' + (risk.tyres === 1 ? 'the change' : risk.tyres + ' changes') + ', ' + fmtGBP(planned) + '</button>';
     var go = $('#ptApproveGo'); if (go) go.addEventListener('click', function () { var A = approvals(); A[c.id] = { tyres: risk.tyres, day: D.meta.today, time: hm(CLOCK.min) }; store('cairn-approve', JSON.stringify(A)); drawApprove(); var u = $('#ptUnapprove'); if (u) u.focus(); });
     var un = $('#ptUnapprove'); if (un) un.addEventListener('click', function () { var A = approvals(); delete A[c.id]; store('cairn-approve', JSON.stringify(A)); drawApprove(); var g2 = $('#ptApproveGo'); if (g2) g2.focus(); });
@@ -6924,7 +6942,7 @@ VIEWS.check = function (el) {
   var P = D.prospects.filter(function (p) { return p.id === CHECK.pid; })[0] || D.prospects[0];
   if (!CHECK.regs) { CHECK.name = P.name; CHECK.regs = P.vehicles.map(function (v) { return v.reg; }).join('\n'); CHECK.who = ''; CHECK.yes = false; }
   if (!CHECK.who) CHECK.who = CHECK_WHO[P.id] || 'company';
-  var WORD = { red: 'See first', amber: 'See soon', green: 'Nothing in the history' }, LEN = { car: 4.4, pickup: 5.2, van: 5.6, unit: 6, rigid: 8.2, tanker: 8.4, tipper: 8.8, trailer: 12, tractor: 4.6, tele: 5 };
+  var WORD = { red: 'See first', amber: 'See soon', green: 'Nothing flagged' }, LEN = { car: 4.4, pickup: 5.2, van: 5.6, unit: 6, rigid: 8.2, tanker: 8.4, tipper: 8.8, trailer: 12, tractor: 4.6, tele: 5 };
   el.innerHTML = '<div class="world ck"><section class="ck-scene" id="ckScene" aria-labelledby="ckH"><div class="w-pic" data-pic="line" id="ckPic"></div><div class="w-veil" aria-hidden="true"></div>' +
       '<div class="ck-line" id="ckLine"></div>' +
       '<header class="ck-top"><h1 class="w-h1" id="ckH">Bring us your registrations.</h1><p class="w-sub" id="ckSay">Cars, vans, lorries and trailers have a public test record. We read past tyre advisories, yearly mileage and the next test date before we have even met.</p></header>' +
@@ -6933,7 +6951,7 @@ VIEWS.check = function (el) {
         '<label for="ckRegs">Registrations, one per line</label><textarea class="ck-in" id="ckRegs" rows="6" spellcheck="false" autocapitalize="characters">' + esc(CHECK.regs) + '</textarea>' +
         '<div class="ck-samples" role="group" aria-label="Sample fleets"><span>Or a sample fleet</span>' + D.prospects.map(function (p) { return '<button type="button" class="ck-s" data-p="' + p.id + '" aria-pressed="' + (p.id === CHECK.pid) + '">' + esc(p.name) + '</button>'; }).join('') + '</div>' +
         '<div class="ck-samples ck-who" role="group" aria-label="Who runs this fleet"><span>Who runs it</span>' + [['company', 'Limited company'], ['sole', 'Sole trader or partnership']].map(function (w) { return '<button type="button" class="ck-s" data-who="' + w[0] + '" aria-pressed="' + (CHECK.who === w[0]) + '">' + w[1] + '</button>'; }).join('') + '</div>' +
-        '<div class="ck-perm" id="ckPerm"' + (CHECK.who === 'sole' ? '' : ' hidden') + '><label><input type="checkbox" id="ckYes"' + (CHECK.yes ? ' checked' : '') + '> They have said yes to this check</label><p class="w-note" id="ckNote" role="status">A sole trader\'s registrations can count as personal details, so ask first. The audit says that you did.</p></div>' +
+        '<div class="ck-perm" id="ckPerm"' + (CHECK.who === 'sole' ? '' : ' hidden') + '><label><input type="checkbox" id="ckYes"' + (CHECK.yes ? ' checked' : '') + '> They have said yes to this check</label><p class="w-note" id="ckNote" role="status">A sole trader’s registrations can count as personal details, so ask first. The audit says that you did.</p></div>' +
         '<button type="button" class="w-go" id="ckRun">Read the history</button><p class="w-note">This demo answers from sample records. Live checks use the free DVSA MOT History service.</p></div>' +
       '<div id="ckOut" class="ck-out" aria-live="polite"></div></aside></section>' +
     '<div id="ckMore" class="ck-more w-in"></div><div id="ckPrev"></div></div>';
@@ -6958,13 +6976,17 @@ VIEWS.check = function (el) {
      of the picture with its neighbours either side. Every vehicle moves for itself, so going from one to the other is one flowing move. */
   function frame(k, now) {
     var W = scene.offsetWidth, H = innerWidth >= 1000 ? scene.offsetHeight : 560, wide = innerWidth >= 1000, L = railW(), free = W - L - (wide ? 450 : 0), mid = L + free / 2, N = items.length; if (!N || !W) return;
-    var len = items.map(function (x) { return LEN[x.v.type] || 6; }), near = Math.min(H / 13, free / 8.6), pos = [];
+    var len = items.map(function (x) { return LEN[x.v.type] || 6; }), near = Math.min(H / 13, free / 8.6), pos = [], q;
     if (k < 0) {
-      var ov = N > 12 ? 0.42 : N > 6 ? 0.55 : N > 3 ? 0.74 : 1.06, r = N > 1 ? Math.pow(N > 6 ? 0.42 : 0.62, 1 / (N - 1)) : 1, sum = 0;
-      len.forEach(function (l, q) { sum += l * Math.pow(r, q) * (q === N - 1 ? 1 : ov); }); var s0 = Math.min(near * 1.05, (free - 50) / sum), x = mid - sum * s0 / 2, yn = wide ? 0.70 : 0.66, yf = 0.535;
-      len.forEach(function (l, q) { var m = s0 * Math.pow(r, q), t = N > 1 ? (m / s0 - Math.pow(r, N - 1)) / (1 - Math.pow(r, N - 1)) : 1; pos.push([x, (yf + (yn - yf) * t * (N > 3 ? 1 : 0.7)) * H, m]); x += l * m * ov; });
+      var ov = N > 12 ? 0.42 : N > 6 ? 0.55 : N > 3 ? 0.74 : 1.06, r = N > 1 ? Math.pow(N > 6 ? (wide ? 0.42 : 0.74) : 0.62, 1 / (N - 1)) : 1, sum = 0;
+      /* each one shows at least 26 px past the one in front, so a short van behind a long lorry can still be tapped */
+      var walk = function (s) { var x = 0; return len.map(function (l, q) { var at = x, m = s * Math.pow(r, q), nx = len[q + 1] * m * r; x += Math.max(l * m * ov, q < N - 1 ? l * m + 26 - nx : 0); return [at, m, at + l * m]; }); };
+      len.forEach(function (l, q) { sum += l * Math.pow(r, q) * (q === N - 1 ? 1 : ov); }); var s0 = Math.min(near * 1.05, (free - 50) / sum), at0 = walk(s0), yn = wide ? 0.70 : 0.66, yf = 0.535, end = function () { return Math.max.apply(null, at0.map(function (o) { return o[2]; })); };
+      for (q = 0; q < 6 && end() > free - 49; q++) { s0 *= (free - 50) / end(); at0 = walk(s0); }
+      var x0 = mid - end() / 2;
+      at0.forEach(function (o) { var m = o[1], t = N > 1 ? (m / s0 - Math.pow(r, N - 1)) / (1 - Math.pow(r, N - 1)) : 1; pos.push([x0 + o[0], (yf + (yn - yf) * t * (N > 3 ? 1 : 0.7)) * H, m]); });
     } else {
-      var c = 0, q; for (q = 0; q < k; q++) c += len[q] + 1.6; c += len[k] / 2; var at = 0; len.forEach(function (l) { pos.push([mid + (at - c) * near, (wide ? 0.66 : 0.64) * H, near]); at += l + 1.6; });
+      var c = 0; for (q = 0; q < k; q++) c += len[q] + 1.6; c += len[k] / 2; var at = 0; len.forEach(function (l) { pos.push([mid + (at - c) * near, (wide ? 0.66 : 0.64) * H, near]); at += l + 1.6; });
     }
     line.classList.toggle('still-now', !!now); line.classList.toggle('is-all', k < 0); line.style.setProperty('--m', near.toFixed(2) + 'px');
     $all('.ck-v', line).forEach(function (b, q) { var o = pos[q], m = o[2] / near; b.style.zIndex = N - q; b.style.transform = 'translate3d(' + o[0].toFixed(1) + 'px,' + o[1].toFixed(1) + 'px,0) scale(' + m.toFixed(4) + ') translateY(-100%)'; b.style.setProperty('--inv', (1 / m).toFixed(3)); });
@@ -6973,7 +6995,7 @@ VIEWS.check = function (el) {
   function caption(x) {
     if (!x) { cap.innerHTML = ''; return; }
     var v = x.v, I = x.i;
-    cap.innerHTML = '<div class="ck-ch">' + plate(v) + '<b>' + esc(v.make) + ', ' + v.year + '</b>' + statusWord(I.watch, WORD[I.watch]) + '</div><p>' + I.notes.map(esc).join('. ') + '.</p><p class="ck-c2">' + (v.dvsa ? 'Next test ' + testBy(v) + (I.due <= 0 ? ', overdue' : ', in ' + daysTxt(I.due)) : 'No annual test needed') + '. About ' + n(Math.round(v.annualUse / 100) * 100) + (D.layouts[v.type].basis === 'hours' ? ' engine hours' : ' miles') + ' a year.</p>' + (items.length > 1 ? '<button type="button" class="w-link" id="ckAll">See the whole line</button>' : '');
+    cap.innerHTML = '<div class="ck-ch">' + plate(v) + '<b>' + esc(v.make) + ', ' + v.year + '</b>' + statusWord(I.watch, WORD[I.watch]) + '</div><ul class="ck-why">' + I.notes.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul><p class="ck-c2">' + (v.dvsa ? 'Next test ' + testBy(v) + (I.due <= 0 ? ', overdue' : ', in ' + daysTxt(I.due)) : 'No annual test needed') + '. About ' + n(Math.round(v.annualUse / 100) * 100) + (D.layouts[v.type].basis === 'hours' ? ' engine hours' : ' miles') + ' a year.</p>' + (items.length > 1 ? '<button type="button" class="w-link" id="ckAll">See the whole line</button>' : '');
     var all = $('#ckAll'); if (all) all.addEventListener('click', function () { pick(-1); });
   }
   function pick(k) {
@@ -7002,7 +7024,7 @@ VIEWS.check = function (el) {
       if (!alive) return;
       if (i >= order.length) { clearInterval(clock); CHECK.ran = true; results(found, regs, (performance.now() - t0) / 1000); return; }
       var o = order[i];
-      if (o.v && !found.some(function (x) { return x.v === o.v; })) { var x = items[o.k]; x.i = testInsight(o.v); found.push(x); var b = $('[data-k="' + o.k + '"]', line); b.setAttribute('data-s', 'ok'); b.setAttribute('data-w', x.i.watch); if (step && !calm) { frame(o.k); cap.innerHTML = '<div class="ck-ch">' + plate(o.v) + '<b>' + esc(o.v.make) + ', ' + o.v.year + '</b></div><p>' + (o.v.dvsa ? o.v.dvsa.tests.length + ' annual tests read. ' : 'No annual test for this type. ') + esc(x.i.notes[0]) + '.</p>'; } }
+      if (o.v && !found.some(function (x) { return x.v === o.v; })) { var x = items[o.k]; x.i = testInsight(o.v); found.push(x); var b = $('[data-k="' + o.k + '"]', line); b.setAttribute('data-s', 'ok'); b.setAttribute('data-w', x.i.watch); if (step && !calm) { frame(o.k); cap.innerHTML = '<div class="ck-ch">' + plate(o.v) + '<b>' + esc(o.v.make) + ', ' + o.v.year + '</b></div><p>' + (!o.v.dvsa ? 'No annual test for this type. ' + esc(x.i.notes[0]) + '.' : !o.v.dvsa.tests.length ? 'Too new for its first annual test.' : o.v.dvsa.tests.length + ' annual ' + plural(o.v.dvsa.tests.length, 'test') + ' read. ' + esc(x.i.notes[0]) + '.') + '</p>'; } }
       i++; var nn = $('#ckN'); if (nn) nn.textContent = i + ' of ' + regs.length; if (step) setTimeout(next, step); else next();
     })();
   }
@@ -7014,10 +7036,10 @@ VIEWS.check = function (el) {
     if (!list.length) { form.hidden = false; out.innerHTML = '<div class="ck-err">None of these could be checked. Pick a sample fleet to see how it works.' + skipped + '</div>'; return; }
     var F = checkFindings(list), name = esc(CHECK.name), rank = { red: 0, amber: 1, green: 2 };
     var sorted = list.slice().sort(function (x, y) { return rank[x.i.watch] - rank[y.i.watch] || (x.i.due === null ? 1e9 : x.i.due) - (y.i.due === null ? 1e9 : y.i.due); });
-    lastList = list; form.hidden = true; $('#ckH').textContent = CHECK.name; $('#ckSay').innerHTML = 'Checked ' + list.length + ' of ' + regs.length + ' ' + plural(regs.length, 'registration') + (secs >= 0.1 ? ' in ' + secs.toFixed(1) + ' seconds' : '') + ', from public test records.';
+    lastList = list; form.hidden = true; $('#ckH').textContent = CHECK.name; $('#ckSay').innerHTML = 'Checked ' + list.length + ' of ' + regs.length + ' ' + plural(regs.length, 'registration') + (secs >= 0.1 ? ' in ' + secs.toFixed(1) + ' seconds' : '') + ', from sample test records.';
     out.innerHTML = '<div class="ck-res"><p class="w-fig ck-hi"><span id="ckHi">' + F.hi + '</span><small>of ' + list.length + '</small></p><p class="ck-hl">' + (F.hi === 1 ? 'vehicle needs' : 'vehicles need') + ' looking at first</p>' +
         '<p class="ck-say">' + F.withAdv + ' ' + (F.withAdv === 1 ? 'has' : 'have') + ' had tyre advisories at test' + (F.edge ? ', ' + F.edge + ' for edge wear' : '') + '. ' + (F.due90 ? F.due90 + ' ' + plural(F.due90, 'test falls', 'tests fall') + ' due within 90 days.' : 'No test falls due within 90 days.') + '</p>' + skipped +
-        '<button type="button" class="w-go" id="ckPortal">Show ' + name + '\'s portal</button><button type="button" class="w-btn" id="ckAudit">Open the audit report</button><button type="button" class="w-link" id="ckAgain">Check another fleet</button></div>';
+        '<button type="button" class="w-go" id="ckPortal">Show ' + name + '’s portal</button><button type="button" class="w-btn" id="ckAudit">Open the audit report</button><button type="button" class="w-link" id="ckAgain">Check another fleet</button></div>';
     pick(-1);
     var total = function (k) { return list.filter(function (x) { return x.i.watch === k; }).length; };
     more.innerHTML = '<section aria-labelledby="ckLh"><div class="pv-h"><h2 class="w-h2" id="ckLh">What each history says</h2><div class="pv-filter" role="group" aria-label="Show">' + [['all', 'All', list.length], ['red', 'See first', total('red')], ['amber', 'See soon', total('amber')], ['green', 'Clear', total('green')]].map(function (f, k) { return '<button type="button" data-ckf="' + f[0] + '" aria-pressed="' + (k === 0) + '"' + (f[2] ? '' : ' disabled') + '>' + f[1] + '<b class="tnum">' + f[2] + '</b></button>'; }).join('') + '<button type="button" id="ckOpenAll" aria-pressed="false">Open all</button></div></div><ul class="pv-l">' +
@@ -7066,13 +7088,14 @@ VIEWS.check = function (el) {
   function portalPreview(list) {
     var box = $('#ckPrev'), name = esc(CHECK.name), at = 0, hrs = function (x) { return D.layouts[x.v.type].basis === 'hours'; };
     var card = function (x) {
-      var v = x.v, I = x.i, role = D.layouts[v.type].axles[0][0], co = D.cohorts[role], rate = (co.rate[0] + co.rate[1]) / 2, mm = (co.newMm + co.policyMm) / 2, days = (mm - co.policyMm) / (rate * (v.annualUse / 365 / (hrs(x) ? 100 : 1000))), num = daysTxt(days).match(/^([\d,]+) (.+)$/);
-      return '<p class="v3c-lab"><b>' + esc(v.reg) + '</b>, ' + esc(v.make) + '</p><p class="v3c-fig w-fig">' + (num ? num[1] + '<small>' + num[2] + '</small>' : daysTxt(days)) + '</p><p class="v3c-to">on the front tyres, if they are half worn</p>' + treadArt({ d: [mm, mm, mm], newMm: co.newMm, policyMm: co.policyMm }) +
-        '<p class="v3c-say">An example, from typical wear at ' + n(Math.round(v.annualUse / 100) * 100) + (hrs(x) ? ' hours' : ' miles') + ' a year. The first tyre check replaces it with real readings on every tyre.</p><p class="ck-pn">' + statusWord(I.watch, WORD[I.watch]) + ' <span>' + esc(I.notes[0]) + '.</span></p>';
+      var v = x.v, I = x.i, nx = v.dvsa && v.dvsa.nextDue;
+      return '<p class="v3c-lab"><b>' + esc(v.reg) + '</b>, ' + esc(v.make) + '</p><p class="v3c-fig w-fig long">Not measured yet</p><p class="v3c-to">The first tyre check puts a date on every tyre.</p>' +
+        '<dl class="v3c-f"><div><dt>A year</dt><dd>' + n(Math.round(v.annualUse / 100) * 100) + (hrs(x) ? ' hours' : ' miles') + '</dd></div>' + (nx ? '<div><dt>Annual test</dt><dd>' + dShort(nx) + '</dd></div>' : '') + '</dl>' +
+        '<p class="ck-pn">' + statusWord(I.watch, WORD[I.watch]) + ' <span>' + esc(I.notes[0]) + '.</span></p>';
     };
     box.innerHTML = '<section class="yard ck-portal" tabindex="-1" id="ckPortalBox" aria-labelledby="ckPh"><div class="w-pic" data-pic="yard"></div><div class="w-veil" aria-hidden="true"></div><div class="ck-big" id="ckBig"></div>' +
-      '<header class="pt-head"><h2 class="w-h1" id="ckPh">' + name + '</h2><p class="w-sub">This is what you would log into tomorrow: ' + list.length + ' ' + plural(list.length, 'vehicle') + ', set up from nothing but registrations.</p><div class="w-row"><a class="w-btn sm" href="#/portal">See a client six weeks on</a></div></header>' +
-      '<aside class="pt-card w-glass" aria-label="Example countdown"><div class="v3-card" id="ckCard" aria-live="polite"></div></aside>' +
+      '<header class="pt-head"><h2 class="w-h1" id="ckPh">' + name + '</h2><p class="w-sub">What you would log into tomorrow, from ' + list.length + ' ' + plural(list.length, 'registration') + '. Trailers join at the first tyre check.</p><div class="w-row"><a class="w-btn sm" href="#/portal">See a fleet once it is measured</a></div></header>' +
+      '<aside class="pt-card w-glass" aria-label="What is known so far"><div class="v3-card" id="ckCard" aria-live="polite"></div></aside>' +
       '<nav class="v3-strip" aria-label="Choose a vehicle">' + list.map(function (x, k) { return '<button type="button" class="v3-v" data-pk="' + k + '" aria-pressed="false">' + vehStill({ type: x.v.type, clientId: CHECK.pid }) + plate(x.v) + statusWord(x.i.watch, WORD[x.i.watch]) + '</button>'; }).join('') + '</nav></section>';
     var show = function (k) { at = k; $all('[data-pk]', box).forEach(function (b, i) { b.setAttribute('aria-pressed', String(i === k)); }); $('#ckBig').innerHTML = (function (im) { return im + im; })(vehStill({ type: list[k].v.type, clientId: CHECK.pid }).replace(' loading="lazy"', '')); $('#ckCard').innerHTML = card(list[k]); };
     $all('[data-pk]', box).forEach(function (b) { b.addEventListener('click', function () { if (+b.getAttribute('data-pk') !== at) show(+b.getAttribute('data-pk')); }); }); show(0);
@@ -7223,7 +7246,7 @@ VIEWS.savings = function (el) {
     var plans = [
       { id: 'payg', name: 'Pay as you go', say: 'You pay for each tyre and each callout when it happens, so bills can spike.', total: T.payg },
       { id: 'managed', name: 'Managed contract', say: 'A fixed monthly charge per vehicle for inspections, fitting, labour and planned replacements.', total: T.managed, fee: T.managedFee },
-      { id: 'full', name: 'Full outsourcing', say: 'The tyre company runs the whole tyre programme, emergency callouts included. Least admin for you, highest monthly cost.', total: T.full, fee: T.fullFee }
+      { id: 'full', name: 'Full outsourcing', say: 'We run the whole tyre programme, emergency callouts included. Least admin for you, highest monthly cost.', total: T.full, fee: T.fullFee }
     ];
     var best = plans.slice().sort(function (x, y) { return x.total - y.total; })[0];
     if (!plans.some(function (p) { return p.id === SAV.plan; })) SAV.plan = best.id;
@@ -7235,7 +7258,7 @@ VIEWS.savings = function (el) {
     plans.forEach(function (p) {
       var b = B[p.id], rows = SEG.filter(function (s) { return b[s.k] > 0; }).map(function (s) { return [s.name, fmtGBP(b[s.k])]; });
       rows.push(['Total a year', fmtGBP(p.total)]);
-      why('sv-' + p.id, p.name + ': a year for this fleet', '<p>' + esc(p.say) + '</p>' + tbl(rows) + (p.fee ? '<p>The monthly fee is an example built from the planned tyre spend and inspection time, plus ' + (p.id === 'managed' ? ASSUME.managedMargin + '%' : ASSUME.fullUplift + '% on top of the managed fee') + '. The tyre company sets the real price.</p>' : ''));
+      why('sv-' + p.id, p.name + ': a year for this fleet', '<p>' + esc(p.say) + '</p>' + tbl(rows) + (p.fee ? '<p>The monthly fee is an example built from the planned tyre spend and inspection time, plus ' + (p.id === 'managed' ? ASSUME.managedMargin + '%' : ASSUME.fullUplift + '% on top of the managed fee') + '. We agree the real price with you.</p>' : ''));
     });
     /* the line under the headline speaks for the plan that is chosen, against the plan it is compared with */
     var pct = vsP.total ? Math.round(Math.abs(sel.total - vsP.total) / vsP.total * 100) : 0, onPayg = sel.id === 'payg';
@@ -7292,13 +7315,13 @@ VIEWS.savings = function (el) {
     var ms = ''; for (q = 0; q < 12; q++) ms += '<text x="' + (W * (q + 0.5) / 12).toFixed(1) + '" y="' + (H - 10) + '" text-anchor="middle">' + (phone ? MONTHS[q].charAt(0) : MONTHS[q]) + '</text>';
     put('svYear', '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="' + esc('The bill week by week. Pay as you go runs from ' + fmtGBP(Math.min.apply(null, P)) + ' to ' + fmtGBP(P[hi]) + '. ' + con.name + ' runs from ' + fmtGBP(Math.min.apply(null, C)) + ' to ' + fmtGBP(Math.max.apply(null, C)) + '.') + '"><defs><linearGradient id="yrP" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8F98AC"/><stop offset=".4" stop-color="#4C556B"/><stop offset="1" stop-color="#1C1A22"/></linearGradient><linearGradient id="yrC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4E5F86"/><stop offset=".6" stop-color="#1E2840"/><stop offset="1" stop-color="#0A0F1A"/></linearGradient></defs>' +
       '<path d="' + dP + close + '" fill="url(#yrP)" opacity=".93"/><path d="' + dP + '" fill="none" stroke="' + (onP ? '#fff' : '#FFC2B0') + '" stroke-width="' + (onP ? 3 : 1.6) + '" stroke-linejoin="round"/>' + mk(P, fp, 'f') +
-      '<path d="' + dC + close + '" fill="url(#yrC)" opacity=".96"/><path d="' + dC + '" fill="none" stroke="' + (onP ? '#C0CBE5' : '#fff') + '" stroke-width="' + (onP ? 1.6 : 3) + '" stroke-linejoin="round"/>' + mk(C, fc, 'g') +
+      '<path d="' + dC + close + '" fill="url(#yrC)" opacity=".96"/><path d="' + dC + '" fill="none" stroke="' + (onP ? '#C0CBE5' : '#fff') + '" stroke-width="' + (onP ? 1.6 : 3) + '" stroke-linejoin="round"/><path d="' + dP + '" fill="none" stroke="' + (onP ? '#fff' : '#FFC2B0') + '" stroke-width="' + (onP ? 3 : 1.6) + '" stroke-linejoin="round"/>' + mk(C, fc, 'g') +
       '<line id="yrL" y1="0" y2="' + (H - pb) + '" x1="-9" x2="-9"/><circle id="yrA" r="5" cx="-9"/><circle id="yrB" r="5" cx="-9"/>' + ms + '</svg>');
     readWeek(over >= 0 ? over : hi);
   }
   function readWeek(m) {
     if (!YR) return; var fp = YR.fp[m], fc = YR.fc[m];
-    $('#svCap').innerHTML = '<b>Week of ' + dShort(U.iso(U.day('2027-01-04') + m * 7)) + '.</b> Pay as you go <b>' + fmtGBP(YR.p[m]) + '</b>, ' + esc(YR.cn.toLowerCase()) + ' <b>' + fmtGBP(YR.c[m]) + '</b>. ' + (fp && fc ? 'A tyre failed on the road that week under both.' : fp ? 'A tyre failed on the road that week; the contract caught it first.' : fc ? 'A tyre failed on the road that week.' : 'Nothing failed on the road that week.');
+    $('#svCap').innerHTML = '<b>Week of ' + dShort(U.iso(U.day('2027-01-04') + m * 7)) + '</b><span class="sv-k" data-k="p">Pay as you go <b>' + fmtGBP(YR.p[m]) + '</b></span><span class="sv-k" data-k="c">' + esc(YR.cn) + ' <b>' + fmtGBP(YR.c[m]) + '</b></span><span class="sv-kw">' + (fp && fc ? 'A tyre failed on the road that week under both.' : fp ? 'A tyre failed on the road. On the contract it was changed first.' : fc ? 'A tyre failed on the road that week.' : 'Nothing failed on the road that week.') + '</span>';
     var l = $('#yrL', el), a = $('#yrA', el), b = $('#yrB', el); if (!l) return; l.setAttribute('x1', YR.X(m)); l.setAttribute('x2', YR.X(m)); a.setAttribute('cx', YR.X(m)); a.setAttribute('cy', YR.Y(YR.p[m])); b.setAttribute('cx', YR.X(m)); b.setAttribute('cy', YR.Y(YR.c[m]));
   }
   function scenHTML() {
@@ -7316,7 +7339,7 @@ VIEWS.savings = function (el) {
       '<div class="sv-vc-use"><label for="sr-' + k + '">' + (hrs(k) ? 'Engine hours' : 'Miles') + ' a year, each</label><input class="num-in" id="su-' + k + '" type="number" inputmode="numeric" min="0" max="' + (hrs(k) ? 5000 : 200000) + '" step="' + (hrs(k) ? 50 : 1000) + '" value="' + SAV.use[k] + '" aria-label="' + SAV_LABEL[k] + ', ' + unit + ' a year each"><input class="rng" id="sr-' + k + '" data-for="su-' + k + '" type="range" min="0" max="' + (hrs(k) ? 5000 : 200000) + '" step="' + (hrs(k) ? 50 : 1000) + '" value="' + SAV.use[k] + '"></div><p class="sv-say" data-say></p></div>';
   }
   el.innerHTML = '<div class="world sv"><section class="sv-scene" id="svScene" aria-labelledby="svH"><div class="w-pic" data-pic="west"></div><div class="w-veil" aria-hidden="true"></div>' +
-      '<header class="sv-top"><h1 class="w-h1" id="svH">A flat road, or a mountain range.</h1><p class="w-sub">An example 2027 for this fleet, week by week. A contract is one steady charge. Paying as you go climbs with every tyre and spikes with every failure.</p>' +
+      '<header class="sv-top"><h1 class="w-h1" id="svH">A steadier road, or a mountain range.</h1><p class="w-sub">An example 2027 for this fleet, week by week. A contract spreads the cost and catches more before they fail. Paying as you go climbs with every tyre and spikes with every failure.</p>' +
         '<div class="sv-from" role="group" aria-label="Start from a fleet"><button type="button" class="ck-s" data-from="" aria-pressed="' + (same(SAV.mix, SAV_DEFAULT.mix) && same(SAV.use, SAV_DEFAULT.use)) + '">Sample fleet of ' + savingsCalc(SAV_DEFAULT).T.veh + '</button>' +
         D.prospects.map(function (p) { var m = fleetMixOf(p.vehicles, SAV_DEFAULT.use); return '<button type="button" class="ck-s" data-from="' + p.id + '" aria-pressed="' + (same(SAV.mix, m.mix) && same(SAV.use, m.use)) + '">' + esc(p.name) + '</button>'; }).join('') + '</div><p class="sv-cap" id="svCap" aria-live="polite"></p></header>' +
       '<aside class="sv-panel w-glass" aria-label="Three ways to pay"><div class="sv-plans" id="svPlans" role="radiogroup" aria-label="Three ways to pay, a year, for this fleet"></div><div id="svKpis" aria-live="polite"></div><button type="button" class="w-go" id="svProp">Make the client proposal</button><button type="button" class="w-btn" id="svSave"><span class="lbl-swap"><span>Save this fleet</span><span>Saved</span></span></button></aside>' +
@@ -7327,7 +7350,7 @@ VIEWS.savings = function (el) {
         '<div class="sv-lever"><div class="sv-lv-h"><label for="svr-prev">Caught by planned inspections<small>per cent of those failures</small></label><input class="num-in" id="sv-prev" type="number" inputmode="numeric" min="0" max="100" step="5" value="' + SAV.prevent + '" aria-label="Caught by planned inspections, per cent"></div><div id="svSpPrev"></div><input class="rng" id="svr-prev" data-for="sv-prev" type="range" min="0" max="100" step="5" value="' + SAV.prevent + '"></div></div></section>' +
     '<section class="sv-cmp w-in" aria-labelledby="svMh"><h2 class="w-h2" id="svMh">What each one covers</h2><div class="sv-scroll" id="svMatrix"></div>' +
       '<details class="sv-det"><summary>Where the figures come from</summary><div><table class="sv-rows"><thead><tr><th>Vehicles</th><th>Inspections</th><th>Tyres a year</th><th>Failures</th><th>Caught</th><th>Cost of one failure</th></tr></thead><tbody id="svRows"></tbody></table><p class="w-note">Intervals follow the tyre plan: cars and vans monthly, HGVs and trailers every 4 to 13 weeks by mileage. Tractors and telehandlers use engine-hour bands for the workshop to confirm. ' +
-        'A day off the road is ' + fmtGBP(ASSUME.dayOffRoad.HGV) + ' for an HGV and ' + fmtGBP(ASSUME.dayOffRoad.LCV) + ' for a van; a callout ' + fmtGBP(ASSUME.callout) + '; technician time ' + fmtGBP(ASSUME.labour) + ' an hour; ' + ASSUME.lifeLost + '% of tyre life is lost without checks. The contract fees are examples: cost plus ' + ASSUME.managedMargin + '%, then ' + ASSUME.fullUplift + '% more for full outsourcing. The tyre company sets the real price.</p><button type="button" class="w-btn sm" id="svAssume">Change these figures</button></div></details>' +
+        'A day off the road is ' + fmtGBP(ASSUME.dayOffRoad.HGV) + ' for an HGV and ' + fmtGBP(ASSUME.dayOffRoad.LCV) + ' for a van; a callout ' + fmtGBP(ASSUME.callout) + '; technician time ' + fmtGBP(ASSUME.labour) + ' an hour; ' + ASSUME.lifeLost + '% of tyre life is lost without checks. The contract fees are examples: cost plus ' + ASSUME.managedMargin + '%, then ' + ASSUME.fullUplift + '% more for full outsourcing. We agree the real price with you.</p><button type="button" class="w-btn sm" id="svAssume">Change these figures</button></div></details>' +
       '<div class="sv-scen"><h3>Saved fleets</h3><ul id="svScen">' + scenHTML() + '</ul></div></section></div>';
   var svIO = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) { es.forEach(function (e) { seen[e.target.id] = e.isIntersecting; }); }, { rootMargin: '80px' }) : null;
   if (svIO) ['svMatrix', 'svPlans', 'svYear', 'svSpRate', 'svSpPrev', 'svRows'].forEach(function (id) { var b = $('#' + id); if (b) svIO.observe(b); });
@@ -7408,7 +7431,7 @@ VIEWS.savings = function (el) {
 /* A client proposal from the Savings Forecast: shown on screen, then printed or saved as a PDF from the browser */
 function proposal() {
   var C = savingsCalc(SAV), T = C.T, R = C.rows, today = dLong(D.meta.today);
-  var plans = [['Pay as you go', T.payg, 'You pay for each tyre and callout when it happens.'], ['Managed contract', T.managed, 'Fixed monthly charge per vehicle: inspections, fitting, labour and planned replacements.'], ['Full outsourcing', T.full, 'The tyre company runs the whole tyre programme, emergency callouts included. Least admin for you, highest monthly cost.']];
+  var plans = [['Pay as you go', T.payg, 'You pay for each tyre and callout when it happens.'], ['Managed contract', T.managed, 'Fixed monthly charge per vehicle: inspections, fitting, labour and planned replacements.'], ['Full outsourcing', T.full, 'We run the whole tyre programme, emergency callouts included. Least admin for you, highest monthly cost.']];
   var best = plans.slice().sort(function (a, b) { return a[1] - b[1]; })[0];
   var dlg = $('#propDlg');
   if (!dlg) { dlg = document.createElement('dialog'); dlg.id = 'propDlg'; dlg.className = 'prop-dlg'; dlg.setAttribute('aria-label', 'Client proposal'); document.body.appendChild(dlg); }
@@ -7420,7 +7443,7 @@ function proposal() {
       '<section><p class="pd-k">Your fleet</p><table class="pd-t"><thead><tr><th>Vehicles</th><th>Use a year, each</th><th>Inspected</th><th>Tyres a year</th></tr></thead><tbody>' + R.map(function (r) { return '<tr><td>' + r.nV + ' ' + SAV_LOWER[r.k] + '</td><td>' + n(r.use) + (r.k === 'AGRI' || r.k === 'PLANT' ? ' engine hours' : ' miles') + '</td><td>' + r.iv.label + '</td><td>' + (r.ty.tyres * r.nV).toFixed(1) + '</td></tr>'; }).join('') + '</tbody></table></section>' +
       '<section><p class="pd-k">Three ways to pay</p><table class="pd-t"><thead><tr><th>Plan</th><th>What it covers</th><th>A year</th><th>Per vehicle a month</th></tr></thead><tbody>' + plans.map(function (p) { return '<tr' + (p === best ? ' class="pd-best"' : '') + '><td><b>' + p[0] + '</b>' + (p === best ? '<br><span>Lowest total</span>' : '') + '</td><td>' + p[2] + '</td><td>' + fmtGBP(p[1]) + '</td><td>' + fmtGBP(p[1] / 12 / Math.max(1, T.veh)) + '</td></tr>'; }).join('') + '</tbody></table></section>' +
       '<section class="pd-two"><div><p class="pd-k">With a managed contract</p><ul><li>Inspections at the intervals above, aligned with DVSA guidance</li><li>Tread at three points, pressure and tyre age on every tyre</li><li>Re-torque check after every wheel fitting</li><li>A monthly compliance report with a tamper-evident record</li><li>A fleet portal showing every tyre and what is due</li></ul></div>' +
-        '<div><p class="pd-k">Figures used</p><ul><li>Failures on the road: ' + SAV.rate + ' per vehicle a year without checks (your figure)</li><li>Caught by inspections: ' + SAV.prevent + '% (your figure)</li><li>A day off the road: ' + fmtGBP(ASSUME.dayOffRoad.HGV) + ' for an HGV</li><li>Callout charge ' + fmtGBP(ASSUME.callout) + ', technician time ' + fmtGBP(ASSUME.labour) + ' an hour</li><li>Plan fees are examples. The tyre company confirms the real price.</li></ul></div></section>' +
+        '<div><p class="pd-k">Figures used</p><ul><li>Failures on the road: ' + SAV.rate + ' per vehicle a year without checks (your figure)</li><li>Caught by inspections: ' + SAV.prevent + '% (your figure)</li><li>A day off the road: ' + fmtGBP(ASSUME.dayOffRoad.HGV) + ' for an HGV</li><li>Callout charge ' + fmtGBP(ASSUME.callout) + ', technician time ' + fmtGBP(ASSUME.labour) + ' an hour</li><li>Plan fees are examples. We confirm the real price with you.</li></ul></div></section>' +
       '<footer class="pd-foot"><span>' + (ASSUME.company ? esc(ASSUME.company) : 'TyrelogIQ') + '</span><span>Estimate from the figures above. Not a quote.</span></footer>' +
     '</article>';
   $('#propPrint').onclick = function () { printDoc(); };
@@ -7455,6 +7478,8 @@ function fitterJobs(fid) {
 function jobNeeds(j) {
   var sizes = {}, issues = 0;
   j.assets.forEach(function (a) { (FACTS.byAsset[a.id] || []).forEach(function (f) { if (f.tyre && /legal|policy|bulge|steer10|steer9/.test(f.key)) sizes[f.tyre.size] = (sizes[f.tyre.size] || 0) + 1; if (f.level !== 'green') issues++; }); });
+  /* a breakdown: which tyre failed is not known until someone looks, so one of each size on that vehicle goes on the van */
+  if (j.kind === 'callout' && !Object.keys(sizes).length) j.assets.forEach(function (a) { a.tyreIds.forEach(function (id) { sizes[D.tyreById[id].size] = 1; }); });
   return { sizes: Object.keys(sizes).map(function (s) { return { size: s, n: sizes[s] }; }), issues: issues };
 }
 
@@ -7494,7 +7519,7 @@ VIEWS.inspect = function (el, q) {
     $('#tbFitter').addEventListener('change', function (e) { FIT.fitter = e.target.value; FIT.step = 'jobs'; FIT.job = null; FIT.tab = 'jobs'; saveFit(); draw(); });
     $('#tbSig').addEventListener('click', function () {
       INSP.offline = !INSP.offline;
-      if (!INSP.offline) { var qq = inspQueue(), n0 = qq.filter(function (x) { return x.pending; }).length; qq.forEach(function (x) { x.pending = false; }); setQueue(qq); if (n0) FIT.flash = n0 + ' ' + plural(n0, 'inspection') + ' synced: the control room, client portal and monthly report now have them.'; }
+      if (!INSP.offline) { var qq = inspQueue(), n0 = qq.filter(function (x) { return x.pending; }).length; qq.forEach(function (x) { x.pending = false; }); setQueue(qq); if (n0) FIT.flash = n0 + ' ' + plural(n0, 'inspection') + ' synced: the control room, client portal and monthly report now have ' + (n0 === 1 ? 'it' : 'them') + '.'; }
       draw();
     });
   }
@@ -7682,15 +7707,15 @@ VIEWS.inspect = function (el, q) {
   function drawSign() {
     var j = jobById(FIT.job); if (!j) { FIT.step = 'jobs'; return drawJobs(); }
     var c = D.clientById[j.clientId], rows = j.assets.map(function (a) {
-      var mins = [], skipped = [], flags = [], fitted = 0;
-      a.tyreIds.forEach(function (id) { var t = D.tyreById[id], e = edits(t); if (measured(e)) mins.push(Math.min.apply(null, e.tread)); else skipped.push([t.posLabel, e.skip]); if (e.fitted && !e.skip) fitted++; rules(t, e, a).list.forEach(function (r) { if (r[0] !== 'info') flags.push(r); }); });
-      return { a: a, n: mins.length, skipped: skipped, meter: meterState(a), low: mins.length ? Math.min.apply(null, mins) : null, flags: flags, fitted: fitted, align: a.tyreIds.some(function (id) { var t = D.tyreById[id]; return rules(t, edits(t), a).list.some(function (f) { return /laser wheel alignment/.test(f[1]); }); }) };
+      var mins = [], skipped = [], flags = [], fitted = 0, put = [];
+      a.tyreIds.forEach(function (id) { var t = D.tyreById[id], e = edits(t); if (measured(e)) mins.push(Math.min.apply(null, e.tread)); else skipped.push([t.posLabel, e.skip]); if (e.fitted && !e.skip) { fitted++; put.push(t.posLabel); } rules(t, e, a).list.forEach(function (r) { if (r[0] !== 'info') flags.push(r); }); });
+      return { a: a, n: mins.length, skipped: skipped, meter: meterState(a), low: mins.length ? Math.min.apply(null, mins) : null, flags: flags, fitted: fitted, put: put, align: a.tyreIds.some(function (id) { var t = D.tyreById[id]; return rules(t, edits(t), a).list.some(function (f) { return /laser wheel alignment/.test(f[1]); }); }) };
     });
     var retq = rows.reduce(function (s, r) { return s + r.fitted; }, 0), align = rows.filter(function (r) { return r.align; }).length;
     $('#tbBody').innerHTML = rail(2) + '<section class="tb-step panel tb-signoff"><div class="tbs-head"><button class="btn tb-back" id="tbBack">Back to vehicles</button><p class="tbs-k">Complete and sign off</p></div>' +
       '<h2 class="tbs-h">' + esc(c.name) + '<span>' + esc(place(j)) + ', ' + j.assets.length + ' ' + plural(j.assets.length, 'vehicle') + '</span></h2>' +
       '<table class="tb-sum stack"><thead><tr><th>Vehicle</th><th>Tyres</th><th>Meter</th><th>Lowest tread</th><th>Found</th></tr></thead><tbody>' + rows.map(function (r) {
-        return '<tr><td>' + plate(r.a) + '</td><td>' + r.n + ' of ' + r.a.tyreIds.length + ' checked' + (r.fitted ? ', ' + r.fitted + ' fitted' : '') + '</td><td class="tnum">' + (!hasMeter(r.a) ? 'None' : r.meter.unread ? 'Could not read' : n(r.meter.use) + (r.a.basis === 'hours' ? ' h' : ' miles')) + '</td><td class="tnum">' + (r.low === null ? '–' : r.low.toFixed(1) + ' mm') + '</td><td>' + r.skipped.map(function (s) { return '<span class="status amber">' + esc(s[0] + ' not checked: ' + s[1].toLowerCase()) + '</span>'; }).join('') + (r.flags.length ? r.flags.map(function (f) { return '<span class="status ' + (f[0] === 'red' ? 'red' : 'amber') + '">' + esc(f[1].split(':')[0]) + '</span>'; }).join('') : r.n ? '<span class="status green">' + (r.skipped.length ? 'The rest within limits' : 'Within limits') + '</span>' : '') + '</td></tr>';
+        return '<tr><td>' + plate(r.a) + '</td><td>' + r.n + ' of ' + r.a.tyreIds.length + ' checked' + (r.fitted ? ', ' + r.fitted + ' fitted' : '') + '</td><td class="tnum">' + (!hasMeter(r.a) ? 'None' : r.meter.unread ? 'Could not read' : n(r.meter.use) + (r.a.basis === 'hours' ? ' h' : ' miles')) + '</td><td class="tnum">' + (r.low === null ? '–' : r.low.toFixed(1) + ' mm') + '</td><td>' + r.skipped.map(function (s) { return '<span class="status amber">' + esc(s[0] + ' not checked: ' + s[1].toLowerCase()) + '</span>'; }).join('') + r.put.map(function (s) { return '<span class="status amber">' + esc(s) + ' replaced</span>'; }).join('') + (r.flags.length ? r.flags.map(function (f) { return '<span class="status ' + (f[0] === 'red' ? 'red' : 'amber') + '">' + esc(f[1].split(':')[0]) + '</span>'; }).join('') : r.n ? '<span class="status green">' + (r.skipped.length || r.put.length ? 'The rest within limits' : 'Within limits') + '</span>' : '') + '</td></tr>';
       }).join('') + '</tbody></table>' +
       '<ul class="tb-follow">' + (retq ? '<li>Re-torque check booked for ' + retq + ' ' + plural(retq, 'wheel') + ': after 30 min standing or 25 to 50 miles</li>' : '') + (align ? '<li>Laser wheel alignment offered for ' + align + ' ' + plural(align, 'vehicle') + ', added to the job</li>' : '') + '<li>Readings go to the ' + esc(c.name) + ' portal and its monthly compliance report</li></ul>' +
       '<label class="tb-signer" for="tbSigner">Signed for by<input class="input" id="tbSigner" autocomplete="off" placeholder="Driver or yard manager" value="' + esc(FIT.signer) + '"></label>' +
@@ -7739,7 +7764,7 @@ VIEWS.inspect = function (el, q) {
    The real land at the hour of the call. The questions come in the order a dispatcher asks them: is it safe, is the load
    time-critical, and what is wrong. Then one answer and one button. Fixed safety rules decide first; then the load, distance and the planned runs. Drag the hour and the light, the answer and the bill all follow.
    ====================================================================== */
-var TRI = { asset: null, problem: 'Puncture, tyre deflating', where: 'safe', load: null, time: null, date: null, crop: null, tyre: null };
+var TRI = { asset: null, problem: 'Tyre blown', where: 'safe', load: null, time: null, date: null, crop: null, tyre: null };
 var PROBLEMS = ['Puncture, tyre deflating', 'Tyre blown', 'Tyre off the rim', 'Sidewall bulge or damage', 'Low pressure warning', 'Vibration or noise', 'Wheel nut concern'];
 VIEWS.triage = function (el, q) {
   if (q && q.v && D.assetById[q.v]) { TRI.asset = q.v; TRI.tyre = null; }
@@ -7765,12 +7790,12 @@ VIEWS.triage = function (el, q) {
       '<header class="dx-top"><h1 class="w-h1" id="dxH"></h1><p class="w-sub" id="dxWho"></p>' +
         (TRI.reported && TRI.reported.asset === TRI.asset ? '<p class="dx-rep">' + statusWord('amber', 'Reported from the Fleet Portal') + '<span>' + esc(TRI.reported.by) + ', at ' + esc(TRI.reported.at) + '. Location given: ' + esc(TRI.reported.where) + '</span></p>' : '') + '</header>' +
       '<div class="dx-ask w-glass" aria-label="The call">' +
-        '<label for="trAsset">Which vehicle?</label><span class="w-pick full"><select id="trAsset">' + opts.map(function (a) { return '<option value="' + a.id + '"' + (a.id === TRI.asset ? ' selected' : '') + '>' + esc(a.ident) + ', ' + esc(D.clientById[a.clientId].name) + '</option>'; }).join('') + '</select></span>' +
+        '<label for="trAsset">Which vehicle?</label><span class="w-pick full"><select id="trAsset">' + opts.map(function (a) { return '<option value="' + a.id + '"' + (a.id === TRI.asset ? ' selected' : '') + '>' + esc(a.ident) + ', ' + esc(D.clientById[a.clientId].name) + '</option>'; }).join('') + '</select></span><label for="dxTyre">Which tyre?</label><span class="w-pick full"><select id="dxTyre"></select></span>' +
         '<p class="dx-l" id="dxWhereL">Where has it stopped?</p><div class="dx-two" role="group" aria-labelledby="dxWhereL"><button type="button" data-where="safe" aria-pressed="' + (TRI.where === 'safe') + '">Somewhere safe</button><button type="button" data-where="unsafe" aria-pressed="' + (TRI.where === 'unsafe') + '">In a live lane</button></div>' +
         '<div id="trLoad"></div>' +
         '<p class="dx-l" id="dxFaultL">What is wrong?</p><div class="dx-pbs" role="group" aria-labelledby="dxFaultL">' + PROBLEMS.map(function (p) { return '<button type="button" data-pb="' + esc(p) + '" aria-pressed="' + (p === TRI.problem) + '">' + esc(p) + '</button>'; }).join('') + '</div>' +
-        '<details class="dx-det"' + (TRI.more ? ' open' : '') + '><summary>Which tyre, and the day</summary><div>' +
-          '<label for="dxTyre">Which tyre?</label><span class="w-pick full"><select id="dxTyre"></select></span><label for="trDate">Day of the call</label><span class="w-pick full"><select id="trDate">' + days.map(function (d, i) { return '<option value="' + d + '"' + (d === TRI.date ? ' selected' : '') + '>' + dayLabel(d, i) + '</option>'; }).join('') + '</select></span></div></details></div>' +
+        '<details class="dx-det"' + (TRI.more ? ' open' : '') + '><summary>Another day</summary><div>' +
+          '<label for="trDate">Day of the call</label><span class="w-pick full"><select id="trDate">' + days.map(function (d, i) { return '<option value="' + d + '"' + (d === TRI.date ? ' selected' : '') + '>' + dayLabel(d, i) + '</option>'; }).join('') + '</select></span></div></details></div>' +
       '<aside class="dx-panel w-glass" aria-label="The answer"><div id="dxVerdict" aria-live="polite"></div></aside>' +
       '<div class="dx-day"><div class="dx-dh"><label for="dxHour">When did the call come in? <b id="dxAt"></b></label><div class="dx-quick" role="group" aria-label="Quick times">' + quickTimes() + '</div></div>' +
         '<div class="dx-dt" style="--rise:' + (sun.rise / 14.4).toFixed(2) + '%;--set:' + (sun.set / 14.4).toFixed(2) + '%"><i class="wk" style="left:' + (7 / 24 * 100).toFixed(2) + '%;width:' + (9 / 24 * 100).toFixed(2) + '%"></i><input type="range" id="dxHour" min="0" max="1435" step="5"><div class="dx-dx" aria-hidden="true">' + [0, 4, 8, 12, 16, 20, 24].map(function (h) { return '<span style="left:' + (h / 24 * 100).toFixed(2) + '%">' + (h < 10 ? '0' : '') + h + ':00</span>'; }).join('') + '</div></div></div></section>' +
@@ -7801,7 +7826,7 @@ VIEWS.triage = function (el, q) {
     var hard = [], why2 = [], verdict, calm = false, today = TRI.date === U.iso(CLOCK.opsDay), canAsk = open && today && MIDX[dk] !== undefined, harvest = farm && TRI.crop === 'yes', call = { id: 'C-' + TRI.time.replace(':', ''), asset: a, clientId: a.clientId, district: dk, problem: TRI.problem, where: (TRI.where === 'unsafe' ? 'Live lane' : 'Safe place') + ', ' + (farm ? (harvest ? 'crop waiting' : 'no crop waiting') : plant ? (TRI.load === 'rush' ? 'site stopped' : 'on site') : TRI.load === 'rush' ? 'time-critical load' : TRI.load === 'none' ? 'empty' : 'loaded') };
     if (TRI.where === 'unsafe') hard.push('Stopped in a live lane or unsafe place: go now. Tell the driver to get everyone out behind the barrier and call 999 if it is a danger to traffic.');
     if (TRI.problem === 'Wheel nut concern') hard.push('Wheel nut concern: the vehicle must not move until the wheel is checked and re-torqued.');
-    if (TRI.problem === 'Tyre blown' && a.cls === 'HGV') hard.push('Blown tyre on an HGV: it cannot be driven on. A twin may hide damage to its partner.');
+    if (TRI.problem === 'Tyre blown' && a.cls === 'HGV') hard.push('Blown tyre on an HGV: it cannot be driven on.' + (ty && ty.role === 'steer' ? '' : ' A twin may hide damage to its partner.'));
     if (TRI.problem === 'Sidewall bulge or damage') hard.push('Sidewall bulge: risk of sudden failure. Do not drive until checked.');
     if (TRI.problem === 'Tyre off the rim') hard.push('Tyre off the rim: the vehicle cannot be moved on it, and a loaded trailer may be blocking a road or gateway.');
     if (ty && ty.role === 'steer' && /Puncture|blown|bulge|rim/.test(TRI.problem)) hard.push('Steer tyre (' + ty.posLabel.toLowerCase() + '): steering can be lost if it fails. The vehicle stays where it is.');
@@ -7840,7 +7865,7 @@ VIEWS.triage = function (el, q) {
     $('#dxH').textContent = 'A call from ' + c.town + '.';
     $('#dxWho').innerHTML = esc(c.name) + ', ' + esc(a.ident) + '. ' + esc(a.typeLabel) + (dr ? ', ' + dr.mi + ' miles from Invergordon' : '') + '.';
     $('#dxAt').textContent = TRI.time; $('#dxHour').value = tm; $('#dxHour').setAttribute('aria-valuetext', TRI.time + ', ' + (open ? 'workshop open' : 'out of hours')); $('.dx-dt', el).style.setProperty('--at', (tm / 14.4).toFixed(2) + '%');
-    var ans = '<p class="dxv-k" data-sev="' + (hard.length ? 'red' : '') + '">' + (hard.length ? 'Safety rule applies' : open ? 'Workshop open' : 'Out of hours') + '</p><h2 class="dxv-v">' + (verdict === 'now' ? 'Go now.' : 'First thing ' + (opensDay === dayN ? 'today' : opensDay === dayN + 1 ? 'tomorrow' : DAYS[U.dow(opensDay)]) + '.') + '</h2><p class="dxv-why">' + esc(hard[0] || why2[0] || '') + '</p>';
+    var ans = '<p class="dxv-k" data-sev="' + (hard.length ? 'red' : '') + '">' + (hard.length ? 'Safety rule applies' : open ? 'Workshop open' : 'Out of hours') + '</p><h2 class="dxv-v">' + (verdict === 'now' ? 'Go now.' : 'First thing ' + (opensDay === dayN ? 'today' : opensDay === dayN + 1 ? 'tomorrow' : DAYS[U.dow(opensDay)]) + '.') + '</h2><p class="dxv-why">' + esc(hard[0] || why2[0] || '') + '</p><p class="dxv-need">It needs ' + need.map(esc).join(' and ') + '. Check it is on the van.</p>';
     var roll = function (t) { return '<p class="dx-roll">Rolling again about <b>' + hm(t + CALLOUT_MIN) + '</b>, with ' + CALLOUT_MIN + ' min at the vehicle</p>'; };
     if (isSent) {
       var sv = OPS.get().vans.filter(function (k) { return k.id === sent.van; })[0], cj = sv && sv.jobs.filter(function (j) { return j.kind === 'callout'; })[0];
@@ -7855,7 +7880,7 @@ VIEWS.triage = function (el, q) {
         '<button type="button" class="w-go" id="dxGo" data-book="1">' + (onCall ? 'Call out ' + first(oc.name) : 'Book for ' + (verdict === 'now' ? hm(leave) : esc(opensTxt))) + '</button>';
     }
     var rest = hard.slice(1).concat(hard.length ? why2 : why2.slice(1));
-    ans += '<p class="dx-note" id="dxFoot">' + whyBtn('dx-cost', fmtGBP(cost)) + ' for the callout. Put ' + need.map(esc).join(' and ') + ' on the van.</p><details class="dx-det"><summary>Why, and what to expect</summary><div>' + (rest.length ? '<ul>' + rest.map(function (t) { return '<li>' + esc(t) + '.</li>'; }).join('').replace(/\.\./g, '.') + '</ul>' : '') +
+    ans += '<p class="dx-note" id="dxFoot">' + whyBtn('dx-cost', fmtGBP(cost)) + ' for the callout.</p><details class="dx-det"><summary>Why, and what to expect</summary><div>' + (rest.length ? '<ul>' + rest.map(function (t) { return '<li>' + esc(t) + '.</li>'; }).join('').replace(/\.\./g, '.') + '</ul>' : '') +
       '<ul>' + (function (r) { return '<li>The way there: ' + (r.via.length ? r.via.map(function (z) { return 'the ' + z; }).join(', ').replace(/, (?=[^,]*$)/, ' then ') : 'local roads') + ', ' + (r.mi < 1 ? 'under a mile' : n(r.mi) + ' ' + plural(r.mi, 'mile')) + ', about ' + driveTxtMin(r.min) + '. ' + roadsSay() + '</li>'; })(x ? { via: x.via, mi: x.mi, min: x.drive } : { via: ROAD.via(ROAD.way('BASE', a.id)), mi: dr.mi, min: dr.min }) + '<li>Risk score ' + fa.score + ' of 100. ' + esc(fa.why[0] || 'No open issues') + '.</li><li>Signal at the vehicle: ' + (sig ? esc(sig.level === 'good' ? 'good 4G' : sig.level === 'one' ? 'weak, one network' : sig.level === 'none' ? 'no usable 4G, the tablet works offline' : 'not measured') : 'checking') + ' (Ofcom drive tests, 2024).</li><li>Van positions come from the day\'s planned runs. Live tracking and live traffic are not connected.</li></ul><button type="button" class="w-link" id="trBook">Create the job in Bookar</button></div></details>';
     var vb = $('#dxVerdict'), was = $('.dx-det', vb), wasOpen = was && was.open; vb.setAttribute('data-sev', hard.length ? 'red' : verdict === 'now' ? 'amber' : 'calm'); vb.innerHTML = ans; if (wasOpen) $('.dx-det', vb).open = true;
     light(); drawWays(); tagSoon();
@@ -7992,7 +8017,7 @@ VIEWS.dashboard = function (el) {
   D.clients.filter(function (c) { return c.segment === 'agri'; }).forEach(function (c) { upsell.push({ kind: 'Farm tyre advice', a: D.assetById[c.assetIds[0]], d: 'The right tyre for each of ' + c.assetIds.length + ' machines and the ground it works', v: 0 }); });
   var byKind = {}; upsell.forEach(function (u) { (byKind[u.kind] = byKind[u.kind] || []).push(u); });
   why('db-share', 'Planned share of jobs', '<p>Planned visits against emergency callouts since records began. Planned work is cheaper to run and is what the forecasts aim to grow.</p><table><tr><td>Planned visits</td><td>' + planned.length + '</td></tr><tr><td>Emergency callouts</td><td>' + emerg.length + '</td></tr></table>');
-  why('db-miles', 'Miles per job', '<p>Return road distance from the workshop to each client\'s postcode district, on real roads with no ferries. Planned visits cover several vehicles in one trip.</p><table><tr><td>Per planned visit</td><td>' + n(miP / planned.length) + ' miles, ' + (perP / planned.length).toFixed(1) + ' vehicles</td></tr><tr><td>Per vehicle on planned visits</td><td>' + n(miP / perP) + ' miles</td></tr><tr><td>Per callout</td><td>' + n(miE / emerg.length) + ' miles, 1 vehicle</td></tr></table>');
+  why('db-miles', 'Miles per job', '<p>Return road distance from the workshop to each client’s postcode district, on real roads with no ferries. Planned visits cover several vehicles in one trip.</p><table><tr><td>Per planned visit</td><td>' + n(miP / planned.length) + ' miles, ' + (perP / planned.length).toFixed(1) + ' vehicles</td></tr><tr><td>Per vehicle on planned visits</td><td>' + n(miP / perP) + ' miles</td></tr><tr><td>Per callout</td><td>' + n(miE / emerg.length) + ' miles, 1 vehicle</td></tr></table>');
   why('db-income', 'Tyre sales and fitting', '<p>Tyres fitted for fleet clients since ' + dLong(D.meta.opened) + ', at the list price and fitting charge in TyrelogIQ for each tyre type. An estimate: real figures come from your own invoices.</p><table><tr><td>Tyres fitted</td><td>' + D.fittings.length + '</td></tr><tr><td>Estimated value</td><td>' + fmtGBP(income) + '</td></tr></table>');
   var mP = n(miP / perP), mE = n(miE / emerg.length);
   var UPU = { 'Laser wheel alignment': 'cars and vans', 'Laser alignment with new tyres': 'cars and vans', 'Eco tyres at the next change': 'vehicles', 'Farm tyre advice': 'farm clients' };
@@ -8048,7 +8073,7 @@ VIEWS.pitch = function (el) {
   var due = f.p50 <= 0 ? 'This one is due now.' : 'This one has ' + daysTxt(f.p50) + ' left.';
   var CH = [
     { t: 'We read your history before we meet.', s: 'Cars, vans, lorries and trailers have a public test record. It shows past tyre advisories, yearly mileage and the next test date, so the first conversation starts with your vehicles.', a: '#/check', l: 'Open Fleet Assessment', v: 'nearside', ty: null },
-    { t: 'Every tyre, counted down.', s: due + ' ' + (risk.tyres ? 'Changed on a planned visit with ' + (risk.tyres > 1 ? 'the ' + (risk.tyres - 1) + ' other' + (risk.tyres > 2 ? 's' : '') + ' due, the bill is ' + fmtGBP(risk.rows.reduce(function (s2, r) { return s2 + r.tyreCost; }, 0)) : 'the rest, the bill is small') + '. Left to fail on the road, about ' + fmtGBP(risk.total) + '.' : ''), a: '#/portal', l: 'Open Fleet Portal', v: /NS/.test(D.tyreById[wt].pos) ? 'nearside' : 'offside', ty: wt },
+    { t: 'Every tyre, counted down.', s: due + ' ' + (risk.tyres ? 'Changed on a planned visit with ' + (risk.tyres > 1 ? 'the ' + (risk.tyres - 1) + ' other' + (risk.tyres > 2 ? 's' : '') + ' due, the bill is ' + fmtGBP(risk.rows.reduce(function (s2, r) { return s2 + r.tyreCost; }, 0)) : 'the rest, the bill is small') + '. If they all failed on the road, about ' + fmtGBP(risk.total) + '.' : ''), a: '#/portal', l: 'Open Fleet Portal', v: /NS/.test(D.tyreById[wt].pos) ? 'nearside' : 'offside', ty: wt },
     { t: 'One report that proves it.', s: 'Tread, pressure, tyre age and torque for every vehicle, every month. Each record is linked to the one before it, so any later change shows. Aligned with DVSA guidance.', a: '#/portal?report=1', l: 'See a monthly report', v: 'rear', ty: null },
     { t: 'The bill, before you sign.', s: 'For an example fleet of 22, a managed contract comes out ' + fmtGBP(SV.saved) + ' a year below paying as you go. Put in your own fleet and change any figure.', a: '#/savings', l: 'Open Savings Forecast', v: 'front', ty: null }
   ];
@@ -8062,12 +8087,12 @@ VIEWS.pitch = function (el) {
   var ROWS = [['#/map', 'Live Operations', out && CLOCK.live ? out + ' of ' + O.vans.length + ' ' + plural(O.vans.length, 'van') + ' out now' : PL.runs.length + ' ' + plural(PL.runs.length, 'run') + ' ' + CLOCK.word], ['#/inspect', 'Inspections', 'Works with no signal'], ['#/triage', 'Callout Dispatch', call ? 'One caller on the 24/7 line' : 'No callout waiting'], ['#/dashboard', 'Performance', share + '% of jobs planned']];
   el.innerHTML = '<div class="world ov"><div class="ov-stage"><div class="ov-yard" aria-hidden="true"><div class="w-pic" data-pic="yard"></div><div class="v3-stage" id="pjStage"><div class="v3-wait">' + vehStill(jv) + '</div></div><div class="w-veil"></div></div>' +
       '<div class="ov-land" id="ovLand" aria-hidden="true"><div class="w-pic" data-pic="ops"></div><canvas id="ovLights"></canvas></div>' +
-      '<section class="ov-hero w-in" aria-labelledby="ovH"><div class="ov-live" id="ovLive"></div><div class="ov-copy"><h1 class="w-h1" id="ovH">Your fleet\'s tyres, in sixty seconds.</h1>' +
+      '<section class="ov-hero w-in" aria-labelledby="ovH"><div class="ov-live" id="ovLive"></div><div class="ov-copy"><h1 class="w-h1" id="ovH">Your fleet’s tyres, in sixty seconds.</h1>' +
         '<p class="w-sub">Type a registration. We show which tyres need attention, when the tests fall due and what waiting would cost.</p>' +
         '<form class="ov-reg" id="ovReg" novalidate><label class="sr-only" for="ovIn">Registration</label><input id="ovIn" value="' + esc(pr.vehicles[0].reg) + '" maxlength="60" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go"><button class="w-go" type="submit">Check this fleet</button></form>' +
         '<div class="ov-alt"><span>A sample registration. Any other works once the DVSA link is live.</span><button type="button" class="w-link" id="phTour">Start the walkthrough</button></div></div>' +
         '<p class="ov-here" id="ovBase"><b>Workshop</b></p>' +
-        '<p class="ov-proof"><b>' + D.clients.length + ' Highland fleets</b>, ' + n(D.assets.length) + ' vehicles, and ' + share + '% of the work planned before anything failed.<span>The lines are today\'s runs on the real roads. Every client, vehicle and figure here is sample data.</span></p>' + panel + '</section></div>' +
+        '<p class="ov-proof"><b>' + D.clients.length + ' Highland fleets</b>, ' + n(D.assets.length) + ' vehicles, and ' + share + '% of the work planned before anything failed.<span>The lines are today’s runs on the real roads. Every client, vehicle and figure here is sample data.</span></p>' + panel + '</section></div>' +
     '<div class="ov-flow"><div class="ov-gap" aria-hidden="true"></div>' +
       CH.map(function (c, i) { return '<section class="ov-ch w-in" data-ch="' + i + '"><div><h2 class="w-h1">' + esc(c.t) + '</h2><p class="w-sub">' + esc(c.s) + '</p><a class="w-btn" href="' + c.a + '">' + c.l + '</a></div></section>'; }).join('') +
       '<section class="ov-ops"><div class="w-pic" data-pic="west"></div><div class="w-veil"></div><div class="w-in"><h2 class="w-h1">And the people who turn up.</h2><nav class="ov-rows" aria-label="Operations">' +
@@ -8096,7 +8121,7 @@ VIEWS.pitch = function (el) {
     var red = null; if (call && ROAD_IN) { var S = OPS.suggest(call, call.dispatched), x = S.filter(function (k) { return k.v.id === asg; })[0] || S[0], c = x && wayCoords(x); red = c && c.length > 1 ? trace(c) : null; if (red) red.red = true; }
     if (red) ways.push(red);
     var wide = W >= 1000, cb = $('.ov-copy', el), copy = { x: cb.offsetLeft - 14, y: cb.offsetTop - 10, w: Math.min(cb.offsetWidth, 640) + 28, h: cb.offsetHeight + 14 }, taken = [copy, box($('.ov-now', el), 10), box($('.ov-proof', el), 4)].filter(function (q) { return q.w > 40; }), inside = function (x, y) { return taken.some(function (q) { return x > q.x && x < q.x + q.w && y > q.y && y < q.y + q.h; }); };
-    dots = D.assets.map(function (a) { var q = spot(a.lon, a.lat), lv = levelOf(a.id); if (!q || lv === 'red' || q.x < 0 || q.x > W || q.y < 0 || q.y > H || inside(q.x, q.y)) return null; return { x: q.x, y: q.y, am: lv === 'amber', k: Math.hypot(q.x - base.x, q.y - base.y) }; }).filter(Boolean);
+    dots = D.assets.map(function (a) { var q = spot(a.lon, a.lat), lv = levelOf(a.id); if (!q || lv === 'red' || q.x < 0 || q.x > W || q.y < 0 || q.y > H || inside(q.x, q.y)) return null; return { x: q.x, y: q.y, am: lv === 'amber' && FC.asset(a.id).worst && !FC.asset(a.id).worst.none && FC.asset(a.id).worst.p50 <= 14, k: Math.hypot(q.x - base.x, q.y - base.y) }; }).filter(Boolean);
     here.hidden = inside(base.x + 60, base.y - 76);
     /* the pings, each with its place name where there is room for it */
     var names = wide ? [{ x: base.x + 9, y: base.y - 88, w: 112, h: 24 }, { x: base.x - 3, y: base.y - 78, w: 6, h: 66 }] : [];

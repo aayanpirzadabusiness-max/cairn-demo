@@ -25,6 +25,8 @@ function fitterJobs(fid) {
 function jobNeeds(j) {
   var sizes = {}, issues = 0;
   j.assets.forEach(function (a) { (FACTS.byAsset[a.id] || []).forEach(function (f) { if (f.tyre && /legal|policy|bulge|steer10|steer9/.test(f.key)) sizes[f.tyre.size] = (sizes[f.tyre.size] || 0) + 1; if (f.level !== 'green') issues++; }); });
+  /* a breakdown: which tyre failed is not known until someone looks, so one of each size on that vehicle goes on the van */
+  if (j.kind === 'callout' && !Object.keys(sizes).length) j.assets.forEach(function (a) { a.tyreIds.forEach(function (id) { sizes[D.tyreById[id].size] = 1; }); });
   return { sizes: Object.keys(sizes).map(function (s) { return { size: s, n: sizes[s] }; }), issues: issues };
 }
 
@@ -64,7 +66,7 @@ VIEWS.inspect = function (el, q) {
     $('#tbFitter').addEventListener('change', function (e) { FIT.fitter = e.target.value; FIT.step = 'jobs'; FIT.job = null; FIT.tab = 'jobs'; saveFit(); draw(); });
     $('#tbSig').addEventListener('click', function () {
       INSP.offline = !INSP.offline;
-      if (!INSP.offline) { var qq = inspQueue(), n0 = qq.filter(function (x) { return x.pending; }).length; qq.forEach(function (x) { x.pending = false; }); setQueue(qq); if (n0) FIT.flash = n0 + ' ' + plural(n0, 'inspection') + ' synced: the control room, client portal and monthly report now have them.'; }
+      if (!INSP.offline) { var qq = inspQueue(), n0 = qq.filter(function (x) { return x.pending; }).length; qq.forEach(function (x) { x.pending = false; }); setQueue(qq); if (n0) FIT.flash = n0 + ' ' + plural(n0, 'inspection') + ' synced: the control room, client portal and monthly report now have ' + (n0 === 1 ? 'it' : 'them') + '.'; }
       draw();
     });
   }
@@ -252,15 +254,15 @@ VIEWS.inspect = function (el, q) {
   function drawSign() {
     var j = jobById(FIT.job); if (!j) { FIT.step = 'jobs'; return drawJobs(); }
     var c = D.clientById[j.clientId], rows = j.assets.map(function (a) {
-      var mins = [], skipped = [], flags = [], fitted = 0;
-      a.tyreIds.forEach(function (id) { var t = D.tyreById[id], e = edits(t); if (measured(e)) mins.push(Math.min.apply(null, e.tread)); else skipped.push([t.posLabel, e.skip]); if (e.fitted && !e.skip) fitted++; rules(t, e, a).list.forEach(function (r) { if (r[0] !== 'info') flags.push(r); }); });
-      return { a: a, n: mins.length, skipped: skipped, meter: meterState(a), low: mins.length ? Math.min.apply(null, mins) : null, flags: flags, fitted: fitted, align: a.tyreIds.some(function (id) { var t = D.tyreById[id]; return rules(t, edits(t), a).list.some(function (f) { return /laser wheel alignment/.test(f[1]); }); }) };
+      var mins = [], skipped = [], flags = [], fitted = 0, put = [];
+      a.tyreIds.forEach(function (id) { var t = D.tyreById[id], e = edits(t); if (measured(e)) mins.push(Math.min.apply(null, e.tread)); else skipped.push([t.posLabel, e.skip]); if (e.fitted && !e.skip) { fitted++; put.push(t.posLabel); } rules(t, e, a).list.forEach(function (r) { if (r[0] !== 'info') flags.push(r); }); });
+      return { a: a, n: mins.length, skipped: skipped, meter: meterState(a), low: mins.length ? Math.min.apply(null, mins) : null, flags: flags, fitted: fitted, put: put, align: a.tyreIds.some(function (id) { var t = D.tyreById[id]; return rules(t, edits(t), a).list.some(function (f) { return /laser wheel alignment/.test(f[1]); }); }) };
     });
     var retq = rows.reduce(function (s, r) { return s + r.fitted; }, 0), align = rows.filter(function (r) { return r.align; }).length;
     $('#tbBody').innerHTML = rail(2) + '<section class="tb-step panel tb-signoff"><div class="tbs-head"><button class="btn tb-back" id="tbBack">Back to vehicles</button><p class="tbs-k">Complete and sign off</p></div>' +
       '<h2 class="tbs-h">' + esc(c.name) + '<span>' + esc(place(j)) + ', ' + j.assets.length + ' ' + plural(j.assets.length, 'vehicle') + '</span></h2>' +
       '<table class="tb-sum stack"><thead><tr><th>Vehicle</th><th>Tyres</th><th>Meter</th><th>Lowest tread</th><th>Found</th></tr></thead><tbody>' + rows.map(function (r) {
-        return '<tr><td>' + plate(r.a) + '</td><td>' + r.n + ' of ' + r.a.tyreIds.length + ' checked' + (r.fitted ? ', ' + r.fitted + ' fitted' : '') + '</td><td class="tnum">' + (!hasMeter(r.a) ? 'None' : r.meter.unread ? 'Could not read' : n(r.meter.use) + (r.a.basis === 'hours' ? ' h' : ' miles')) + '</td><td class="tnum">' + (r.low === null ? '–' : r.low.toFixed(1) + ' mm') + '</td><td>' + r.skipped.map(function (s) { return '<span class="status amber">' + esc(s[0] + ' not checked: ' + s[1].toLowerCase()) + '</span>'; }).join('') + (r.flags.length ? r.flags.map(function (f) { return '<span class="status ' + (f[0] === 'red' ? 'red' : 'amber') + '">' + esc(f[1].split(':')[0]) + '</span>'; }).join('') : r.n ? '<span class="status green">' + (r.skipped.length ? 'The rest within limits' : 'Within limits') + '</span>' : '') + '</td></tr>';
+        return '<tr><td>' + plate(r.a) + '</td><td>' + r.n + ' of ' + r.a.tyreIds.length + ' checked' + (r.fitted ? ', ' + r.fitted + ' fitted' : '') + '</td><td class="tnum">' + (!hasMeter(r.a) ? 'None' : r.meter.unread ? 'Could not read' : n(r.meter.use) + (r.a.basis === 'hours' ? ' h' : ' miles')) + '</td><td class="tnum">' + (r.low === null ? '–' : r.low.toFixed(1) + ' mm') + '</td><td>' + r.skipped.map(function (s) { return '<span class="status amber">' + esc(s[0] + ' not checked: ' + s[1].toLowerCase()) + '</span>'; }).join('') + r.put.map(function (s) { return '<span class="status amber">' + esc(s) + ' replaced</span>'; }).join('') + (r.flags.length ? r.flags.map(function (f) { return '<span class="status ' + (f[0] === 'red' ? 'red' : 'amber') + '">' + esc(f[1].split(':')[0]) + '</span>'; }).join('') : r.n ? '<span class="status green">' + (r.skipped.length || r.put.length ? 'The rest within limits' : 'Within limits') + '</span>' : '') + '</td></tr>';
       }).join('') + '</tbody></table>' +
       '<ul class="tb-follow">' + (retq ? '<li>Re-torque check booked for ' + retq + ' ' + plural(retq, 'wheel') + ': after 30 min standing or 25 to 50 miles</li>' : '') + (align ? '<li>Laser wheel alignment offered for ' + align + ' ' + plural(align, 'vehicle') + ', added to the job</li>' : '') + '<li>Readings go to the ' + esc(c.name) + ' portal and its monthly compliance report</li></ul>' +
       '<label class="tb-signer" for="tbSigner">Signed for by<input class="input" id="tbSigner" autocomplete="off" placeholder="Driver or yard manager" value="' + esc(FIT.signer) + '"></label>' +
