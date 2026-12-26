@@ -104,10 +104,10 @@ function v3Card(t) {
   var low = (t.targetPsi - r.psi) / t.targetPsi, due = f.p50 <= 0, a = D.assetById[t.assetId], unit = a.basis === 'hours' ? 'engine hours' : 'miles';
   var fig = due ? 'Due now' : daysTxt(f.p50), num = fig.match(/^([\d,]+) (.+)$/);
   h += '<p class="v3c-fig w-fig" data-lv="' + st.lv + '">' + whyBtn(key, num ? num[1] + '<small>' + num[2] + '</small>' : fig) + '</p>' +
-    '<p class="v3c-to">' + (due ? 'At the ' + t.policyMm + ' mm replacement point' + (f.legal50 !== null && f.legal50 > 0 ? ', ' + daysTxt(f.legal50) + ' from the legal limit' : '') : 'left before ' + t.policyMm + ' mm, around ' + dateIn(f.p50)) + '</p>' +
+    '<p class="v3c-to">' + (due ? 'At the ' + t.policyMm + ' mm replacement point' + (f.legal50 !== null && f.legal50 > 0 ? ', ' + daysTxt(f.legal50) + ' from the legal limit' : '') : 'or so left before ' + t.policyMm + ' mm, likely ' + roughIn(f.p50)) + '</p>' +
     treadArt({ d: r.tread, now: f.mmNow, newMm: t.newMm, policyMm: t.policyMm, legalMm: t.legalMm }) +
     '<dl class="v3c-f"><div><dt>Tread today</dt><dd class="v3c-mm">' + f.mmNow.toFixed(1) + ' mm</dd></div><div' + (low >= 0.05 ? ' data-low' : '') + '><dt>Pressure</dt><dd>' + r.psi + ' psi</dd></div><div><dt>Age</dt><dd>' + tyreAgeYears(t).toFixed(1) + ' years</dd></div></dl>' +
-    '<p class="v3c-say">Measured ' + dShort(r.date) + '. ' + (due ? '' : 'Likely between ' + dateIn(f.p10) + ' and ' + dateIn(f.p90) + (f.useLeft !== null ? ', or ' + n(f.useLeft) + ' ' + unit : '') + '. ') + 'Based on ' + nr + ' ' + plural(nr, 'reading') + ' and similar tyres.' + (low >= 0.05 ? ' Pressure is <b>' + Math.round(low * 100) + '% under</b> its ' + t.targetPsi + ' psi target.' : '') + '</p>' +
+    '<p class="v3c-say">Measured ' + dShort(r.date) + '. ' + (due ? '' : 'Likely between ' + datesIn(f.lo, f.hi) + (f.useLeft !== null ? ', or ' + n(roundTo(f.useLeft)) + ' ' + unit : '') + '. ') + 'Based on ' + nr + ' ' + plural(nr, 'reading') + ' and similar tyres.' + (low >= 0.05 ? ' Pressure is <b>' + Math.round(low * 100) + '% under</b> its ' + t.targetPsi + ' psi target.' : '') + '</p>' +
     '<div class="v3c-act">' + (st.lv === 'green' ? '' : statusWord(st.lv, st.word)) + '<button type="button" class="w-link" data-v3pass="' + t.id + '">Tyre passport</button></div>';
   return h;
 }

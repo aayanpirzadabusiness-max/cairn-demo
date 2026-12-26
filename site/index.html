@@ -3138,6 +3138,8 @@ function saveAssume() { store('cairn-assume', JSON.stringify(ASSUME)); FC.reset(
 var AXLE_W = { steer: 1, drive: 0.85, lift: 0.7, rearsteer: 0.75, trailer: 0.7, front: 0.9, rear: 0.75, cfront: 0.9, crear: 0.75, agfront: 0.6, agrear: 0.6, tele: 0.65 };
 var FC = (function () {
   var cache = null;
+  var READ_MM = 0.2, USE_VAR = 0.15; /* one reading is usually within 0.2 mm; miles or hours usually within 15% of the yearly average */
+  function sxxOf(p) { var m = p.reduce(function (q, x) { return q + x[0]; }, 0) / p.length; return p.reduce(function (q, x) { return q + (x[0] - m) * (x[0] - m); }, 0); }
   function unitPer(a) { return a.basis === 'hours' ? 100 : 1000; }
   function perDay(a) { return a.annualUse / 365 / unitPer(a); }
   function tyre(t) {
@@ -3158,8 +3160,13 @@ var FC = (function () {
     var mmNow = Math.max(0, Math.min.apply(null, last.tread) - rate * pd * since);
     function daysTo(level, r) { var rem = mmNow - level; if (rem <= 0) return 0; return r > 0 ? rem / (r * pd) : 9999; }
     var early = rate + 1.2816 * sd, late = Math.max(rate * 0.35, rate - 1.2816 * sd);
+    /* what we tell people is wider than the wear rate alone, because two more things move the date: a gauge can be READ_MM out, and mileage changes from week to week.
+       A reading that is out also bends this tyre's own wear rate, most when its readings are close together, so the range still narrows with every visit. */
+    var w = own === null ? 0 : n / (n + K), sdR = Math.sqrt(sd * sd + (own === null ? 0 : Math.pow(w * READ_MM * per / Math.sqrt(sxxOf(pts)), 2)));
+    var rem = Math.max(0.05, mmNow - t.policyMm), rel = Math.sqrt(Math.pow(READ_MM / rem, 2) + Math.pow(rate > 0 ? sdR / rate : 0, 2) + USE_VAR * USE_VAR), spread = Math.exp(1.2816 * Math.sqrt(Math.log(1 + rel * rel)));
     return { t: t, a: a, n: n, own: own, cohort: cMu, rate: rate, sd: sd, per: per, pd: pd, mmNow: mmNow, last: last, since: since,
       p50: daysTo(t.policyMm, rate), p10: daysTo(t.policyMm, early), p90: daysTo(t.policyMm, late),
+      lo: Math.min(daysTo(t.policyMm, early), daysTo(t.policyMm, rate) / spread), hi: Math.max(daysTo(t.policyMm, late), daysTo(t.policyMm, rate) * spread),
       legal50: t.legalMm === null ? null : daysTo(t.legalMm, rate),
       useLeft: rate > 0 ? Math.max(0, (mmNow - t.policyMm) / rate * per) : null };
   }
@@ -6367,6 +6374,10 @@ function assumptionsSheet(onSave) {
   $('#asReset', dlg).addEventListener('click', function () { ASSUME = JSON.parse(JSON.stringify(ASSUME_DEFAULT)); saveAssume(); PLAN.reset(); OPS.reset(); dlg.close(); if (onSave) onSave(); });
 }
 
+/* a forecast said the way people say it: early, mid or late in the month */
+function roughIn(days) { var d = dateIn(days).match(/^(\d+) ([A-Za-z]+)/), M = { Jan: 'January', Feb: 'February', Mar: 'March', Apr: 'April', May: 'May', Jun: 'June', Jul: 'July', Aug: 'August', Sep: 'September', Sept: 'September', Oct: 'October', Nov: 'November', Dec: 'December' }; return d ? (+d[1] <= 10 ? 'early ' : +d[1] <= 20 ? 'mid-' : 'late ') + (M[d[2]] || d[2]) : dateIn(days); }
+function datesIn(lo, hi) { var a = dateIn(lo), b = dateIn(hi), m = a.split(' '); return (m[1] && b.split(' ').slice(1).join(' ') === m.slice(1).join(' ') ? m[0] : a) + ' and ' + b; }
+function roundTo(x) { return x >= 1000 ? Math.round(x / 100) * 100 : x >= 100 ? Math.round(x / 10) * 10 : Math.round(x); }
 /* Countdown chart: P10 to P90 band, P50 dot, on a 0 to 120 day scale */
 function countdownWhy(f, key) {
   var a = f.a, unit = a.basis === 'hours' ? 'engine hours' : 'miles';
@@ -6377,9 +6388,9 @@ function countdownWhy(f, key) {
         '<tr><td>Average for this tyre type</td><td>' + f.cohort.toFixed(2) + ' mm per ' + n(f.per) + ' ' + unit + '</td></tr>' +
         '<tr><td>Wear rate used</td><td>' + f.rate.toFixed(2) + ' mm per ' + n(f.per) + ' ' + unit + '</td></tr>' +
         '<tr><td>Use</td><td>' + n(a.annualUse) + ' ' + unit + ' a year</td></tr>' +
-        '<tr><td>Earliest (1 in 10 chance sooner)</td><td>' + daysTxt(f.p10) + ', ' + dateIn(f.p10) + '</td></tr>' +
+        '<tr><td>Earliest (1 in 10 chance sooner)</td><td>' + daysTxt(f.lo) + ', ' + dateIn(f.lo) + '</td></tr>' +
         '<tr><td>Most likely</td><td>' + daysTxt(f.p50) + ', ' + dateIn(f.p50) + '</td></tr>' +
-        '<tr><td>Latest (1 in 10 chance later)</td><td>' + daysTxt(f.p90) + ', ' + dateIn(f.p90) + '</td></tr></table>');
+        '<tr><td>Latest (1 in 10 chance later)</td><td>' + daysTxt(f.hi) + ', ' + dateIn(f.hi) + '</td></tr></table><p>The range allows for a reading being 0.2 mm out and for the vehicle doing up to about 15% more or less than usual. It is an estimate, not a promise. Tyres are put on the plan from the earlier edge of the wear rate, well before the legal limit.</p>');
 }
 /* Top-down axle diagram: each tyre split into inner, centre and outer zones, coloured by tread left */
 /* read: what to show on each tyre. Left out, it is the latest reading; the tablet passes what has been measured on this visit. */
@@ -6430,7 +6441,7 @@ function tyrePassport(t) {
     var v = D.visitById[r.visitId];
     items.push({ d: r.date, k: r.cond === 'Good' ? 'read' : 'warn', t: 'Tyre check: ' + r.tread.map(function (x) { return x.toFixed(1); }).join(' / ') + ' mm', s: r.psi + ' psi found' + (r.psiSet !== r.psi ? ', set to ' + r.psiSet : '') + ' (target ' + t.targetPsi + '), ' + r.cond + (v ? ', ' + fitterName(v.fitter) : '') + (v && v.bookar ? ', photos in Bookar ' + v.bookar : '') });
   });
-  if (!f.none) items.push({ d: U.iso(TODAY + Math.round(f.p50)), k: 'fc', t: 'Forecast: replace ' + (f.p50 <= 0 ? 'on the next visit' : 'between ' + dateIn(f.p10) + ' and ' + dateIn(f.p90)), s: 'Most likely ' + (f.p50 <= 0 ? 'now' : dateIn(f.p50)) + ' at ' + t.policyMm + ' mm' });
+  if (!f.none) items.push({ d: U.iso(TODAY + Math.round(f.p50)), k: 'fc', t: 'Forecast: replace ' + (f.p50 <= 0 ? 'on the next visit' : 'between ' + datesIn(f.lo, f.hi)), s: 'Most likely ' + (f.p50 <= 0 ? 'now' : dateIn(f.p50)) + ' at ' + t.policyMm + ' mm' });
   var a = D.assetById[t.assetId] || D.assets.filter(function (x) { return x.tyreIds.indexOf(t.id) >= 0; })[0];
   var next = 'When it is replaced, the old tyre is collected and sent for responsible recycling';
   items.push({ d: null, k: 'next', t: 'End of life', s: next });
@@ -6664,10 +6675,10 @@ function v3Card(t) {
   var low = (t.targetPsi - r.psi) / t.targetPsi, due = f.p50 <= 0, a = D.assetById[t.assetId], unit = a.basis === 'hours' ? 'engine hours' : 'miles';
   var fig = due ? 'Due now' : daysTxt(f.p50), num = fig.match(/^([\d,]+) (.+)$/);
   h += '<p class="v3c-fig w-fig" data-lv="' + st.lv + '">' + whyBtn(key, num ? num[1] + '<small>' + num[2] + '</small>' : fig) + '</p>' +
-    '<p class="v3c-to">' + (due ? 'At the ' + t.policyMm + ' mm replacement point' + (f.legal50 !== null && f.legal50 > 0 ? ', ' + daysTxt(f.legal50) + ' from the legal limit' : '') : 'left before ' + t.policyMm + ' mm, around ' + dateIn(f.p50)) + '</p>' +
+    '<p class="v3c-to">' + (due ? 'At the ' + t.policyMm + ' mm replacement point' + (f.legal50 !== null && f.legal50 > 0 ? ', ' + daysTxt(f.legal50) + ' from the legal limit' : '') : 'or so left before ' + t.policyMm + ' mm, likely ' + roughIn(f.p50)) + '</p>' +
     treadArt({ d: r.tread, now: f.mmNow, newMm: t.newMm, policyMm: t.policyMm, legalMm: t.legalMm }) +
     '<dl class="v3c-f"><div><dt>Tread today</dt><dd class="v3c-mm">' + f.mmNow.toFixed(1) + ' mm</dd></div><div' + (low >= 0.05 ? ' data-low' : '') + '><dt>Pressure</dt><dd>' + r.psi + ' psi</dd></div><div><dt>Age</dt><dd>' + tyreAgeYears(t).toFixed(1) + ' years</dd></div></dl>' +
-    '<p class="v3c-say">Measured ' + dShort(r.date) + '. ' + (due ? '' : 'Likely between ' + dateIn(f.p10) + ' and ' + dateIn(f.p90) + (f.useLeft !== null ? ', or ' + n(f.useLeft) + ' ' + unit : '') + '. ') + 'Based on ' + nr + ' ' + plural(nr, 'reading') + ' and similar tyres.' + (low >= 0.05 ? ' Pressure is <b>' + Math.round(low * 100) + '% under</b> its ' + t.targetPsi + ' psi target.' : '') + '</p>' +
+    '<p class="v3c-say">Measured ' + dShort(r.date) + '. ' + (due ? '' : 'Likely between ' + datesIn(f.lo, f.hi) + (f.useLeft !== null ? ', or ' + n(roundTo(f.useLeft)) + ' ' + unit : '') + '. ') + 'Based on ' + nr + ' ' + plural(nr, 'reading') + ' and similar tyres.' + (low >= 0.05 ? ' Pressure is <b>' + Math.round(low * 100) + '% under</b> its ' + t.targetPsi + ' psi target.' : '') + '</p>' +
     '<div class="v3c-act">' + (st.lv === 'green' ? '' : statusWord(st.lv, st.word)) + '<button type="button" class="w-link" data-v3pass="' + t.id + '">Tyre passport</button></div>';
   return h;
 }

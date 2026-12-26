@@ -121,6 +121,8 @@ function saveAssume() { store('cairn-assume', JSON.stringify(ASSUME)); FC.reset(
 var AXLE_W = { steer: 1, drive: 0.85, lift: 0.7, rearsteer: 0.75, trailer: 0.7, front: 0.9, rear: 0.75, cfront: 0.9, crear: 0.75, agfront: 0.6, agrear: 0.6, tele: 0.65 };
 var FC = (function () {
   var cache = null;
+  var READ_MM = 0.2, USE_VAR = 0.15; /* one reading is usually within 0.2 mm; miles or hours usually within 15% of the yearly average */
+  function sxxOf(p) { var m = p.reduce(function (q, x) { return q + x[0]; }, 0) / p.length; return p.reduce(function (q, x) { return q + (x[0] - m) * (x[0] - m); }, 0); }
   function unitPer(a) { return a.basis === 'hours' ? 100 : 1000; }
   function perDay(a) { return a.annualUse / 365 / unitPer(a); }
   function tyre(t) {
@@ -141,8 +143,13 @@ var FC = (function () {
     var mmNow = Math.max(0, Math.min.apply(null, last.tread) - rate * pd * since);
     function daysTo(level, r) { var rem = mmNow - level; if (rem <= 0) return 0; return r > 0 ? rem / (r * pd) : 9999; }
     var early = rate + 1.2816 * sd, late = Math.max(rate * 0.35, rate - 1.2816 * sd);
+    /* what we tell people is wider than the wear rate alone, because two more things move the date: a gauge can be READ_MM out, and mileage changes from week to week.
+       A reading that is out also bends this tyre's own wear rate, most when its readings are close together, so the range still narrows with every visit. */
+    var w = own === null ? 0 : n / (n + K), sdR = Math.sqrt(sd * sd + (own === null ? 0 : Math.pow(w * READ_MM * per / Math.sqrt(sxxOf(pts)), 2)));
+    var rem = Math.max(0.05, mmNow - t.policyMm), rel = Math.sqrt(Math.pow(READ_MM / rem, 2) + Math.pow(rate > 0 ? sdR / rate : 0, 2) + USE_VAR * USE_VAR), spread = Math.exp(1.2816 * Math.sqrt(Math.log(1 + rel * rel)));
     return { t: t, a: a, n: n, own: own, cohort: cMu, rate: rate, sd: sd, per: per, pd: pd, mmNow: mmNow, last: last, since: since,
       p50: daysTo(t.policyMm, rate), p10: daysTo(t.policyMm, early), p90: daysTo(t.policyMm, late),
+      lo: Math.min(daysTo(t.policyMm, early), daysTo(t.policyMm, rate) / spread), hi: Math.max(daysTo(t.policyMm, late), daysTo(t.policyMm, rate) * spread),
       legal50: t.legalMm === null ? null : daysTo(t.legalMm, rate),
       useLeft: rate > 0 ? Math.max(0, (mmNow - t.policyMm) / rate * per) : null };
   }

@@ -90,6 +90,10 @@ function assumptionsSheet(onSave) {
   $('#asReset', dlg).addEventListener('click', function () { ASSUME = JSON.parse(JSON.stringify(ASSUME_DEFAULT)); saveAssume(); PLAN.reset(); OPS.reset(); dlg.close(); if (onSave) onSave(); });
 }
 
+/* a forecast said the way people say it: early, mid or late in the month */
+function roughIn(days) { var d = dateIn(days).match(/^(\d+) ([A-Za-z]+)/), M = { Jan: 'January', Feb: 'February', Mar: 'March', Apr: 'April', May: 'May', Jun: 'June', Jul: 'July', Aug: 'August', Sep: 'September', Sept: 'September', Oct: 'October', Nov: 'November', Dec: 'December' }; return d ? (+d[1] <= 10 ? 'early ' : +d[1] <= 20 ? 'mid-' : 'late ') + (M[d[2]] || d[2]) : dateIn(days); }
+function datesIn(lo, hi) { var a = dateIn(lo), b = dateIn(hi), m = a.split(' '); return (m[1] && b.split(' ').slice(1).join(' ') === m.slice(1).join(' ') ? m[0] : a) + ' and ' + b; }
+function roundTo(x) { return x >= 1000 ? Math.round(x / 100) * 100 : x >= 100 ? Math.round(x / 10) * 10 : Math.round(x); }
 /* Countdown chart: P10 to P90 band, P50 dot, on a 0 to 120 day scale */
 function countdownWhy(f, key) {
   var a = f.a, unit = a.basis === 'hours' ? 'engine hours' : 'miles';
@@ -100,9 +104,9 @@ function countdownWhy(f, key) {
         '<tr><td>Average for this tyre type</td><td>' + f.cohort.toFixed(2) + ' mm per ' + n(f.per) + ' ' + unit + '</td></tr>' +
         '<tr><td>Wear rate used</td><td>' + f.rate.toFixed(2) + ' mm per ' + n(f.per) + ' ' + unit + '</td></tr>' +
         '<tr><td>Use</td><td>' + n(a.annualUse) + ' ' + unit + ' a year</td></tr>' +
-        '<tr><td>Earliest (1 in 10 chance sooner)</td><td>' + daysTxt(f.p10) + ', ' + dateIn(f.p10) + '</td></tr>' +
+        '<tr><td>Earliest (1 in 10 chance sooner)</td><td>' + daysTxt(f.lo) + ', ' + dateIn(f.lo) + '</td></tr>' +
         '<tr><td>Most likely</td><td>' + daysTxt(f.p50) + ', ' + dateIn(f.p50) + '</td></tr>' +
-        '<tr><td>Latest (1 in 10 chance later)</td><td>' + daysTxt(f.p90) + ', ' + dateIn(f.p90) + '</td></tr></table>');
+        '<tr><td>Latest (1 in 10 chance later)</td><td>' + daysTxt(f.hi) + ', ' + dateIn(f.hi) + '</td></tr></table><p>The range allows for a reading being 0.2 mm out and for the vehicle doing up to about 15% more or less than usual. It is an estimate, not a promise. Tyres are put on the plan from the earlier edge of the wear rate, well before the legal limit.</p>');
 }
 /* Top-down axle diagram: each tyre split into inner, centre and outer zones, coloured by tread left */
 /* read: what to show on each tyre. Left out, it is the latest reading; the tablet passes what has been measured on this visit. */
@@ -153,7 +157,7 @@ function tyrePassport(t) {
     var v = D.visitById[r.visitId];
     items.push({ d: r.date, k: r.cond === 'Good' ? 'read' : 'warn', t: 'Tyre check: ' + r.tread.map(function (x) { return x.toFixed(1); }).join(' / ') + ' mm', s: r.psi + ' psi found' + (r.psiSet !== r.psi ? ', set to ' + r.psiSet : '') + ' (target ' + t.targetPsi + '), ' + r.cond + (v ? ', ' + fitterName(v.fitter) : '') + (v && v.bookar ? ', photos in Bookar ' + v.bookar : '') });
   });
-  if (!f.none) items.push({ d: U.iso(TODAY + Math.round(f.p50)), k: 'fc', t: 'Forecast: replace ' + (f.p50 <= 0 ? 'on the next visit' : 'between ' + dateIn(f.p10) + ' and ' + dateIn(f.p90)), s: 'Most likely ' + (f.p50 <= 0 ? 'now' : dateIn(f.p50)) + ' at ' + t.policyMm + ' mm' });
+  if (!f.none) items.push({ d: U.iso(TODAY + Math.round(f.p50)), k: 'fc', t: 'Forecast: replace ' + (f.p50 <= 0 ? 'on the next visit' : 'between ' + datesIn(f.lo, f.hi)), s: 'Most likely ' + (f.p50 <= 0 ? 'now' : dateIn(f.p50)) + ' at ' + t.policyMm + ' mm' });
   var a = D.assetById[t.assetId] || D.assets.filter(function (x) { return x.tyreIds.indexOf(t.id) >= 0; })[0];
   var next = 'When it is replaced, the old tyre is collected and sent for responsible recycling';
   items.push({ d: null, k: 'next', t: 'End of life', s: next });
