@@ -14,3 +14,7 @@ Its makers ask that AI speech is labelled as AI where it could be taken for a re
 ## Second pass (27 December 2026)
 `gen3.py` recorded many more takes. `ear.py` scores them with VoiceJudge (Apache 2.0, trained on people's ratings of Chinese speech, so a guide only) and UTMOS.
 `best.py` and `mini.py` choose the read of every sentence (`pickline.json`); `layB.py` places them. The model's breath tag drops words: do not use it.
+
+## Third pass (27 December 2026): the voice in the film now
+"Clive" on ElevenLabs v4, free plan: private preview only, with credit to elevenlabs.io. Not for clients. No recordings are kept here.
+`clive/s.py` is the shorter script (1,764 characters), `clive/layC.py` places it. The Ming voice above stays as the one that can be used with clients (`wordsE.george.json`).
