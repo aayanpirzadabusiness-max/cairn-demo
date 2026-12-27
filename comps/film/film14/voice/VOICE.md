@@ -10,3 +10,7 @@ Runs on this computer's processor; no account, no credits.
 
 To run it on a processor: `cuda` becomes `cpu` in modeling_bailingmm.py, and the last step in audio_tokenizer/istft.py is done in ordinary (32-bit) numbers.
 Its makers ask that AI speech is labelled as AI where it could be taken for a real person.
+
+## Second pass (27 December 2026)
+`gen3.py` recorded many more takes. `ear.py` scores them with VoiceJudge (Apache 2.0, trained on people's ratings of Chinese speech, so a guide only) and UTMOS.
+`best.py` and `mini.py` choose the read of every sentence (`pickline.json`); `layB.py` places them. The model's breath tag drops words: do not use it.
