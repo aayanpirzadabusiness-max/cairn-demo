@@ -24,6 +24,7 @@ U3={8:"Start with these three.",14:None,23:"All four, in one visit.",25:"And it 
 for k,v in U3.items():
     if v is None: S.pop(k,0)
     else: S[k]=v
+S[5]='Give us your registrations,'
 CH=((0,21),(22,50),(51,71)); C=[' '.join(S[i] for i in sorted(S) if a<=i<=b) for a,b in CH]
 if __name__=='__main__':
     exec(open('/tmp/w/r5/scr.py').read()); O=dict((i,t) for _,I,L in P for i,t in zip(I,L)); print('old',len(' '.join(O[i] for i in range(72))),'new',len(' '.join(S[i] for i in sorted(S)))); print(sorted(((len(S[i]),i) for i in S),reverse=True)[:26])
